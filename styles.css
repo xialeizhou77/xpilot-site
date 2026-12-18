@@ -2114,3 +2114,118 @@ h2 {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Dedicated /pricing page & legal fee tables ---------- */
+.pricing-hero {
+  padding: calc(var(--nav-h) + var(--s-8)) 0 var(--s-7);
+  text-align: center;
+}
+
+.pricing-hero .wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pricing-hero__title {
+  margin-top: var(--s-4);
+  font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.pricing-hero__sub {
+  margin-top: var(--s-4);
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.pricing-band {
+  padding: var(--s-9) 0;
+}
+
+.pricing-compare-sec {
+  padding: var(--s-9) 0 var(--s-10);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background-color: var(--paper);
+  margin: var(--s-5) 0;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+  text-align: left;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.spec-table thead th {
+  background-color: var(--paper-2);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.spec-table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+
+.spec-table tbody td {
+  color: var(--ink-2);
+}
+
+.spec-table tbody tr:last-child th,
+.spec-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.billing-notes {
+  margin-top: var(--s-7);
+  padding: var(--s-6);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background-color: var(--paper-2);
+}
+
+.billing-notes h3 {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--s-3);
+}
+
+.billing-notes ul {
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+.billing-notes li {
+  margin: var(--s-2) 0;
+  color: var(--ink-2);
+  font-size: var(--text-ui);
+  line-height: 1.6;
+}
+
+.billing-notes a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
