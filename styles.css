@@ -254,6 +254,7 @@ html:has(#zoom[open]) {overflow:hidden}
 .auth-card h2 {font-size:24px;letter-spacing:-.03em;line-height:1.25}
 .auth-sub {margin-top:8px;font-size:14px;color:var(--dim);line-height:1.65}
 .auth-google {margin-top:20px;display:flex;justify-content:center;min-height:44px}
+.auth-google iframe {color-scheme:light;border-radius:22px}
 .auth-divider {
   display:flex;align-items:center;gap:12px;margin:18px 0;color:#85839d;font-size:12px;
 }
