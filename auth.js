@@ -192,10 +192,25 @@
     const prevHtml = triggerBtn ? triggerBtn.innerHTML : '';
     if (triggerBtn) {
       triggerBtn.classList.add('is-busy');
-      triggerBtn.textContent = t('正在前往收银台…', 'Opening checkout…');
+      triggerBtn.textContent = t('正在打开收银台…', 'Opening checkout…');
     } else {
-      setMsg(t('正在创建收银台并自动绑定你的邮箱…', 'Creating checkout session for your account…'));
+      setMsg(t('正在新标签页打开收银台并自动绑定你的邮箱…', 'Opening checkout in a new tab…'));
     }
+
+    // Open blank tab synchronously inside click gesture so browsers never block it as an async popup
+    let tab = null;
+    try {
+      tab = window.open('', '_blank');
+      if (tab) {
+        tab.opener = null;
+        tab.document.title = t('正在前往 XPilot 收银台…', 'Opening XPilot checkout…');
+        tab.document.body.style.cssText = 'margin:0;background:#060710;color:#e6e2f8;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;height:100vh';
+        tab.document.body.textContent = t('正在前往 XPilot 安全收银台…', 'Opening XPilot secure checkout…');
+      }
+    } catch {
+      tab = null;
+    }
+
     try {
       const data = await api('/checkout/create', {
         method: 'POST',
@@ -205,8 +220,19 @@
           lang: lang(),
         }),
       });
-      window.location.href = data.checkoutUrl;
+      if (triggerBtn) {
+        triggerBtn.classList.remove('is-busy');
+        triggerBtn.innerHTML = prevHtml;
+      } else if (dialog.open) {
+        dialog.close();
+      }
+      if (tab && !tab.closed) {
+        tab.location.href = data.checkoutUrl;
+      } else {
+        window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer') || (window.location.href = data.checkoutUrl);
+      }
     } catch (e) {
+      try { tab?.close(); } catch {}
       if (triggerBtn) {
         triggerBtn.classList.remove('is-busy');
         triggerBtn.innerHTML = prevHtml;
