@@ -322,7 +322,7 @@ html:has(#zoom[open]) {overflow:hidden}
 .acc-login-sub {text-align:center;margin-top:8px;font-size:14px;color:var(--dim);line-height:1.6}
 .acc-login-tip {margin-top:18px;padding-top:16px;border-top:1px solid #ffffff16;font-size:13px;color:#b4b0ce;text-align:center;line-height:1.6}
 
-.acc-shell {display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.acc-shell {display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start;text-align:left}
 .acc-side {
   padding:20px;border-radius:20px;background:#101122;border:1px solid #ffffff1a;
   display:grid;gap:18px;position:sticky;top:96px;
@@ -400,7 +400,8 @@ html:has(#zoom[open]) {overflow:hidden}
 .acc-release {min-height:34px;padding:0 14px;font-size:13px}
 
 /* Admin Analytics Dashboard */
-.adm-header {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.adm-header {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px;text-align:left}
+.adm-kpis,.adm-charts,.adm-tools,.adm-tables {text-align:left}
 .adm-header h1 {font-size:clamp(28px,3.2vw,40px);letter-spacing:-.04em}
 .adm-controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .adm-ranges {display:inline-flex;padding:4px;border-radius:12px;background:#101122;border:1px solid #ffffff1c}

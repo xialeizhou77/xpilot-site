@@ -57,7 +57,8 @@
       image.src = '/assets/' + image.dataset.shot + '-' + lang + '.webp';
       image.alt = lang === 'zh' ? image.dataset.cn : image.dataset.us;
     }
-    document.title = lang === 'zh' ? 'XPilot · ' + (document.querySelector('.hero') ? 'X 评论点赞、批量回复与写作分身' : document.querySelector('h1').textContent) : englishTitle;
+    const h1 = document.querySelector('h1');
+    document.title = lang === 'zh' ? 'XPilot · ' + (document.querySelector('.hero') ? 'X 评论点赞、批量回复与写作分身' : (h1 ? h1.textContent : 'XPilot')) : englishTitle;
     try { localStorage.setItem('xpilot_site_lang', lang); } catch {}
   }
   document.querySelectorAll('[name="site-lang"]').forEach(el => el.addEventListener('change', () => {
