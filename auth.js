@@ -1,0 +1,495 @@
+'use strict';
+(() => {
+  const API = 'https://api.xpilot.one';
+  const state = {
+    user: null,
+    googleClientId: '',
+    googleLoaded: false,
+    pendingCheckout: null,
+    otpEmail: '',
+    cooldownUntil: 0,
+    timer: null,
+  };
+
+  const lang = () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
+  const t = (zh, en) => (lang() === 'zh' ? zh : en);
+
+  const PLAN_NAMES = {
+    month: { zh: 'Pro 月卡', en: 'Pro Monthly' },
+    quarter: { zh: 'Pro 季卡', en: 'Pro Quarterly' },
+    year: { zh: 'Pro 年卡', en: 'Pro Yearly' },
+  };
+
+  const STATUS_MAP = {
+    active: { zh: '生效中', en: 'Active', cls: 'is-ok' },
+    unused: { zh: '待激活', en: 'Ready to activate', cls: 'is-warn' },
+    expired: { zh: '已到期', en: 'Expired', cls: '' },
+    revoked: { zh: '已撤权', en: 'Revoked', cls: 'is-bad' },
+  };
+
+  const ERROR_TEXT = {
+    invalid_email: ['请输入有效的邮箱地址。', 'Please enter a valid email address.'],
+    rate_limited: ['发送太频繁，请 45 秒后再试。', 'Please wait 45 seconds before requesting another code.'],
+    invalid_code: ['验证码不正确，请核对后重试。', 'Incorrect verification code. Please try again.'],
+    code_expired: ['验证码已过期，请重新发送。', 'This code has expired. Please request a new one.'],
+    too_many_attempts: ['错误次数过多，请重新获取验证码。', 'Too many wrong attempts. Please request a new code.'],
+    google_not_configured: ['Google 登录暂未启用，请先使用邮箱验证码登录。', 'Google sign-in is not enabled yet. Please sign in with email.'],
+    email_unverified: ['该 Google 账号邮箱未验证。', 'Your Google email address is not verified.'],
+    checkout_unavailable: ['收银台创建失败，请重试或使用免登录结账。', 'Could not start checkout. Please retry or use guest checkout.'],
+    unauthorized: ['登录已失效，请重新登录。', 'Your session expired. Please sign in again.'],
+  };
+
+  function errText(code) {
+    const pair = ERROR_TEXT[code];
+    return pair ? t(pair[0], pair[1]) : t('网络请求失败，请稍后重试。', 'Request failed. Please try again.');
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(API + path, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options,
+    });
+    const json = await res.json().catch(() => ({ ok: false, code: 'unavailable' }));
+    if (!res.ok || !json.ok) {
+      throw Object.assign(new Error(json.code || 'unavailable'), { code: json.code || 'unavailable', status: res.status });
+    }
+    return json.data;
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function shortEmail(email) {
+    const [name] = String(email || '').split('@');
+    return name.length > 14 ? name.slice(0, 12) + '…' : name;
+  }
+
+  function formatDate(ms) {
+    if (!ms) return t('首次激活起计时', 'Starts on activation');
+    return new Date(ms).toLocaleDateString(lang() === 'zh' ? 'zh-CN' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  // Mount header button + dialog
+  const bar = document.querySelector('header .bar');
+  const authBtn = document.createElement('button');
+  authBtn.type = 'button';
+  authBtn.className = 'auth-trigger';
+  authBtn.id = 'auth-trigger';
+  if (bar) {
+    const chromeBtn = bar.querySelector('a.btn');
+    if (chromeBtn) bar.insertBefore(authBtn, chromeBtn);
+    else bar.append(authBtn);
+  }
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'auth-dialog';
+  dialog.id = 'auth-dialog';
+  dialog.innerHTML = '<div class="auth-card"><button type="button" class="auth-close" aria-label="Close">×</button><div class="auth-body"></div></div>';
+  document.body.append(dialog);
+  const bodyEl = dialog.querySelector('.auth-body');
+
+  dialog.querySelector('.auth-close').addEventListener('click', () => {
+    state.pendingCheckout = null;
+    dialog.close();
+  });
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) {
+      state.pendingCheckout = null;
+      dialog.close();
+    }
+  });
+
+  function updateTrigger() {
+    if (!authBtn) return;
+    if (state.user) {
+      authBtn.classList.add('is-signed-in');
+      authBtn.innerHTML = `<span class="auth-dot"></span><span>${escapeHtml(shortEmail(state.user.email))}</span>`;
+      authBtn.title = state.user.email;
+    } else {
+      authBtn.classList.remove('is-signed-in');
+      authBtn.textContent = t('登录', 'Sign in');
+      authBtn.title = t('登录 XPilot 账号', 'Sign in to XPilot');
+    }
+  }
+
+  function ensureGoogleScript(cb) {
+    if (!state.googleClientId) return;
+    if (window.google?.accounts?.id) { cb(); return; }
+    if (state.googleLoaded) {
+      const wait = setInterval(() => {
+        if (window.google?.accounts?.id) { clearInterval(wait); cb(); }
+      }, 100);
+      setTimeout(() => clearInterval(wait), 5000);
+      return;
+    }
+    state.googleLoaded = true;
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => cb();
+    document.head.append(s);
+  }
+
+  function mountGoogleButton(container) {
+    if (!container || !state.googleClientId) return;
+    ensureGoogleScript(() => {
+      if (!window.google?.accounts?.id) return;
+      container.innerHTML = '';
+      window.google.accounts.id.initialize({
+        client_id: state.googleClientId,
+        callback: async resp => {
+          if (!resp?.credential) return;
+          setMsg(t('正在验证 Google 账号…', 'Verifying Google account…'));
+          try {
+            const data = await api('/auth/google', {
+              method: 'POST',
+              body: JSON.stringify({ credential: resp.credential }),
+            });
+            onSignedIn(data.user);
+          } catch (e) {
+            setMsg(errText(e.code), true);
+          }
+        },
+      });
+      window.google.accounts.id.renderButton(container, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        width: 320,
+        locale: lang() === 'zh' ? 'zh_CN' : 'en',
+      });
+    });
+  }
+
+  function setMsg(text, isError = false) {
+    const el = bodyEl.querySelector('.auth-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('is-bad', !!isError);
+    el.classList.toggle('is-ok', !!text && !isError);
+    el.hidden = !text;
+  }
+
+  async function startCheckout(plan, fallbackHref, triggerBtn) {
+    if (!state.user) {
+      state.pendingCheckout = { plan, fallbackHref };
+      openModal();
+      return;
+    }
+    const prevHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+      triggerBtn.classList.add('is-busy');
+      triggerBtn.textContent = t('正在前往收银台…', 'Opening checkout…');
+    } else {
+      setMsg(t('正在创建收银台并自动绑定你的邮箱…', 'Creating checkout session for your account…'));
+    }
+    try {
+      const data = await api('/checkout/create', {
+        method: 'POST',
+        body: JSON.stringify({
+          plan,
+          currency: lang() === 'zh' ? 'CNY' : 'USD',
+          lang: lang(),
+        }),
+      });
+      window.location.href = data.checkoutUrl;
+    } catch (e) {
+      if (triggerBtn) {
+        triggerBtn.classList.remove('is-busy');
+        triggerBtn.innerHTML = prevHtml;
+      }
+      if (e.code === 'unauthorized') {
+        state.user = null;
+        updateTrigger();
+        state.pendingCheckout = { plan, fallbackHref };
+        openModal();
+        setMsg(errText('unauthorized'), true);
+      } else {
+        if (!dialog.open) openModal();
+        setMsg(errText(e.code), true);
+      }
+    }
+  }
+
+  function onSignedIn(user) {
+    state.user = user;
+    state.otpEmail = '';
+    updateTrigger();
+    updateSuccessBanner();
+    if (state.pendingCheckout) {
+      const next = state.pendingCheckout;
+      state.pendingCheckout = null;
+      startCheckout(next.plan, next.fallbackHref, null);
+      return;
+    }
+    renderAccountView();
+  }
+
+  function renderSignInView() {
+    const pending = state.pendingCheckout;
+    const planLabel = pending && PLAN_NAMES[pending.plan] ? t(PLAN_NAMES[pending.plan].zh, PLAN_NAMES[pending.plan].en) : '';
+    const title = pending
+      ? t(`登录并购买 ${planLabel}`, `Sign in to buy ${planLabel}`)
+      : t('登录 XPilot', 'Sign in to XPilot');
+    const sub = t(
+      '登录后付款自动跳过填邮箱，激活码直接发到你的登录邮箱，并可在官网随时查看订单。',
+      'Skip typing your email at checkout. Activation codes are emailed directly to your signed-in address.'
+    );
+
+    const inVerifyStep = !!state.otpEmail;
+    bodyEl.innerHTML = `
+      <div class="auth-kicker">XPILOT ACCOUNT</div>
+      <h2>${escapeHtml(title)}</h2>
+      <p class="auth-sub">${escapeHtml(sub)}</p>
+      ${state.googleClientId ? '<div class="auth-google" id="auth-google-slot"></div><div class="auth-divider"><span>' + escapeHtml(t('或使用邮箱验证码', 'or continue with email')) + '</span></div>' : ''}
+      <form class="auth-form" id="auth-email-form">
+        <label class="auth-label" for="auth-email">${escapeHtml(t('邮箱地址', 'Email address'))}</label>
+        <input id="auth-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${escapeHtml(state.otpEmail)}" ${inVerifyStep ? 'readonly' : ''}>
+        ${inVerifyStep ? `
+          <label class="auth-label" for="auth-code">${escapeHtml(t('6 位邮箱验证码', '6-digit verification code'))}</label>
+          <input id="auth-code" class="auth-input auth-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+          <button type="submit" class="btn primary auth-submit">${escapeHtml(t('验证并登录', 'Verify & sign in'))}</button>
+          <div class="auth-row">
+            <button type="button" class="auth-link" id="auth-resend">${escapeHtml(t('重新发送验证码', 'Resend code'))}</button>
+            <button type="button" class="auth-link" id="auth-change">${escapeHtml(t('更换邮箱', 'Change email'))}</button>
+          </div>
+        ` : `
+          <button type="submit" class="btn primary auth-submit">${escapeHtml(t('发送 6 位验证码', 'Send 6-digit code'))}</button>
+        `}
+      </form>
+      <p class="auth-msg" hidden></p>
+      ${pending?.fallbackHref ? `<div class="auth-guest"><a href="${escapeHtml(pending.fallbackHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('免登录直接结账 ↗', 'Continue without signing in ↗'))}</a></div>` : ''}
+    `;
+
+    if (state.googleClientId) {
+      mountGoogleButton(bodyEl.querySelector('#auth-google-slot'));
+    }
+
+    const form = bodyEl.querySelector('#auth-email-form');
+    const emailInput = bodyEl.querySelector('#auth-email');
+    const codeInput = bodyEl.querySelector('#auth-code');
+    const submitBtn = bodyEl.querySelector('.auth-submit');
+
+    if (inVerifyStep) {
+      codeInput?.focus();
+      startCooldownTick();
+      bodyEl.querySelector('#auth-change')?.addEventListener('click', () => {
+        state.otpEmail = '';
+        renderSignInView();
+      });
+      bodyEl.querySelector('#auth-resend')?.addEventListener('click', async () => {
+        if (Date.now() < state.cooldownUntil) return;
+        setMsg(t('正在重新发送…', 'Resending code…'));
+        try {
+          const data = await api('/auth/email/start', {
+            method: 'POST',
+            body: JSON.stringify({ email: state.otpEmail, lang: lang() }),
+          });
+          state.cooldownUntil = Date.now() + (data.cooldownSeconds || 45) * 1000;
+          startCooldownTick();
+          setMsg(t(`新验证码已发送至 ${state.otpEmail}`, `New code sent to ${state.otpEmail}`));
+        } catch (e) {
+          setMsg(errText(e.code), true);
+        }
+      });
+    } else {
+      emailInput?.focus();
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!inVerifyStep) {
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email) return;
+        submitBtn.disabled = true;
+        setMsg(t('正在发送验证码…', 'Sending verification code…'));
+        try {
+          const data = await api('/auth/email/start', {
+            method: 'POST',
+            body: JSON.stringify({ email, lang: lang() }),
+          });
+          state.otpEmail = data.email;
+          state.cooldownUntil = Date.now() + (data.cooldownSeconds || 45) * 1000;
+          renderSignInView();
+          setMsg(t(`6 位验证码已发送至 ${data.email}（10 分钟内有效）`, `6-digit code sent to ${data.email} (valid for 10 min)`));
+        } catch (err) {
+          submitBtn.disabled = false;
+          setMsg(errText(err.code), true);
+        }
+      } else {
+        const code = codeInput.value.replace(/\D/g, '').slice(0, 6);
+        if (code.length !== 6) {
+          setMsg(errText('invalid_code'), true);
+          return;
+        }
+        submitBtn.disabled = true;
+        setMsg(t('正在校验验证码…', 'Verifying code…'));
+        try {
+          const data = await api('/auth/email/verify', {
+            method: 'POST',
+            body: JSON.stringify({ email: state.otpEmail, code }),
+          });
+          onSignedIn(data.user);
+        } catch (err) {
+          submitBtn.disabled = false;
+          setMsg(errText(err.code), true);
+        }
+      }
+    });
+  }
+
+  function startCooldownTick() {
+    clearInterval(state.timer);
+    const update = () => {
+      const btn = bodyEl.querySelector('#auth-resend');
+      if (!btn) { clearInterval(state.timer); return; }
+      const left = Math.ceil((state.cooldownUntil - Date.now()) / 1000);
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = t(`${left} 秒后可重发`, `Resend in ${left}s`);
+      } else {
+        btn.disabled = false;
+        btn.textContent = t('重新发送验证码', 'Resend code');
+        clearInterval(state.timer);
+      }
+    };
+    update();
+    state.timer = setInterval(update, 500);
+  }
+
+  async function renderAccountView() {
+    const u = state.user;
+    if (!u) { renderSignInView(); return; }
+    bodyEl.innerHTML = `
+      <div class="auth-kicker">XPILOT ACCOUNT</div>
+      <h2>${escapeHtml(t('我的会员与订单', 'My account & orders'))}</h2>
+      <div class="auth-user-card">
+        <div>
+          <div class="auth-user-email">${escapeHtml(u.email)}</div>
+          <small>${escapeHtml(u.provider === 'google' ? 'Google' : t('邮箱验证码登录', 'Email sign-in'))} · ${escapeHtml(t('付款后激活码直发此邮箱', 'Activation codes are sent here'))}</small>
+        </div>
+        <button type="button" class="auth-link" id="auth-logout">${escapeHtml(t('退出', 'Sign out'))}</button>
+      </div>
+      <div class="auth-orders" id="auth-orders"><p class="auth-loading">${escapeHtml(t('正在加载订单…', 'Loading orders…'))}</p></div>
+      <p class="auth-hint">${escapeHtml(t('收到 noreply@xpilot.one 的激活码邮件后，打开 Chrome 中 XPilot 侧栏「设置 → 会员与额度」粘贴激活。', 'Open your code email from noreply@xpilot.one, then paste it in XPilot Settings → Plan & usage in Chrome.'))}</p>
+      <p class="auth-msg" hidden></p>
+    `;
+
+    bodyEl.querySelector('#auth-logout').addEventListener('click', async () => {
+      try { await api('/auth/logout', { method: 'POST', body: '{}' }); } catch {}
+      state.user = null;
+      updateTrigger();
+      updateSuccessBanner();
+      dialog.close();
+    });
+
+    try {
+      const data = await api('/account/orders', { method: 'GET' });
+      const box = bodyEl.querySelector('#auth-orders');
+      if (!box) return;
+      if (!data.orders?.length) {
+        box.innerHTML = `
+          <div class="auth-empty">
+            <p>${escapeHtml(t('当前邮箱下暂无 Pro 订单。', 'No Pro passes found under this email yet.'))}</p>
+            <a class="btn primary auth-cta" href="/pricing/">${escapeHtml(t('查看 Pro 套餐', 'View Pro plans'))}</a>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = data.orders.map(o => {
+        const plan = PLAN_NAMES[o.plan] ? t(PLAN_NAMES[o.plan].zh, PLAN_NAMES[o.plan].en) : o.plan;
+        const st = STATUS_MAP[o.status] || { zh: o.status, en: o.status, cls: '' };
+        return `
+          <div class="auth-order">
+            <div class="auth-order-top">
+              <strong>${escapeHtml(plan)}</strong>
+              <span class="auth-badge ${st.cls}">${escapeHtml(t(st.zh, st.en))}</span>
+            </div>
+            <div class="auth-order-meta">
+              <span>${escapeHtml(t('订单', 'Order'))}: ${escapeHtml(o.orderId || '—')}</span>
+              <span>${escapeHtml(t('有效期', 'Valid until'))}: ${escapeHtml(formatDate(o.expires))}</span>
+              <span>${escapeHtml(t('设备', 'Profiles'))}: ${o.deviceCount}/${o.seats}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      setMsg(errText(e.code), true);
+    }
+  }
+
+  function openModal() {
+    if (state.user) renderAccountView();
+    else renderSignInView();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  authBtn.addEventListener('click', () => {
+    state.pendingCheckout = null;
+    openModal();
+  });
+
+  // Intercept tier buy buttons so logged-in users get pre-filled Waffo checkout sessions
+  document.querySelectorAll('.tier-btn[data-plan]').forEach(link => {
+    link.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      startCheckout(link.dataset.plan, link.href, link);
+    });
+  });
+
+  // Optional banner on /success.html
+  function updateSuccessBanner() {
+    const slot = document.getElementById('order-account-banner');
+    if (!slot) return;
+    const params = new URLSearchParams(location.search);
+    const email = state.user?.email || params.get('email') || '';
+    const planKey = params.get('plan') || '';
+    const planLabel = PLAN_NAMES[planKey] ? t(PLAN_NAMES[planKey].zh, PLAN_NAMES[planKey].en) : 'XPilot Pro';
+    if (!email) {
+      slot.hidden = true;
+      return;
+    }
+    slot.hidden = false;
+    slot.innerHTML = `
+      <p><strong>${escapeHtml(t(`目标发码邮箱：${email}`, `Activation code destination: ${email}`))}</strong></p>
+      <p>${escapeHtml(t(`Waffo 确认 ${planLabel} 付款后，系统将自动从 noreply@xpilot.one 发送激活码到此邮箱。`, `Once Waffo confirms payment for ${planLabel}, your code will be emailed automatically from noreply@xpilot.one.`))}</p>
+      <button type="button" class="btn ghost" id="check-my-orders">${escapeHtml(t('查看我的订单状态', 'Check my orders'))}</button>
+    `;
+    slot.querySelector('#check-my-orders')?.addEventListener('click', openModal);
+  }
+
+  // Re-render language-sensitive labels when user toggles EN / 中文
+  document.querySelectorAll('[name="site-lang"]').forEach(el => {
+    el.addEventListener('change', () => {
+      updateTrigger();
+      updateSuccessBanner();
+      if (dialog.open) {
+        if (state.user) renderAccountView();
+        else renderSignInView();
+      }
+    });
+  });
+
+  // Bootstrap session state on load
+  updateTrigger();
+  updateSuccessBanner();
+  api('/auth/me', { method: 'GET' })
+    .then(data => {
+      state.user = data.user || null;
+      state.googleClientId = data.googleClientId || '';
+      updateTrigger();
+      updateSuccessBanner();
+    })
+    .catch(() => {
+      updateTrigger();
+    });
+})();

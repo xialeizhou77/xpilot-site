@@ -224,3 +224,83 @@ html:has(#zoom[open]) {overflow:hidden}
   .patrol p {margin-bottom:18px}
   .tour h2:lang(zh),.studio h2:lang(zh) {font-size:clamp(22px,7vw,34px)}
 }
+
+/* Account login & orders modal */
+.auth-trigger {
+  display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border-radius:11px;
+  font-size:13px;font-weight:600;color:#e6e2f8;background:#ffffff0d;border:1px solid #ffffff28;
+  transition:background .2s,border-color .2s;white-space:nowrap;
+}
+.auth-trigger:hover {background:#ffffff1a;border-color:#b69bff88;color:white}
+.auth-trigger.is-signed-in {background:#6840d926;border-color:#b69bff66}
+.auth-dot {width:7px;height:7px;border-radius:50%;background:#80dfc5;box-shadow:0 0 8px #80dfc5}
+.tier-btn.is-busy {opacity:.72;pointer-events:none}
+.auth-dialog {
+  background:none;border:none;padding:16px;max-width:460px;width:100%;color:var(--text);
+  overflow:visible;
+}
+.auth-dialog::backdrop {background:#030312d9;backdrop-filter:blur(8px)}
+.auth-card {
+  position:relative;padding:30px 26px 26px;border-radius:22px;
+  background:linear-gradient(150deg,#141428,#0d0d1a 70%);
+  border:1px solid #b5a0ff44;box-shadow:0 28px 80px #000000b3;
+}
+.auth-close {
+  position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+  background:#ffffff12;color:#dcd6f2;font-size:22px;line-height:1;
+}
+.auth-close:hover {background:#ffffff24;color:white}
+.auth-kicker {color:var(--lav);font:12px ui-monospace,monospace;letter-spacing:.12em;margin-bottom:8px}
+.auth-card h2 {font-size:24px;letter-spacing:-.03em;line-height:1.25}
+.auth-sub {margin-top:8px;font-size:14px;color:var(--dim);line-height:1.65}
+.auth-google {margin-top:20px;display:flex;justify-content:center;min-height:44px}
+.auth-divider {
+  display:flex;align-items:center;gap:12px;margin:18px 0;color:#85839d;font-size:12px;
+}
+.auth-divider:before,.auth-divider:after {content:"";flex:1;height:1px;background:#ffffff1a}
+.auth-form {display:grid;gap:10px;margin-top:18px}
+.auth-label {font-size:13px;color:#cfcbe6;font-weight:500}
+.auth-input {
+  width:100%;min-height:46px;padding:0 14px;border-radius:12px;font:15px inherit;
+  color:white;background:#080915;border:1px solid #ffffff28;outline:none;
+}
+.auth-input:focus {border-color:var(--lav);box-shadow:0 0 0 3px #9a72ff30}
+.auth-input[readonly] {opacity:.72}
+.auth-code {
+  font:600 22px/1 ui-monospace,monospace;letter-spacing:.35em;text-align:center;
+}
+.auth-submit {width:100%;min-height:46px;margin-top:6px}
+.auth-submit:disabled {opacity:.6;cursor:not-allowed}
+.auth-row {display:flex;justify-content:space-between;gap:12px;margin-top:4px}
+.auth-link {font-size:13px;color:var(--lav);padding:4px 0}
+.auth-link:hover {color:white;text-decoration:underline}
+.auth-link:disabled {opacity:.5;cursor:not-allowed;text-decoration:none}
+.auth-msg {margin-top:14px;font-size:13px;line-height:1.55}
+.auth-guest {margin-top:16px;padding-top:14px;border-top:1px solid #ffffff16;text-align:center;font-size:13px;color:var(--dim)}
+.auth-guest a {color:#c7c4de}
+.auth-guest a:hover {color:white;text-decoration:underline}
+.auth-user-card {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:16px;padding:14px 16px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff1c;
+}
+.auth-user-email {font-size:15px;font-weight:600;color:white;word-break:break-all}
+.auth-orders {display:grid;gap:10px;margin-top:16px;max-height:260px;overflow:auto}
+.auth-order {padding:14px 16px;border-radius:14px;background:#090a17;border:1px solid #ffffff1a}
+.auth-order-top {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.auth-order-top strong {font-size:15px}
+.auth-badge {font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#ffffff12}
+.auth-order-meta {display:grid;gap:3px;margin-top:8px;font-size:12px;color:var(--dim)}
+.auth-empty {text-align:center;padding:18px 12px;border-radius:14px;background:#090a17;border:1px solid #ffffff16}
+.auth-empty p {font-size:14px;margin-bottom:14px}
+.auth-cta {min-height:40px}
+.auth-loading {font-size:14px;color:var(--dim)}
+.auth-hint {margin-top:14px;font-size:12px;color:var(--dim);line-height:1.6}
+.order-banner {
+  margin:22px 0;padding:18px 20px;border-radius:16px;
+  background:linear-gradient(120deg,#181533,#101122);border:1px solid #b5a0ff44;
+}
+.order-banner p {margin:0 0 10px;font-size:15px}
+.order-banner .btn {margin-top:6px;min-height:40px}
+@media(max-width:800px) {
+  .auth-trigger {min-height:34px;padding:0 11px;font-size:12px}
+}
