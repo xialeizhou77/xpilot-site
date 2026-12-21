@@ -2,521 +2,147 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <title>XPilot, local-first analytics and writing copilot for X</title>
-  <meta name="description" content="Track X creator payouts and follower trends, audit drafts in 0ms before posting, turn top replies into original posts, and run AI analysis locally in Chrome.">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=10">
-  <script>document.documentElement.classList.add('js');</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>XPilot · Batch likes, AI replies and creator voices for X</title>
+  <meta name="description" content="Find unliked comments, draft replies and schedule posts in your favorite voices with XPilot for Chrome.">
+  <link rel="icon" href="/assets/brand.png">
+  <link rel="stylesheet" href="/styles.css?v=131">
+  <script defer src="/features.js?v=131"></script>
+  <script defer src="/app.js?v=131"></script>
 </head>
-<body>
-  <a class="skip" href="#main" data-i18n="skip">Skip to the page</a>
-
-  <header class="nav" data-nav>
-    <div class="wrap nav__in">
-      <a class="brand" href="#top" aria-label="XPilot, back to top">
-        <img src="assets/icon.png" alt="" width="28" height="28" fetchpriority="high">
-        <span>XPilot</span>
-      </a>
-
-      <nav aria-label="Primary">
-        <ul class="nav-links">
-          <li><a href="#gallery" data-i18n="nav_product">Product</a></li>
-          <li><a href="#how" data-i18n="nav_workflow">Workflow</a></li>
-          <li><a href="#workbench" data-i18n="nav_preflight">Pre-flight</a></li>
-          <li><a href="/pricing" data-i18n="nav_pricing">Pricing</a></li>
-          <li><a href="#faq" data-i18n="nav_faq">Questions</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav__end">
-        <div class="lang-switch" role="radiogroup" aria-label="Language">
-          <input type="radio" id="lang-en" name="site-lang" value="en" checked>
-          <label for="lang-en">EN</label>
-          <input type="radio" id="lang-zh" name="site-lang" value="zh">
-          <label for="lang-zh">中文</label>
-          <input type="radio" id="lang-ja" name="site-lang" value="ja">
-          <label for="lang-ja">日本語</label>
-          <input type="radio" id="lang-ko" name="site-lang" value="ko">
-          <label for="lang-ko">한국어</label>
-        </div>
-        <a class="btn btn--ink nav__cta" href="#pricing" data-i18n="cta_get">Get XPilot</a>
-      </div>
+<body class="home">
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <nav id="nav">
+      <a href="/#features"><span data-en="Replies" data-zh="自动巡检">Replies</span></a>
+      <a href="/#studio"><span data-en="Personas" data-zh="分身创作">Personas</span></a>
+      <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+      <a href="#faq"><span data-en="FAQ" data-zh="常见问题">FAQ</span></a>
+    </nav>
+    <div class="lang">
+      <input type="radio" name="site-lang" value="zh" id="lang-zh"><label for="lang-zh">中文</label>
+      <input type="radio" name="site-lang" value="en" id="lang-en" checked><label for="lang-en">EN</label>
     </div>
-  </header>
-
-  <main id="main">
-
-    <!-- HERO: Single 1120px hero showcase (Analytics & Payout Calibration) -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="bg" aria-hidden="true">
-        <span class="guides guides--l"></span>
-        <span class="guides guides--r"></span>
-      </div>
-
-      <div class="wrap hero__copy">
-        <div class="hero__eyebrow">
-          <span class="hero__dot" aria-hidden="true"></span>
-          <span data-i18n="hero_eyebrow">Local-first Chrome copilot for X creators</span>
-        </div>
-        <h1 id="hero-title" class="hero__title">
-          <span class="hero__t1" data-i18n="hero_title_1">Grow faster on X.</span>
-          <span class="hero__t2" data-i18n="hero_title_2">Write posts that earn.</span>
-        </h1>
-        <p class="hero__sub" data-i18n="hero_sub">Local-first payouts, 0ms pre-flight checks, and AI writing inside Chrome.</p>
-        <div class="hero__actions">
-          <a class="btn btn--ink" href="#pricing" data-i18n="cta_get">Get XPilot</a>
-          <a class="btn btn--line" href="#workbench" data-i18n="cta_try">Try pre-flight audit</a>
-        </div>
-      </div>
-
-      <div class="wrap hero-stage">
-        <article class="feature-card feature-card--ice">
-          <div class="feature-copy">
-            <div class="feature-badge">
-              <img src="assets/icon.png" alt="" width="20" height="20">
-              <span data-i18n="g0_short">Payout calibration</span>
-            </div>
-            <h2 data-i18n="g0_h">Payout calibration and full-horizon follower trends</h2>
-            <p class="feature-lead" data-i18n="g0_lead">See verified impressions, calibrated personal RPM, and net follower trends across 1d, 7d, 30d, 90d, and 1y right inside X.</p>
-            <ul class="feature-points">
-              <li data-i18n="g0_p1">Personal RPM calibrated directly from your recent 14-day creator payouts</li>
-              <li data-i18n="g0_p2">Live today pulse plus 90-day 500K verified impression progress tracking</li>
-              <li data-i18n="g0_p3">100% local math in Chrome without uploading cookies or private metrics</li>
-            </ul>
-          </div>
-          <div class="feature-visual">
-            <button class="feature-shot-btn" type="button" data-open-lightbox="0" aria-label="Inspect payout calibration screenshot">
-              <img data-screen-slot="0" src="assets/card-analytics.png" width="474" height="608" fetchpriority="high" alt="XPilot payout calibration and 90-day follower growth sidebar">
-              <span class="tour-shot-hint" data-i18n="inspect_full">Inspect full size</span>
-            </button>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- NATIVE SPLIT FEATURE SHOWCASE: Left web typography + Right embedded UI card -->
-    <div id="gallery">
-      <section class="sec gallery-sec" aria-labelledby="g1-title">
-        <div class="wrap">
-          <article class="feature-card feature-card--midnight">
-            <div class="feature-copy">
-              <div class="feature-badge">
-                <img src="assets/icon.png" alt="" width="20" height="20">
-                <span data-i18n="g1_short">Telemetry and radar</span>
-              </div>
-              <h2 id="g1-title" data-i18n="g1_h">Local growth telemetry, AI analyst, and live hot radar</h2>
-              <p class="feature-lead" data-i18n="g1_lead">Spot your highest-converting posting hours and viral topics immediately, then run multi-turn AI Q&amp;A on your own metrics.</p>
-              <ul class="feature-points">
-                <li data-i18n="g1_p1">Three-hour golden posting window and follow-per-1K conversion leaderboard</li>
-                <li data-i18n="g1_p2">24-hour Hot Radar ranked by live views per hour and engagement rate</li>
-                <li data-i18n="g1_p3">Turn any analyst takeaway into Markdown or a new X draft in one click</li>
-              </ul>
-            </div>
-            <div class="feature-visual">
-              <button class="feature-shot-btn feature-shot-btn--wide" type="button" data-open-lightbox="1" aria-label="Inspect telemetry and hot radar screenshot">
-                <img data-screen-slot="1" src="assets/card-telemetry-ai.png" width="598" height="578" loading="lazy" alt="XPilot AI Data Analyst with local 3-card growth telemetry and 24-hour Hot Radar">
-                <span class="tour-shot-hint" data-i18n="inspect_full">Inspect full size</span>
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="sec gallery-sec" aria-labelledby="g2-title">
-        <div class="wrap">
-          <article class="feature-card feature-card--mint">
-            <div class="feature-copy">
-              <div class="feature-badge">
-                <img src="assets/icon.png" alt="" width="20" height="20">
-                <span data-i18n="g2_short">Pre-flight studio</span>
-              </div>
-              <h2 id="g2-title" data-i18n="g2_h">Pre-flight draft audit, voice studio, and reply promoter</h2>
-              <p class="feature-lead" data-i18n="g2_lead">Press Option+P inside any X composer to catch reach killers in 0ms, rewrite in your voice, or promote high-view replies.</p>
-              <ul class="feature-points">
-                <li data-i18n="g2_p1">Instant scoring for X weighted fold length, external link penalties, and AI clichés</li>
-                <li data-i18n="g2_p2">Four one-click polish presets plus automatic Thread splitting</li>
-                <li data-i18n="g2_p3">Promote high-view replies into standalone revenue-eligible original posts</li>
-              </ul>
-            </div>
-            <div class="feature-visual">
-              <button class="feature-shot-btn feature-shot-btn--wide" type="button" data-open-lightbox="2" aria-label="Inspect pre-flight studio screenshot">
-                <img data-screen-slot="2" src="assets/card-studio.png" width="600" height="632" loading="lazy" alt="XPilot Pre-Flight and Voice Studio with Reply to Original Post promoter">
-                <span class="tour-shot-hint" data-i18n="inspect_full">Inspect full size</span>
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="sec gallery-sec" aria-labelledby="g3-title">
-        <div class="wrap">
-          <article class="feature-card feature-card--slate">
-            <div class="feature-copy">
-              <div class="feature-badge">
-                <img src="assets/icon.png" alt="" width="20" height="20">
-                <span data-i18n="g3_short">Hot Radar and quote copilot</span>
-              </div>
-              <h2 id="g3-title" data-i18n="g3_h">24h Hot Radar, writing personas, and one-click quote posts</h2>
-              <p class="feature-lead" data-i18n="g3_lead">Turn creators you admire into reusable style cards, pick an angle chip, and publish quote posts without leaving the page.</p>
-              <ul class="feature-points">
-                <li data-i18n="g3_p1">Extract reusable style cards from benchmark creators with JSON sync</li>
-                <li data-i18n="g3_p2">Six quick angle chips plus custom direction input so you never stare at a blank box</li>
-                <li data-i18n="g3_p3">Built-in quote-post toggle and instant bilingual switch right inside X</li>
-              </ul>
-            </div>
-            <div class="feature-visual">
-              <button class="feature-shot-btn" type="button" data-open-lightbox="3" aria-label="Inspect Hot Radar and quote copilot screenshot">
-                <img data-screen-slot="3" src="assets/card-sync-share.png" width="490" height="662" loading="lazy" alt="XPilot 24h Hot Radar, writing personas, and one-click quote copilot">
-                <span class="tour-shot-hint" data-i18n="inspect_full">Inspect full size</span>
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <dialog class="shot-dlg" data-lightbox aria-labelledby="dlg-title">
-      <div class="shot-dlg__head">
-        <h3 class="shot-dlg__title" id="dlg-title" data-dlg-title>Payout calibration</h3>
-        <div class="shot-dlg__ctl">
-          <button class="btn btn--icon" type="button" data-dlg-prev aria-label="Previous screen">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
-          </button>
-          <button class="btn btn--icon" type="button" data-dlg-next aria-label="Next screen">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
-          </button>
-          <button class="btn btn--icon" type="button" data-dlg-close aria-label="Close">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="shot-dlg__body">
-        <img id="dlg-img" src="assets/screen-analytics.png" width="1280" height="800" alt="">
-      </div>
-    </dialog>
-
-    <!-- 4-step workflow -->
-    <section class="sec" id="how" aria-labelledby="how-title">
+    <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-en="Add to Chrome" data-zh="添加至 Chrome">Add to Chrome</span> ↗</a>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></header>
+  <main>
+    <section class="hero">
       <div class="wrap">
-        <div class="head">
-          <h2 id="how-title" data-i18n="how_title">Built to stay on your machine</h2>
-          <p class="head__sub" data-i18n="how_sub">No login walls, no remote cookie scraping, and zero bloat injected into your timeline.</p>
-        </div>
-
-        <ol class="how">
-          <li class="how__step">
-            <div class="how__art" aria-hidden="true">
-              <div class="art-metrics">
-                <div class="art-row">
-                  <span class="art-row__k" data-i18n="art_k1">Peak window</span>
-                  <span class="art-row__v art-row__v--accent">18:00 to 21:00</span>
-                </div>
-                <div class="art-row">
-                  <span class="art-row__k" data-i18n="art_k2">Top converter</span>
-                  <span class="art-row__v art-row__v--ok">71.9 / 1K</span>
-                </div>
-                <div class="art-row">
-                  <span class="art-row__k" data-i18n="art_k3">Personal RPM</span>
-                  <span class="art-row__v">$2.48</span>
-                </div>
-              </div>
-            </div>
-            <h3 data-i18n="how_1_h">Reads telemetry locally</h3>
-            <p data-i18n="how_1_p">Surfaces your golden posting window and follow-per-1K winners before any AI call.</p>
-          </li>
-
-          <li class="how__step">
-            <div class="how__art how__art--lint" aria-hidden="true">
-              <p class="lint__cmd">$ preflight draft.txt</p>
-              <ul class="lint__list">
-                <li data-i18n="lint_1">AI clichés in opening line</li>
-                <li data-i18n="lint_2">External URL inside main post</li>
-                <li data-i18n="lint_3">Three hashtags at the tail</li>
-                <li data-i18n="lint_4">Single dense block over 280</li>
-              </ul>
-              <p class="lint__ok" data-i18n="lint_ok">100 / 100, 0 issues</p>
-            </div>
-            <h3 data-i18n="how_2_h">Audits drafts in 0ms</h3>
-            <p data-i18n="how_2_p">Flags AI clichés, external link penalties, and the 280-char fold line as you type.</p>
-          </li>
-
-          <li class="how__step">
-            <div class="how__art" aria-hidden="true">
-              <div class="art-promote">
-                <div class="art-bubble">
-                  <span class="art-bubble__tag" data-i18n="promo_t1">Reply, 12.6K views, $0</span>
-                  <div data-i18n="promo_b1">A six-word reply pulled more reach than our long essay.</div>
-                </div>
-                <div class="art-bubble art-bubble--out">
-                  <span class="art-bubble__tag" data-i18n="promo_t2">Standalone original, 98 pts</span>
-                  <div data-i18n="promo_b2">Whenever a reply takes off, pull the core point into an original post.</div>
-                </div>
-              </div>
-            </div>
-            <h3 data-i18n="how_3_h">Promotes winning replies</h3>
-            <p data-i18n="how_3_p">Finds high-view comments earning $0 and rewrites them into revenue-eligible original posts.</p>
-          </li>
-
-          <li class="how__step">
-            <div class="how__art" aria-hidden="true">
-              <div class="art-cli">
-                <div><span class="art-cli__prompt">$</span> node bridge/cli.js report</div>
-                <div class="art-cli__ok" data-i18n="cli_art_1">14,820 followers synced</div>
-                <div><span class="art-cli__prompt">$</span> node bridge/cli.js draft</div>
-                <div data-i18n="cli_art_2">Queued to 127.0.0.1:18923</div>
-              </div>
-            </div>
-            <h3 data-i18n="how_4_h">Syncs with your local CLI</h3>
-            <p data-i18n="how_4_p">Back up watchlists via Chrome Sync or queue drafts from desktop AI agents on localhost.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Live Pre-Flight Workbench -->
-    <section class="sec" id="workbench" aria-labelledby="wb-title">
-      <div class="wrap">
-        <div class="head">
-          <h2 id="wb-title" data-i18n="wb_title">Test a draft before you post</h2>
-          <p class="head__sub" data-i18n="wb_sub">This is the exact local scoring engine inside XPilot. Pick a sample or edit the text directly.</p>
-        </div>
-
-        <div class="wb">
-          <div class="wb__bar">
-            <span class="wb__bar-label" data-i18n="wb_samples">Sample drafts</span>
-            <div class="seg" role="group" aria-label="Sample drafts" data-wb-samples>
-              <button class="pill" type="button" aria-pressed="true" data-sample="noisy" data-i18n="s_noisy">AI clichés and link</button>
-              <button class="pill" type="button" aria-pressed="false" data-sample="clean" data-i18n="s_clean">Clean human post</button>
-              <button class="pill" type="button" aria-pressed="false" data-sample="thread" data-i18n="s_thread">Over 280 fold</button>
-            </div>
+        <div>
+          <div class="version"><i></i> XPilot v1.2.4 <em></em> <span data-en="Chrome extension" data-zh="Chrome 扩展">Chrome extension</span></div>
+          <h1><span data-zh="一键点赞，批量回复" data-en="Like in bulk.">Like in bulk.</span><br><strong><span data-zh="用分身写新帖" data-en="Reply faster.">Reply faster.</span></strong></h1>
+          <p><span data-zh="打开自己的 X 帖子，一键筛出还没赞过的评论。开启巡检，让 AI 拟好回复，勾选后批量发送。想发新帖时，选个分身，把热点和你的观点写成初稿。" data-en="XPilot finds unliked comments on X and drafts replies for your review. Pick which ones to send, then turn an idea into a post with a custom writing persona.">XPilot finds unliked comments on X and drafts replies for your review. Pick which ones to send, then turn an idea into a post with a custom writing persona.</span></p>
+          <div class="actions">
+            <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 7.6h9.5M8.2 14.2 3.5 6M15.8 14.2l-4.7 8.2"/></svg><span data-en="Try free for 7 days" data-zh="免费试用 7 天">Try free for 7 days</span></a>
+            <a class="btn ghost" href="#features"><span data-zh="看评论巡检" data-en="Explore replies">Explore replies</span> ↓</a>
           </div>
-
-          <div class="wb__grid">
-            <div class="wb__editor">
-              <label class="wb__label" for="wb-draft" data-i18n="wb_draft_label">Draft text</label>
-              <textarea id="wb-draft" class="wb__textarea" rows="6"></textarea>
-            </div>
-            <div class="wb__telemetry" aria-live="polite">
-              <div class="wb__score-row">
-                <span class="wb__label" data-i18n="wb_score_label">Pre-flight score</span>
-                <span id="wb-score" class="wb__score is-ok">100 / 100</span>
-              </div>
-              <div>
-                <div id="wb-weight" class="wb__weight">X weighted length 0 / 280</div>
-                <div class="meter">
-                  <div id="wb-meter-fill" class="meter__fill"></div>
-                </div>
-              </div>
-              <ul id="wb-audit-list" class="audit-list"></ul>
-            </div>
-          </div>
+        </div>
+        <div class="preview">
+          <button type="button" class="shot likes"><img data-shot="likes" data-cn="本帖评论一键点赞，已选中 3 条评论" data-us="Three comments selected for batch liking" alt="Three comments selected for batch liking" width="516" height="494" src="/assets/likes-en.webp" fetchpriority="high"></button>
+          <small><span data-zh="插件界面 · 示例数据 · 点击放大" data-en="Extension preview · Sample data · Click to zoom">Extension preview · Sample data · Click to zoom</span></small>
         </div>
       </div>
     </section>
-
-    <!-- Questions -->
-    <section class="sec" id="faq" aria-labelledby="faq-title">
-      <div class="wrap faq">
-        <h2 id="faq-title" data-i18n="faq_title">Questions</h2>
-        <div class="faq__list">
-          <details>
-            <summary><span data-i18n="q1">Does XPilot ever access my X password or upload my cookies?</span><span class="faq__mark" aria-hidden="true"></span></summary>
-            <p data-i18n="a1">No. XPilot runs locally inside your Chrome browser. Your X credentials and session cookies never leave your machine and are never transmitted to any XPilot server.</p>
-          </details>
-          <details>
-            <summary><span data-i18n="q2">Which payment methods are supported?</span><span class="faq__mark" aria-hidden="true"></span></summary>
-            <p data-i18n="a2">Checkout is hosted by Waffo Pancake and supports Alipay, WeChat Pay, Visa, Mastercard, Apple Pay, and local payment methods depending on your region.</p>
-          </details>
-          <details>
-            <summary><span data-i18n="q3">How do I receive my license key after checkout?</span><span class="faq__mark" aria-hidden="true"></span></summary>
-            <p data-i18n="a3">Right after checkout completes, your order receipt and activation instructions are delivered to the email you entered at checkout. For help, email xiatiantian0809@gmail.com with your order ID.</p>
-          </details>
-          <details>
-            <summary><span data-i18n="q4">Can I request a refund if XPilot is not a fit?</span><span class="faq__mark" aria-hidden="true"></span></summary>
-            <p data-i18n="a4">Yes. Every paid pass is backed by our 7-day no-questions-asked refund policy. Send your order ID to xiatiantian0809@gmail.com within 7 calendar days for a full refund through Waffo.</p>
-          </details>
-          <details>
-            <summary><span data-i18n="q5">Is XPilot affiliated with X Corp.?</span><span class="faq__mark" aria-hidden="true"></span></summary>
-            <p data-i18n="a5">No. XPilot is an independent creator productivity extension and is not affiliated with, endorsed by, or sponsored by X Corp.</p>
-          </details>
+    <section class="wrap tour" id="features">
+      <div class="kicker"><span data-zh="01　自动巡检" data-en="01　AUTOMATED SCANS">01　AUTOMATED SCANS</span></div>
+      <h2><span data-zh="回复读者，发现新讨论" data-en="Catch up on replies and find new conversations">Catch up on replies and find new conversations</span></h2>
+      <div data-switch class="patrol">
+        <div class="modes">
+          <button aria-controls="own" aria-pressed="true"><span data-zh="我的评论区" data-en="My comments">My comments</span></button>
+          <button aria-controls="matches" aria-pressed="false"><span data-zh="关键词帖子" data-en="Keyword matches">Keyword matches</span></button>
         </div>
+        <small class="swipe" data-zh="左右滑动查看各条回复，点图放大" data-en="Swipe through replies or tap to zoom">Swipe through replies or tap to zoom</small>
+        <div id="own">
+          <p><span data-zh="把近 24 小时没回过的评论放在一起。对照原帖改写 AI 草稿，跳过不想回的，勾选后一键批量回复。中途停止，未发送的草稿也会保留。" data-en="See unanswered comments from the past 24 hours alongside the original post. Edit AI drafts, skip comments and send selected replies together. Stop at any point without losing unsent drafts.">See unanswered comments from the past 24 hours alongside the original post. Edit AI drafts, skip comments and send selected replies together. Stop at any point without losing unsent drafts.</span></p>
+          <div class="stage"><button class="shot inbox" type="button"><img data-shot="inbox" data-cn="批量回复进度及未发送的草稿" data-us="Batch reply progress and remaining drafts" alt="Batch reply progress and remaining drafts" src="/assets/inbox-en.webp" width="1090" height="533" loading="lazy"></button></div>
+        </div>
+        <div id="matches" hidden>
+          <p><span data-zh="设置最多 20 个关键词，比如「独立开发」和「用户访谈」。XPilot 从 X 最新搜索和首页找出匹配的原创帖，按你选的语气起草回复，由你确认发送。" data-en="Choose up to 20 keywords, such as “indie makers” or “user interview”. XPilot looks for matching original posts in X search and your home feed, then drafts replies in your chosen tone for approval.">Choose up to 20 keywords, such as “indie makers” or “user interview”. XPilot looks for matching original posts in X search and your home feed, then drafts replies in your chosen tone for approval.</span></p>
+          <div class="stage"><button class="shot keyword" type="button"><img data-shot="keyword" data-cn="按关键词找到的帖子和每条帖子的回复草稿" data-us="Keyword matches with individual reply drafts" alt="Keyword matches with individual reply drafts" src="/assets/keyword-en.webp" width="1090" height="492" loading="lazy"></button></div>
+        </div>
+        <small><span data-zh="两种巡检可分别开启。X 标签页在前台时，约每 15 分钟检查一次。" data-en="Enable either scan independently. Checks run about every 15 minutes while X is in the foreground.">Enable either scan independently. Checks run about every 15 minutes while X is in the foreground.</span></small>
       </div>
     </section>
-
-    <!-- Obsidian Ink Closing Band -->
-    <div class="ink-band" data-dark-band>
-      <section id="pricing" aria-labelledby="pricing-title">
-        <div class="wrap">
-          <div class="head head--on-ink">
-            <h2 id="pricing-title" data-i18n="pricing_title">Simple one-time passes</h2>
-            <p class="head__sub" data-i18n="pricing_sub">Core local features stay free forever. Upgrade once when you want cloud backup and managed AI.</p>
-          </div>
-
-          <div class="pricing-grid">
-            <article class="plan">
-              <div class="plan__head">
-                <h3 data-i18n="p1_name">Free</h3>
-                <p class="plan__note" data-i18n="p1_note">Local-first extension under AGPL-3.0</p>
-              </div>
-              <div class="plan__price">
-                <span class="plan__amount">¥0</span>
-                <span class="plan__unit" data-i18n="p1_unit">forever</span>
-              </div>
-              <ul class="plan__list">
-                <li data-i18n="p1_f1">Follower trends and 90-day verified progress</li>
-                <li data-i18n="p1_f2">0ms Pre-Flight Check and local 3-card telemetry</li>
-                <li data-i18n="p1_f3">Bring your own OpenAI, DeepSeek, Gemini, or Ollama key</li>
-                <li data-i18n="p1_f4">Localhost CLI report and draft audit</li>
-              </ul>
-              <a class="btn btn--on-ink" href="mailto:xiatiantian0809@gmail.com?subject=XPilot%20Free%20Build" data-i18n="p1_cta">Request free build</a>
-            </article>
-
-            <article class="plan plan--featured">
-              <div class="plan__head">
-                <h3>XPilot Pro</h3>
-                <p class="plan__note" data-i18n="p2_note">For active X creators publishing daily</p>
-              </div>
-              <div class="plan__price">
-                <span class="plan__amount">¥9.90</span>
-                <span class="plan__unit" data-i18n="p2_unit">CNY one-time</span>
-              </div>
-              <ul class="plan__list">
-                <li data-i18n="p2_f1">Everything in Free plus instant Pro license key by email</li>
-                <li data-i18n="p2_f2">Full AI data analyst, voice polish, and thread splitting</li>
-                <li data-i18n="p2_f3">Cross-device cloud sync for watchlists and style cards</li>
-                <li data-i18n="p2_f4">Reply-to-Post promoter and comment workflow helpers</li>
-              </ul>
-              <a class="btn btn--accent" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_6uPYjgrYjT7cPuyG6bjc1Q?type=onetime&currency=CNY&test=true" target="_blank" rel="noopener noreferrer" data-i18n="p2_cta">Buy XPilot Pro</a>
-            </article>
-
-            <article class="plan">
-              <div class="plan__head">
-                <h3>XPilot Ultra</h3>
-                <p class="plan__note" data-i18n="p3_note">For power creators and managed AI quota</p>
-              </div>
-              <div class="plan__price">
-                <span class="plan__amount">¥19.90</span>
-                <span class="plan__unit" data-i18n="p3_unit">CNY one-time</span>
-              </div>
-              <ul class="plan__list">
-                <li data-i18n="p3_f1">Everything in XPilot Pro</li>
-                <li data-i18n="p3_f2">Managed high-speed AI writing and analysis quota, no API key needed</li>
-                <li data-i18n="p3_f3">Curated benchmark creator persona packs with ongoing updates</li>
-                <li data-i18n="p3_f4">Priority email support and early access to new releases</li>
-              </ul>
-              <a class="btn btn--on-ink" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_2GDMLD27rJAxFekOPVZ9XH?type=onetime&currency=CNY&test=true" target="_blank" rel="noopener noreferrer" data-i18n="p3_cta">Buy XPilot Ultra</a>
-            </article>
-          </div>
-
-          <p class="mor-notice">
-            <span data-i18n="mor_pre">Checkout, global tax calculation, and invoicing are handled by Waffo.com Limited as Merchant of Record. Every paid pass is covered by our </span>
-            <a href="refund.html" data-i18n="mor_link">7-day refund policy</a><span data-i18n="mor_end">.</span>
-            <span> · </span>
-            <a href="/pricing">Full pricing &amp; billing details →</a>
-          </p>
+    <section class="wrap studio" id="studio">
+      <div class="kicker"><span data-zh="02　分身创作" data-en="02　WRITING PERSONAS">02　WRITING PERSONAS</span></div>
+      <h2><span data-zh="选好热点，用分身批量写稿" data-en="From trending topics to scheduled posts">From trending topics to scheduled posts</span></h2>
+      <div class="workflow" data-switch>
+        <div class="steps">
+          <button aria-controls="show-boards" aria-pressed="false"><b>01</b><strong><span data-zh="跨榜选题" data-en="Find topics">Find topics</span></strong><span class="summary"><span data-zh="从「上升最快」「低粉爆款」「海外在火」等榜单跨榜勾选，最多选 10 条。存进选题库，或交给分身逐条起草。" data-en="Pick up to 10 topics across rankings, including fast risers and breakout posts from small accounts. Save them or draft from your selection.">Pick up to 10 topics across rankings, including fast risers and breakout posts from small accounts. Save them or draft from your selection.</span></span></button>
+          <button aria-controls="show-voice" aria-pressed="true"><b>02</b><strong><span data-zh="用博主分身写稿" data-en="Write with a persona">Write with a persona</span></strong><span class="summary"><span data-zh="打开博主 7 天榜，用 Grok 拆解曝光最高的前 5 篇帖子，保存写作分身。加入你的观点，试试反面视角、实战体会等 6 种写法。" data-en="Turn up to five of a creator’s top posts from the last week into a reusable voice with Grok. Add your perspective and choose from six writing angles.">Turn up to five of a creator’s top posts from the last week into a reusable voice with Grok. Add your perspective and choose from six writing angles.</span></span></button>
+          <button aria-controls="show-schedule" aria-pressed="false"><b>03</b><strong><span data-zh="批量安排发布时间" data-en="Schedule a batch">Schedule a batch</span></strong><span class="summary"><span data-zh="拖动滑块选定时间段，让多篇稿件均匀排开。点开时段改稿，核对账号和时间，确认后提交到 X 原生排期。" data-en="Drag the sliders to space drafts evenly. Open a time slot to edit the post and check its account and time before submitting to X.">Drag the sliders to space drafts evenly. Open a time slot to edit the post and check its account and time before submitting to X.</span></span></button>
+          <button aria-controls="show-dashboard" aria-pressed="false"><b>04</b><strong><span data-zh="追踪曝光和涨粉" data-en="Track growth">Track growth</span></strong><span class="summary"><span data-zh="在侧栏看今日曝光、近 7 天认证曝光和净涨粉。打开创作库，为单篇作品设定曝光目标，同步后查看达标进度。" data-en="Follow live views, weekly verified impressions and net follower growth in the sidebar. Set an impression target for each post in your library and sync to check progress.">Follow live views, weekly verified impressions and net follower growth in the sidebar. Set an impression target for each post in your library and sync to check progress.</span></span></button>
+        </div>
+        <div class="stage" id="show-boards" hidden><button class="shot boards" type="button"><img data-shot="boards" data-cn="跨榜选题" data-us="Find topics" alt="Find topics" src="/assets/boards-en.webp" width="388" height="592" loading="lazy"></button></div>
+        <div class="stage" id="show-voice" ><button class="shot voice" type="button"><img data-shot="voice" data-cn="用博主分身写稿" data-us="Write with a persona" alt="Write with a persona" src="/assets/voice-en.webp" width="340" height="491" loading="lazy"></button></div>
+        <div class="stage" id="show-schedule" hidden><button class="shot schedule" type="button"><img data-shot="schedule" data-cn="批量安排发布时间" data-us="Schedule a batch" alt="Schedule a batch" src="/assets/schedule-en.webp" width="540" height="588" loading="lazy"></button></div>
+        <div class="stage" id="show-dashboard" hidden><button class="shot dashboard" type="button"><img data-shot="dashboard" data-cn="追踪曝光和涨粉" data-us="Track growth" alt="Track growth" src="/assets/dashboard-en.webp" width="388" height="699" loading="lazy"></button></div>
+      </div>
+    </section>
+    <dialog id="zoom"><form method="dialog"><button aria-label="Close / 关闭">×</button></form><div><img alt=""></div></dialog>
+    <section id="pricing" class="plans wrap">
+      <div class="kicker">XPILOT</div>
+      <h2 data-zh="十大核心功能" data-en="10 core features">10 core features</h2>
+      <p data-zh="全部功能免费试用 7 天，无需绑卡，到期不扣费。" data-en="Try every feature free for 7 days. No card required, no automatic charge.">Try every feature free for 7 days. No card required, no automatic charge.</p>
+      <div class="included">
+        <div class="benefits"></div>
+        <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
+      </div>
+      <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-zh="免费试用 7 天" data-en="Start 7-day trial">Start 7-day trial</span> ↗</a>
+      <section aria-labelledby="rate-title" class="rates">
+        <h2 id="rate-title" data-zh="Pro 价格" data-en="Pro pricing">Pro pricing</h2>
+        <p class="rates-sub" data-zh="一次性买断 · 不自动续费 · 支持支付宝 / 微信支付 / 国际信用卡" data-en="One-time pass · No auto-renewal · Card, Apple Pay, Alipay &amp; WeChat Pay">One-time pass · No auto-renewal · Card, Apple Pay, Alipay &amp; WeChat Pay</p>
+        <div class="tiers">
+          <article>
+            <h3 data-zh="月度" data-en="Monthly">Monthly</h3>
+            <div class="cost"><b data-zh="¥29.90" data-en="$4.49">$4.49</b></div>
+            <p class="tier-note" data-zh="1 个自然月 · 3 个配置共享" data-en="1 calendar month · Up to 3 profiles">1 calendar month · Up to 3 profiles</p>
+            <a class="btn ghost tier-btn" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY"><span data-zh="购买月卡" data-en="Buy Monthly">Buy Monthly</span> ↗</a>
+          </article>
+          <article class="tier-featured">
+            <h3 data-zh="季度" data-en="Quarterly">Quarterly</h3>
+            <div class="cost"><b data-zh="¥84.50" data-en="$12.49">$12.49</b></div>
+            <p class="tier-note" data-zh="3 个自然月 · 省 6%" data-en="3 calendar months · Save 6%">3 calendar months · Save 6%</p>
+            <a class="btn primary tier-btn" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY"><span data-zh="购买季卡" data-en="Buy Quarterly">Buy Quarterly</span> ↗</a>
+          </article>
+          <article>
+            <h3 data-zh="年度" data-en="Yearly">Yearly</h3>
+            <div class="cost"><b data-zh="¥299" data-en="$44.90">$44.90</b></div>
+            <p class="tier-note" data-zh="12 个自然月 · 省 17%" data-en="12 calendar months · Save 17%">12 calendar months · Save 17%</p>
+            <a class="btn ghost tier-btn" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY"><span data-zh="购买年卡" data-en="Buy Yearly">Buy Yearly</span> ↗</a>
+          </article>
         </div>
       </section>
+      <div class="fine">
 
-      <footer class="foot">
-        <div class="wrap foot__top">
-          <div class="foot__lead">
-            <a class="brand brand--lg" href="#top" aria-label="XPilot, back to top">
-              <img src="assets/icon.png" alt="" width="38" height="38" loading="lazy">
-              <span>XPilot</span>
-            </a>
-            <p class="foot__line" data-i18n="foot_line">Local-first analytics, pre-flight draft checks, and AI writing inside Chrome.</p>
-          </div>
-
-          <div class="foot__cli">
-            <div class="install" data-copy-root>
-              <span class="install__caret" aria-hidden="true">$</span>
-              <code class="install__cmd" data-copy-text>node bridge/cli.js report</code>
-              <button class="copy" type="button" data-copy aria-label="Copy CLI command">
-                <svg class="copy__i" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>
-                <svg class="copy__ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
-              </button>
-            </div>
-
-            <div class="ag-tabs" role="tablist" aria-label="CLI commands" data-cli-tabs>
-              <button class="pill pill--on-ink" role="tab" type="button" id="cli-t-1" aria-selected="true" aria-controls="cli-p-1" data-cli="bridge" data-i18n="cli_tab_1">Local CLI bridge</button>
-              <button class="pill pill--on-ink" role="tab" type="button" id="cli-t-2" aria-selected="false" tabindex="-1" aria-controls="cli-p-2" data-cli="shortcuts" data-i18n="cli_tab_2">Inside Chrome</button>
-            </div>
-
-            <dl class="ag" id="cli-p-1" role="tabpanel" aria-labelledby="cli-t-1" data-cli-panel="bridge">
-              <div data-copy-root>
-                <dt data-i18n="cli_k1">Start bridge</dt>
-                <dd>
-                  <code data-copy-text>node bridge/server.js</code>
-                  <button class="copy" type="button" data-copy aria-label="Copy start bridge command">
-                    <svg class="copy__i" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>
-                    <svg class="copy__ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
-                  </button>
-                </dd>
-              </div>
-              <div data-copy-root>
-                <dt data-i18n="cli_k2">Audit draft</dt>
-                <dd>
-                  <code data-copy-text>node bridge/cli.js audit "Your draft text"</code>
-                  <button class="copy" type="button" data-copy aria-label="Copy audit command">
-                    <svg class="copy__i" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>
-                    <svg class="copy__ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
-                  </button>
-                </dd>
-              </div>
-              <div data-copy-root>
-                <dt data-i18n="cli_k3">Queue to X</dt>
-                <dd>
-                  <code data-copy-text>node bridge/cli.js draft "Ready to publish"</code>
-                  <button class="copy" type="button" data-copy aria-label="Copy queue command">
-                    <svg class="copy__i" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="2"/><path d="M10.75 5.25V4.5a1.75 1.75 0 0 0-1.75-1.75H4.5A1.75 1.75 0 0 0 2.75 4.5V9a1.75 1.75 0 0 0 1.75 1.75h.75"/></svg>
-                    <svg class="copy__ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
-                  </button>
-                </dd>
-              </div>
-            </dl>
-
-            <dl class="ag" id="cli-p-2" role="tabpanel" aria-labelledby="cli-t-2" data-cli-panel="shortcuts" hidden>
-              <div>
-                <dt data-i18n="sc_k1">Polish studio</dt>
-                <dd><code>Option + P</code></dd>
-              </div>
-              <div>
-                <dt data-i18n="sc_k2">Local port</dt>
-                <dd><code>http://127.0.0.1:18923</code></dd>
-              </div>
-              <div>
-                <dt data-i18n="sc_k3">Data storage</dt>
-                <dd><code>chrome.storage.local</code></dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-
-        <div class="wrap foot__bottom">
-          <nav aria-label="Legal">
-            <ul class="foot__links">
-              <li><a href="/pricing" data-i18n="nav_pricing">Pricing</a></li>
-              <li><a href="terms.html" data-i18n="foot_terms">Terms</a></li>
-              <li><a href="privacy.html" data-i18n="foot_privacy">Privacy</a></li>
-              <li><a href="refund.html" data-i18n="foot_refund">Refunds</a></li>
-              <li><a href="mailto:xiatiantian0809@gmail.com" data-i18n="foot_support">Support</a></li>
-            </ul>
-          </nav>
-          <p class="foot__meta">
-            <span>xpilot.one</span>
-            <span> </span>
-            <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>
-          </p>
-        </div>
-      </footer>
-    </div>
-  </main>
-
-  <script src="app.js?v=10" defer></script>
+        <a href="/refund.html"><span data-en="7-day full refund policy" data-zh="7 天无理由全额退款">7-day full refund policy</span></a> · <a href="/terms.html"><span data-en="Billing terms" data-zh="计费条款">Billing terms</span></a>
+      </div>
+    </section>
+<section class="wrap" id="faq"><h2><span data-en="Questions" data-zh="常见问题">Questions</span></h2><div>
+      <details><summary><span data-zh="7 天试用到期后还能看什么？" data-en="What stays available after 7 days?">What stays available after 7 days?</span></summary>
+        <p data-zh="试用或会员到期后，仍可查看 90 天认证曝光进度、认证粉丝进度、今日实时曝光和近 7 天认证曝光。涨粉趋势仅限 1 天。继续使用其他功能需主动购买并激活 Pro。" data-en="After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.">After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.</p>
+      </details>
+      <details><summary><span data-zh="AI 额度是多少？" data-en="What are the AI limits?">What are the AI limits?</span></summary>
+        <p data-zh="AI 文本每天 100 次，Grok 配图每月 20 张。试用仅限当前浏览器配置文件，Pro 可在最多 3 个 Chrome 配置文件间共享额度。" data-en="100 AI text requests a day and 20 Grok images a month. Trial usage is local to one Chrome profile. Pro shares these limits across up to 3 profiles.">100 AI text requests a day and 20 Grok images a month. Trial usage is local to one Chrome profile. Pro shares these limits across up to 3 profiles.</p>
+      </details>
+      <details><summary><span data-zh="如何计费和续期？" data-en="How do billing and renewal work?">How do billing and renewal work?</span></summary>
+        <p data-en="Passes last 1, 3 or 12 calendar months from first activation. Pay once per pass. No auto-renewal." data-zh="首次激活起按自然月计算，有效期分别为 1、3、12 个月。每张卡一次付清，到期不自动续费。">Passes last 1, 3 or 12 calendar months from first activation. Pay once per pass. No auto-renewal.</p><p data-en="Daily and monthly limits reset at midnight Beijing time. AI provider fees are separate. Images require your own Grok API key." data-zh="每日及每月额度按北京时间零点重置。AI 服务费另计，配图需自备 Grok API Key。">Daily and monthly limits reset at midnight Beijing time. AI provider fees are separate. Images require your own Grok API key.</p><p data-en="Prices in USD. Waffo.com Limited is the merchant of record. Applicable taxes appear at checkout." data-zh="价格以人民币（CNY）计。名义销售方为 Waffo.com Limited，适用税费在结账时显示。">Prices in USD. Waffo.com Limited is the merchant of record. Applicable taxes appear at checkout.</p>
+      </details>
+      <details><summary><span data-en="What stays on my device?" data-zh="哪些数据留在本机？">What stays on my device?</span></summary><p data-en="Drafts and analytics are stored in Chrome. AI requests go to your chosen provider. Pro checks activation and usage with the membership service." data-zh="草稿和分析数据保存在 Chrome 本地。使用 AI 时，请求会发往你选择的模型服务。Pro 会连接会员服务校验激活状态和用量。">Drafts and analytics are stored in Chrome. AI requests go to your chosen provider. Pro checks activation and usage with the membership service.</p></details>
+      <details><summary><span data-en="What counts as an AI request?" data-zh="AI 文本次数怎么算？">What counts as an AI request?</span></summary><p data-en="Writing, polishing, analysis and automatic drafts share one limit. Each non-empty response counts once. Saving and scheduling are free." data-zh="写稿、润色、分析和后台自动拟稿共用额度。每次模型返回非空结果计一次，批量任务按实际请求计。保存草稿和排期不扣次数。">Writing, polishing, analysis and automatic drafts share one limit. Each non-empty response counts once. Saving and scheduling are free.</p></details>
+      <details><summary><span data-zh="如何激活 Pro？" data-en="How do I activate Pro?">How do I activate Pro?</span></summary><p data-zh="打开 XPilot 设置中的「会员与额度」，输入激活码。试用到期后也可直接点击看板上的「激活 Pro」。" data-en="Open Plan &amp; usage in XPilot settings and enter your activation code. After the trial, you can also choose Activate Pro on your dashboard.">Open Plan &amp; usage in XPilot settings and enter your activation code. After the trial, you can also choose Activate Pro on your dashboard.</p></details>
+      <details><summary><span data-en="Can I get a refund?" data-zh="可以申请退款吗？">Can I get a refund?</span></summary><p><span data-en="Yes. Email your order ID and checkout email address to " data-zh="可以。自购买之日起 7 个自然日内，将订单号和结账邮箱发送至 ">Yes. Email your order ID and checkout email address to </span><a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a><span data-en=" within 7 calendar days of purchase for a full refund." data-zh="，即可申请无理由全额退款。"> within 7 calendar days of purchase for a full refund.</span></p></details>
+      <details><summary><span data-en="Is XPilot part of X?" data-zh="XPilot 是 X 官方产品吗？">Is XPilot part of X?</span></summary><p data-en="XPilot is an independent extension and is not affiliated with X Corp." data-zh="XPilot 是独立开发的 Chrome 扩展，与 X Corp. 无隶属关系。">XPilot is an independent extension and is not affiliated with X Corp.</p></details>
+</div></section></main>
+  <footer><div class="wrap">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+    <a href="/terms.html"><span data-en="Terms" data-zh="服务条款">Terms</span></a>
+    <a href="/privacy.html"><span data-en="Privacy" data-zh="隐私政策">Privacy</span></a>
+    <a href="/refund.html"><span data-en="Refunds" data-zh="退款政策">Refunds</span></a>
+    <a href="mailto:xiatiantian0809@gmail.com"><span data-en="Support" data-zh="联系支持">Support</span> ↗</a>
+  </div></footer>
 </body>
 </html>

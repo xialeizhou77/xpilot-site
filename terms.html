@@ -2,94 +2,55 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Terms of Service | XPilot</title>
   <meta name="description" content="Terms of Service, fee standards, billing cycle, and refund terms for XPilot software and paid passes on xpilot.one.">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="icon" href="/assets/brand.png">
+  <link rel="stylesheet" href="/styles.css?v=131">
+  <script defer src="/app.js?v=131"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav-row">
-      <a class="brand" href="index.html">
-        <img src="assets/icon.png" alt="" width="30" height="30">
-        <span>XPilot</span>
-      </a>
-      <nav aria-label="Primary">
-        <ul class="nav-links">
-          <li><a href="index.html" data-en="Home" data-zh="首页">Home</a></li>
-          <li><a href="/pricing" data-en="Pricing" data-zh="定价">Pricing</a></li>
-          <li><a href="terms.html" aria-current="page" data-en="Terms" data-zh="服务条款">Terms</a></li>
-          <li><a href="privacy.html" data-en="Privacy" data-zh="隐私政策">Privacy</a></li>
-          <li><a href="refund.html" data-en="Refunds" data-zh="退款政策">Refunds</a></li>
-        </ul>
-      </nav>
-      <div class="lang-switch" role="radiogroup" aria-label="Language">
-        <input type="radio" id="lang-en" name="site-lang" value="en" checked>
-        <label for="lang-en">EN</label>
-        <input type="radio" id="lang-zh" name="site-lang" value="zh">
-        <label for="lang-zh">中文</label>
-      </div>
+<body class="legal">
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <nav id="nav">
+      <a href="/#features"><span data-en="Replies" data-zh="自动巡检">Replies</span></a>
+      <a href="/#studio"><span data-en="Personas" data-zh="分身创作">Personas</span></a>
+      <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+      <a href="/#faq"><span data-en="FAQ" data-zh="常见问题">FAQ</span></a>
+    </nav>
+    <div class="lang">
+      <input type="radio" name="site-lang" value="zh" id="lang-zh"><label for="lang-zh">中文</label>
+      <input type="radio" name="site-lang" value="en" id="lang-en" checked><label for="lang-en">EN</label>
     </div>
-  </header>
-
+    <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-en="Add to Chrome" data-zh="添加至 Chrome">Add to Chrome</span> ↗</a>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></header>
   <main class="prose-main">
     <div class="container prose">
       <h1 data-en="Terms of Service" data-zh="服务条款">Terms of Service</h1>
-      <p class="prose-meta" data-en="Last updated: December 18, 2026 | Domain: xpilot.one" data-zh="最后更新：2026 年 12 月 18 日 | 官网：xpilot.one">Last updated: December 18, 2026 | Domain: xpilot.one</p>
+      <p class="prose-meta" data-en="Last updated: December 20, 2026 | Domain: xpilot.one" data-zh="最后更新：2026 年 12 月 20 日 | 官网：xpilot.one">Last updated: December 20, 2026 | Domain: xpilot.one</p>
 
       <h2 data-en="1. Acceptance of Terms" data-zh="1. 条款接受">1. Acceptance of Terms</h2>
-      <p data-en="By accessing xpilot.one, installing the XPilot browser extension, or purchasing a paid XPilot Pro or XPilot Ultra pass, you agree to these Terms of Service." data-zh="访问 xpilot.one、安装 XPilot 浏览器扩展或购买 XPilot Pro / Ultra 付费权益包，即表示你同意遵守本服务条款。">By accessing xpilot.one, installing the XPilot browser extension, or purchasing a paid XPilot Pro or XPilot Ultra pass, you agree to these Terms of Service.</p>
+      <p data-en="By accessing xpilot.one, installing the XPilot browser extension, or purchasing a paid XPilot Pro pass, you agree to these Terms of Service." data-zh="访问 xpilot.one、安装 XPilot 浏览器扩展或购买 XPilot Pro 付费权益包，即表示你同意遵守本服务条款。">By accessing xpilot.one, installing the XPilot browser extension, or purchasing a paid XPilot Pro pass, you agree to these Terms of Service.</p>
 
       <h2 data-en="2. Description of Service" data-zh="2. 服务说明">2. Description of Service</h2>
       <p data-en="XPilot provides local-first analytics, pre-flight draft auditing, writing assistance, and optional cloud synchronization tools designed for X (Twitter) creators. XPilot is an independent product and is not affiliated with, endorsed by, or sponsored by X Corp." data-zh="XPilot 为 X（Twitter）创作者提供本地数据分析、发帖前体检、写作辅助及可选云同步服务。XPilot 为独立开发产品，与 X Corp. 没有任何官方关联或背书关系。">XPilot provides local-first analytics, pre-flight draft auditing, writing assistance, and optional cloud synchronization tools designed for X (Twitter) creators. XPilot is an independent product and is not affiliated with, endorsed by, or sponsored by X Corp.</p>
 
       <h2 data-en="3. Fee Standards and Billing Cycle" data-zh="3. 收费标准与计费周期">3. Fee Standards and Billing Cycle</h2>
-      <p data-en="XPilot offers one free tier and two one-time paid passes. Current plan pricing, currency, billing cycle, and included entitlements are published transparently on our Pricing page (xpilot.one/pricing) and summarized below:" data-zh="XPilot 提供一个永久免费版及两个一次性付费权益包。全部套餐价格、计价币种、计费周期与包含权益均公开展示于定价页（xpilot.one/pricing），具体标准如下：">XPilot offers one free tier and two one-time paid passes. Current plan pricing, currency, billing cycle, and included entitlements are published transparently on our <a href="/pricing">Pricing page (xpilot.one/pricing)</a> and summarized below:</p>
-
-      <div class="table-wrap">
-        <table class="spec-table">
-          <thead>
-            <tr>
-              <th data-en="Plan" data-zh="套餐名称">Plan</th>
-              <th data-en="Price" data-zh="收费标准">Price</th>
-              <th data-en="Billing Cycle" data-zh="计费周期">Billing Cycle</th>
-              <th data-en="Key Entitlements" data-zh="核心权益">Key Entitlements</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" data-en="Free" data-zh="免费版 Free">Free</th>
-              <td>CN¥0 (CNY)</td>
-              <td data-en="Free forever (no billing)" data-zh="永久免费（不收费）">Free forever (no billing)</td>
-              <td data-en="Local payout calibration, follower trends, 0ms pre-flight draft audit, BYOK AI, local CLI bridge" data-zh="本地收益校准、涨粉趋势、0ms 发帖前检、自带 API Key、本机 CLI 桥接">Local payout calibration, follower trends, 0ms pre-flight draft audit, BYOK AI, local CLI bridge</td>
-            </tr>
-            <tr>
-              <th scope="row">XPilot Pro</th>
-              <td>CN¥9.90 (CNY)</td>
-              <td data-en="One-time payment (non-recurring, no auto-renewal)" data-zh="一次性买断（非订阅，无自动续费）">One-time payment (non-recurring, no auto-renewal)</td>
-              <td data-en="Everything in Free plus Pro license key by email, AI Data Analyst, voice polish & thread splitting, cross-device cloud sync, and reply workflow helpers" data-zh="包含免费版全部功能 + 邮件发放 Pro 激活码、AI 数据分析问答、口吻润色与拆串推、跨设备云同步及回复工作流助手">Everything in Free plus Pro license key by email, AI Data Analyst, voice polish &amp; thread splitting, cross-device cloud sync, and reply workflow helpers</td>
-            </tr>
-            <tr>
-              <th scope="row">XPilot Ultra</th>
-              <td>CN¥19.90 (CNY)</td>
-              <td data-en="One-time payment (non-recurring, no auto-renewal)" data-zh="一次性买断（非订阅，无自动续费）">One-time payment (non-recurring, no auto-renewal)</td>
-              <td data-en="Everything in XPilot Pro plus managed high-speed AI writing & analysis quota (no API key required), curated benchmark persona packs with updates, and priority email support" data-zh="包含 XPilot Pro 全部功能 + 托管高速 AI 写作与分析额度（免配 Key）、精选对标博主分身包持续更新及优先邮件支持">Everything in XPilot Pro plus managed high-speed AI writing &amp; analysis quota (no API key required), curated benchmark persona packs with updates, and priority email support</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <ul>
-        <li data-en="No Auto-Renewal: Both XPilot Pro (CN¥9.90) and XPilot Ultra (CN¥19.90) are single, one-time purchases. We do not enroll purchasers into recurring billing or automatic renewal." data-zh="无自动续费：XPilot Pro（CN¥9.90）与 XPilot Ultra（CN¥19.90）均为一次性买断消费，不会产生按月/按年自动续费扣款。">No Auto-Renewal: Both XPilot Pro (CN¥9.90) and XPilot Ultra (CN¥19.90) are single, one-time purchases. We do not enroll purchasers into recurring billing or automatic renewal.</li>
-        <li data-en="Currency & Taxes: Prices are denominated in Chinese Yuan (CNY). Any applicable sales tax, VAT, or GST is calculated and displayed transparently at checkout before you confirm payment." data-zh="币种与税费：价格以人民币（CNY）计价；若按买家所在地区需缴纳 VAT/GST 或销售税，将在结账确认付款前明示。">Currency &amp; Taxes: Prices are denominated in Chinese Yuan (CNY). Any applicable sales tax, VAT, or GST is calculated and displayed transparently at checkout before you confirm payment.</li>
-        <li data-en="Price Changes: We reserve the right to update pricing for future purchases by publishing revised rates on xpilot.one/pricing. Price updates never apply retroactively to previously completed one-time orders." data-zh="价格调整：我们保留更新未来订单定价并在 xpilot.one/pricing 公示的权利，价格调整绝不会追溯影响已完成购买的历史一次性订单。">Price Changes: We reserve the right to update pricing for future purchases by publishing revised rates on xpilot.one/pricing. Price updates never apply retroactively to previously completed one-time orders.</li>
-      </ul>
-
+      <div class="table-wrap"><table class="spec-table">
+        <tr><th data-en="Plan" data-zh="套餐">Plan</th><th>CNY</th><th>USD</th><th data-en="Duration" data-zh="有效期">Duration</th></tr>
+        <tr><th data-zh="全功能试用" data-en="Full trial">Full trial</th><td>¥0</td><td>$0</td><td data-zh="7 天" data-en="7 days">7 days</td></tr>
+        <tr><th data-zh="基础看板" data-en="Basic dashboard">Basic dashboard</th><td>¥0</td><td>$0</td><td data-zh="到期后保留" data-en="After expiry">After expiry</td></tr>
+        <tr><th data-en="Pro Monthly" data-zh="Pro 月卡">Pro Monthly</th><td>¥29.90</td><td>$4.49</td><td data-en="1 month" data-zh="1 个月">1 month</td></tr>
+        <tr><th data-en="Pro Quarterly" data-zh="Pro 季卡">Pro Quarterly</th><td>¥84.50</td><td>$12.49</td><td data-en="3 months" data-zh="3 个月">3 months</td></tr>
+        <tr><th data-en="Pro Yearly" data-zh="Pro 年卡">Pro Yearly</th><td>¥299</td><td>$44.90</td><td data-en="12 months" data-zh="12 个月">12 months</td></tr>
+      </table></div>
+      <p data-en="Chinese prices are in CNY. Other languages show USD. Each pass is paid in full once. Applicable taxes and the final currency are shown before payment. Price changes apply only to future orders." data-zh="中文页面以人民币计价，其他语言以美元计价。每张卡一次付清，付款前显示适用税费和结算币种。调价仅适用于后续订单。">Chinese prices are in CNY. Other languages show USD. Each pass is paid in full once. Applicable taxes and the final currency are shown before payment. Price changes apply only to future orders.</p>
+      <p data-en="Validity starts on first activation and runs for the calendar months shown above, ending on the last day if the target month is shorter. Passes do not renew automatically." data-zh="从首次激活起按自然月计算，目标月没有对应日期时取月末最后一天。到期不自动续费。">Validity starts on first activation and runs for the calendar months shown above, ending on the last day if the target month is shorter. Passes do not renew automatically.</p>
+      <p data-zh="首次使用新版 XPilot 起连续试用 168 小时，按当前 Chrome 配置文件计时。无需绑卡，到期不会自动扣款。" data-en="Your 168-hour trial starts when you first use the new XPilot in this Chrome profile. No card required. No automatic charge.">Your 168-hour trial starts when you first use the new XPilot in this Chrome profile. No card required. No automatic charge.</p>
+      <p data-zh="试用或会员到期后，仍可查看 90 天认证曝光进度、认证粉丝进度、今日实时曝光和近 7 天认证曝光。涨粉趋势仅限 1 天。继续使用其他功能需主动购买并激活 Pro。" data-en="After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.">After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.</p>
+      <p data-zh="试用与 Pro 均提供每天 100 次 AI 文本、每月 20 张 Grok 配图，按北京时间重置。激活 Pro 时试用结束，最多 3 个 Chrome 配置文件共享会员额度。模型服务费用另计，配图需自备 Grok API Key。" data-en="Trials and Pro include 100 AI text requests per day and 20 Grok images per month, resetting on Beijing time. Pro activation ends the trial. Up to 3 Chrome profiles share Pro limits. Provider fees are separate. Images require your own Grok API key.">Trials and Pro include 100 AI text requests per day and 20 Grok images per month, resetting on Beijing time. Pro activation ends the trial. Up to 3 Chrome profiles share Pro limits. Provider fees are separate. Images require your own Grok API key.</p>
       <h2 data-en="4. Orders, Billing, and Merchant of Record" data-zh="4. 订单、收单与名义销售方">4. Orders, Billing, and Merchant of Record</h2>
       <p data-en="Our online order process is conducted by our reseller and Merchant of Record, Waffo.com Limited (Waffo Pancake). Waffo.com Limited handles payment processing, applicable sales tax or VAT collection, billing inquiries, invoicing, and refund execution for all paid passes purchased on xpilot.one." data-zh="本站全部付费订单由我们的在线经销商及名义销售方（Merchant of Record）Waffo.com Limited（Waffo Pancake）处理，负责收单、适用税费（VAT/GST）代收、账单咨询、开票以及退款执行。">Our online order process is conducted by our reseller and Merchant of Record, Waffo.com Limited (Waffo Pancake). Waffo.com Limited handles payment processing, applicable sales tax or VAT collection, billing inquiries, invoicing, and refund execution for all paid passes purchased on xpilot.one.</p>
 
@@ -101,39 +62,25 @@
       </ul>
 
       <h2 data-en="6. Open-Source License" data-zh="6. 开源许可说明">6. Open-Source License</h2>
-      <p data-en="The XPilot client extension source code is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), with attribution to upstream open-source contributors. Paid passes cover optional hosted services, curated persona packs, and priority support." data-zh="XPilot 客户端扩展源码遵循 GNU AGPL-3.0-only 开源协议并保留上游开源贡献者归属。付费权益包对应可选云端同步、精选分身包与优先技术支持服务。">The XPilot client extension source code is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), with attribution to upstream open-source contributors. Paid passes cover optional hosted services, curated persona packs, and priority support.</p>
+      <p data-en="The XPilot client extension source code is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), with attribution to upstream open-source contributors. Pro provides the usage limits in section 3." data-zh="XPilot 客户端扩展源码遵循 GNU AGPL-3.0-only 开源协议并保留上游开源贡献者归属。Pro 提供第 3 节列明的会员额度。">The XPilot client extension source code is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), with attribution to upstream open-source contributors. Pro provides the usage limits in section 3.</p>
 
       <h2 data-en="7. Refunds and Cancellation Policy" data-zh="7. 退款与取消政策">7. Refunds and Cancellation Policy</h2>
-      <p data-en="Because paid passes are one-time purchases with no recurring subscription, there is no subscription to cancel. All paid passes are eligible for a full refund within 7 calendar days of purchase. Please review our full Refund Policy at xpilot.one/refund.html." data-zh="由于全部付费版本均为一次性买断且无自动续费，无需手动取消订阅。所有付费权益包自购买之日起 7 个自然日内均可申请全额退款，详见我们的退款政策页面（xpilot.one/refund.html）。">Because paid passes are one-time purchases with no recurring subscription, there is no subscription to cancel. All paid passes are eligible for a full refund within 7 calendar days of purchase. Please review our full <a href="refund.html">Refund Policy</a>.</p>
+      <p data-en="No cancellation is needed. You may request a full refund within 7 calendar days of purchase under our refund policy." data-zh="无需取消订阅。自购买之日起 7 个自然日内可按退款政策申请无理由全额退款。">No cancellation is needed. You may request a full refund within 7 calendar days of purchase under our refund policy.</p>
 
       <h2 data-en="8. Disclaimer and Limitation of Liability" data-zh="8. 免责声明与责任限制">8. Disclaimer and Limitation of Liability</h2>
       <p data-en="XPilot is provided on an as-is basis. Because XPilot interacts with web pages operated by third parties, layout or API changes by X may temporarily affect certain features until an update is released. To the maximum extent permitted by law, XPilot is not liable for indirect or consequential damages." data-zh="XPilot 按「现状」提供服务。由于第三方平台页面结构或接口可能随时调整，部分功能在适配更新前可能短暂受影响。在法律允许的最大范围内，XPilot 不对间接或附带损失承担责任。">XPilot is provided on an as-is basis. Because XPilot interacts with web pages operated by third parties, layout or API changes by X may temporarily affect certain features until an update is released. To the maximum extent permitted by law, XPilot is not liable for indirect or consequential damages.</p>
 
       <h2 data-en="9. Contact" data-zh="9. 联系方式">9. Contact</h2>
-      <p data-en="For questions about these Terms, billing, or your order, email us at xiatiantian0809@gmail.com." data-zh="如对本服务条款、收费标准或订单有任何疑问，请发邮件至 xiatiantian0809@gmail.com。">For questions about these Terms, billing, or your order, email us at <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>.</p>
+      <p><span data-en="For questions about these Terms, billing, or your order, email us at " data-zh="如对本服务条款、收费标准或订单有任何疑问，请发邮件至 ">For questions about these Terms, billing, or your order, email us at </span><a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a><span data-en="." data-zh="。">.</span></p>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-row">
-      <div>
-        <a class="brand" href="index.html">
-          <img src="assets/icon.png" alt="" width="26" height="26" loading="lazy">
-          <span>XPilot</span>
-        </a>
-        <p class="footer-meta">xpilot.one | <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a></p>
-      </div>
-      <nav aria-label="Legal">
-        <ul class="footer-links">
-          <li><a href="/pricing" data-en="Pricing" data-zh="定价">Pricing</a></li>
-          <li><a href="terms.html" data-en="Terms of Service" data-zh="服务条款">Terms of Service</a></li>
-          <li><a href="privacy.html" data-en="Privacy Policy" data-zh="隐私政策">Privacy Policy</a></li>
-          <li><a href="refund.html" data-en="Refund Policy" data-zh="退款政策">Refund Policy</a></li>
-        </ul>
-      </nav>
-    </div>
-  </footer>
-
-  <script src="app.js?v=10" defer></script>
+  <footer><div class="wrap">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+    <a href="/terms.html"><span data-en="Terms" data-zh="服务条款">Terms</span></a>
+    <a href="/privacy.html"><span data-en="Privacy" data-zh="隐私政策">Privacy</span></a>
+    <a href="/refund.html"><span data-en="Refunds" data-zh="退款政策">Refunds</span></a>
+    <a href="mailto:xiatiantian0809@gmail.com"><span data-en="Support" data-zh="联系支持">Support</span> ↗</a>
+  </div></footer>
 </body>
 </html>

@@ -2,43 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <title>Order Received | XPilot</title>
-  <meta name="description" content="Thank you for purchasing XPilot.">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Order status | XPilot</title>
+  <meta name="description" content="Check your XPilot order status.">
+  <link rel="icon" href="/assets/brand.png">
+  <link rel="stylesheet" href="/styles.css?v=131">
+  <script defer src="/app.js?v=131"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav-row">
-      <a class="brand" href="index.html">
-        <img src="assets/icon.png" alt="" width="30" height="30">
-        <span>XPilot</span>
-      </a>
-      <div class="lang-switch" role="radiogroup" aria-label="Language">
-        <input type="radio" id="lang-en" name="site-lang" value="en" checked>
-        <label for="lang-en">EN</label>
-        <input type="radio" id="lang-zh" name="site-lang" value="zh">
-        <label for="lang-zh">中文</label>
-      </div>
+<body class="legal">
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <nav id="nav">
+      <a href="/#features"><span data-en="Replies" data-zh="自动巡检">Replies</span></a>
+      <a href="/#studio"><span data-en="Personas" data-zh="分身创作">Personas</span></a>
+      <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+      <a href="/#faq"><span data-en="FAQ" data-zh="常见问题">FAQ</span></a>
+    </nav>
+    <div class="lang">
+      <input type="radio" name="site-lang" value="zh" id="lang-zh"><label for="lang-zh">中文</label>
+      <input type="radio" name="site-lang" value="en" id="lang-en" checked><label for="lang-en">EN</label>
     </div>
-  </header>
-
+    <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-en="Add to Chrome" data-zh="添加至 Chrome">Add to Chrome</span> ↗</a>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></header>
   <main class="prose-main">
     <div class="container prose">
-      <h1 data-en="Thank you for your order" data-zh="感谢支持 XPilot">Thank you for your order</h1>
-      <p class="prose-meta" data-en="Your payment receipt is on its way from Waffo.com Limited." data-zh="支付回执将由 Waffo.com Limited 发送到你在收银台填写的邮箱。">Your payment receipt is on its way from Waffo.com Limited.</p>
-      <p data-en="Check your inbox (and spam folder) for your order receipt and XPilot activation instructions. If you have any questions or need help activating your pass, write to xiatiantian0809@gmail.com with your order ID." data-zh="请查收你的邮箱（如未收到请检查垃圾邮件箱），里面包含你的订单回执与 XPilot 激活说明。如有任何问题，请附订单号发邮件至 xiatiantian0809@gmail.com。">Check your inbox (and spam folder) for your order receipt and XPilot activation instructions. If you have any questions or need help activating your pass, write to <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a> with your order ID.</p>
+      <h1 data-en="Order status" data-zh="订单状态">Order status</h1>
+      <p data-en="Check your Waffo receipt email to confirm payment. Simply opening this page does not verify payment." data-zh="请查看 Waffo 订单回执邮件确认付款状态。仅打开本页无法验证支付结果。">Check your Waffo receipt email to confirm payment. Simply opening this page does not verify payment.</p>
+      <p data-en="Once Waffo confirms your payment, your XPilot Pro activation code will be sent to your checkout email. Open XPilot Settings → Plan &amp; usage in Chrome to activate." data-zh="Waffo 确认收款后，XPilot Pro 激活码将发送到你的结账邮箱。打开 Chrome 中 XPilot 侧栏「设置 → 会员与额度」输入激活码即可生效。">Once Waffo confirms your payment, your XPilot Pro activation code will be sent to your checkout email. Open XPilot Settings → Plan &amp; usage in Chrome to activate.</p>
+      <p><span data-en="For activation help, email " data-zh="如需协助激活，请将订单号发送至 ">For activation help, email </span><a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a><span data-en=" with your order ID." data-zh="。"> with your order ID.</span></p>
       <p style="margin-top: 2rem;">
-        <a class="btn-primary" href="index.html" data-en="Back to xpilot.one" data-zh="返回 xpilot.one 首页">Back to xpilot.one</a>
+        <a class="btn primary" href="/" data-en="Back to xpilot.one" data-zh="返回 xpilot.one 首页">Back to xpilot.one</a>
       </p>
     </div>
   </main>
-
-  <script src="app.js?v=3" defer></script>
+  <footer><div class="wrap">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
+    <a href="/terms.html"><span data-en="Terms" data-zh="服务条款">Terms</span></a>
+    <a href="/privacy.html"><span data-en="Privacy" data-zh="隐私政策">Privacy</span></a>
+    <a href="/refund.html"><span data-en="Refunds" data-zh="退款政策">Refunds</span></a>
+    <a href="mailto:xiatiantian0809@gmail.com"><span data-en="Support" data-zh="联系支持">Support</span> ↗</a>
+  </div></footer>
 </body>
 </html>
