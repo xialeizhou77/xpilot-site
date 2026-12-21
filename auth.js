@@ -8,9 +8,14 @@
     googleLoaded: false,
     pendingCheckout: null,
     otpEmail: '',
+    authMode: 'login',
+    draftEmail: '',
     cooldownUntil: 0,
     timer: null,
   };
+
+  const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
 
   const PLAN_BASE_CENTS = {
     month: { CNY: 2990, USD: 449 },
@@ -99,6 +104,12 @@
 
   const ERROR_TEXT = {
     invalid_email: ['请输入有效的邮箱地址。', 'Please enter a valid email address.'],
+    invalid_credentials: ['邮箱或密码不正确。', 'Incorrect email or password.'],
+    password_not_set: ['该邮箱尚未设置密码（此前通过 Google 或验证码登录）。', 'No password is set for this email yet.'],
+    email_already_registered: ['该邮箱已注册，请直接切换到「登录」。', 'This email is already registered. Please sign in.'],
+    weak_password: ['密码长度需在 6–128 位之间。', 'Password must be 6–128 characters.'],
+    wrong_current_password: ['当前密码不正确。', 'Current password is incorrect.'],
+    login_locked: ['密码错误次数过多，请 15 分钟后再试或重置密码。', 'Too many failed attempts. Try again in 15 min or reset password.'],
     rate_limited: ['发送太频繁，请 45 秒后再试。', 'Please wait 45 seconds before requesting another code.'],
     invalid_code: ['验证码不正确，请核对后重试。', 'Incorrect verification code. Please try again.'],
     code_expired: ['验证码已过期，请重新发送。', 'This code has expired. Please request a new one.'],
@@ -229,7 +240,7 @@
             updateTrigger();
             updateSuccessBanner();
             renderPricingDiscounts();
-            if (onSuccess) onSuccess(data.user);
+            if (onSuccess) onSuccess(data.user, data.discount || null);
             else onSignedIn(data.user, data.discount || null);
           } catch (e) {
             if (onError) onError(errText(e.code));
@@ -341,114 +352,169 @@
   }
 
   function renderSignInView() {
+    clearInterval(state.timer);
     const pending = state.pendingCheckout;
+    const mode = state.authMode || 'login';
     const planLabel = pending && PLAN_NAMES[pending.plan] ? t(PLAN_NAMES[pending.plan].zh, PLAN_NAMES[pending.plan].en) : '';
-    const title = pending
+    const title = pending && mode === 'login'
       ? t(`登录并购买 ${planLabel}`, `Sign in to buy ${planLabel}`)
-      : t('登录 XPilot', 'Sign in to XPilot');
+      : mode === 'register'
+        ? t('注册 XPilot', 'Create account')
+        : mode === 'reset'
+          ? t('重置密码', 'Reset password')
+          : t('登录 XPilot', 'Sign in to XPilot');
     const sub = t(
-      '登录后付款自动跳过填邮箱，激活码直接发到你的登录邮箱，并可在官网随时查看订单。',
-      'Skip typing your email at checkout. Activation codes are emailed directly to your signed-in address.'
+      '登录后付款自动跳过填邮箱，激活码直接发到你的登录邮箱。',
+      'Skip typing your email at checkout. Activation codes go directly to your account email.'
     );
 
-    const inVerifyStep = !!state.otpEmail;
+    const pwdInput = (id, ph, ac, min = 0) => `<div class="auth-pwd-wrap">
+      <input id="${id}" class="auth-input" type="password" required autocomplete="${ac}" ${min ? `minlength="${min}"` : ''} placeholder="${escapeHtml(ph)}">
+      <button type="button" class="auth-eye" data-toggle-pwd="${id}" aria-label="${escapeHtml(t('显示密码', 'Show password'))}">${EYE_OPEN_SVG}</button>
+    </div>`;
+
+    const tabsHtml = mode === 'reset' ? '' : `
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="${mode === 'login'}" class="auth-tab ${mode === 'login' ? 'is-active' : ''}" data-m-mode="login">${escapeHtml(t('登录', 'Sign in'))}</button>
+        <button type="button" role="tab" aria-selected="${mode === 'register'}" class="auth-tab ${mode === 'register' ? 'is-active' : ''}" data-m-mode="register">${escapeHtml(t('注册', 'Sign up'))}</button>
+      </div>
+    `;
+
+    const formHtml = mode === 'login' ? `
+      <form class="auth-form" id="auth-modal-form">
+        <label class="auth-label" for="auth-email">${escapeHtml(t('邮箱', 'Email'))}</label>
+        <input id="auth-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${escapeHtml(state.draftEmail)}">
+        <label class="auth-label" for="auth-password">${escapeHtml(t('密码', 'Password'))}</label>
+        ${pwdInput('auth-password', t('请输入密码', 'Enter password'), 'current-password')}
+        <button type="submit" class="btn primary auth-submit auth-pill-btn">${escapeHtml(t('登录', 'Sign in'))}</button>
+      </form>
+      <div class="auth-footer-links">
+        <button type="button" class="auth-link" data-m-mode="reset">${escapeHtml(t('忘记密码?', 'Forgot password?'))}</button>
+      </div>
+    ` : `
+      <form class="auth-form" id="auth-modal-form">
+        <label class="auth-label" for="auth-email">${escapeHtml(t('邮箱', 'Email'))}</label>
+        <input id="auth-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${escapeHtml(state.draftEmail)}">
+        <label class="auth-label" for="auth-code">${escapeHtml(t('邮箱验证码', 'Email code'))}</label>
+        <div class="auth-code-row">
+          <input id="auth-code" class="auth-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${escapeHtml(t('6 位验证码', '6-digit code'))}" required>
+          <button type="button" class="btn ghost auth-send-btn" id="auth-resend">${escapeHtml(t('发送验证码', 'Send code'))}</button>
+        </div>
+        <label class="auth-label" for="auth-password">${escapeHtml(mode === 'reset' ? t('新密码（至少 6 位）', 'New password (min 6)') : t('设置密码（至少 6 位）', 'Create password (min 6)'))}</label>
+        ${pwdInput('auth-password', t('至少 6 位字符', 'At least 6 characters'), 'new-password', 6)}
+        <button type="submit" class="btn primary auth-submit auth-pill-btn">${escapeHtml(mode === 'reset' ? t('重置密码并登录', 'Reset & sign in') : t('注册并继续', 'Create account'))}</button>
+      </form>
+      ${mode === 'reset' ? `<div class="auth-footer-links"><button type="button" class="auth-link" data-m-mode="login">${escapeHtml(t('← 返回密码登录', '← Back to sign in'))}</button></div>` : ''}
+    `;
+
     bodyEl.innerHTML = `
       <div class="auth-kicker">XPILOT ACCOUNT</div>
       <h2>${escapeHtml(title)}</h2>
       <p class="auth-sub">${escapeHtml(sub)}</p>
-      ${state.googleClientId ? '<div class="auth-google" id="auth-google-slot"></div><div class="auth-divider"><span>' + escapeHtml(t('或使用邮箱验证码', 'or continue with email')) + '</span></div>' : ''}
-      <form class="auth-form" id="auth-email-form">
-        <label class="auth-label" for="auth-email">${escapeHtml(t('邮箱地址', 'Email address'))}</label>
-        <input id="auth-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${escapeHtml(state.otpEmail)}" ${inVerifyStep ? 'readonly' : ''}>
-        ${inVerifyStep ? `
-          <label class="auth-label" for="auth-code">${escapeHtml(t('6 位邮箱验证码', '6-digit verification code'))}</label>
-          <input id="auth-code" class="auth-input auth-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
-          <button type="submit" class="btn primary auth-submit">${escapeHtml(t('验证并登录', 'Verify & sign in'))}</button>
-          <div class="auth-row">
-            <button type="button" class="auth-link" id="auth-resend">${escapeHtml(t('重新发送验证码', 'Resend code'))}</button>
-            <button type="button" class="auth-link" id="auth-change">${escapeHtml(t('更换邮箱', 'Change email'))}</button>
-          </div>
-        ` : `
-          <button type="submit" class="btn primary auth-submit">${escapeHtml(t('发送 6 位验证码', 'Send 6-digit code'))}</button>
-        `}
-      </form>
+      ${tabsHtml}
+      ${formHtml}
       <p class="auth-msg" hidden></p>
+      ${state.googleClientId && mode !== 'reset' ? `<div class="auth-divider"><span>${escapeHtml(t('或使用 Google 一键登录', 'or continue with Google'))}</span></div><div class="auth-google" id="auth-google-slot"></div>` : ''}
       ${pending?.fallbackHref ? `<div class="auth-guest"><a href="${escapeHtml(pending.fallbackHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('免登录直接结账 ↗', 'Continue without signing in ↗'))}</a></div>` : ''}
     `;
 
-    if (state.googleClientId) {
+    bodyEl.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = bodyEl.querySelector('#' + btn.dataset.togglePwd);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      });
+    });
+
+    if (state.googleClientId && mode !== 'reset') {
       mountGoogleButton(bodyEl.querySelector('#auth-google-slot'));
     }
 
-    const form = bodyEl.querySelector('#auth-email-form');
     const emailInput = bodyEl.querySelector('#auth-email');
-    const codeInput = bodyEl.querySelector('#auth-code');
-    const submitBtn = bodyEl.querySelector('.auth-submit');
+    emailInput?.addEventListener('input', () => { state.draftEmail = emailInput.value.trim().toLowerCase(); });
 
-    if (inVerifyStep) {
-      codeInput?.focus();
-      startCooldownTick();
-      bodyEl.querySelector('#auth-change')?.addEventListener('click', () => {
-        state.otpEmail = '';
+    bodyEl.querySelectorAll('[data-m-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (emailInput) state.draftEmail = emailInput.value.trim().toLowerCase();
+        state.authMode = btn.dataset.mMode;
         renderSignInView();
       });
-      bodyEl.querySelector('#auth-resend')?.addEventListener('click', async () => {
-        if (Date.now() < state.cooldownUntil) return;
-        setMsg(t('正在重新发送…', 'Resending code…'));
-        try {
-          const data = await api('/auth/email/start', {
-            method: 'POST',
-            body: JSON.stringify({ email: state.otpEmail, lang: lang() }),
-          });
-          state.cooldownUntil = Date.now() + (data.cooldownSeconds || 45) * 1000;
-          startCooldownTick();
-          setMsg(t(`新验证码已发送至 ${state.otpEmail}`, `New code sent to ${state.otpEmail}`));
-        } catch (e) {
-          setMsg(errText(e.code), true);
-        }
-      });
-    } else {
-      emailInput?.focus();
+    });
+
+    if (state.cooldownUntil > Date.now() && bodyEl.querySelector('#auth-resend')) {
+      startCooldownTick();
     }
 
-    form.addEventListener('submit', async e => {
+    bodyEl.querySelector('#auth-resend')?.addEventListener('click', async () => {
+      const email = (emailInput?.value || '').trim().toLowerCase();
+      if (!email) { setMsg(errText('invalid_email'), true); return; }
+      if (Date.now() < state.cooldownUntil) return;
+      state.draftEmail = email;
+      setMsg(t('正在发送验证码…', 'Sending code…'));
+      try {
+        const data = await api('/auth/email/start', {
+          method: 'POST',
+          body: JSON.stringify({ email, purpose: mode === 'reset' ? 'reset' : 'register', lang: lang() }),
+        });
+        state.cooldownUntil = Date.now() + (data.cooldownSeconds || 45) * 1000;
+        startCooldownTick();
+        setMsg(t(`6 位验证码已发送至 ${data.email}`, `6-digit code sent to ${data.email}`));
+      } catch (e) {
+        setMsg(errText(e.code), true);
+      }
+    });
+
+    bodyEl.querySelector('#auth-modal-form')?.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!inVerifyStep) {
-        const email = emailInput.value.trim().toLowerCase();
-        if (!email) return;
+      const email = (emailInput?.value || '').trim().toLowerCase();
+      const password = bodyEl.querySelector('#auth-password')?.value || '';
+      const submitBtn = bodyEl.querySelector('.auth-submit');
+      if (!email) { setMsg(errText('invalid_email'), true); return; }
+      state.draftEmail = email;
+
+      if (mode === 'login') {
         submitBtn.disabled = true;
-        setMsg(t('正在发送验证码…', 'Sending verification code…'));
+        setMsg(t('正在登录…', 'Signing in…'));
         try {
-          const data = await api('/auth/email/start', {
-            method: 'POST',
-            body: JSON.stringify({ email, lang: lang() }),
-          });
-          state.otpEmail = data.email;
-          state.cooldownUntil = Date.now() + (data.cooldownSeconds || 45) * 1000;
-          renderSignInView();
-          setMsg(t(`6 位验证码已发送至 ${data.email}（10 分钟内有效）`, `6-digit code sent to ${data.email} (valid for 10 min)`));
-        } catch (err) {
-          submitBtn.disabled = false;
-          setMsg(errText(err.code), true);
-        }
-      } else {
-        const code = codeInput.value.replace(/\D/g, '').slice(0, 6);
-        if (code.length !== 6) {
-          setMsg(errText('invalid_code'), true);
-          return;
-        }
-        submitBtn.disabled = true;
-        setMsg(t('正在校验验证码…', 'Verifying code…'));
-        try {
-          const data = await api('/auth/email/verify', {
-            method: 'POST',
-            body: JSON.stringify({ email: state.otpEmail, code }),
-          });
+          const data = await api('/auth/password/login', { method: 'POST', body: JSON.stringify({ email, password }) });
           onSignedIn(data.user, data.discount || null);
         } catch (err) {
           submitBtn.disabled = false;
-          setMsg(errText(err.code), true);
+          if (err.code === 'password_not_set') {
+            const el = bodyEl.querySelector('.auth-msg');
+            if (el) {
+              el.hidden = false;
+              el.classList.add('is-bad');
+              el.classList.remove('is-ok');
+              el.innerHTML = `${escapeHtml(errText('password_not_set'))} <button type="button" class="auth-link" id="auth-go-set-pwd">${escapeHtml(t('设置密码 →', 'Set password →'))}</button>`;
+              el.querySelector('#auth-go-set-pwd')?.addEventListener('click', () => {
+                state.authMode = 'reset';
+                renderSignInView();
+              });
+            }
+          } else {
+            setMsg(errText(err.code), true);
+          }
         }
+        return;
+      }
+
+      const code = (bodyEl.querySelector('#auth-code')?.value || '').replace(/\D/g, '').slice(0, 6);
+      if (code.length !== 6) { setMsg(errText('invalid_code'), true); return; }
+      if (password.length < 6) { setMsg(errText('weak_password'), true); return; }
+      submitBtn.disabled = true;
+      setMsg(mode === 'reset' ? t('正在重置密码…', 'Resetting…') : t('正在注册…', 'Creating account…'));
+      try {
+        const ep = mode === 'reset' ? '/auth/password/reset' : '/auth/password/register';
+        const body = mode === 'reset' ? { email, code, newPassword: password } : { email, code, password };
+        const data = await api(ep, { method: 'POST', body: JSON.stringify(body) });
+        state.authMode = 'login';
+        onSignedIn(data.user, data.discount || null);
+      } catch (err) {
+        submitBtn.disabled = false;
+        setMsg(errText(err.code), true);
       }
     });
   }

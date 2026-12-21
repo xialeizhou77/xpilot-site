@@ -8,10 +8,36 @@
     user: null,
     googleClientId: '',
     data: null,
-    otpEmail: '',
+    authMode: 'login',
+    proBindHint: false,
+    toast: '',
+    draftEmail: '',
     cooldownUntil: 0,
     timer: null,
   };
+
+  const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+
+  function pwdFieldHtml({ id, name = '', placeholder = '', autocomplete = 'current-password', minlength = 0 }) {
+    return `<div class="auth-pwd-wrap">
+      <input id="${id}" ${name ? `name="${name}"` : ''} class="auth-input" type="password" required autocomplete="${autocomplete}" ${minlength ? `minlength="${minlength}"` : ''} placeholder="${esc(placeholder)}">
+      <button type="button" class="auth-eye" data-toggle-pwd="${id}" aria-label="${esc(t('显示密码', 'Show password'))}">${EYE_OPEN_SVG}</button>
+    </div>`;
+  }
+
+  function wirePasswordToggles(container) {
+    container.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = container.querySelector('#' + btn.dataset.togglePwd);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+        btn.setAttribute('aria-label', show ? t('隐藏密码', 'Hide password') : t('显示密码', 'Show password'));
+      });
+    });
+  }
 
   const lang = () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
   const t = (zh, en) => (lang() === 'zh' ? zh : en);
@@ -106,18 +132,18 @@
     el.hidden = !text;
   }
 
-  function startCooldown() {
+  function startCooldown(btnId = '#acc-send-code') {
     clearInterval(state.timer);
     const tick = () => {
-      const btn = root.querySelector('#acc-resend');
+      const btn = root.querySelector(btnId);
       if (!btn) { clearInterval(state.timer); return; }
       const left = Math.ceil((state.cooldownUntil - Date.now()) / 1000);
       if (left > 0) {
         btn.disabled = true;
-        btn.textContent = t(`${left} 秒后可重发`, `Resend in ${left}s`);
+        btn.textContent = t(`${left} 秒后重发`, `Resend ${left}s`);
       } else {
         btn.disabled = false;
-        btn.textContent = t('重新发送验证码', 'Resend code');
+        btn.textContent = t('发送验证码', 'Send code');
         clearInterval(state.timer);
       }
     };
@@ -126,105 +152,220 @@
   }
 
   function renderSignedOut() {
-    const inVerify = !!state.otpEmail;
+    clearInterval(state.timer);
+    const mode = state.authMode || 'login';
     const nextUrl = new URLSearchParams(location.search).get('next') || '';
+    const title = mode === 'register'
+      ? t('注册 XPilot', 'Create account')
+      : mode === 'reset'
+        ? t('重置密码', 'Reset password')
+        : t('登录 XPilot', 'Sign in to XPilot');
+    const sub = mode === 'reset'
+      ? t('验证邮箱后设置新密码，之后直接用邮箱+密码登录', 'Verify your email to set a new password for instant sign-in')
+      : t('登录后查看购买记录，管理会员、激活码和设备', 'Sign in to view orders, passes, activation codes, and devices');
+
+    const toastHtml = state.toast
+      ? `<div class="auth-toast" role="status"><span class="auth-toast-icon">✓</span><span>${escapeHtmlSafe(state.toast)}</span></div>`
+      : '';
+
+    const tabsHtml = mode === 'reset' ? '' : `
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="${mode === 'login'}" class="auth-tab ${mode === 'login' ? 'is-active' : ''}" data-auth-mode="login">${esc(t('登录', 'Sign in'))}</button>
+        <button type="button" role="tab" aria-selected="${mode === 'register'}" class="auth-tab ${mode === 'register' ? 'is-active' : ''}" data-auth-mode="register">${esc(t('注册', 'Sign up'))}</button>
+      </div>
+    `;
+
+    const formHtml = mode === 'login' ? `
+      <form class="auth-form" id="acc-auth-form">
+        <label class="auth-label" for="acc-email">${esc(t('邮箱', 'Email'))}</label>
+        <input id="acc-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(state.draftEmail)}">
+        <label class="auth-label" for="acc-password">${esc(t('密码', 'Password'))}</label>
+        ${pwdFieldHtml({ id: 'acc-password', placeholder: t('请输入密码', 'Enter your password'), autocomplete: 'current-password' })}
+        <button type="submit" class="btn primary auth-submit auth-pill-btn">${esc(t('登录', 'Sign in'))}</button>
+      </form>
+      <div class="auth-footer-links">
+        <button type="button" class="auth-link" data-auth-mode="reset">${esc(t('忘记密码?', 'Forgot password?'))}</button>
+        <button type="button" class="auth-link" id="acc-bind-pro">${esc(t('已开通 Pro? 用原付款邮箱绑定会员 →', 'Already bought Pro? Bind with checkout email →'))}</button>
+      </div>
+    ` : mode === 'register' ? `
+      ${state.proBindHint ? `<div class="auth-bind-hint">${esc(t('使用原付款邮箱完成注册并设置密码，系统将自动关联你名下的全部 Pro 订单。', 'Register with your checkout email to automatically sync all your Pro orders.'))}</div>` : ''}
+      <form class="auth-form" id="acc-auth-form">
+        <label class="auth-label" for="acc-email">${esc(t('邮箱', 'Email'))}</label>
+        <input id="acc-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(state.draftEmail)}">
+        <label class="auth-label" for="acc-code">${esc(t('邮箱验证码（仅注册时验证一次）', 'Email code (one-time verification)'))}</label>
+        <div class="auth-code-row">
+          <input id="acc-code" class="auth-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${esc(t('6 位验证码', '6-digit code'))}" required>
+          <button type="button" class="btn ghost auth-send-btn" id="acc-send-code">${esc(t('发送验证码', 'Send code'))}</button>
+        </div>
+        <label class="auth-label" for="acc-password">${esc(t('设置密码（至少 6 位）', 'Create password (min 6 chars)'))}</label>
+        ${pwdFieldHtml({ id: 'acc-password', placeholder: t('设置你的专属密码', 'At least 6 characters'), autocomplete: 'new-password', minlength: 6 })}
+        <label class="auth-label" for="acc-password-confirm">${esc(t('确认密码', 'Confirm password'))}</label>
+        ${pwdFieldHtml({ id: 'acc-password-confirm', placeholder: t('再次输入密码', 'Re-enter your password'), autocomplete: 'new-password', minlength: 6 })}
+        <button type="submit" class="btn primary auth-submit auth-pill-btn">${esc(t('注册', 'Create account'))}</button>
+      </form>
+    ` : `
+      <form class="auth-form" id="acc-auth-form">
+        <label class="auth-label" for="acc-email">${esc(t('邮箱', 'Email'))}</label>
+        <input id="acc-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(state.draftEmail)}">
+        <label class="auth-label" for="acc-code">${esc(t('邮箱验证码', 'Verification code'))}</label>
+        <div class="auth-code-row">
+          <input id="acc-code" class="auth-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${esc(t('6 位验证码', '6-digit code'))}" required>
+          <button type="button" class="btn ghost auth-send-btn" id="acc-send-code">${esc(t('发送验证码', 'Send code'))}</button>
+        </div>
+        <label class="auth-label" for="acc-password">${esc(t('新密码（至少 6 位）', 'New password (min 6 chars)'))}</label>
+        ${pwdFieldHtml({ id: 'acc-password', placeholder: t('输入新密码', 'At least 6 characters'), autocomplete: 'new-password', minlength: 6 })}
+        <label class="auth-label" for="acc-password-confirm">${esc(t('确认新密码', 'Confirm new password'))}</label>
+        ${pwdFieldHtml({ id: 'acc-password-confirm', placeholder: t('再次输入新密码', 'Re-enter new password'), autocomplete: 'new-password', minlength: 6 })}
+        <button type="submit" class="btn primary auth-submit auth-pill-btn">${esc(t('重置密码并登录', 'Reset password & sign in'))}</button>
+      </form>
+      <div class="auth-footer-links">
+        <button type="button" class="auth-link" data-auth-mode="login">${esc(t('← 返回密码登录', '← Back to sign in'))}</button>
+      </div>
+    `;
+
     root.innerHTML = `
       <div class="acc-login-wrap">
+        ${toastHtml}
         <div class="acc-login-card">
           <img class="acc-login-logo" src="/assets/brand.png" width="52" height="52" alt="XPilot">
-          <h2>${esc(t('登录 XPilot', 'Sign in to XPilot'))}</h2>
-          <p class="acc-login-sub">${esc(t('登录后查看购买记录，管理会员权益与已绑定设备', 'Manage your Pro membership, orders, and bound Chrome profiles'))}</p>
-          ${state.googleClientId ? `<div class="auth-google" id="acc-google-slot"></div><div class="auth-divider"><span>${esc(t('或使用邮箱 6 位验证码免密登录', 'or continue with 6-digit email code'))}</span></div>` : ''}
-          <form class="auth-form" id="acc-email-form">
-            <label class="auth-label" for="acc-email">${esc(t('邮箱地址', 'Email address'))}</label>
-            <input id="acc-email" class="auth-input" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(state.otpEmail)}" ${inVerify ? 'readonly' : ''}>
-            ${inVerify ? `
-              <label class="auth-label" for="acc-code">${esc(t('6 位邮箱验证码', '6-digit verification code'))}</label>
-              <input id="acc-code" class="auth-input auth-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
-              <button type="submit" class="btn primary auth-submit">${esc(t('验证并登录', 'Verify & sign in'))}</button>
-              <div class="auth-row">
-                <button type="button" class="auth-link" id="acc-resend">${esc(t('重新发送验证码', 'Resend code'))}</button>
-                <button type="button" class="auth-link" id="acc-change">${esc(t('更换邮箱', 'Change email'))}</button>
-              </div>
-            ` : `
-              <button type="submit" class="btn primary auth-submit">${esc(t('发送 6 位验证码', 'Send 6-digit code'))}</button>
-            `}
-          </form>
+          <h2>${esc(title)}</h2>
+          <p class="acc-login-sub">${esc(sub)}</p>
+          ${tabsHtml}
+          ${formHtml}
           <p class="auth-msg acc-msg" hidden></p>
-          <p class="acc-login-tip">${esc(t('已开通 Pro？使用原付款邮箱登录即可自动同步你的全部订单与会员状态。', 'Already bought Pro? Sign in with your checkout email to sync your passes automatically.'))}</p>
+          ${state.googleClientId && mode !== 'reset' ? `<div class="auth-divider"><span>${esc(t('或使用 Google 一键登录', 'or continue with Google'))}</span></div><div class="auth-google" id="acc-google-slot"></div>` : ''}
         </div>
       </div>
     `;
 
-    if (state.googleClientId) {
-      window.XPilotAuth.mountGoogleButton(root.querySelector('#acc-google-slot'), async user => {
+    wirePasswordToggles(root);
+    if (state.cooldownUntil > Date.now() && root.querySelector('#acc-send-code')) {
+      startCooldown('#acc-send-code');
+    }
+
+    const emailEl = root.querySelector('#acc-email');
+    emailEl?.addEventListener('input', () => { state.draftEmail = emailEl.value.trim().toLowerCase(); });
+
+    root.querySelectorAll('[data-auth-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (emailEl) state.draftEmail = emailEl.value.trim().toLowerCase();
+        state.authMode = btn.dataset.authMode;
+        state.proBindHint = false;
+        state.toast = '';
+        renderSignedOut();
+      });
+    });
+
+    root.querySelector('#acc-bind-pro')?.addEventListener('click', () => {
+      if (emailEl) state.draftEmail = emailEl.value.trim().toLowerCase();
+      state.authMode = 'register';
+      state.proBindHint = true;
+      state.toast = '';
+      renderSignedOut();
+    });
+
+    if (state.googleClientId && mode !== 'reset') {
+      window.XPilotAuth.mountGoogleButton(root.querySelector('#acc-google-slot'), async (user, discount) => {
         state.user = user;
+        state.toast = '';
+        window.XPilotAuth.setUser(user, discount);
         if (nextUrl && nextUrl.startsWith('/')) { location.href = nextUrl; return; }
         await loadAccountData();
       }, msg => setMsg(msg, true));
     }
 
-    const form = root.querySelector('#acc-email-form');
-    const emailEl = root.querySelector('#acc-email');
-    const codeEl = root.querySelector('#acc-code');
-    const submitBtn = root.querySelector('.auth-submit');
+    root.querySelector('#acc-send-code')?.addEventListener('click', async () => {
+      const email = (emailEl?.value || '').trim().toLowerCase();
+      if (!email) { setMsg(errText('invalid_email'), true); emailEl?.focus(); return; }
+      if (Date.now() < state.cooldownUntil) return;
+      state.draftEmail = email;
+      const sendBtn = root.querySelector('#acc-send-code');
+      sendBtn.disabled = true;
+      setMsg(t('正在发送验证码…', 'Sending verification code…'));
+      try {
+        const d = await api()('/auth/email/start', {
+          method: 'POST',
+          body: JSON.stringify({ email, purpose: mode === 'reset' ? 'reset' : 'register', lang: lang() }),
+        });
+        state.cooldownUntil = Date.now() + (d.cooldownSeconds || 45) * 1000;
+        startCooldown('#acc-send-code');
+        setMsg(t(`6 位验证码已发送至 ${d.email}（10 分钟内有效）`, `6-digit code sent to ${d.email} (valid 10 min)`));
+        root.querySelector('#acc-code')?.focus();
+      } catch (e) {
+        sendBtn.disabled = false;
+        setMsg(errText(e.code), true);
+      }
+    });
 
-    if (inVerify) {
-      codeEl?.focus();
-      startCooldown();
-      root.querySelector('#acc-change')?.addEventListener('click', () => {
-        state.otpEmail = '';
-        renderSignedOut();
-      });
-      root.querySelector('#acc-resend')?.addEventListener('click', async () => {
-        if (Date.now() < state.cooldownUntil) return;
-        setMsg(t('正在重新发送…', 'Resending…'));
-        try {
-          const d = await api()('/auth/email/start', { method: 'POST', body: JSON.stringify({ email: state.otpEmail, lang: lang() }) });
-          state.cooldownUntil = Date.now() + (d.cooldownSeconds || 45) * 1000;
-          startCooldown();
-          setMsg(t(`新验证码已发至 ${state.otpEmail}`, `New code sent to ${state.otpEmail}`));
-        } catch (e) { setMsg(errText(e.code), true); }
-      });
-    } else {
-      emailEl?.focus();
-    }
-
-    form.addEventListener('submit', async e => {
+    root.querySelector('#acc-auth-form')?.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!inVerify) {
-        const email = emailEl.value.trim().toLowerCase();
-        if (!email) return;
-        submitBtn.disabled = true;
-        setMsg(t('正在发送验证码…', 'Sending code…'));
-        try {
-          const d = await api()('/auth/email/start', { method: 'POST', body: JSON.stringify({ email, lang: lang() }) });
-          state.otpEmail = d.email;
-          state.cooldownUntil = Date.now() + (d.cooldownSeconds || 45) * 1000;
-          renderSignedOut();
-          setMsg(t(`6 位验证码已发送至 ${d.email}（10 分钟内有效）`, `6-digit code sent to ${d.email} (valid 10 min)`));
-        } catch (err) {
-          submitBtn.disabled = false;
-          setMsg(errText(err.code), true);
-        }
-      } else {
-        const code = codeEl.value.replace(/\D/g, '').slice(0, 6);
-        if (code.length !== 6) { setMsg(errText('invalid_code'), true); return; }
+      state.toast = '';
+      const email = (emailEl?.value || '').trim().toLowerCase();
+      const password = root.querySelector('#acc-password')?.value || '';
+      const submitBtn = root.querySelector('.auth-submit');
+      if (!email) { setMsg(errText('invalid_email'), true); return; }
+      state.draftEmail = email;
+
+      if (mode === 'login') {
         submitBtn.disabled = true;
         setMsg(t('正在登录…', 'Signing in…'));
         try {
-          const d = await api()('/auth/email/verify', { method: 'POST', body: JSON.stringify({ email: state.otpEmail, code }) });
+          const d = await api()('/auth/password/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password }),
+          });
           state.user = d.user;
-          state.otpEmail = '';
-          window.XPilotAuth.setUser(d.user);
+          window.XPilotAuth.setUser(d.user, d.discount || null);
           if (nextUrl && nextUrl.startsWith('/')) { location.href = nextUrl; return; }
           await loadAccountData();
         } catch (err) {
           submitBtn.disabled = false;
-          setMsg(errText(err.code), true);
+          if (err.code === 'password_not_set') {
+            const msgEl = root.querySelector('.acc-msg');
+            if (msgEl) {
+              msgEl.hidden = false;
+              msgEl.classList.add('is-bad');
+              msgEl.classList.remove('is-ok');
+              msgEl.innerHTML = `${esc(errText('password_not_set'))} <button type="button" class="auth-link" id="acc-go-set-pwd">${esc(t('立即设置密码 →', 'Set a password →'))}</button>`;
+              msgEl.querySelector('#acc-go-set-pwd')?.addEventListener('click', () => {
+                state.authMode = 'reset';
+                renderSignedOut();
+              });
+            }
+          } else {
+            setMsg(errText(err.code), true);
+          }
         }
+        return;
+      }
+
+      const code = (root.querySelector('#acc-code')?.value || '').replace(/\D/g, '').slice(0, 6);
+      const confirmPwd = root.querySelector('#acc-password-confirm')?.value || '';
+      if (code.length !== 6) { setMsg(errText('invalid_code'), true); return; }
+      if (password.length < 6) { setMsg(errText('weak_password'), true); return; }
+      if (password !== confirmPwd) { setMsg(t('两次输入的密码不一致。', 'Passwords do not match.'), true); return; }
+
+      submitBtn.disabled = true;
+      setMsg(mode === 'reset' ? t('正在重置密码…', 'Resetting password…') : t('正在创建账号…', 'Creating account…'));
+      try {
+        const endpoint = mode === 'reset' ? '/auth/password/reset' : '/auth/password/register';
+        const payload = mode === 'reset' ? { email, code, newPassword: password } : { email, code, password };
+        const d = await api()(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+        state.user = d.user;
+        state.authMode = 'login';
+        state.proBindHint = false;
+        window.XPilotAuth.setUser(d.user, d.discount || null);
+        if (nextUrl && nextUrl.startsWith('/')) { location.href = nextUrl; return; }
+        await loadAccountData();
+      } catch (err) {
+        submitBtn.disabled = false;
+        setMsg(errText(err.code), true);
       }
     });
+  }
+
+  function escapeHtmlSafe(s) {
+    return esc(s);
   }
 
   function renderOverviewPane() {
@@ -386,6 +527,29 @@
     `;
   }
 
+  function renderPasswordPane() {
+    const hasPwd = !!state.user?.hasPassword;
+    return `
+      <h2>${esc(hasPwd ? t('修改密码', 'Change password') : t('设置登录密码', 'Set password'))}</h2>
+      <div class="acc-pwd-card">
+        <p class="acc-muted">${esc(hasPwd
+          ? t('修改密码后，其他设备上的登录状态将自动退出。', 'Changing your password signs out other active devices.')
+          : t('当前账号尚未设置密码（此前使用 Google 或邮箱验证码登录）。设置后即可直接用邮箱+密码秒登，无需每次收验证码。', 'You have not set a password yet. Set one now to sign in instantly with email & password next time.'))}</p>
+        <form class="auth-form" id="acc-pwd-form">
+          ${hasPwd ? `
+            <label class="auth-label" for="acc-cur-pwd">${esc(t('当前密码', 'Current password'))}</label>
+            ${pwdFieldHtml({ id: 'acc-cur-pwd', placeholder: t('请输入当前密码', 'Enter current password'), autocomplete: 'current-password' })}
+          ` : ''}
+          <label class="auth-label" for="acc-new-pwd">${esc(t('新密码（至少 6 位）', 'New password (min 6 chars)'))}</label>
+          ${pwdFieldHtml({ id: 'acc-new-pwd', placeholder: t('请输入新密码', 'At least 6 characters'), autocomplete: 'new-password', minlength: 6 })}
+          <label class="auth-label" for="acc-new-pwd2">${esc(t('确认新密码', 'Confirm new password'))}</label>
+          ${pwdFieldHtml({ id: 'acc-new-pwd2', placeholder: t('再次输入新密码', 'Re-enter new password'), autocomplete: 'new-password', minlength: 6 })}
+          <button type="submit" class="btn primary auth-submit auth-pill-btn">${esc(hasPwd ? t('保存新密码', 'Save password') : t('设置密码', 'Set password'))}</button>
+        </form>
+      </div>
+    `;
+  }
+
   function renderWorkspace() {
     const u = state.user;
     const isPro = !!state.data?.summary?.isPro;
@@ -394,7 +558,9 @@
       ? renderOrdersPane()
       : state.tab === 'devices'
         ? renderDevicesPane()
-        : renderOverviewPane();
+        : state.tab === 'password'
+          ? renderPasswordPane()
+          : renderOverviewPane();
 
     root.innerHTML = `
       <div class="acc-shell">
@@ -413,6 +579,7 @@
             <button type="button" class="${state.tab === 'overview' ? 'is-active' : ''}" data-tab="overview">${esc(t('会员概览', 'Overview'))}</button>
             <button type="button" class="${state.tab === 'orders' ? 'is-active' : ''}" data-tab="orders">${esc(t('购买记录', 'Orders'))}</button>
             <button type="button" class="${state.tab === 'devices' ? 'is-active' : ''}" data-tab="devices">${esc(t('设备与激活', 'Devices & activation'))}</button>
+            <button type="button" class="${state.tab === 'password' ? 'is-active' : ''}" data-tab="password">${esc(t('修改密码', 'Password'))}</button>
             ${u.isAdmin ? `<a class="acc-nav-admin" href="/admin/">${esc(t('管理员后台', 'Admin dashboard'))} ↗</a>` : ''}
           </div>
           <div class="acc-side-foot">
@@ -425,6 +592,33 @@
         </section>
       </div>
     `;
+
+    wirePasswordToggles(root);
+
+    root.querySelector('#acc-pwd-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const currentPassword = root.querySelector('#acc-cur-pwd')?.value || '';
+      const newPassword = root.querySelector('#acc-new-pwd')?.value || '';
+      const confirmPwd = root.querySelector('#acc-new-pwd2')?.value || '';
+      if (newPassword.length < 6) { setMsg(errText('weak_password'), true); return; }
+      if (newPassword !== confirmPwd) { setMsg(t('两次输入的密码不一致。', 'Passwords do not match.'), true); return; }
+      const btn = e.target.querySelector('.auth-submit');
+      btn.disabled = true;
+      setMsg(t('正在保存密码…', 'Saving password…'));
+      try {
+        await api()('/auth/password/change', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        state.user.hasPassword = true;
+        window.XPilotAuth.setUser(state.user);
+        renderWorkspace();
+        setMsg(t('密码已更新，下次可直接使用邮箱+密码登录。', 'Password updated successfully.'));
+      } catch (err) {
+        btn.disabled = false;
+        setMsg(errText(err.code), true);
+      }
+    });
 
     root.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -460,6 +654,8 @@
       try { await api()('/auth/logout', { method: 'POST', body: '{}' }); } catch {}
       state.user = null;
       state.data = null;
+      state.authMode = 'login';
+      state.toast = t('已退出登录', 'Signed out');
       window.XPilotAuth.setUser(null);
       renderSignedOut();
     });
