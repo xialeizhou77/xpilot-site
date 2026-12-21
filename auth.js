@@ -3,6 +3,7 @@
   const API = 'https://api.xpilot.one';
   const state = {
     user: null,
+    discount: null,
     googleClientId: '',
     googleLoaded: false,
     pendingCheckout: null,
@@ -10,6 +11,75 @@
     cooldownUntil: 0,
     timer: null,
   };
+
+  const PLAN_BASE_CENTS = {
+    month: { CNY: 2990, USD: 449 },
+    quarter: { CNY: 8450, USD: 1249 },
+    year: { CNY: 29900, USD: 4490 },
+  };
+
+  function calcDiscountedCents(baseCents, percentOff) {
+    const bp = Math.round(Number(percentOff) * 100);
+    return Math.max(0, Math.round((baseCents * (10000 - bp)) / 10000));
+  }
+
+  function formatMoney(currency, cents) {
+    const v = (cents / 100).toFixed(2);
+    return currency === 'CNY' ? `¥${v}` : `$${v}`;
+  }
+
+  function formatDiscountLabel(d, isZh) {
+    if (!d) return '';
+    if (d.percentOff === 100) return isZh ? '限时免单' : '100% OFF';
+    return isZh ? `${d.fold} 折` : `${d.percentOff}% OFF`;
+  }
+
+  function renderPricingDiscounts() {
+    const d = state.discount && state.discount.usable ? state.discount : null;
+    const isZh = lang() === 'zh';
+    const cur = isZh ? 'CNY' : 'USD';
+    const ratesEl = document.querySelector('.rates');
+    const tiersEl = document.querySelector('.tiers');
+    let banner = document.getElementById('xpilot-discount-banner');
+    if (d && ratesEl && tiersEl) {
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'xpilot-discount-banner';
+        banner.className = 'disc-banner';
+        ratesEl.insertBefore(banner, tiersEl);
+      }
+      const badge = formatDiscountLabel(d, isZh);
+      const expText = d.expiresAt
+        ? (isZh ? ` · 有效期至 ${new Date(d.expiresAt).toLocaleDateString('zh-CN')}` : ` · Valid until ${new Date(d.expiresAt).toISOString().slice(0, 10)}`)
+        : '';
+      const usesText = d.maxUses === 0
+        ? ''
+        : (isZh ? ` · 剩余 ${d.remainingUses} 次` : ` · ${d.remainingUses} use(s) left`);
+      banner.hidden = false;
+      banner.innerHTML = `<span class="cost-badge">${escapeHtml(isZh ? `专属 ${badge}` : `EXCLUSIVE ${badge}`)}</span><span>${escapeHtml(isZh ? `已为 ${state.user?.email || '当前账号'} 自动锁定专属折扣，结账页直接生效` : `Applied automatically for ${state.user?.email || 'your account'} at checkout`)}${escapeHtml(usesText + expText)}</span>`;
+    } else if (banner) {
+      banner.hidden = true;
+    }
+
+    document.querySelectorAll('.tiers article').forEach(card => {
+      const btn = card.querySelector('.tier-btn[data-plan]');
+      const cost = card.querySelector('.cost');
+      if (!btn || !cost) return;
+      const plan = btn.dataset.plan;
+      const oldDisc = cost.querySelector('.cost-disc-wrap');
+      if (oldDisc) oldDisc.remove();
+      if (d && Array.isArray(d.plans) && d.plans.includes(plan) && PLAN_BASE_CENTS[plan]) {
+        const discounted = calcDiscountedCents(PLAN_BASE_CENTS[plan][cur], d.percentOff);
+        cost.classList.add('has-discount');
+        const wrap = document.createElement('span');
+        wrap.className = 'cost-disc-wrap';
+        wrap.innerHTML = `<span class="cost-disc">${escapeHtml(formatMoney(cur, discounted))}</span><span class="cost-badge">${escapeHtml(formatDiscountLabel(d, isZh))}</span>`;
+        cost.append(wrap);
+      } else {
+        cost.classList.remove('has-discount');
+      }
+    });
+  }
 
   const lang = () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
   const t = (zh, en) => (lang() === 'zh' ? zh : en);
@@ -36,6 +106,8 @@
     google_not_configured: ['Google 登录暂未启用，请先使用邮箱验证码登录。', 'Google sign-in is not enabled yet. Please sign in with email.'],
     email_unverified: ['该 Google 账号邮箱未验证。', 'Your Google email address is not verified.'],
     checkout_unavailable: ['收银台创建失败，请重试或使用免登录结账。', 'Could not start checkout. Please retry or use guest checkout.'],
+    discount_checkout_unconfigured: ['专属折扣收银台暂未配置完成，请联系管理员。', 'Discounted checkout is not configured yet. Please contact support.'],
+    discount_coupon_failed: ['专属折扣券创建失败，请稍后重试。', 'Failed to prepare your discount. Please try again shortly.'],
     unauthorized: ['登录已失效，请重新登录。', 'Your session expired. Please sign in again.'],
   };
 
@@ -153,10 +225,12 @@
               body: JSON.stringify({ credential: resp.credential }),
             });
             state.user = data.user;
+            state.discount = data.discount || null;
             updateTrigger();
             updateSuccessBanner();
+            renderPricingDiscounts();
             if (onSuccess) onSuccess(data.user);
-            else onSignedIn(data.user);
+            else onSignedIn(data.user, data.discount || null);
           } catch (e) {
             if (onError) onError(errText(e.code));
             else setMsg(errText(e.code), true);
@@ -250,11 +324,13 @@
     }
   }
 
-  function onSignedIn(user) {
+  function onSignedIn(user, discount = undefined) {
     state.user = user;
+    if (discount !== undefined) state.discount = discount || null;
     state.otpEmail = '';
     updateTrigger();
     updateSuccessBanner();
+    renderPricingDiscounts();
     if (state.pendingCheckout) {
       const next = state.pendingCheckout;
       state.pendingCheckout = null;
@@ -368,7 +444,7 @@
             method: 'POST',
             body: JSON.stringify({ email: state.otpEmail, code }),
           });
-          onSignedIn(data.user);
+          onSignedIn(data.user, data.discount || null);
         } catch (err) {
           submitBtn.disabled = false;
           setMsg(errText(err.code), true);
@@ -417,8 +493,10 @@
     bodyEl.querySelector('#auth-logout').addEventListener('click', async () => {
       try { await api('/auth/logout', { method: 'POST', body: '{}' }); } catch {}
       state.user = null;
+      state.discount = null;
       updateTrigger();
       updateSuccessBanner();
+      renderPricingDiscounts();
       dialog.close();
     });
 
@@ -508,6 +586,7 @@
     el.addEventListener('change', () => {
       updateTrigger();
       updateSuccessBanner();
+      renderPricingDiscounts();
       if (dialog.open) {
         if (state.user) renderAccountView();
         else renderSignInView();
@@ -521,14 +600,16 @@
   const ready = api('/auth/me', { method: 'GET' })
     .then(data => {
       state.user = data.user || null;
+      state.discount = data.discount || null;
       state.googleClientId = data.googleClientId || '';
       updateTrigger();
       updateSuccessBanner();
-      return { user: state.user, googleClientId: state.googleClientId };
+      renderPricingDiscounts();
+      return { user: state.user, discount: state.discount, googleClientId: state.googleClientId };
     })
     .catch(() => {
       updateTrigger();
-      return { user: null, googleClientId: '' };
+      return { user: null, discount: null, googleClientId: '' };
     });
 
   window.XPilotAuth = {
@@ -537,10 +618,14 @@
     ready,
     startCheckout,
     mountGoogleButton,
-    setUser(user) {
+    getDiscount: () => state.discount,
+    setUser(user, discount = undefined) {
       state.user = user || null;
+      if (!user) state.discount = null;
+      else if (discount !== undefined) state.discount = discount || null;
       updateTrigger();
       updateSuccessBanner();
+      renderPricingDiscounts();
     },
   };
 

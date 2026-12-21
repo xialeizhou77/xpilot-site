@@ -443,13 +443,78 @@ html:has(#zoom[open]) {overflow:hidden}
 .adm-tables {display:grid;gap:20px}
 .adm-ops {display:flex;gap:12px}
 
+/* Discounts (Admin + Pricing + Account) */
+.disc-banner {
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin:0 auto 20px;padding:12px 18px;border-radius:14px;max-width:760px;
+  background:linear-gradient(135deg,#221846,#111d2b);border:1px solid #80dfc566;
+  color:#e9e6fb;font-size:14px;
+}
+.acc-disc-banner {justify-content:flex-start;max-width:none;margin:0 0 18px}
+.cost.has-discount {display:flex;flex-direction:column;align-items:center;gap:4px}
+.cost.has-discount > b {
+  font-size:18px;font-weight:500;color:#8c87a8;text-decoration:line-through;letter-spacing:0;
+}
+.cost-disc-wrap {display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.cost-disc {font-size:clamp(34px,3.2vw,42px);font-weight:700;letter-spacing:-.04em;color:#80dfc5}
+.cost-badge {
+  display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;
+  background:#80dfc522;border:1px solid #80dfc566;color:#80dfc5;
+  font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:0;
+}
+.acc-price-old {font-size:16px;font-weight:500;color:#8c87a8;text-decoration:line-through;margin-right:6px}
+.acc-price .cost-badge {vertical-align:middle;margin-left:4px}
+
+.adm-tools {display:grid;gap:20px}
+.adm-disc-panel {border-color:#b69bff44;background:linear-gradient(160deg,#15142b,#101122)}
+.adm-disc-head {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.adm-disc-head h3 {margin:0 0 6px}
+.adm-disc-form {display:grid;grid-template-columns:1fr 1.25fr;gap:18px}
+.adm-disc-col {display:grid;gap:10px;align-content:start}
+.adm-disc-label-row {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.adm-disc-quick {display:flex;gap:12px;flex-wrap:wrap}
+.adm-disc-textarea {min-height:140px;resize:vertical;font-family:ui-monospace,monospace;font-size:13px;line-height:1.6}
+.adm-disc-presets {display:flex;flex-wrap:wrap;gap:8px}
+.adm-preset {
+  padding:6px 12px;border-radius:999px;font-size:12px;color:#d2cee8;
+  background:#ffffff0a;border:1px solid #ffffff1c;cursor:pointer;
+}
+.adm-preset:hover {border-color:#b69bff88;color:white}
+.adm-preset.is-active {background:#6840d9;border-color:#b69bff;color:white;font-weight:600}
+.adm-disc-inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adm-disc-inputs label {display:grid;gap:6px;font-size:12px;color:#b9b5d2}
+.adm-disc-preview {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  padding:12px;border-radius:12px;background:#090a17;border:1px solid #ffffff14;
+}
+.adm-disc-preview-item {display:grid;gap:2px;font-size:12px;text-align:center}
+.adm-disc-preview-item span {color:#a8a3c4}
+.adm-disc-preview-item s {color:#7a7696;font-size:11px}
+.adm-disc-preview-item strong {color:#80dfc5;font-size:16px}
+.adm-disc-preview-item small {color:#9d99b8}
+.adm-disc-options {
+  grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+  padding-top:14px;border-top:1px solid #ffffff14;
+}
+.adm-disc-plans {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-inline-field {display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#b9b5d2}
+.adm-inline-field select {width:auto;min-width:110px}
+.adm-disc-options input[type="text"] {flex:1;min-width:200px}
+.adm-disc-actions {display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.adm-users-head {display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.adm-users-head h3 {margin:0}
+.adm-users-filter {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.adm-search {width:210px;min-height:36px;padding:6px 12px;font-size:13px}
+
 @media(max-width:980px) {
   .acc-shell {grid-template-columns:1fr}
   .acc-side {position:static}
   .adm-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
   .adm-charts {grid-template-columns:1fr}
   .adm-issue-form {grid-template-columns:1fr}
+  .adm-disc-form {grid-template-columns:1fr}
 }
 @media(max-width:680px) {
-  .acc-quota-grid,.acc-quick-plans,.adm-kpis {grid-template-columns:1fr}
+  .acc-quota-grid,.acc-quick-plans,.adm-kpis,.adm-disc-preview,.adm-disc-inputs {grid-template-columns:1fr}
+  .adm-disc-actions {margin-left:0;width:100%}
 }

@@ -21,6 +21,48 @@
     quarter: { zh: 'Pro 季卡', en: 'Pro Quarterly' },
     year: { zh: 'Pro 年卡', en: 'Pro Yearly' },
   };
+  const PLAN_BASE_CENTS = {
+    month: { CNY: 2990, USD: 449 },
+    quarter: { CNY: 8450, USD: 1249 },
+    year: { CNY: 29900, USD: 4490 },
+  };
+  function calcDiscCents(baseCents, percentOff) {
+    const bp = Math.round(Number(percentOff) * 100);
+    return Math.max(0, Math.round((baseCents * (10000 - bp)) / 10000));
+  }
+  function fmtDiscPrice(plan) {
+    const isZh = lang() === 'zh';
+    const cur = isZh ? 'CNY' : 'USD';
+    const base = PLAN_BASE_CENTS[plan][cur];
+    const baseStr = isZh ? `¥${(base / 100).toFixed(2)}` : `$${(base / 100).toFixed(2)}`;
+    const d = state.data?.discount;
+    if (d?.usable && Array.isArray(d.plans) && d.plans.includes(plan)) {
+      const next = calcDiscCents(base, d.percentOff);
+      const nextStr = isZh ? `¥${(next / 100).toFixed(2)}` : `$${(next / 100).toFixed(2)}`;
+      const badge = d.percentOff === 100 ? (isZh ? '免单' : '100% OFF') : (isZh ? `${d.fold}折` : `${d.percentOff}% OFF`);
+      return `<s class="acc-price-old">${esc(baseStr)}</s><span>${esc(nextStr)}</span> <span class="cost-badge">${esc(badge)}</span>`;
+    }
+    return esc(baseStr);
+  }
+  function renderDiscountBanner() {
+    const d = state.data?.discount;
+    if (!d?.usable) return '';
+    const isZh = lang() === 'zh';
+    const badge = d.percentOff === 100 ? (isZh ? '限时免单' : '100% OFF') : (isZh ? `${d.fold} 折` : `${d.percentOff}% OFF`);
+    const expText = d.expiresAt
+      ? (isZh ? `有效期至 ${new Date(d.expiresAt).toLocaleDateString('zh-CN')}` : `Valid until ${new Date(d.expiresAt).toISOString().slice(0, 10)}`)
+      : (isZh ? '长期有效' : 'No expiry');
+    const usesText = d.maxUses === 0
+      ? (isZh ? '不限次数' : 'Unlimited uses')
+      : (isZh ? `剩余 ${d.remainingUses} 次` : `${d.remainingUses} use(s) left`);
+    return `
+      <div class="disc-banner acc-disc-banner">
+        <span class="cost-badge">${esc(isZh ? `专属 ${badge}` : `EXCLUSIVE ${badge}`)}</span>
+        <span>${esc(isZh ? `下单时收银台自动锁定折扣 · ${usesText} · ${expText}` : `Locked automatically at checkout · ${usesText} · ${expText}`)}</span>
+        <a class="auth-link" href="/pricing/">${esc(isZh ? '去使用 →' : 'Use now →')}</a>
+      </div>
+    `;
+  }
   const STATUS_MAP = {
     active: { zh: '生效中', en: 'Active', cls: 'is-ok' },
     unused: { zh: '待激活', en: 'Ready to activate', cls: 'is-warn' },
@@ -194,6 +236,7 @@
       const imgPct = Math.min(100, Math.round(((s.photosMonth || 0) / (s.limitImages || 20)) * 100));
       return `
         <h2>${esc(t('会员概览', 'Membership overview'))}</h2>
+        ${renderDiscountBanner()}
         <div class="acc-hero is-pro">
           <div class="acc-hero-head">
             <div>
@@ -223,6 +266,7 @@
 
     return `
       <h2>${esc(t('会员概览', 'Membership overview'))}</h2>
+      ${renderDiscountBanner()}
       <div class="acc-hero">
         <div class="acc-hero-head">
           <div>
@@ -236,19 +280,19 @@
       <div class="acc-quick-plans">
         <article>
           <h4>${esc(t('月度 Pro', 'Pro Monthly'))}</h4>
-          <div class="acc-price">${esc(t('¥29.90', '$4.49'))}</div>
+          <div class="acc-price">${fmtDiscPrice('month')}</div>
           <small>${esc(t('1 个自然月 · 不自动续费', '1 month · One-time'))}</small>
           <button type="button" class="btn ghost acc-buy" data-plan="month">${esc(t('立即购买', 'Buy Monthly'))} ↗</button>
         </article>
         <article class="is-featured">
           <h4>${esc(t('季度 Pro', 'Pro Quarterly'))}</h4>
-          <div class="acc-price">${esc(t('¥84.50', '$12.49'))}</div>
+          <div class="acc-price">${fmtDiscPrice('quarter')}</div>
           <small>${esc(t('3 个自然月 · 省 6%', '3 months · Save 6%'))}</small>
           <button type="button" class="btn primary acc-buy" data-plan="quarter">${esc(t('立即购买', 'Buy Quarterly'))} ↗</button>
         </article>
         <article>
           <h4>${esc(t('年度 Pro', 'Pro Yearly'))}</h4>
-          <div class="acc-price">${esc(t('¥299', '$44.90'))}</div>
+          <div class="acc-price">${fmtDiscPrice('year')}</div>
           <small>${esc(t('12 个自然月 · 省 17%', '12 months · Save 17%'))}</small>
           <button type="button" class="btn ghost acc-buy" data-plan="year">${esc(t('立即购买', 'Buy Yearly'))} ↗</button>
         </article>
