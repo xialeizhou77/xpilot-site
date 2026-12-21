@@ -137,7 +137,7 @@
     document.head.append(s);
   }
 
-  function mountGoogleButton(container) {
+  function mountGoogleButton(container, onSuccess, onError) {
     if (!container || !state.googleClientId) return;
     ensureGoogleScript(() => {
       if (!window.google?.accounts?.id) return;
@@ -146,15 +146,20 @@
         client_id: state.googleClientId,
         callback: async resp => {
           if (!resp?.credential) return;
-          setMsg(t('正在验证 Google 账号…', 'Verifying Google account…'));
+          if (!onError) setMsg(t('正在验证 Google 账号…', 'Verifying Google account…'));
           try {
             const data = await api('/auth/google', {
               method: 'POST',
               body: JSON.stringify({ credential: resp.credential }),
             });
-            onSignedIn(data.user);
+            state.user = data.user;
+            updateTrigger();
+            updateSuccessBanner();
+            if (onSuccess) onSuccess(data.user);
+            else onSignedIn(data.user);
           } catch (e) {
-            setMsg(errText(e.code), true);
+            if (onError) onError(errText(e.code));
+            else setMsg(errText(e.code), true);
           }
         },
       });
@@ -434,6 +439,11 @@
 
   authBtn.addEventListener('click', () => {
     state.pendingCheckout = null;
+    if (state.user) {
+      location.href = '/account/';
+      return;
+    }
+    if (location.pathname.startsWith('/account')) return;
     openModal();
   });
 
@@ -479,17 +489,42 @@
     });
   });
 
-  // Bootstrap session state on load
+  // Bootstrap session state on load & expose shared helper for /account/ and /admin/
   updateTrigger();
   updateSuccessBanner();
-  api('/auth/me', { method: 'GET' })
+  const ready = api('/auth/me', { method: 'GET' })
     .then(data => {
       state.user = data.user || null;
       state.googleClientId = data.googleClientId || '';
       updateTrigger();
       updateSuccessBanner();
+      return { user: state.user, googleClientId: state.googleClientId };
     })
     .catch(() => {
       updateTrigger();
+      return { user: null, googleClientId: '' };
     });
+
+  window.XPilotAuth = {
+    api,
+    errText,
+    ready,
+    startCheckout,
+    mountGoogleButton,
+    setUser(user) {
+      state.user = user || null;
+      updateTrigger();
+      updateSuccessBanner();
+    },
+  };
+
+  // Lightweight privacy-friendly daily visit counter (skip /admin/)
+  if (!location.pathname.startsWith('/admin')) {
+    fetch(API + '/track/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: location.pathname }),
+      keepalive: true,
+    }).catch(() => {});
+  }
 })();

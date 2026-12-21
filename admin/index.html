@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Dashboard · XPilot</title>
+  <link rel="icon" href="/assets/brand.png">
+  <link rel="stylesheet" href="/styles.css?v=134">
+  <script defer src="/app.js?v=134"></script>
+  <script defer src="/auth.js?v=134"></script>
+  <script defer src="/admin.js?v=134"></script>
+</head>
+<body class="admin-page">
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
+    <nav id="nav">
+      <a href="/account/"><span data-en="Account" data-zh="会员中心">会员中心</span></a>
+      <a href="/pricing/"><span data-en="Pricing" data-zh="定价页">定价页</span></a>
+      <a href="/admin/"><span data-en="Admin" data-zh="运营后台">运营后台</span></a>
+    </nav>
+    <div class="lang">
+      <input type="radio" name="site-lang" value="zh" id="lang-zh" checked><label for="lang-zh">中文</label>
+      <input type="radio" name="site-lang" value="en" id="lang-en"><label for="lang-en">EN</label>
+    </div>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+  </div></header>
+
+  <main class="wrap admin-main">
+    <div id="admin-root" class="account-loading">正在校验管理员权限…</div>
+  </main>
+</body>
+</html>
