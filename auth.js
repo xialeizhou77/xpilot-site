@@ -289,7 +289,7 @@
       if (tab) {
         tab.opener = null;
         tab.document.title = t('正在前往 XPilot 收银台…', 'Opening XPilot checkout…');
-        tab.document.body.style.cssText = 'margin:0;background:#060710;color:#e6e2f8;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;height:100vh';
+        tab.document.body.style.cssText = 'margin:0;background:#f7faff;color:#10151c;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;height:100vh';
         tab.document.body.textContent = t('正在前往 XPilot 安全收银台…', 'Opening XPilot secure checkout…');
       }
     } catch {

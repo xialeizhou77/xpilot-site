@@ -13,7 +13,7 @@ button,label,summary {cursor:pointer}
 ::selection {background:#7149c1;color:white}
 .wrap {width:min(1160px,88%);margin:auto}
 header {position:sticky;top:0;z-index:5;background:#060710ed;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff12}
-.bar,.brand,nav,.lang,.btn,.actions,.version,.row,footer .wrap {display:flex;align-items:center}
+.bar,.brand,nav,.lang,.btn,.actions,.row,footer .wrap {display:flex;align-items:center}
 .bar {height:76px;gap:28px}
 .brand {gap:9px;font-size:23px;font-weight:700;letter-spacing:-1px;margin-right:auto}
 .brand img {filter:hue-rotate(47deg) saturate(.7)}
@@ -30,10 +30,6 @@ nav a:hover,footer a:hover,.fine a:hover {color:white}
   font-size:14px;font-weight:600;min-height:40px;padding:0 19px;border-radius:11px;transition:transform .2s,filter .2s;
 }
 .btn:hover {filter:brightness(1.13);transform:translateY(-2px)}
-.version {gap:12px;color:#c3b7e3;font-size:14px;font-weight:500}
-.version i {background:var(--lav);box-shadow:0 0 12px #9257ff;width:7px;height:7px;border-radius:50%}
-.version em {height:12px;border-left:1px solid #ffffff50}
-.hero h1 strong {font-weight:inherit;color:transparent;background:linear-gradient(108deg,#e4ddff,#9a72ff);background-clip:text}
 p {font-size:17px;color:var(--dim);line-height:1.82;text-wrap:pretty}
 .actions {gap:14px;margin-top:34px}
 .actions .btn {min-height:50px;font-size:15px;padding:0 22px}
@@ -123,7 +119,7 @@ td,th {border:1px solid var(--border);padding:12px}
   nav.open {display:grid;position:absolute;inset:100% 0 auto;padding:24px 6%;background:var(--card);box-shadow:0 10px 30px #0008}
   #menu {display:block;font-size:21px}
   .bar {height:64px}
-  .actions,.version {justify-content:center}
+  .actions {justify-content:center}
   .actions {margin-top:26px;gap:10px;flex-wrap:wrap}
   .actions .btn {min-height:46px;font-size:14px}
   .wrap {width:89%}
@@ -146,18 +142,8 @@ td,th {border:1px solid var(--border);padding:12px}
 }
 
 /* Extension walkthrough */
-.hero {overflow:hidden;position:relative;isolation:isolate;background:radial-gradient(ellipse 52% 70% at 76% 50%,#7342cb80,transparent),linear-gradient(110deg,#060710 15%,#16102e 100%)}
-.hero:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#e3d4ff32 1px,transparent 1.3px) center/20px 20px;mask-image:radial-gradient(ellipse 47% 69% at 77% 49%,black 35%,transparent)}
-.hero .wrap {display:grid;grid-template-columns:1.08fr 1fr;gap:5%;align-items:center;padding:clamp(60px,6.6vw,105px) 0}
-.hero h1 {font-size:clamp(44px,5.85vw,78px);letter-spacing:-.055em;font-weight:700;line-height:1.08;margin:26px 0}
-.hero h1:lang(zh) {font-size:min(4.45vw,59px);line-height:1.25;letter-spacing:-.045em}
-.hero p {max-width:470px;font-size:clamp(16px,1.32vw,19px);color:#bebdd1}
-.preview {width:96%;position:relative;text-align:center;justify-self:center}
-.preview small {position:absolute;top:calc(100% + 18px);left:0;width:100%;color:#bbb0d0;font-size:12px}
 .shot {padding:0;display:block;width:100%;position:relative;cursor:zoom-in;border-radius:4% / 5%;box-shadow:0 24px 56px #09032759;transition:transform .25s}
 .shot img {display:block;width:100%;height:auto}
-.likes {box-shadow:0 0 0 1px #fff9,0 0 0 10px #ffffff15,0 0 0 11px #ffffff26,0 20px 75px #7139ee70}
-.likes:after {content:"";position:absolute;top:-9%;right:-7%;width:16%;aspect-ratio:1;background:url(/assets/like.svg) center/contain no-repeat;transform:rotate(14deg);filter:drop-shadow(0 8px 14px #76244559);pointer-events:none}
 .tour {text-align:center}
 .tour .kicker {font-size:14px;margin-bottom:14px}
 .stage {display:grid;place-items:center;padding:4%;border-radius:26px;border:1px solid #ffffff24;background:radial-gradient(ellipse at 15% 0,#7a63dc77,transparent 70%),linear-gradient(145deg,#1c1639,#37306b 65%,#7963c8)}
@@ -170,12 +156,6 @@ td,th {border:1px solid var(--border);padding:12px}
 html:has(#zoom[open]) {overflow:hidden}
 @media(hover:hover){.shot:hover {transform:translateY(-4px)}}
 @media(max-width:800px) {
-  .hero .wrap {grid-template-columns:100%;gap:44px;text-align:center}
-  .hero .wrap {padding:46px 0 80px}
-  .hero p {max-width:490px;margin:auto}
-  .hero h1,.hero h1:lang(zh) {font-size:min(10vw,58px);margin:16px 0}
-  .hero h1:lang(en) {font-size:min(14vw,74px)}
-  .preview {width:min(92%,475px)}
   .patrol .stage {display:block;overflow:auto;border-radius:16px}
   .inbox,.keyword {width:max(100%,760px)}
 }

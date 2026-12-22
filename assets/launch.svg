@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#74b7fa"/><stop offset=".7" stop-color="#d6edff"/><stop offset="1" stop-color="#fff0c9"/></linearGradient>
+ <linearGradient id="sea" x2=".3" y2="1"><stop stop-color="#7fccfc"/><stop offset="1" stop-color="#1966ce"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd9"/><stop offset="1" stop-color="#ffbc60"/></linearGradient>
+ <linearGradient id="sail"><stop stop-color="#b7d7f7"/><stop offset="1" stop-color="white"/></linearGradient>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V210H0Z"/>
+<circle fill="url(#sun)" cx="534" cy="145" r="59"/>
+<path fill="#fff" opacity=".74" d="M0 96q50-33 94-14 43-44 96 0 42-5 66 17H0M800 51q-49-25-80 7-42-8-66 16h146M366 117h122q-17-12-35-7-27-21-48 0-26-2-39 7"/>
+<path fill="#8bbde8" d="M0 107l228 46 47-13 56 12 64-11 66 26 46 3 100-16 29 6 164-53v99H0"/>
+<path fill="#5295de" d="M0 106l74 13 102 38 54-4 119 30 131 19H0M800 110l-55 20-39 2-144 53-95 17h333"/>
+<path fill="#266bc4" d="M0 136l70 14 63 30 126 22H0M800 144l-136 44-82 14h218"/>
+<path fill="url(#sea)" d="M0 199H800V340H0Z"/>
+<path fill="#fff5c1" d="M470 199h120l-52 5 35 3-82 2 56 4-85 5 103 1-46 6 41 4-79 7h99l-42-7 72-8-53-5 42-4-34-5 55-8z" opacity=".8"/>
+<path d="M0 220h155m12 0h38m-97 24h126m198 2h179m-27 17h130M25 299h309m109 17h125m-18-27h233M202 274h90m303-63h191" stroke="#eafaff" opacity=".55" stroke-width="3"/>
+<path d="M272 258h173l-26 23H297z" fill="#113372"/>
+<path d="M303 287h122l-87 9 60 6-83 3 44 8-32 7 70 1-26-8 66-11-48-5 61-10" fill="#134ba4" opacity=".65"/>
+<path d="M373 58v203" stroke="#144380" stroke-width="4"/>
+<path d="M368 63Q348 183 259 247L368 241Z" fill="#fff"/>
+<path d="M380 107L454 251 380 240Z" fill="url(#sail)"/>
+<path d="M370 59l-42 9 42 10Z" fill="#ff7344"/>
+<path d="M160 66q10-3 17 6 3-11 15-14m16-13q10-2 16 4 4-8 12-9m372 53q10 0 13 6 4-9 12-9" fill="none" stroke="#254f88" stroke-width="3" stroke-linecap="round"/>
+<path d="M0 0H800V340H0Z" filter="url(#paper)" opacity=".115"/>
+</svg>

@@ -1,151 +1,542 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>XPilot · Batch likes, AI replies and creator voices for X</title>
-  <meta name="description" content="Find unliked comments, draft replies and schedule posts in your favorite voices with XPilot for Chrome.">
+  <meta name="color-scheme" content="light">
+  <title>XPilot · AI 全自动 X 内容生成与增长运营引擎</title>
+  <meta name="description" content="XPilot 原生嵌入 X 网页：自动抓取上升热帖、克隆头部博主文风批量生成原创推文并定时排期，全天候自动巡检关键词与评论区拟好互动回复。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="icon" href="/assets/brand.png">
-  <link rel="stylesheet" href="/styles.css?v=138">
-  <script defer src="/features.js?v=138"></script>
-  <script defer src="/app.js?v=138"></script>
-  <script defer src="/auth.js?v=138"></script>
+  <link rel="stylesheet" href="/styles.css?v=163">
+  <link rel="stylesheet" href="/daylight.css?v=163">
+  <link rel="stylesheet" href="/home.css?v=163">
+  <script defer src="/app.js?v=163"></script>
+  <script defer src="/auth.js?v=163"></script>
 </head>
 <body class="home">
-  <header><div class="wrap bar">
-    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
-    <nav id="nav">
-      <a href="/#features"><span data-en="Replies" data-zh="自动巡检">Replies</span></a>
-      <a href="/#studio"><span data-en="Personas" data-zh="分身创作">Personas</span></a>
-      <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
-    <a href="/account/"><span data-en="Account" data-zh="会员中心">Account</span></a>
-      <a href="#faq"><span data-en="FAQ" data-zh="常见问题">FAQ</span></a>
-    </nav>
-    <div class="lang">
-      <input type="radio" name="site-lang" value="zh" id="lang-zh"><label for="lang-zh">中文</label>
-      <input type="radio" name="site-lang" value="en" id="lang-en" checked><label for="lang-en">EN</label>
+  <header id="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/assets/brand.png" width="32" height="32" alt="">XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="#engine"><span data-zh="AI 内容生成" data-en="Content engine">AI 内容生成</span></a>
+        <a href="#autopilot"><span data-zh="全自动巡检" data-en="Auto patrol">全自动巡检</span></a>
+        <a href="#capabilities"><span data-zh="全栈能力" data-en="Capabilities">全栈能力</span></a>
+        <a href="#pricing"><span data-zh="价格方案" data-en="Pricing">价格方案</span></a>
+        <a href="/account/"><span data-zh="会员中心" data-en="Account">会员中心</span></a>
+        <a href="#faq"><span data-zh="常见问题" data-en="FAQ">常见问题</span></a>
+      </nav>
+      <div class="lang" role="radiogroup" aria-label="Language">
+        <input type="radio" name="site-lang" value="zh" id="lang-zh" checked><label for="lang-zh">中文</label>
+        <input type="radio" name="site-lang" value="en" id="lang-en"><label for="lang-en">EN</label>
+      </div>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-zh="免费试用" data-en="Free trial">免费试用</span> ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
     </div>
-    <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-en="Add to Chrome" data-zh="添加至 Chrome">Add to Chrome</span> ↗</a>
-    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
-  </div></header>
+  </header>
+
   <main>
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <div class="version"><i></i> XPilot v1.2.4 <em></em> <span data-en="Chrome extension" data-zh="Chrome 扩展">Chrome extension</span></div>
-          <h1><span data-zh="一键点赞，批量回复" data-en="Like in bulk.">Like in bulk.</span><br><strong><span data-zh="用分身写新帖" data-en="Reply faster.">Reply faster.</span></strong></h1>
-          <p><span data-zh="打开自己的 X 帖子，一键筛出还没赞过的评论。开启巡检，让 AI 拟好回复，勾选后批量发送。想发新帖时，选个分身，把热点和你的观点写成初稿。" data-en="XPilot finds unliked comments on X and drafts replies for your review. Pick which ones to send, then turn an idea into a post with a custom writing persona.">XPilot finds unliked comments on X and drafts replies for your review. Pick which ones to send, then turn an idea into a post with a custom writing persona.</span></p>
-          <div class="actions">
-            <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 7.6h9.5M8.2 14.2 3.5 6M15.8 14.2l-4.7 8.2"/></svg><span data-en="Try free for 7 days" data-zh="免费试用 7 天">Try free for 7 days</span></a>
-            <a class="btn ghost" href="#features"><span data-zh="看评论巡检" data-en="Explore replies">Explore replies</span> ↓</a>
+    <!-- HERO: COMPACT HEADLINE + REALISTIC X.COM BROWSER HOST WINDOW ABOVE THE FOLD -->
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-ambient" aria-hidden="true"></div>
+      <div class="wrap hero-intro">
+        <h1 id="headline">
+          <span class="hl-line" data-zh="AI 全自动生成爆款内容" data-en="Auto-generate viral X posts">AI 全自动生成爆款内容</span>
+          <span class="hl-line hl-accent" data-zh="全天候自动化运营你的 X" data-en="Put daily growth on autopilot">全天候自动化运营你的 X</span>
+        </h1>
+        <p class="hero-sub" data-zh="原生嵌入 X 右侧栏：自动抓取高流速热帖、克隆头部博主文风批量写稿并排期发布，持续巡检关键词与评论区拟好高转化回复。" data-en="Built directly inside X: capture rising topics, clone top creator voices to batch-write and schedule posts, and auto-draft replies nonstop.">原生嵌入 X 右侧栏：自动抓取高流速热帖、克隆头部博主文风批量写稿并排期发布，持续巡检关键词与评论区拟好高转化回复。</p>
+        <div class="hero-cta-row">
+          <a class="btn primary hero-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn">
+            <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#34a853"/><path fill="#ea4335" d="M3 8.5A15 15 0 0 1 29 8.5H16L10 20Z"/><path fill="#fbbc04" d="M29 8.5A15 15 0 0 1 16 31l6.5-11.3L16 8.5Z"/><circle cx="16" cy="16" r="6.8" fill="#4285f4" stroke="white" stroke-width="2"/></svg>
+            <span data-zh="免费试用 · 添加至 Chrome" data-en="Free Trial · Add to Chrome">免费试用 · 添加至 Chrome</span>
+          </a>
+          <span class="hero-trust" data-zh="装上即享 7 天全部功能 · 免注册免绑卡 · 到期不自动扣费" data-en="7-day full access on install · No sign-up or card · Zero auto-charge">装上即享 7 天全部功能 · 免注册免绑卡 · 到期不自动扣费</span>
+        </div>
+      </div>
+
+      <!-- REALISTIC X.COM BROWSER WINDOW + DOCKED 3D XPILOT EXTENSION -->
+      <div class="wrap hero-stage-wrap" data-deck id="hero-deck" data-layout="sidebar">
+        <div class="x-browser">
+          <div class="xb-chrome">
+            <div class="xb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="xb-url" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>x.com/home</span>
+            </div>
+            <div class="xb-tabs" role="tablist" aria-label="首屏实机自动化场景">
+              <button type="button" role="tab" id="ht-batch" data-select="batch" data-wide="false" aria-selected="true" aria-pressed="true">
+                <span data-zh="分身批量写稿排期" data-en="Batch schedule">分身批量写稿排期</span>
+              </button>
+              <button type="button" role="tab" id="ht-creator" data-select="creator" data-wide="false" aria-selected="false" aria-pressed="false">
+                <span data-zh="克隆爆款分身" data-en="Clone voices">克隆爆款分身</span>
+              </button>
+              <button type="button" role="tab" id="ht-outreach" data-select="outreach" data-wide="true" aria-selected="false" aria-pressed="false">
+                <span data-zh="关键词自动截流" data-en="Keyword outreach">关键词自动截流</span>
+              </button>
+              <button type="button" role="tab" id="ht-dashboard" data-select="dashboard" data-wide="false" aria-selected="false" aria-pressed="false">
+                <span data-zh="实时涨粉收益看板" data-en="Growth &amp; payouts">实时涨粉收益看板</span>
+              </button>
+            </div>
+            <div class="xb-actions">
+              <button class="film-switch" type="button" aria-label="暂停动图"></button>
+              <button type="button" class="xb-reel-btn" id="play-all" aria-haspopup="dialog">
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                <span data-zh="8 步全景演示" data-en="All 8 demos">8 步全景演示</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="xb-viewport">
+            <!-- Left Simulated X Host Context (automatically pairs with right-docked XPilot sidebar panels) -->
+            <div class="x-host-col" aria-hidden="true">
+              <div class="xh-topbar">
+                <strong data-zh="为你推荐" data-en="For you">为你推荐</strong>
+                <span data-zh="正在关注" data-en="Following">正在关注</span>
+                <span class="xh-radar-on" data-zh="✦ 免费试用 · 每日 100 次 AI 已开启" data-en="✦ Free Trial · 100 AI/day Active">✦ 免费试用 · 每日 100 次 AI 已开启</span>
+              </div>
+
+              <!-- Context Card 1 -->
+              <div class="xh-post is-picked">
+                <div class="xh-ava a1">AK</div>
+                <div class="xh-main">
+                  <div class="xh-meta">
+                    <b>Andrej Karpathy</b>
+                    <span>@karpathy · 2h</span>
+                    <em class="xh-vel" data-zh="21.9万/时 · 飙升热帖" data-en="219K/hr · Surging">21.9万/时 · 飙升热帖</em>
+                  </div>
+                  <p data-zh="新一代 AI Agent 工作流正在把「手动拼提示词」变成后台持续运转的自动化流水线，单人团队的内容产能被放大了 10 倍。" data-en="Autonomous AI agent workflows are replacing manual prompt tinkering with background pipelines, multiplying solo creator output 10x.">新一代 AI Agent 工作流正在把「手动拼提示词」变成后台持续运转的自动化流水线，单人团队的内容产能被放大了 10 倍。</p>
+                  <div class="xh-bar">
+                    <span class="xh-check" data-zh="✓ 已自动提取选题并交由分身改写" data-en="✓ Topic captured for persona rewrite">✓ 已自动提取选题并交由分身改写</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Context Card 2 -->
+              <div class="xh-post">
+                <div class="xh-ava a2">SL</div>
+                <div class="xh-main">
+                  <div class="xh-meta">
+                    <b>levelsio</b>
+                    <span>@levelsio · 4h</span>
+                    <em class="xh-vel soft" data-zh="8.4万/时 · 低粉爆款参照" data-en="84K/hr · High conversion">8.4万/时 · 低粉爆款参照</em>
+                  </div>
+                  <p data-zh="保持每天在黄金活跃时段稳定输出真实观点、及时在同赛道热门讨论下互动，依然是 X 自然涨粉最快的方式。" data-en="Shipping authentic takes during peak hours and joining rising niche threads early remains the fastest organic growth loop on X.">保持每天在黄金活跃时段稳定输出真实观点、及时在同赛道热门讨论下互动，依然是 X 自然涨粉最快的方式。</p>
+                  <div class="xh-bar">
+                    <span class="xh-check muted" data-zh="✦ 已匹配关键词巡检队列 · 草稿就绪" data-en="✦ Matched keyword patrol · Reply drafted">✦ 已匹配关键词巡检队列 · 草稿就绪</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating 3D Glass Telemetry Cards -->
+              <div class="xh-float-grid">
+                <div class="xh-float-card">
+                  <div class="xhf-icon">
+                    <svg class="line-icon" viewBox="0 0 24 24"><path d="M12 3l2.3 5.5L20 10.8l-5.7 2.3L12 18.6l-2.3-5.5L4 10.8l5.7-2.3Z"/></svg>
+                  </div>
+                  <div>
+                    <strong data-zh="分身并行写稿完成 · 6 篇" data-en="6 Persona Drafts Ready">分身并行写稿完成 · 6 篇</strong>
+                    <span data-zh="去 AI 味 96 分 · 已排入今日黄金档" data-en="96/100 human score · Auto-slotted">去 AI 味 96 分 · 已排入今日黄金档</span>
+                  </div>
+                </div>
+                <div class="xh-float-card">
+                  <div class="xhf-icon emerald">
+                    <svg class="line-icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+                  </div>
+                  <div>
+                    <strong data-zh="24h 关键词巡检 · 已拟 14 条回复" data-en="14 Keyword Replies Prepared">24h 关键词巡检 · 已拟 14 条回复</strong>
+                    <span data-zh="过滤广告噪音 · 按安全间隔批量发出" data-en="Noise filtered · Safe paced batch">过滤广告噪音 · 按安全间隔批量发出</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Docked XPilot Live Extension Panel (or Full-Width Canvas for wide demos) -->
+            <div class="x-ext-col">
+              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-batch" data-panel="batch">
+                <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/batch-zh.webp" data-shot="batch" data-cn="AI 分身跨榜选题、批量写稿并排入 X 24 小时时刻表" data-us="Pick rising topics, batch-generate in your persona, and schedule on X" alt="AI 分身跨榜选题、批量写稿并排入 X 24 小时时刻表" fetchpriority="high"></button>
+              </div>
+              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-creator" data-panel="creator" hidden>
+                <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/creator-zh.webp" data-shot="creator" data-cn="一键分析头部博主近 7 天爆款并沉淀为写作分身" data-us="Clone top creators' 7-day viral hooks and cadence into writing personas" alt="一键分析头部博主近 7 天爆款并沉淀为写作分身" loading="lazy"></button>
+              </div>
+              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-outreach" data-panel="outreach" hidden>
+                <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/outreach-zh.webp" data-shot="outreach" data-cn="自动巡检关键词热帖并按安全间隔批量外发回复" data-us="Auto-patrol niche keywords and send contextual replies in one batch" alt="自动巡检关键词热帖并按安全间隔批量外发回复" loading="lazy"></button>
+              </div>
+              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-dashboard" data-panel="dashboard" hidden>
+                <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/dashboard-zh.webp" data-shot="dashboard" data-cn="实时追踪曝光增速、蓝 V 门槛与创作者收益预估" data-us="Real-time view velocity, verified follower progress, and payout estimates" alt="实时追踪曝光增速、蓝 V 门槛与创作者收益预估" loading="lazy"></button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="preview">
-          <button type="button" class="shot likes"><img data-shot="likes" data-cn="本帖评论一键点赞，已选中 3 条评论" data-us="Three comments selected for batch liking" alt="Three comments selected for batch liking" width="516" height="494" src="/assets/likes-en.webp" fetchpriority="high"></button>
-          <small><span data-zh="插件界面 · 示例数据 · 点击放大" data-en="Extension preview · Sample data · Click to zoom">Extension preview · Sample data · Click to zoom</span></small>
+      </div>
+    </section>
+
+    <!-- SECTION 2: AI CONTENT GENERATION PIPELINE (DIMENSIONAL LAYERED SHOWCASE) -->
+    <section id="engine" class="engine-sec">
+      <div class="wrap engine-grid" id="studio" data-deck>
+        <div class="engine-copy">
+          <h2 data-zh="从全网抓热点到整日排期，一套分身引擎全自动跑通" data-en="From rising trend to a full day of scheduled posts, powered by your AI personas">从全网抓热点到整日排期，一套分身引擎全自动跑通</h2>
+          <p class="sec-intro" data-zh="不用再对着空白输入框苦思冥想。XPilot 自动替你盯住高增速话题，用你调校好的爆款分身并行写好全天原创推文。" data-en="Never stare at an empty composer again. XPilot tracks surging topics across X and drafts a full queue of original posts in your favorite voices.">不用再对着空白输入框苦思冥想。XPilot 自动替你盯住高增速话题，用你调校好的爆款分身并行写好全天原创推文。</p>
+
+          <div class="flow-cards" role="tablist" aria-label="AI 内容生成流程">
+            <button type="button" role="tab" id="et-creator" data-select="creator" aria-selected="true" aria-pressed="true">
+              <span class="fc-title" data-zh="一键克隆头部博主爆款文风" data-en="Clone breakout creator DNA in one click">一键克隆头部博主爆款文风</span>
+              <span class="fc-desc" data-zh="在「冠军博主」榜点选任意账号，AI 自动拆解其近 7 天最高曝光代表作的开头钩子、句式节奏与收尾互动套路，永久存入分身中心。" data-en="Pick any creator on the leaderboard; AI studies their top 7-day viral posts to capture hook formulas, pacing, and tone as a reusable persona.">在「冠军博主」榜点选任意账号，AI 自动拆解其近 7 天最高曝光代表作的开头钩子、句式节奏与收尾互动套路，永久存入分身中心。</span>
+            </button>
+
+            <button type="button" role="tab" id="et-batch" data-select="batch" aria-selected="false" aria-pressed="false">
+              <span class="fc-title" data-zh="跨榜勾选热帖，后台并行批量写稿排期" data-en="Batch-generate and slot into X native schedule">跨榜勾选热帖，后台并行批量写稿排期</span>
+              <span class="fc-desc" data-zh="从「上升最快」「低粉爆款」「海外在火」一次勾选多条潜力话题，分身后台异步写稿，拖动双滑块均匀写入 X 官方预排期队列。" data-en="Select up to 10 rising topics across boards, let your persona write drafts in the background, and spread them evenly across X scheduled slots.">从「上升最快」「低粉爆款」「海外在火」一次勾选多条潜力话题，分身后台异步写稿，拖动双滑块均匀写入 X 官方预排期队列。</span>
+            </button>
+
+            <button type="button" role="tab" id="et-thread" data-select="thread" aria-selected="false" aria-pressed="false">
+              <span class="fc-title" data-zh="主帖评论区批量拟稿，拉满二次曝光权重" data-en="Draft contextual thread replies in one batch">主帖评论区批量拟稿，拉满二次曝光权重</span>
+              <span class="fc-desc" data-zh="发帖后打开详情页，AI 自动结合主帖语境为每条未回读者留言生成自然回复草稿，确认后一键批量发送，持续推高算法推荐池。" data-en="Open any of your own posts to generate context-aware reply drafts for every unanswered comment, keeping thread momentum high.">发帖后打开详情页，AI 自动结合主帖语境为每条未回读者留言生成自然回复草稿，确认后一键批量发送，持续推高算法推荐池。</span>
+            </button>
+
+            <button type="button" role="tab" id="et-likes" data-select="likes" aria-selected="false" aria-pressed="false">
+              <span class="fc-title" data-zh="智能过滤已赞与黑名单，拟人间隔回赞铁粉" data-en="Smart-filtered batch liking at natural intervals">智能过滤已赞与黑名单，拟人间隔回赞铁粉</span>
+              <span class="fc-desc" data-zh="自动跳过本人留言、已点过赞的评论与免打扰账号，按安全拟人节奏一键回赞读者互动，随时可暂停。" data-en="Automatically skip self-replies, prior likes, and excluded handles while warming up your comment section at safe intervals.">自动跳过本人留言、已点过赞的评论与免打扰账号，按安全拟人节奏一键回赞读者互动，随时可暂停。</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="engine-showcase">
+          <div class="es-aura" aria-hidden="true"></div>
+          <!-- Decorative floating backdrop layer giving 3D spatial context -->
+          <div class="es-backcard" aria-hidden="true">
+            <div class="es-bc-head">
+              <span>𝕏</span>
+              <strong data-zh="实时高流速选题池" data-en="Live High-Velocity Topics">实时高流速选题池</strong>
+            </div>
+            <div class="es-bc-row"><i>✓</i><span data-zh="上升最快 · AI Agent 自动化开发范式" data-en="Rising · Autonomous AI coding workflows">上升最快 · AI Agent 自动化开发范式</span><em>+401%</em></div>
+            <div class="es-bc-row"><i>✓</i><span data-zh="低粉爆款 · 一人公司 SaaS 冷启动复盘" data-en="Breakout · Solo SaaS launch playbook">低粉爆款 · 一人公司 SaaS 冷启动复盘</span><em>+265%</em></div>
+            <div class="es-bc-row"><i>✓</i><span data-zh="海外在火 · 创作者原生排期增长实验" data-en="Global · Creator scheduling experiments">海外在火 · 创作者原生排期增长实验</span><em>+188%</em></div>
+          </div>
+
+          <div class="es-front">
+            <div class="demo-panel" role="tabpanel" aria-labelledby="et-creator" data-panel="creator">
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/creator-zh.webp" data-shot="creator" data-cn="一键克隆头部博主爆款文风" data-us="Clone breakout creator DNA" alt="一键克隆头部博主爆款文风" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="et-batch" data-panel="batch" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/batch-zh.webp" data-shot="batch" data-cn="跨榜勾选热帖，后台并行批量写稿排期" data-us="Batch-generate and schedule on X" alt="跨榜勾选热帖，后台并行批量写稿排期" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="et-thread" data-panel="thread" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/thread-zh.webp" data-shot="thread" data-cn="主帖评论区批量拟稿" data-us="Contextual thread batch replies" alt="主帖评论区批量拟稿" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="et-likes" data-panel="likes" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/likes-zh.webp" data-shot="likes" data-cn="智能过滤批量回赞评论" data-us="Smart-filtered batch likes" alt="智能过滤批量回赞评论" loading="lazy"></button>
+            </div>
+          </div>
+
+          <div class="es-toolbar">
+            <span data-zh="点击卡片可全屏放大细节" data-en="Click card to inspect full size">点击卡片可全屏放大细节</span>
+            <button class="film-switch" type="button" aria-label="暂停动图"></button>
+          </div>
         </div>
       </div>
     </section>
-    <section class="wrap tour" id="features">
-      <div class="kicker"><span data-zh="01　自动巡检" data-en="01　AUTOMATED SCANS">01　AUTOMATED SCANS</span></div>
-      <h2><span data-zh="回复读者，发现新讨论" data-en="Catch up on replies and find new conversations">Catch up on replies and find new conversations</span></h2>
-      <div data-switch class="patrol">
-        <div class="modes">
-          <button aria-controls="own" aria-pressed="true"><span data-zh="我的评论区" data-en="My comments">My comments</span></button>
-          <button aria-controls="matches" aria-pressed="false"><span data-zh="关键词帖子" data-en="Keyword matches">Keyword matches</span></button>
+
+    <!-- SECTION 3: 24/7 AUTOPILOT PATROL (BRIGHT DAYLIGHT 3D BROWSER STAGE FOR WIDE RECORDINGS) -->
+    <section id="autopilot" class="patrol-sec">
+      <div class="wrap" data-deck>
+        <div class="patrol-head">
+          <h2 data-zh="24 小时自动巡检关键词与未回评论，把每次互动变成新粉丝" data-en="Always-on keyword and comment patrol that turns replies into followers">24 小时自动巡检关键词与未回评论，把每次互动变成新粉丝</h2>
+          <p class="sec-intro" data-zh="保持 X 标签页打开，XPilot 定时扫描多达 20 个赛道关键词新帖与你的未回留言，提前按你的人设拟好有见地的互动回复。" data-en="With X open in Chrome, XPilot periodically scans up to 20 niche keywords and your unanswered comments, queueing sharp replies in your voice.">保持 X 标签页打开，XPilot 定时扫描多达 20 个赛道关键词新帖与你的未回留言，提前按你的人设拟好有见地的互动回复。</p>
         </div>
-        <small class="swipe" data-zh="左右滑动查看各条回复，点图放大" data-en="Swipe through replies or tap to zoom">Swipe through replies or tap to zoom</small>
-        <div id="own">
-          <p><span data-zh="把近 24 小时没回过的评论放在一起。对照原帖改写 AI 草稿，跳过不想回的，勾选后一键批量回复。中途停止，未发送的草稿也会保留。" data-en="See unanswered comments from the past 24 hours alongside the original post. Edit AI drafts, skip comments and send selected replies together. Stop at any point without losing unsent drafts.">See unanswered comments from the past 24 hours alongside the original post. Edit AI drafts, skip comments and send selected replies together. Stop at any point without losing unsent drafts.</span></p>
-          <div class="stage"><button class="shot inbox" type="button"><img data-shot="inbox" data-cn="批量回复进度及未发送的草稿" data-us="Batch reply progress and remaining drafts" alt="Batch reply progress and remaining drafts" src="/assets/inbox-en.webp" width="1090" height="533" loading="lazy"></button></div>
+
+        <div class="patrol-window">
+          <div class="pw-bar">
+            <div class="xb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="pw-tabs" role="tablist" aria-label="自动巡检与跟创实录">
+              <button type="button" role="tab" id="pt-keyword" data-select="keyword" aria-selected="true" aria-pressed="true">
+                <span data-zh="关键词自动巡检" data-en="Keyword radar">关键词自动巡检</span>
+              </button>
+              <button type="button" role="tab" id="pt-outreach" data-select="outreach" aria-selected="false" aria-pressed="false">
+                <span data-zh="一键批量外发回复" data-en="Batch outreach">一键批量外发回复</span>
+              </button>
+              <button type="button" role="tab" id="pt-inbox" data-select="inbox" aria-selected="false" aria-pressed="false">
+                <span data-zh="未回评论自动汇总" data-en="Comment inbox">未回评论自动汇总</span>
+              </button>
+              <button type="button" role="tab" id="pt-viral" data-select="viral" aria-selected="false" aria-pressed="false">
+                <span data-zh="信息流爆火帖跟创" data-en="In-feed breakout spin">信息流爆火帖跟创</span>
+              </button>
+            </div>
+            <button class="film-switch" type="button" aria-label="暂停动图"></button>
+          </div>
+
+          <div class="pw-stage">
+            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-keyword" data-panel="keyword">
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/keyword-zh.webp" data-shot="keyword" data-cn="监控最多 20 个赛道关键词并为高潜原创帖自动拟稿" data-us="Monitor up to 20 niche keywords and auto-draft contextual replies" alt="监控最多 20 个赛道关键词并为高潜原创帖自动拟稿" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-outreach" data-panel="outreach" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/outreach-zh.webp" data-shot="outreach" data-cn="勾选 AI 拟好的关键词回复草稿，按自然间隔依次自动发出" data-us="Approve AI keyword reply drafts and send in paced batches" alt="勾选 AI 拟好的关键词回复草稿，按自然间隔依次自动发出" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-inbox" data-panel="inbox" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/inbox-zh.webp" data-shot="inbox" data-cn="自动汇总近 24 小时所有未回复读者留言并对照原帖批量拟稿" data-us="Gather unanswered comments from the past 24h with ready-to-send replies" alt="自动汇总近 24 小时所有未回复读者留言并对照原帖批量拟稿" loading="lazy"></button>
+            </div>
+            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-viral" data-panel="viral" hidden>
+              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/viral-zh.webp" data-shot="viral" data-cn="刷 X 首页自动亮起高流速热度徽章，一键拆解并借题创作" data-us="Spot high-velocity posts right in your X feed and spin fresh takes" alt="刷 X 首页自动亮起高流速热度徽章，一键拆解并借题创作" loading="lazy"></button>
+            </div>
+          </div>
+
+          <div class="pw-caption">
+            <p data-description="keyword"><span data-zh="设置最多 20 个赛道关键词，自动过滤广告、转推与低质噪音，精准锁定正在起飞的原创讨论并提前备好评论草稿。" data-en="Track up to 20 keywords while automatically filtering out ads and retweets, queueing persona-matched comments for rising original posts.">设置最多 20 个赛道关键词，自动过滤广告、转推与低质噪音，精准锁定正在起飞的原创讨论并提前备好评论草稿。</span></p>
+            <p data-description="outreach" hidden><span data-zh="集中审阅 AI 拟好的多条评论草稿，勾选认可的帖子点击「一键批量回复」，按安全自然间隔逐条送达。" data-en="Review prepared drafts in one clean queue, pick the threads worth joining, and watch replies go out smoothly at safe intervals.">集中审阅 AI 拟好的多条评论草稿，勾选认可的帖子点击「一键批量回复」，按安全自然间隔逐条送达。</span></p>
+            <p data-description="inbox" hidden><span data-zh="自动归集近 24 小时内你所有帖子下尚未回复的留言，结合原帖上下文生成得体答复，零遗漏维护核心读者。" data-en="Collect unanswered reader comments from the last 24 hours across your posts, draft replies alongside context, and send in one batch.">自动归集近 24 小时内你所有帖子下尚未回复的留言，结合原帖上下文生成得体答复，零遗漏维护核心读者。</span></p>
+            <p data-description="viral" hidden><span data-zh="刷时间线时自动计算每小时曝光增速，爆火苗头帖直接亮起热度标；悬停看互动势能，点「拆解这条」立即借势写新帖。" data-en="Live hourly velocity indicators light up on surging posts as you browse X; hover for momentum metrics or click once to draft your own take.">刷时间线时自动计算每小时曝光增速，爆火苗头帖直接亮起热度标；悬停看互动势能，点「拆解这条」立即借势写新帖。</span></p>
+          </div>
         </div>
-        <div id="matches" hidden>
-          <p><span data-zh="设置最多 20 个关键词，比如「独立开发」和「用户访谈」。XPilot 从 X 最新搜索和首页找出匹配的原创帖，按你选的语气起草回复，由你确认发送。" data-en="Choose up to 20 keywords, such as “indie makers” or “user interview”. XPilot looks for matching original posts in X search and your home feed, then drafts replies in your chosen tone for approval.">Choose up to 20 keywords, such as “indie makers” or “user interview”. XPilot looks for matching original posts in X search and your home feed, then drafts replies in your chosen tone for approval.</span></p>
-          <div class="stage"><button class="shot keyword" type="button"><img data-shot="keyword" data-cn="按关键词找到的帖子和每条帖子的回复草稿" data-us="Keyword matches with individual reply drafts" alt="Keyword matches with individual reply drafts" src="/assets/keyword-en.webp" width="1090" height="492" loading="lazy"></button></div>
-        </div>
-        <small><span data-zh="两种巡检可分别开启。X 标签页在前台时，约每 15 分钟检查一次。" data-en="Enable either scan independently. Checks run about every 15 minutes while X is in the foreground.">Enable either scan independently. Checks run about every 15 minutes while X is in the foreground.</span></small>
       </div>
     </section>
-    <section class="wrap studio" id="studio">
-      <div class="kicker"><span data-zh="02　分身创作" data-en="02　WRITING PERSONAS">02　WRITING PERSONAS</span></div>
-      <h2><span data-zh="选好热点，用分身批量写稿" data-en="From trending topics to scheduled posts">From trending topics to scheduled posts</span></h2>
-      <div class="workflow" data-switch>
-        <div class="steps">
-          <button aria-controls="show-boards" aria-pressed="false"><b>01</b><strong><span data-zh="跨榜选题" data-en="Find topics">Find topics</span></strong><span class="summary"><span data-zh="从「上升最快」「低粉爆款」「海外在火」等榜单跨榜勾选，最多选 10 条。存进选题库，或交给分身逐条起草。" data-en="Pick up to 10 topics across rankings, including fast risers and breakout posts from small accounts. Save them or draft from your selection.">Pick up to 10 topics across rankings, including fast risers and breakout posts from small accounts. Save them or draft from your selection.</span></span></button>
-          <button aria-controls="show-voice" aria-pressed="true"><b>02</b><strong><span data-zh="用博主分身写稿" data-en="Write with a persona">Write with a persona</span></strong><span class="summary"><span data-zh="打开博主 7 天榜，用 Grok 拆解曝光最高的前 5 篇帖子，保存写作分身。加入你的观点，试试反面视角、实战体会等 6 种写法。" data-en="Turn up to five of a creator’s top posts from the last week into a reusable voice with Grok. Add your perspective and choose from six writing angles.">Turn up to five of a creator’s top posts from the last week into a reusable voice with Grok. Add your perspective and choose from six writing angles.</span></span></button>
-          <button aria-controls="show-schedule" aria-pressed="false"><b>03</b><strong><span data-zh="批量安排发布时间" data-en="Schedule a batch">Schedule a batch</span></strong><span class="summary"><span data-zh="拖动滑块选定时间段，让多篇稿件均匀排开。点开时段改稿，核对账号和时间，确认后提交到 X 原生排期。" data-en="Drag the sliders to space drafts evenly. Open a time slot to edit the post and check its account and time before submitting to X.">Drag the sliders to space drafts evenly. Open a time slot to edit the post and check its account and time before submitting to X.</span></span></button>
-          <button aria-controls="show-dashboard" aria-pressed="false"><b>04</b><strong><span data-zh="追踪曝光和涨粉" data-en="Track growth">Track growth</span></strong><span class="summary"><span data-zh="在侧栏看今日曝光、近 7 天认证曝光和净涨粉。打开创作库，为单篇作品设定曝光目标，同步后查看达标进度。" data-en="Follow live views, weekly verified impressions and net follower growth in the sidebar. Set an impression target for each post in your library and sync to check progress.">Follow live views, weekly verified impressions and net follower growth in the sidebar. Set an impression target for each post in your library and sync to check progress.</span></span></button>
+
+    <!-- SECTION 4: VISUAL BENTO CAPABILITIES SHOWCASE -->
+    <section id="capabilities" class="bento-sec">
+      <div class="wrap">
+        <div class="bento-head">
+          <h2 data-zh="打开 X 即拥有完整的 AI 内容与增长工作台" data-en="A complete AI content studio and growth radar built into X">打开 X 即拥有完整的 AI 内容与增长工作台</h2>
+          <p class="sec-intro" data-zh="告别在十几个工具标签页之间来回切换。所有创作、体检、配图、排期与收益归因能力全部原生嵌入你的 X 界面。" data-en="Stop copying and pasting across ten browser tabs. Every writing, scoring, visual, scheduling, and analytics tool lives natively inside X.">告别在十几个工具标签页之间来回切换。所有创作、体检、配图、排期与收益归因能力全部原生嵌入你的 X 界面。</p>
         </div>
-        <div class="stage" id="show-boards" hidden><button class="shot boards" type="button"><img data-shot="boards" data-cn="跨榜选题" data-us="Find topics" alt="Find topics" src="/assets/boards-en.webp" width="388" height="592" loading="lazy"></button></div>
-        <div class="stage" id="show-voice" ><button class="shot voice" type="button"><img data-shot="voice" data-cn="用博主分身写稿" data-us="Write with a persona" alt="Write with a persona" src="/assets/voice-en.webp" width="340" height="491" loading="lazy"></button></div>
-        <div class="stage" id="show-schedule" hidden><button class="shot schedule" type="button"><img data-shot="schedule" data-cn="批量安排发布时间" data-us="Schedule a batch" alt="Schedule a batch" src="/assets/schedule-en.webp" width="540" height="588" loading="lazy"></button></div>
-        <div class="stage" id="show-dashboard" hidden><button class="shot dashboard" type="button"><img data-shot="dashboard" data-cn="追踪曝光和涨粉" data-us="Track growth" alt="Track growth" src="/assets/dashboard-en.webp" width="388" height="699" loading="lazy"></button></div>
+
+        <div class="bento-grid">
+          <!-- Featured Bento 1 (Wide 7-col with mini interactive-style UI preview) -->
+          <article class="bento-card span-7">
+            <div class="bc-copy">
+              <div class="bc-icon">
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>
+              </div>
+              <h3 data-zh="24 小时跨榜热点雷达与爆款分身库" data-en="24-hour velocity boards &amp; persona library">24 小时跨榜热点雷达与爆款分身库</h3>
+              <p data-zh="实时追踪「上升最快」「低粉爆款」「海外在火」与长文榜，把高增速选题直接交给克隆好的头部博主分身改写成你的独家原创观点。" data-en="Spot surging posts across Rising, Low-Follower Breakouts, Global, and Long-form boards, then rewrite any topic through your cloned creator personas.">实时追踪「上升最快」「低粉爆款」「海外在火」与长文榜，把高增速选题直接交给克隆好的头部博主分身改写成你的独家原创观点。</p>
+            </div>
+            <div class="bc-preview" aria-hidden="true">
+              <div class="mini-voices">
+                <div class="mv-row">
+                  <span class="mv-ava v1">K</span>
+                  <div class="mv-info"><b>@karpathy</b><span data-zh="极简硬核洞察 · 短句直给" data-en="Crisp technical hooks · Punchy cadence">极简硬核洞察 · 短句直给</span></div>
+                  <em data-zh="已就绪" data-en="Ready">已就绪</em>
+                </div>
+                <div class="mv-row">
+                  <span class="mv-ava v2">S</span>
+                  <div class="mv-info"><b>@sama</b><span data-zh="宏大趋势判断 · 反直觉留白" data-en="Macro thesis · High-conviction brevity">宏大趋势判断 · 反直觉留白</span></div>
+                  <em data-zh="已就绪" data-en="Ready">已就绪</em>
+                </div>
+                <div class="mv-row">
+                  <span class="mv-ava v3">M</span>
+                  <div class="mv-info"><b>@ManusAI</b><span data-zh="产品实录叙事 · 强转化收尾" data-en="Product storytelling · Clear CTA hook">产品实录叙事 · 强转化收尾</span></div>
+                  <em data-zh="已就绪" data-en="Ready">已就绪</em>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Featured Bento 2 (5-col with Pre-Flight Audit Score preview) -->
+          <article class="bento-card span-5">
+            <div class="bc-copy">
+              <div class="bc-icon">
+                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4Z"/></svg>
+              </div>
+              <h3 data-zh="Option+P 去 AI 味润色、拆串推与回复升格" data-en="Option+P pre-flight polish &amp; thread splitter">Option+P 去 AI 味润色、拆串推与回复升格</h3>
+              <p data-zh="在任意输入框一键体检降权风险与 AI 腔，生成三版分身润色、把长文拆成 3 至 5 条高完读串推，或把高赞回复提纯成原创主帖。" data-en="Audit algorithm risks in any X input box, compare 3 voice rewrites, split long notes into 3-to-5 post threads, or turn top replies into standalone posts.">在任意输入框一键体检降权风险与 AI 腔，生成三版分身润色、把长文拆成 3 至 5 条高完读串推，或把高赞回复提纯成原创主帖。</p>
+            </div>
+            <div class="bc-preview" aria-hidden="true">
+              <div class="mini-audit">
+                <div class="ma-top">
+                  <strong data-zh="发帖前体检 · 96 分" data-en="Pre-flight score · 96 / 100">发帖前体检 · 96 分</strong>
+                  <span data-zh="✓ 零 AI 套话 · 零外链降权" data-en="✓ Zero AI cliches · Clean reach">✓ 零 AI 套话 · 零外链降权</span>
+                </div>
+                <div class="ma-bar"><i style="width:96%"></i></div>
+                <div class="ma-modes">
+                  <span class="on" data-zh="✦ 三版润色" data-en="✦ 3 Rewrites">✦ 三版润色</span>
+                  <span data-zh="拆成 Thread" data-en="Split Thread">拆成 Thread</span>
+                  <span data-zh="回复转主帖" data-en="Reply → Post">回复转主帖</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Compact Dimensional Cards (4 + 4 + 4) -->
+          <article class="bento-card span-4">
+            <div class="bc-icon">
+              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+            </div>
+            <h3 data-zh="24h 可视化双滑块原生排期" data-en="24h visual slider &amp; native scheduling">24h 可视化双滑块原生排期</h3>
+            <p data-zh="自动同步 X 已排期队列避免撞车，拖动时段滑块即可把多篇新草稿均匀写入 X 官方定时发布。" data-en="Sync existing X scheduled posts to avoid collisions and spread new drafts evenly across peak hours.">自动同步 X 已排期队列避免撞车，拖动时段滑块即可把多篇新草稿均匀写入 X 官方定时发布。</p>
+          </article>
+
+          <article class="bento-card span-4">
+            <div class="bc-icon">
+              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+            </div>
+            <h3 data-zh="Grok 智能配图与全闭环创作库" data-en="Grok visuals &amp; unified content library">Grok 智能配图与全闭环创作库</h3>
+            <p data-zh="一站式管理选题库、草稿箱、AI 生成配图与已发布作品追踪，随时回看哪类选题表现最好。" data-en="Manage saved topics, drafts, Grok-generated visuals, and published post metrics in one local workspace.">一站式管理选题库、草稿箱、AI 生成配图与已发布作品追踪，随时回看哪类选题表现最好。</p>
+          </article>
+
+          <article class="bento-card span-4">
+            <div class="bc-icon">
+              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11m5 8V6m5 13v-5m5 5V4"/></svg>
+            </div>
+            <h3 data-zh="90 天涨粉归因与创作者收益诊断" data-en="90-day growth &amp; payout attribution">90 天涨粉归因与创作者收益诊断</h3>
+            <p data-zh="定位每千次曝光转粉最高的代表作，追踪蓝 V 500 万曝光门槛，并可与 AI 增长顾问多轮对话复盘。" data-en="Pinpoint your highest follower-converting posts, track 5M impression monetization progress, and chat with an AI analyst.">定位每千次曝光转粉最高的代表作，追踪蓝 V 500 万曝光门槛，并可与 AI 增长顾问多轮对话复盘。</p>
+          </article>
+        </div>
       </div>
     </section>
-    <dialog id="zoom"><form method="dialog"><button aria-label="Close / 关闭">×</button></form><div><img alt=""></div></dialog>
+
+    <!-- SECTION 5: PRICING (COMPATIBLE WITH AUTH.JS & WAFFO) -->
     <section id="pricing" class="plans wrap">
-      <div class="kicker">XPILOT</div>
-      <h2 data-zh="十大核心功能" data-en="10 core features">10 core features</h2>
-      <p data-zh="全部功能免费试用 7 天，无需绑卡，到期不扣费。" data-en="Try every feature free for 7 days. No card required, no automatic charge.">Try every feature free for 7 days. No card required, no automatic charge.</p>
-      <div class="included">
-        <div class="benefits"></div>
-        <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
-      </div>
-      <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn"><span data-zh="免费试用 7 天" data-en="Start 7-day trial">Start 7-day trial</span> ↗</a>
       <section aria-labelledby="rate-title" class="rates">
-        <h2 id="rate-title" data-zh="Pro 价格" data-en="Pro pricing">Pro pricing</h2>
-        <p class="rates-sub" data-zh="一次性买断 · 不自动续费 · 支持支付宝 / 微信支付 / 国际信用卡" data-en="One-time pass · No auto-renewal · Card, Apple Pay, Alipay &amp; WeChat Pay">One-time pass · No auto-renewal · Card, Apple Pay, Alipay &amp; WeChat Pay</p>
+        <div class="rates-head">
+          <h2 id="rate-title" data-zh="先免费试用全部功能，满意再按需买断" data-en="Try every feature free first, then buy a pass only if you love it">先免费试用全部功能，满意再按需买断</h2>
+          <p class="rates-sub" data-zh="安装打开 X 自动解锁 7 天全功能免费试用 · 支持支付宝、微信支付与国际银行卡 · 购买后享 7 天无理由全额退款" data-en="Install and open X for a 7-day full-feature free trial · Pay once via Card, Apple Pay, Alipay, or WeChat Pay · 7-day full refund guarantee">安装打开 X 自动解锁 7 天全功能免费试用 · 支持支付宝、微信支付与国际银行卡 · 购买后享 7 天无理由全额退款</p>
+        </div>
+
+        <div class="trial-starter">
+          <div class="ts-main">
+            <div class="ts-title-row">
+              <h3 data-zh="新用户专享 · 免费试用" data-en="New User Starter · Free Trial">新用户专享 · 免费试用</h3>
+              <span class="ts-price"><b data-zh="¥0" data-en="$0">¥0</b><small data-zh=" / 完整 7 天（168 小时）全功能解锁" data-en=" / Full 7-day (168h) Pro unlock"> / 完整 7 天（168 小时）全功能解锁</small></span>
+            </div>
+            <p data-zh="装入 Chrome 打开 X 自动生效，无需注册登录、无需绑定银行卡、到期绝不自动扣费；完整包含每天 100 次 AI 写稿巡检与每月 20 张配图额度。" data-en="Activates automatically when you open X in Chrome: no account sign-up, no credit card, zero auto-renewal, with the full 100 AI requests/day and 20 images/month.">装入 Chrome 打开 X 自动生效，无需注册登录、无需绑定银行卡、到期绝不自动扣费；完整包含每天 100 次 AI 写稿巡检与每月 20 张配图额度。</p>
+          </div>
+          <a class="btn primary ts-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn">
+            <span data-zh="免费试用 · 立即安装" data-en="Start Free Trial">免费试用 · 立即安装</span> ↗
+          </a>
+        </div>
+
+        <ul class="pro-perks">
+          <li data-zh="每日 100 次 AI 写稿、拆解与自动巡检拟稿" data-en="100 AI writing, breakdown &amp; auto-patrol requests/day">每日 100 次 AI 写稿、拆解与自动巡检拟稿</li>
+          <li data-zh="无限创建写作分身、跨榜选题与 X 原生批量排期" data-en="Unlimited writing personas, trend boards &amp; batch scheduling">无限创建写作分身、跨榜选题与 X 原生批量排期</li>
+          <li data-zh="最多 3 个 Chrome 浏览器配置共享同一会员额度" data-en="Share one Pro pass across up to 3 Chrome profiles">最多 3 个 Chrome 浏览器配置共享同一会员额度</li>
+          <li data-zh="90 天全周期涨粉归因、蓝 V 进度与 AI 数据复盘" data-en="Full 90-day growth attribution &amp; AI analytics consultant">90 天全周期涨粉归因、蓝 V 进度与 AI 数据复盘</li>
+        </ul>
+
         <div class="tiers">
           <article>
-            <h3 data-zh="月度" data-en="Monthly">Monthly</h3>
-            <div class="cost"><b data-zh="¥29.90" data-en="$4.49">$4.49</b></div>
-            <p class="tier-note" data-zh="1 个自然月 · 3 个配置共享" data-en="1 calendar month · Up to 3 profiles">1 calendar month · Up to 3 profiles</p>
-            <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY"><span data-zh="购买月卡" data-en="Buy Monthly">Buy Monthly</span> ↗</a>
+            <h3 data-zh="月度通行证" data-en="Monthly Pass">月度通行证</h3>
+            <div class="cost"><b data-zh="¥29.90" data-en="$4.49">¥29.90</b></div>
+            <p class="tier-note" data-zh="1 个自然月 · 支持 3 个配置共享" data-en="1 calendar month · Up to 3 Chrome profiles">1 个自然月 · 支持 3 个配置共享</p>
+            <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY"><span data-zh="购买月卡" data-en="Buy Monthly">购买月卡</span> ↗</a>
           </article>
+
           <article class="tier-featured">
-            <h3 data-zh="季度" data-en="Quarterly">Quarterly</h3>
-            <div class="cost"><b data-zh="¥84.50" data-en="$12.49">$12.49</b></div>
-            <p class="tier-note" data-zh="3 个自然月 · 省 6%" data-en="3 calendar months · Save 6%">3 calendar months · Save 6%</p>
-            <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY"><span data-zh="购买季卡" data-en="Buy Quarterly">Buy Quarterly</span> ↗</a>
+            <h3 data-zh="季度通行证（主力推荐）" data-en="Quarterly Pass (Most Popular)">季度通行证（主力推荐）</h3>
+            <div class="cost"><b data-zh="¥84.50" data-en="$12.49">¥84.50</b></div>
+            <p class="tier-note" data-zh="3 个自然月 · 折合 ¥28.1/月（省 6%）" data-en="3 calendar months · $4.16/mo (Save 6%)">3 个自然月 · 折合 ¥28.1/月（省 6%）</p>
+            <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY"><span data-zh="购买季卡" data-en="Buy Quarterly">购买季卡</span> ↗</a>
           </article>
+
           <article>
-            <h3 data-zh="年度" data-en="Yearly">Yearly</h3>
-            <div class="cost"><b data-zh="¥299" data-en="$44.90">$44.90</b></div>
-            <p class="tier-note" data-zh="12 个自然月 · 省 17%" data-en="12 calendar months · Save 17%">12 calendar months · Save 17%</p>
-            <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY"><span data-zh="购买年卡" data-en="Buy Yearly">Buy Yearly</span> ↗</a>
+            <h3 data-zh="年度通行证（长期超值）" data-en="Yearly Pass (Best Value)">年度通行证（长期超值）</h3>
+            <div class="cost"><b data-zh="¥299" data-en="$44.90">¥299</b></div>
+            <p class="tier-note" data-zh="12 个自然月 · 折合 ¥24.9/月（省 17%）" data-en="12 calendar months · $3.74/mo (Save 17%)">12 个自然月 · 折合 ¥24.9/月（省 17%）</p>
+            <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY" data-href-en="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" data-href-zh="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY"><span data-zh="购买年卡" data-en="Buy Yearly">购买年卡</span> ↗</a>
           </article>
         </div>
       </section>
-      <div class="fine">
 
-        <a href="/refund.html"><span data-en="7-day full refund policy" data-zh="7 天无理由全额退款">7-day full refund policy</span></a> · <a href="/terms.html"><span data-en="Billing terms" data-zh="计费条款">Billing terms</span></a>
+      <div class="fine">
+        <span data-zh="不确定是否适合？可先免费安装试用 7 天全部功能。" data-en="Not sure yet? Install the Chrome extension first for a free 7-day full trial.">不确定是否适合？可先免费安装试用 7 天全部功能。</span>
+        <a href="/refund.html"><span data-zh="7 天无理由全额退款" data-en="7-day full refund policy">7 天无理由全额退款</span></a> · <a href="/terms.html"><span data-zh="计费条款" data-en="Billing terms">计费条款</span></a>
       </div>
     </section>
-<section class="wrap" id="faq"><h2><span data-en="Questions" data-zh="常见问题">Questions</span></h2><div>
-      <details><summary><span data-zh="7 天试用到期后还能看什么？" data-en="What stays available after 7 days?">What stays available after 7 days?</span></summary>
-        <p data-zh="试用或会员到期后，仍可查看 90 天认证曝光进度、认证粉丝进度、今日实时曝光和近 7 天认证曝光。涨粉趋势仅限 1 天。继续使用其他功能需主动购买并激活 Pro。" data-en="After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.">After a trial or pass ends, you keep 90-day verified impression progress, verified follower progress, today’s views, 7-day verified views and the 1-day follower trend. Purchase and activate Pro to use other features.</p>
-      </details>
-      <details><summary><span data-zh="AI 额度是多少？" data-en="What are the AI limits?">What are the AI limits?</span></summary>
-        <p data-zh="AI 文本每天 100 次，Grok 配图每月 20 张。试用仅限当前浏览器配置文件，Pro 可在最多 3 个 Chrome 配置文件间共享额度。" data-en="100 AI text requests a day and 20 Grok images a month. Trial usage is local to one Chrome profile. Pro shares these limits across up to 3 profiles.">100 AI text requests a day and 20 Grok images a month. Trial usage is local to one Chrome profile. Pro shares these limits across up to 3 profiles.</p>
-      </details>
-      <details><summary><span data-zh="如何计费和续期？" data-en="How do billing and renewal work?">How do billing and renewal work?</span></summary>
-        <p data-en="Passes last 1, 3 or 12 calendar months from first activation. Pay once per pass. No auto-renewal." data-zh="首次激活起按自然月计算，有效期分别为 1、3、12 个月。每张卡一次付清，到期不自动续费。">Passes last 1, 3 or 12 calendar months from first activation. Pay once per pass. No auto-renewal.</p><p data-en="Daily and monthly limits reset at midnight Beijing time. AI provider fees are separate. Images require your own Grok API key." data-zh="每日及每月额度按北京时间零点重置。AI 服务费另计，配图需自备 Grok API Key。">Daily and monthly limits reset at midnight Beijing time. AI provider fees are separate. Images require your own Grok API key.</p><p data-en="Prices in USD. Waffo.com Limited is the merchant of record. Applicable taxes appear at checkout." data-zh="价格以人民币（CNY）计。名义销售方为 Waffo.com Limited，适用税费在结账时显示。">Prices in USD. Waffo.com Limited is the merchant of record. Applicable taxes appear at checkout.</p>
-      </details>
-      <details><summary><span data-en="What stays on my device?" data-zh="哪些数据留在本机？">What stays on my device?</span></summary><p data-en="Drafts and analytics are stored in Chrome. AI requests go to your chosen provider. Pro checks activation and usage with the membership service." data-zh="草稿和分析数据保存在 Chrome 本地。使用 AI 时，请求会发往你选择的模型服务。Pro 会连接会员服务校验激活状态和用量。">Drafts and analytics are stored in Chrome. AI requests go to your chosen provider. Pro checks activation and usage with the membership service.</p></details>
-      <details><summary><span data-en="What counts as an AI request?" data-zh="AI 文本次数怎么算？">What counts as an AI request?</span></summary><p data-en="Writing, polishing, analysis and automatic drafts share one limit. Each non-empty response counts once. Saving and scheduling are free." data-zh="写稿、润色、分析和后台自动拟稿共用额度。每次模型返回非空结果计一次，批量任务按实际请求计。保存草稿和排期不扣次数。">Writing, polishing, analysis and automatic drafts share one limit. Each non-empty response counts once. Saving and scheduling are free.</p></details>
-      <details><summary><span data-zh="如何激活 Pro？" data-en="How do I activate Pro?">How do I activate Pro?</span></summary><p data-zh="打开 XPilot 设置中的「会员与额度」，输入激活码。试用到期后也可直接点击看板上的「激活 Pro」。" data-en="Open Plan &amp; usage in XPilot settings and enter your activation code. After the trial, you can also choose Activate Pro on your dashboard.">Open Plan &amp; usage in XPilot settings and enter your activation code. After the trial, you can also choose Activate Pro on your dashboard.</p></details>
-      <details><summary><span data-en="Can I get a refund?" data-zh="可以申请退款吗？">Can I get a refund?</span></summary><p><span data-en="Yes. Email your order ID and checkout email address to " data-zh="可以。自购买之日起 7 个自然日内，将订单号和结账邮箱发送至 ">Yes. Email your order ID and checkout email address to </span><a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a><span data-en=" within 7 calendar days of purchase for a full refund." data-zh="，即可申请无理由全额退款。"> within 7 calendar days of purchase for a full refund.</span></p></details>
-      <details><summary><span data-en="Is XPilot part of X?" data-zh="XPilot 是 X 官方产品吗？">Is XPilot part of X?</span></summary><p data-en="XPilot is an independent extension and is not affiliated with X Corp." data-zh="XPilot 是独立开发的 Chrome 扩展，与 X Corp. 无隶属关系。">XPilot is an independent extension and is not affiliated with X Corp.</p></details>
-</div></section></main>
-  <footer><div class="wrap">
-    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
-    <a href="/pricing/"><span data-en="Pricing" data-zh="定价">Pricing</span></a>
-    <a href="/account/"><span data-en="Account" data-zh="会员中心">Account</span></a>
-    <a href="/terms.html"><span data-en="Terms" data-zh="服务条款">Terms</span></a>
-    <a href="/privacy.html"><span data-en="Privacy" data-zh="隐私政策">Privacy</span></a>
-    <a href="/refund.html"><span data-en="Refunds" data-zh="退款政策">Refunds</span></a>
-    <a href="mailto:xiatiantian0809@gmail.com"><span data-en="Support" data-zh="联系支持">Support</span> ↗</a>
-  </div></footer>
+
+    <!-- SECTION 6: FAQ -->
+    <section class="wrap faq-sec" id="faq" aria-labelledby="faq-heading">
+      <div class="faq-lead">
+        <h2 id="faq-heading" data-zh="常见问题" data-en="Frequently asked questions">常见问题</h2>
+        <p data-zh="关于自动化安全边界、本地数据隐私、AI 额度与买断计费的透明说明。" data-en="Clear answers on automation safety, local privacy, daily quotas, and one-time billing.">关于自动化安全边界、本地数据隐私、AI 额度与买断计费的透明说明。</p>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary><span data-zh="AI 全自动运营会未经确认乱发帖或影响账号安全吗？" data-en="Will XPilot publish posts or replies without my confirmation?">AI 全自动运营会未经确认乱发帖或影响账号安全吗？</span></summary>
+          <p data-zh="不会。XPilot 把耗时 90% 的选题监控、分身写稿和评论拟稿全部在后台自动化完成；最终写入 X 官方原生排期队列、批量发送回复或点赞均由你一键确认触发，并内置拟人间隔保护账号安全。" data-en="Never. XPilot automates 90% of the heavy lifting in the background: trend hunting, persona writing, and reply drafting. Final scheduling on X and batch replies only run when you confirm, paced safely at natural intervals.">不会。XPilot 把耗时 90% 的选题监控、分身写稿和评论拟稿全部在后台自动化完成；最终写入 X 官方原生排期队列、批量发送回复或点赞均由你一键确认触发，并内置拟人间隔保护账号安全。</p>
+        </details>
+        <details>
+          <summary><span data-zh="7 天免费试用到期后还能继续用哪些功能？" data-en="What stays free after the 7-day trial ends?">7 天免费试用到期后还能继续用哪些功能？</span></summary>
+          <p data-zh="试用到期绝不会自动扣费。到期后你仍可永久免费查看 90 天蓝 V 认证曝光进度、认证粉丝进度、今日实时曝光和近 7 天曝光概览；解锁 AI 分身写稿、自动巡检与全周期复盘只需按需买断激活 Pro。" data-en="There is no automatic charge when your trial ends. You keep free access to 90-day verified impression progress, verified follower tracking, today's live views, and 7-day summaries. Activate a Pro pass anytime for AI automation.">试用到期绝不会自动扣费。到期后你仍可永久免费查看 90 天蓝 V 认证曝光进度、认证粉丝进度、今日实时曝光和近 7 天曝光概览；解锁 AI 分身写稿、自动巡检与全周期复盘只需按需买断激活 Pro。</p>
+        </details>
+        <details>
+          <summary><span data-zh="每天的 AI 生成额度够日更和高频互动吗？" data-en="Are the daily AI limits enough for daily posting and outreach?">每天的 AI 生成额度够日更和高频互动吗？</span></summary>
+          <p data-zh="非常充裕。包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享额度。" data-en="Plenty for active creators: 100 AI text requests every day (a single batch request can draft multiple posts) plus 20 image generations per month, resetting daily at midnight Beijing time across up to 3 Chrome profiles.">非常充裕。包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享额度。</p>
+        </details>
+        <details>
+          <summary><span data-zh="支持哪些 AI 模型？需要我自己买 API Key 吗？" data-en="Which AI models work with XPilot, and do I need an API key?">支持哪些 AI 模型？需要我自己买 API Key 吗？</span></summary>
+          <p data-zh="开箱即支持直接复用你当前 X 账号自带的 X Grok 完成分身拆解、批量写稿与排期，无需额外配置 API Key；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini 或 DeepSeek 等兼容接口（Grok 配图需自备图片接口 Key）。" data-en="Out of the box, XPilot works directly with X Grok on your logged-in X session with zero API setup, and also supports custom OpenAI, Claude, Gemini, or DeepSeek endpoints in settings (image generation uses your own Grok API key).">开箱即支持直接复用你当前 X 账号自带的 X Grok 完成分身拆解、批量写稿与排期，无需额外配置 API Key；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini 或 DeepSeek 等兼容接口（Grok 配图需自备图片接口 Key）。</p>
+        </details>
+        <details>
+          <summary><span data-zh="我的账号数据和草稿保存在哪里？" data-en="Where are my X analytics and drafts stored?">我的账号数据和草稿保存在哪里？</span></summary>
+          <p data-zh="你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器；仅在激活 Pro 时连接会员服务核验授权状态与额度计数。" data-en="Your drafts, persona cards, and account analytics stay locally inside Chrome storage on your computer. XPilot only contacts the membership service to verify Pro activation and quota counts.">你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器；仅在激活 Pro 时连接会员服务核验授权状态与额度计数。</p>
+        </details>
+        <details>
+          <summary><span data-zh="买断卡如何计费、激活与申请退款？" data-en="How do billing, activation, and the 7-day refund work?">买断卡如何计费、激活与申请退款？</span></summary>
+          <p data-zh="月卡、季卡、年卡均为一次性付清买断，从你在插件「设置 → 会员与额度」首次输入激活码起按自然月计算，绝不绑定自动续费。购买 7 个自然日内发送订单号与结账邮箱至客服邮箱即可办理无理由全额退款（名义销售方为 Waffo.com Limited）。" data-en="Monthly, Quarterly, and Yearly passes are one-time payments valid for 1, 3, or 12 calendar months from first activation in XPilot settings. Email your order ID within 7 days of purchase for a full no-questions-asked refund (Merchant of Record: Waffo.com Limited).">月卡、季卡、年卡均为一次性付清买断，从你在插件「设置 → 会员与额度」首次输入激活码起按自然月计算，绝不绑定自动续费。购买 7 个自然日内发送订单号与结账邮箱至客服邮箱即可办理无理由全额退款（名义销售方为 Waffo.com Limited）。</p>
+        </details>
+        <details>
+          <summary><span data-zh="XPilot 是 X 官方出品吗？" data-en="Is XPilot affiliated with X Corp.?">XPilot 是 X 官方出品吗？</span></summary>
+          <p data-zh="XPilot 是面向 X 创作者独立研发的 Chrome 浏览器自动化扩展，与 X Corp. 无隶属关系。" data-en="XPilot is an independent Chrome extension built for X creators and is not affiliated with X Corp.">XPilot 是面向 X 创作者独立研发的 Chrome 浏览器自动化扩展，与 X Corp. 无隶属关系。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- CLOSING DIMENSIONAL BANNER -->
+    <section class="closing-sec">
+      <div class="wrap">
+        <div class="closing-card">
+          <h2 data-zh="30 秒装入 Chrome，免费试用全自动 AI 运营" data-en="Install in 30 seconds and try AI autopilot for free">30 秒装入 Chrome，免费试用全自动 AI 运营</h2>
+          <p data-zh="打开 X 自动激活 7 天全功能免费试用，无需注册绑卡，马上克隆你的第一个爆款写作分身。" data-en="Open X for an instant 7-day full-feature free trial with zero sign-up or card required, and clone your first writing persona right away.">打开 X 自动激活 7 天全功能免费试用，无需注册绑卡，马上克隆你的第一个爆款写作分身。</p>
+          <a class="btn primary hero-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn">
+            <span data-zh="免费试用 · 添加至 Chrome" data-en="Free Trial · Add to Chrome">免费试用 · 添加至 Chrome</span> ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-STEP FULL WALKTHROUGH MODAL -->
+    <dialog id="reel" closedby="any" aria-labelledby="reel-title">
+      <div class="reel-head">
+        <strong id="reel-title" data-zh="XPilot 全自动运营 8 步实机演示" data-en="XPilot 8-step automation walkthrough">XPilot 全自动运营 8 步实机演示</strong>
+        <form method="dialog"><button aria-label="关闭 / Close">×</button></form>
+      </div>
+      <div class="reel-body">
+        <div class="reel-menu">
+          <button type="button" data-scene="creator"><span data-zh="1. 克隆写作分身" data-en="1. Clone personas">1. 克隆写作分身</span></button>
+          <button type="button" data-scene="batch"><span data-zh="2. 批量写帖排期" data-en="2. Batch schedule">2. 批量写帖排期</span></button>
+          <button type="button" data-scene="viral"><span data-zh="3. 爆火帖借题创作" data-en="3. Breakout spin">3. 爆火帖借题创作</span></button>
+          <button type="button" data-scene="keyword"><span data-zh="4. 关键词自动巡检" data-en="4. Keyword patrol">4. 关键词自动巡检</span></button>
+          <button type="button" data-scene="outreach"><span data-zh="5. 批量外发回复" data-en="5. Batch outreach">5. 批量外发回复</span></button>
+          <button type="button" data-scene="inbox"><span data-zh="6. 未回评论巡检" data-en="6. Comment inbox">6. 未回评论巡检</span></button>
+          <button type="button" data-scene="thread"><span data-zh="7. 本帖批量回复" data-en="7. Thread replies">7. 本帖批量回复</span></button>
+          <button type="button" data-scene="likes"><span data-zh="8. 智能批量点赞" data-en="8. Smart batch likes">8. 智能批量点赞</span></button>
+        </div>
+        <div class="reel-player">
+          <div class="reel-view"><img alt=""></div>
+          <button type="button" class="reel-scale" aria-pressed="false"><span data-zh="放大查看" data-en="Zoom in">放大查看</span><span data-zh="适应窗口" data-en="Fit to screen">适应窗口</span></button>
+          <div class="reel-controls">
+            <button type="button" data-move="-1">← <span data-zh="上一步" data-en="Previous">上一步</span></button>
+            <button type="button" class="film-switch"></button>
+            <button type="button" data-move="1"><span data-zh="下一步" data-en="Next">下一步</span> →</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="zoom" closedby="any" aria-label="高清演示预览">
+      <form method="dialog"><button aria-label="Close / 关闭">×</button></form>
+      <div><img alt=""></div>
+    </dialog>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/assets/brand.png" width="30" height="30" alt="">XPilot</a>
+      <a href="#pricing"><span data-zh="价格方案" data-en="Pricing">价格方案</span></a>
+      <a href="/account/"><span data-zh="会员中心" data-en="Account">会员中心</span></a>
+      <a href="/terms.html"><span data-zh="服务条款" data-en="Terms">服务条款</span></a>
+      <a href="/privacy.html"><span data-zh="隐私政策" data-en="Privacy">隐私政策</span></a>
+      <a href="/refund.html"><span data-zh="退款政策" data-en="Refunds">退款政策</span></a>
+      <a href="mailto:xiatiantian0809@gmail.com"><span data-zh="联系支持" data-en="Support">联系支持</span> ↗</a>
+    </div>
+  </footer>
 </body>
 </html>
