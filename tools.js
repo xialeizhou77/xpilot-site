@@ -343,6 +343,11 @@
   function initBrowserTools() {
     if (typeof document === 'undefined') return;
     const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
+    const trackTool = (toolName, action) => {
+      if (typeof root.xpTrack === 'function') {
+        root.xpTrack('tool_interact', { tool_name: toolName, tool_action: action });
+      }
+    };
 
     // 1. Search Builder DOM
     const sbRoot = document.getElementById('xp-search-builder');
@@ -414,17 +419,24 @@
       sbRoot.querySelectorAll('[data-sb-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const fn = presets[btn.dataset.sbPreset];
-          if (fn) { fn(); updateSearch(); }
+          if (fn) {
+            fn();
+            updateSearch();
+            trackTool('x_search_builder', 'preset_' + btn.dataset.sbPreset);
+          }
         });
       });
       sbRoot.querySelectorAll('input, select').forEach((el) => {
         el.addEventListener('input', updateSearch);
         el.addEventListener('change', updateSearch);
       });
+      openTop?.addEventListener('click', () => trackTool('x_search_builder', 'open_x_top'));
+      openLive?.addEventListener('click', () => trackTool('x_search_builder', 'open_x_live'));
       copyBtn?.addEventListener('click', async () => {
         const txt = outCode?.textContent || '';
         if (navigator.clipboard && txt) {
           await navigator.clipboard.writeText(txt).catch(() => {});
+          trackTool('x_search_builder', 'copy_query');
           if (toast) {
             toast.textContent = isZh ? '✓ 已复制搜索指令' : '✓ Copied search query';
             setTimeout(() => { toast.textContent = ''; }, 2200);
@@ -502,6 +514,7 @@
               : "Moving our launch URL from the main post to reply #1 lifted organic impressions from 1.4K to 26K on the exact same topic.\n\n3 silent X reach killers we stopped doing this month:";
           }
           renderAudit();
+          trackTool('x_post_checker', 'sample_' + btn.dataset.pcSample);
         });
       });
 
@@ -511,6 +524,7 @@
         if (!urls.length) return;
         ta.value = ta.value.replace(URL_RE, (m) => (/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\//i.test(m) ? m : '')).replace(/[ \t]{2,}/g, ' ').trim();
         renderAudit();
+        trackTool('x_post_checker', 'strip_urls');
         if (toast) {
           toast.textContent = isZh ? `✓ 已移出 ${urls.length} 个外链（建议贴在首条回复）` : `✓ Removed ${urls.length} external URL(s) for 1st reply`;
           setTimeout(() => { toast.textContent = ''; }, 2600);
@@ -520,6 +534,7 @@
       pcRoot.querySelector('#pc-copy')?.addEventListener('click', async () => {
         if (ta?.value && navigator.clipboard) {
           await navigator.clipboard.writeText(ta.value).catch(() => {});
+          trackTool('x_post_checker', 'copy_draft');
           if (toast) {
             toast.textContent = isZh ? '✓ 已复制草稿正文' : '✓ Copied draft text';
             setTimeout(() => { toast.textContent = ''; }, 2200);
@@ -527,7 +542,14 @@
         }
       });
 
-      ta?.addEventListener('input', renderAudit);
+      let pcTrackedManual = false;
+      ta?.addEventListener('input', () => {
+        renderAudit();
+        if (!pcTrackedManual && ta.value.trim().length >= 8) {
+          pcTrackedManual = true;
+          trackTool('x_post_checker', 'audit_draft');
+        }
+      });
       renderAudit();
     }
 
@@ -583,12 +605,21 @@
             setVal('py-vshare', 22); setVal('py-rpm', 0.028); setVal('py-reply', 10);
           }
           updatePayout();
+          trackTool('x_payout_calculator', 'preset_' + p);
         });
       });
 
+      let pyTrackedManual = false;
+      const onPayoutInput = () => {
+        updatePayout();
+        if (!pyTrackedManual) {
+          pyTrackedManual = true;
+          trackTool('x_payout_calculator', 'adjust_calc');
+        }
+      };
       pyRoot.querySelectorAll('input').forEach((el) => {
-        el.addEventListener('input', updatePayout);
-        el.addEventListener('change', updatePayout);
+        el.addEventListener('input', onPayoutInput);
+        el.addEventListener('change', onPayoutInput);
       });
       updatePayout();
     }

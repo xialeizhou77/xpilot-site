@@ -26,6 +26,17 @@
   }
 
   const isNoindexUtility = Boolean(document.querySelector('meta[name="robots"][content*="noindex"]'));
+  function track(eventName, params) {
+    if (typeof window.gtag !== 'function') return;
+    try {
+      window.gtag('event', eventName, Object.assign({
+        page_path: location.pathname,
+        page_lang: isZh() ? 'zh' : 'en',
+      }, params || {}));
+    } catch {}
+  }
+  window.xpTrack = track;
+
   function rememberLanguage(lang) {
     try {
       localStorage.setItem('xpilot_site_lang_manual', lang);
@@ -38,6 +49,7 @@
     link.addEventListener('click', event => {
       if (event.defaultPrevented || location.protocol === 'file:') return;
       const lang = link.hreflang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      track('language_switch', { from_lang: isZh() ? 'zh' : 'en', to_lang: lang });
       const url = new URL(link.href);
       if (!isNoindexUtility) {
         url.search = location.search;
@@ -57,17 +69,46 @@
 
   // Keep in-page radio language toggle strictly for noindex utility pages (/account/, /admin/, /success.html)
   const radios = document.querySelectorAll('[name="site-lang"]');
-  // Keep an explicit locale across local navigation even if storage is blocked.
-  // Read the link at click time so this also covers dynamically rendered plan links.
-  if (radios.length || new URLSearchParams(location.search).has('lang')) {
-    document.addEventListener('click', event => {
-      const link = event.target.closest('a[href^="/"]:not(.lang-link)');
-      if (event.defaultPrevented || !link || link.origin !== location.origin) return;
-      const url = new URL(link.href);
-      url.searchParams.set('lang', isZh() ? 'zh' : 'en');
-      link.setAttribute('href', url.pathname + url.search + url.hash);
-    });
-  }
+  const keepExplicitLang = Boolean(radios.length || new URLSearchParams(location.search).has('lang'));
+  const PLAN_BY_PRODUCT = {
+    PROD_3JnJV7jCsgu0lqmbT9KGLU: 'month',
+    PROD_115iBCSaBBFYwtcCREZuI0: 'quarter',
+    PROD_1VxiWZ2TgQpRJmV4cbcGrb: 'year',
+  };
+
+  // Single delegated click listener handles both explicit-locale link propagation and GA4 conversion tracking.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || !event.target || typeof event.target.closest !== 'function') return;
+    if (keepExplicitLang) {
+      const localLink = event.target.closest('a[href^="/"]:not(.lang-link)');
+      if (localLink && localLink.origin === location.origin) {
+        const url = new URL(localLink.href);
+        url.searchParams.set('lang', isZh() ? 'zh' : 'en');
+        localLink.setAttribute('href', url.pathname + url.search + url.hash);
+      }
+    }
+    const anyLink = event.target.closest('a[href]');
+    if (!anyLink || typeof anyLink.href !== 'string') return;
+    if (anyLink.href.includes('chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn')) {
+      let campaign = '';
+      try { campaign = new URL(anyLink.href).searchParams.get('utm_campaign') || ''; } catch {}
+      track('cws_install_click', {
+        utm_campaign: campaign,
+        cta_label: (anyLink.textContent || '').trim().slice(0, 80),
+        link_url: anyLink.href,
+      });
+    } else if (anyLink.href.includes('pancake.waffo.ai/')) {
+      let plan = 'unknown';
+      let currency = '';
+      try {
+        const u = new URL(anyLink.href);
+        currency = u.searchParams.get('currency') || '';
+        const pid = (u.pathname.match(/PROD_[A-Za-z0-9]+/) || [])[0];
+        if (pid && PLAN_BY_PRODUCT[pid]) plan = PLAN_BY_PRODUCT[pid];
+      } catch {}
+      track('checkout_click', { plan, currency, link_url: anyLink.href });
+    }
+  });
   if (isNoindexUtility && radios.length) {
     const applyUtilityLang = (lang) => {
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';

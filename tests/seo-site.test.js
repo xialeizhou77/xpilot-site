@@ -290,3 +290,33 @@ test('4. Stage 2 Pure-Frontend Online Tools (tools.js): unit & edge-case tests',
   assert.equal(pMet.biweeklyUsd.mid, 8.4);
   assert.ok(pMet.biweeklyUsd.lo < pMet.biweeklyUsd.mid && pMet.biweeklyUsd.mid < pMet.biweeklyUsd.hi);
 });
+
+test('5. GA4 Measurement ID & conversion tracking coverage', () => {
+  const { GA4_ID } = require('../scripts/seo-shared.js');
+  assert.equal(GA4_ID, 'G-EDMQGGLN3V');
+
+  const trackedPages = [
+    ...ROUTES.flatMap((r) => [r.zhOut, r.enOut]),
+    '404.html',
+    'account/index.html',
+    'success.html',
+  ];
+  for (const rel of trackedPages) {
+    const html = readRel(rel);
+    assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`), `${rel} missing GA4 gtag script`);
+    assert.ok(html.includes(`gtag('config','${GA4_ID}')`), `${rel} missing GA4 config call`);
+  }
+
+  assert.ok(!readRel('admin/index.html').includes(GA4_ID), 'admin/index.html must exclude GA4 tracking');
+
+  const appJs = readRel('app.js');
+  for (const evt of ['cws_install_click', 'checkout_click', 'language_switch']) {
+    assert.ok(appJs.includes(`'${evt}'`), `app.js missing GA4 event ${evt}`);
+  }
+
+  const toolsJs = readRel('tools.js');
+  assert.ok(toolsJs.includes("'tool_interact'"));
+  for (const tool of ['x_search_builder', 'x_post_checker', 'x_payout_calculator']) {
+    assert.ok(toolsJs.includes(`'${tool}'`), `tools.js missing GA4 tool tracking for ${tool}`);
+  }
+});

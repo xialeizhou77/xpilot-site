@@ -288,6 +288,7 @@ function renderPrivacyPage(lang) {
         <li><strong>AI 生成请求</strong>：当你触发写稿、拆解、润色、巡检拟稿或配图时，相关提示词与必要上下文会直接发往你所选的模型通道（内置 X Grok 或你自备 API Key 的模型服务商）。</li>
         <li><strong>会员与额度核验</strong>：试用与 Pro 激活及额度校验会向 <code>api.xpilot.one</code> 发送设备随机凭证与额度计数事件（计数无需上传推文草稿正文）。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
+        <li><strong>官网聚合访问统计</strong>：<code>xpilot.one</code> 官网页面使用 Google Analytics 4 统计匿名聚合访问量与 Chrome 商店跳转点击，用于优化教程与免费工具体验；你的搜索词、推文草稿及 Chrome 扩展本地数据绝不发往统计服务。</li>
       </ul>
 
       <h2>4. 支付数据处理</h2>
@@ -322,6 +323,7 @@ function renderPrivacyPage(lang) {
         <li><strong>AI Requests</strong>: When you run AI writing, voice analysis, polishing, reply drafting, or image generation, prompts and relevant context are sent directly to your selected provider (built-in X Grok or your configured BYOK endpoint).</li>
         <li><strong>Membership &amp; Quota Verification</strong>: Trial/Pro status and quota checks send random device credentials and quota events to <code>api.xpilot.one</code> without requiring your draft text.</li>
         <li><strong>Optional Local CLI Bridge</strong>: Only when you explicitly enable the bridge and run the local server on your computer, snapshots are sent strictly to <code>127.0.0.1</code> or <code>localhost</code> on your own machine.</li>
+        <li><strong>Website Aggregate Analytics</strong>: Public pages on <code>xpilot.one</code> use Google Analytics 4 to measure aggregate visits and Chrome Web Store install-link clicks. Your free-tool inputs, post drafts, and Chrome extension data are never sent to analytics.</li>
       </ul>
 
       <h2>4. Payment Processing</h2>

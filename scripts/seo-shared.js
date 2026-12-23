@@ -5,7 +5,8 @@ const path = require('node:path');
 const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8');
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
-const ASSET_VER = '175';
+const GA4_ID = 'G-EDMQGGLN3V';
+const ASSET_VER = '176';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 const LAST_MOD = '2026-12-23';
@@ -187,6 +188,9 @@ function renderHead({
     .map((src) => `  <script defer src="${src}?v=${version}"></script>`)
     .join('\n');
 
+  const ga4Tags = `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}');}</script>`;
+
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
 <head>
@@ -218,7 +222,8 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
-${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${ldScript}${scriptTags}
+${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${ldScript}${ga4Tags}
+${scriptTags}
 </head>`;
 }
 
@@ -371,6 +376,7 @@ function renderCtaBanner(lang, campaign, customTitle, customSub) {
 module.exports = {
   SITE_ORIGIN,
   CWS_BASE,
+  GA4_ID,
   ASSET_VER,
   logo,
   LAST_MOD,
