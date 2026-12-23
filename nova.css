@@ -28,8 +28,6 @@ body.nova {
 .nova .bar .btn { display:inline-flex; border-radius:32px; background:#eeeee5; color:var(--ink); padding:0 18px; gap:7px; font-weight:520; min-height:39px; box-shadow:none; }
 .nova .bar .btn:hover { transform:none; background:#e4e5d6; }
 .nova #menu { display:none; }
-.nova .lang-suggest-bar { color:#393c2d; background:#eeeee5; }
-.nova .lang-suggest-bar :is(a,button) { color:var(--olive); }
 
 /* Asymmetric editorial spread, with one interactive sheet on the right. */
 .n-hero {

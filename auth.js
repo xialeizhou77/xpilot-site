@@ -610,7 +610,7 @@
   authBtn.addEventListener('click', () => {
     state.pendingCheckout = null;
     if (state.user) {
-      location.href = '/account/';
+      location.href = '/account/?lang=' + lang();
       return;
     }
     if (location.pathname.startsWith('/account')) return;

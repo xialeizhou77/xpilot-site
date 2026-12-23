@@ -2725,7 +2725,7 @@ html:has(#zoom[open]) {
 /* === seo-tools.css === */
 /* XPilot SEO Architecture, Video Demos, Free Online X Tools & Responsive Comparison Pages */
 
-/* 1. Semantic <a class="lang-link"> Language Switcher & Gentle Language Suggestion Bar */
+/* 1. Semantic <a class="lang-link"> Language Switcher */
 .lang a.lang-link {
   display: inline-flex;
   align-items: center;
@@ -2744,36 +2744,6 @@ html:has(#zoom[open]) {
 .lang a.lang-link.is-active {
   color: var(--text, #0f172a);
   background: #eef2ff;
-}
-
-.lang-suggest-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: #eef3ff;
-  border-bottom: 1px solid rgba(85, 56, 238, 0.16);
-  color: #1e293b;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.lang-suggest-bar a {
-  color: #4628d9;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.lang-suggest-bar button {
-  padding: 2px 7px;
-  border-radius: 6px;
-  color: #64748b;
-  font-size: 14px;
-  line-height: 1;
-}
-.lang-suggest-bar button:hover {
-  background: rgba(15, 23, 42, 0.07);
-  color: #0f172a;
 }
 
 /* 2. Muted <video> Demo Playback inside .shot, #zoom & #reel */

@@ -10,6 +10,48 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-payout-calculator/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-payout-calculator/">
   <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-payout-calculator/">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Preserve both static editions for search, social previews and explicit /en/ links.
+  if (/bot\b|crawl|spider|slurp|facebookexternalhit|bingpreview|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
+  const current = language(document.documentElement.lang);
+  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
+  if (target === current) return;
+  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
@@ -30,10 +72,10 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.bundle.css?v=170">
+  <link rel="stylesheet" href="/site.bundle.css?v=174">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X (Twitter) Creator Payout & 5M Impressions Calculator","url":"https://xpilot.one/en/tools/x-payout-calculator/","inLanguage":"en","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"Free X (Twitter) Creator Revenue Sharing payout calculator and 5M impressions eligibility estimator. Model biweekly payouts based on verified viewer share and engagement."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X Creator Payout Calculator","item":"https://xpilot.one/en/tools/x-payout-calculator/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are the exact X Creator Revenue Sharing eligibility requirements?","acceptedAnswer":{"@type":"Answer","text":"You need: (1) an active X Premium subscription, (2) at least 5,000,000 organic impressions across the last 90 days (~55,556 impressions/day), and (3) at least 500 Verified (X Premium) followers."}},{"@type":"Question","name":"Why do two accounts with 1M impressions earn wildly different X payouts?","acceptedAnswer":{"@type":"Answer","text":"X only pays for verified X Premium user engagement and views — unverified impressions earn $0. Niches like AI, software, finance, and startups often see 20%–35% verified viewer share, whereas general entertainment memes may see under 4%. Replies under other people’s posts also earn $0 unless you promote them into standalone original posts."}},{"@type":"Question","name":"Can XPilot track my real 5M impression countdown and calibrate my actual RPM?","acceptedAnswer":{"@type":"Answer","text":"Yes. Once installed in Chrome, XPilot reads your own X Analytics & Creator Rewards progress locally in your browser, tracks daily verified follower gains, and calibrates your exact $/1K verified-view payout rate from past biweekly payouts."}}]}]}</script>
-  <script defer src="/app.js?v=170"></script>
-  <script defer src="/tools.js?v=170"></script>
+  <script defer src="/app.js?v=174"></script>
+  <script defer src="/tools.js?v=174"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">

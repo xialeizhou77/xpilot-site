@@ -95,7 +95,6 @@ function renderHomePage(lang) {
     ],
     scripts: ['/app.js', '/auth.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/home-more.css'],
-    version: '173',
   });
 
   const nova = require('./nova')(lang);

@@ -1,8 +1,11 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8');
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
-const ASSET_VER = '170';
+const ASSET_VER = '174';
 const LAST_MOD = '2026-12-23';
 
 const WAFFO_PRODUCTS = {
@@ -201,7 +204,8 @@ function renderHead({
     : `  <link rel="canonical" href="${esc(canonical)}">
   <link rel="alternate" hreflang="zh-CN" href="${esc(pair.zhUrl)}">
   <link rel="alternate" hreflang="en" href="${esc(pair.enUrl)}">
-  <link rel="alternate" hreflang="x-default" href="${esc(pair.enUrl)}">\n`;
+  <link rel="alternate" hreflang="x-default" href="${esc(pair.enUrl)}">
+  <script>${localeScript}</script>\n`;
 
   const robotsHtml = noindex ? '  <meta name="robots" content="noindex,nofollow">\n' : '';
 

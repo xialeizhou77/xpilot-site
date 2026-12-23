@@ -10,6 +10,48 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/">
   <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-search-builder/">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Preserve both static editions for search, social previews and explicit /en/ links.
+  if (/bot\b|crawl|spider|slurp|facebookexternalhit|bingpreview|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
+  const current = language(document.documentElement.lang);
+  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
+  if (target === current) return;
+  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="zh_CN">
@@ -30,10 +72,10 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site.bundle.css?v=170">
+  <link rel="stylesheet" href="/site.bundle.css?v=174">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X (推特) 爆款高级搜索指令生成器","url":"https://xpilot.one/tools/x-search-builder/","inLanguage":"zh-CN","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"免费在线 X（推特）高级搜索语法生成器：可视化设置最低点赞数 min_faves、时间段、指定博主 from:、语言及排除回复/转推/外链，一键直跳 X 搜出赛道高赞爆款。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"X 爆款高级搜索生成器","item":"https://xpilot.one/tools/x-search-builder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么在推特（X）只搜索高赞爆款原创帖、不看碎回复？","acceptedAnswer":{"@type":"Answer","text":"在搜索词后加上 min_faves:100 -filter:replies -filter:retweets 即可剔除所有评论回复与转推，只保留点赞超过 100 的高信号原创主帖。上方生成器已默认勾选这两项过滤。"}},{"@type":"Question","name":"如何查看某位推特大 V 最近 7 天或历史最火的推文？","acceptedAnswer":{"@type":"Answer","text":"在「指定博主账号」填入对方用户名（如 karpathy），设置最低点赞或起始日期 since:，即可用 from:karpathy min_faves:500 -filter:replies 搜出代表作。如果你装了 XPilot Chrome 插件，点开任意博主主页即可在侧栏一键自动列出其近 7/30 天最高曝光原创榜，无需手输指令。"}},{"@type":"Question","name":"为什么有时候在 X 搜中文关键词出来很多引流垃圾帖？","acceptedAnswer":{"@type":"Answer","text":"营销号常在正文堆砌站外链接和大量标签。勾选生成器的「排除含外链推文 (-filter:links)」并加上最低点赞门槛（如 min_faves:50），就能瞬间过滤 90% 的引流噪音。"}}]}]}</script>
-  <script defer src="/app.js?v=170"></script>
-  <script defer src="/tools.js?v=170"></script>
+  <script defer src="/app.js?v=174"></script>
+  <script defer src="/tools.js?v=174"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">

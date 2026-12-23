@@ -25,53 +25,49 @@
     });
   }
 
-  // Record explicit user language clicks on <a class="lang-link"> without mutating current URL DOM
-  document.querySelectorAll('a.lang-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      try {
-        const hl = (link.getAttribute('hreflang') || '').toLowerCase();
-        localStorage.setItem('xpilot_site_lang_manual', hl.startsWith('zh') ? 'zh' : 'en');
-      } catch {}
+  const isNoindexUtility = Boolean(document.querySelector('meta[name="robots"][content*="noindex"]'));
+  function rememberLanguage(lang) {
+    try {
+      localStorage.setItem('xpilot_site_lang_manual', lang);
+      return true;
+    } catch { return false; }
+  }
+
+  // Keep the current demo, campaign and section on the corresponding page.
+  document.querySelectorAll('a.lang-link').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || location.protocol === 'file:') return;
+      const lang = link.hreflang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      const url = new URL(link.href);
+      if (!isNoindexUtility) {
+        url.search = location.search;
+        url.hash = location.hash;
+      }
+      if (!rememberLanguage(lang) || url.searchParams.has('lang')) url.searchParams.set('lang', lang);
+      link.href = url.href;
     });
   });
 
-  // Gentle top prompt bar ONLY on public Chinese pages visited by an English browser (never mutates page text)
-  const isNoindexUtility = Boolean(document.querySelector('meta[name="robots"][content*="noindex"]'));
-  if (!isNoindexUtility && isZh()) {
-    const ua = navigator.userAgent || '';
-    const isBot = /bot|crawl|spider|slurp|Perplexity|Claude|GPT|OAI-Search|HeadlessChrome/i.test(ua);
-    const navLang = (navigator.language || '').toLowerCase();
-    const enAlt = document.querySelector('link[rel="alternate"][hreflang="en"]');
-    let dismissed = false;
-    let manualLang = '';
-    try {
-      dismissed = localStorage.getItem('xpilot_lang_banner_dismissed') === '1';
-      manualLang = localStorage.getItem('xpilot_site_lang_manual') || '';
-    } catch {}
-    if (!isBot && navLang && !navLang.startsWith('zh') && enAlt && !dismissed && manualLang !== 'zh') {
-      let targetHref = '/en/';
-      try {
-        const u = new URL(enAlt.href, location.origin);
-        targetHref = u.pathname + location.search + location.hash;
-      } catch {}
-      const bar = document.createElement('div');
-      bar.className = 'lang-suggest-bar';
-      bar.setAttribute('role', 'region');
-      bar.setAttribute('aria-label', 'Language suggestion');
-      bar.innerHTML = `<span>Viewing Chinese edition · Prefer English?</span><a href="${targetHref}">Switch to English ↗</a><button type="button" aria-label="Dismiss">✕</button>`;
-      bar.querySelector('a')?.addEventListener('click', () => {
-        try { localStorage.setItem('xpilot_site_lang_manual', 'en'); } catch {}
-      });
-      bar.querySelector('button')?.addEventListener('click', () => {
-        try { localStorage.setItem('xpilot_lang_banner_dismissed', '1'); } catch {}
-        bar.remove();
-      });
-      document.body.prepend(bar);
-    }
+  // Carry the current edition into the shared account page, including direct /en/ visits.
+  if (!isNoindexUtility) {
+    document.querySelectorAll('a[href="/account/"]').forEach(link => {
+      link.href = '/account/?lang=' + (isZh() ? 'zh' : 'en');
+    });
   }
 
   // Keep in-page radio language toggle strictly for noindex utility pages (/account/, /admin/, /success.html)
   const radios = document.querySelectorAll('[name="site-lang"]');
+  // Keep an explicit locale across local navigation even if storage is blocked.
+  // Read the link at click time so this also covers dynamically rendered plan links.
+  if (radios.length || new URLSearchParams(location.search).has('lang')) {
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="/"]:not(.lang-link)');
+      if (event.defaultPrevented || !link || link.origin !== location.origin) return;
+      const url = new URL(link.href);
+      url.searchParams.set('lang', isZh() ? 'zh' : 'en');
+      link.setAttribute('href', url.pathname + url.search + url.hash);
+    });
+  }
   if (isNoindexUtility && radios.length) {
     const applyUtilityLang = (lang) => {
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -80,11 +76,15 @@
       document.querySelectorAll('[data-en][data-zh]').forEach((el) => {
         el.textContent = el.dataset[lang];
       });
-      try { localStorage.setItem('xpilot_site_lang', lang); } catch {}
     };
-    radios.forEach((el) => el.addEventListener('change', () => applyUtilityLang(el.value)));
-    let pref = new URLSearchParams(location.search).get('lang');
-    try { pref ||= localStorage.getItem('xpilot_site_lang_manual') || localStorage.getItem('xpilot_site_lang'); } catch {}
-    applyUtilityLang(['en', 'zh'].includes(pref) ? pref : (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    radios.forEach(el => el.addEventListener('change', () => {
+      applyUtilityLang(el.value);
+      const url = new URL(location.href);
+      if (!rememberLanguage(el.value) || url.searchParams.has('lang')) {
+        url.searchParams.set('lang', el.value);
+        history.replaceState(history.state, '', url.href);
+      }
+    }));
+    applyUtilityLang(isZh() ? 'zh' : 'en');
   }
 })();
