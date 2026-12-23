@@ -165,45 +165,49 @@ function renderPricingPage(lang) {
 ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh' : 'pricing_nav_en' })}
   <main>
     <section id="pricing" class="plans wrap">
-      <div class="kicker">XPILOT PRO</div>
-      <h1>${isZh ? '十大核心功能 · 一次买断绝不自动续费' : '10 Core Features · One-Time Pass, Zero Auto-Renewal'}</h1>
-      <p>${isZh
-        ? '新用户装入 Chrome 自动免费试用 7 天全部功能（免注册免绑卡 · 普通免费 X 账号与蓝 V 创作者皆可用）。'
-        : 'Try every feature free for 7 days on install — no sign-up or card required, works with free X accounts &amp; X Premium creators.'}</p>
+      <div class="pricing-intro">
+        <div class="kicker">XPILOT PRO · ${isZh ? '价格方案' : 'PRICING'}</div>
+        <h1>${isZh ? '先试用，再选期限。' : 'Try it first. Pick a pass.'}</h1>
+        <p>${isZh
+          ? '安装即可免费试用全部功能 7 天，无需注册或绑卡。普通 X 账号和蓝 V 均可使用。'
+          : 'Try every feature free for 7 days on install — no sign-up or card required, works with free X accounts &amp; X Premium creators.'}</p>
+        <a class="btn primary trial" href="${S.esc(S.cwsUrl(isZh ? 'pricing_trial_zh' : 'pricing_trial_en'))}"><span>${isZh ? '免费试用 · 添加至 Chrome' : 'Free Trial · Add to Chrome'}</span> ↗</a>
+      </div>
+      <div class="pricing-offers">
+        <section aria-labelledby="rate-title" class="rates">
+          <h2 id="rate-title">${isZh ? 'Pro 通行证' : 'One-time Pro passes'}</h2>
+          <p class="rates-sub">${isZh
+            ? '按所选时长一次付清 · 绝不自动续费 · 内置 X Grok 免额外模型费 · 支持支付宝 / 微信支付 / 国际银行卡'
+            : 'Pay once per pass · Never auto-renews · Built-in X Grok at $0 extra model fee · Card, Apple Pay, Alipay &amp; WeChat Pay'}</p>
+          <div class="tiers">
+            <article>
+              <h3>${isZh ? '月度通行证' : 'Monthly Pass'}</h3>
+              <div class="cost"><b>${isZh ? '¥29.90' : '$4.49'}</b></div>
+              <p class="tier-note">${isZh ? '1 个自然月 · 最多 3 个配置共享' : '1 calendar month · Up to 3 Chrome profiles'}</p>
+              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('month', cur))}"><span>${isZh ? '购买月卡' : 'Buy Monthly'}</span> ↗</a>
+            </article>
+            <article class="tier-featured">
+              <h3>${isZh ? '季度通行证（推荐）' : 'Quarterly Pass (Popular)'}</h3>
+              <div class="cost"><b>${isZh ? '¥84.50' : '$12.49'}</b></div>
+              <p class="tier-note">${isZh ? '3 个自然月 · 折合 ¥28.1/月（省 6%）' : '3 calendar months · $4.16/mo (Save 6%)'}</p>
+              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('quarter', cur))}"><span>${isZh ? '购买季卡' : 'Buy Quarterly'}</span> ↗</a>
+            </article>
+            <article>
+              <h3>${isZh ? '年度通行证（超值）' : 'Yearly Pass (Best Value)'}</h3>
+              <div class="cost"><b>${isZh ? '¥299' : '$44.90'}</b></div>
+              <p class="tier-note">${isZh ? '12 个自然月 · 折合 ¥24.9/月（省 17%）' : '12 calendar months · $3.74/mo (Save 17%)'}</p>
+              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('year', cur))}"><span>${isZh ? '购买年卡' : 'Buy Yearly'}</span> ↗</a>
+            </article>
+          </div>
+        </section>
+        <div class="fine">
+          <a href="${pfx}/refund.html">${isZh ? '7 天无理由全额退款政策' : '7-day full refund policy'}</a> · <a href="${pfx}/terms.html">${isZh ? '服务与计费条款' : 'Terms &amp; billing'}</a>
+        </div>
+      </div>
       <div class="included">
+        <h2>${isZh ? '通行证包含哪些功能？' : 'What’s included?'}</h2>
         <div class="benefits"></div>
         <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
-      </div>
-      <a class="btn primary trial" href="${S.esc(S.cwsUrl(isZh ? 'pricing_trial_zh' : 'pricing_trial_en'))}"><span>${isZh ? '免费试用 · 添加至 Chrome' : 'Free Trial · Add to Chrome'}</span> ↗</a>
-
-      <section aria-labelledby="rate-title" class="rates">
-        <h2 id="rate-title">${isZh ? 'Pro 通行证价格' : 'XPilot Pro One-Time Passes'}</h2>
-        <p class="rates-sub">${isZh
-          ? '按所选时长一次付清 · 绝不自动续费 · 内置 X Grok 免额外模型费 · 支持支付宝 / 微信支付 / 国际银行卡'
-          : 'Pay once per pass · Never auto-renews · Built-in X Grok at $0 extra model fee · Card, Apple Pay, Alipay &amp; WeChat Pay'}</p>
-        <div class="tiers">
-          <article>
-            <h3>${isZh ? '月度通行证' : 'Monthly Pass'}</h3>
-            <div class="cost"><b>${isZh ? '¥29.90' : '$4.49'}</b></div>
-            <p class="tier-note">${isZh ? '1 个自然月 · 最多 3 个配置共享' : '1 calendar month · Up to 3 Chrome profiles'}</p>
-            <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('month', cur))}"><span>${isZh ? '购买月卡' : 'Buy Monthly'}</span> ↗</a>
-          </article>
-          <article class="tier-featured">
-            <h3>${isZh ? '季度通行证（推荐）' : 'Quarterly Pass (Popular)'}</h3>
-            <div class="cost"><b>${isZh ? '¥84.50' : '$12.49'}</b></div>
-            <p class="tier-note">${isZh ? '3 个自然月 · 折合 ¥28.1/月（省 6%）' : '3 calendar months · $4.16/mo (Save 6%)'}</p>
-            <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('quarter', cur))}"><span>${isZh ? '购买季卡' : 'Buy Quarterly'}</span> ↗</a>
-          </article>
-          <article>
-            <h3>${isZh ? '年度通行证（超值）' : 'Yearly Pass (Best Value)'}</h3>
-            <div class="cost"><b>${isZh ? '¥299' : '$44.90'}</b></div>
-            <p class="tier-note">${isZh ? '12 个自然月 · 折合 ¥24.9/月（省 17%）' : '12 calendar months · $3.74/mo (Save 17%)'}</p>
-            <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('year', cur))}"><span>${isZh ? '购买年卡' : 'Buy Yearly'}</span> ↗</a>
-          </article>
-        </div>
-      </section>
-      <div class="fine">
-        <a href="${pfx}/refund.html">${isZh ? '7 天无理由全额退款政策' : '7-day full refund policy'}</a> · <a href="${pfx}/terms.html">${isZh ? '服务与计费条款' : 'Terms &amp; billing'}</a>
       </div>
     </section>
 
@@ -218,6 +222,26 @@ ${S.renderFooter(lang)}
 </body>
 </html>
 `;
+}
+
+// Keep the policy text and its in-page contents in sync across both locales.
+function policyLayout(body, isZh) {
+  const links = [];
+  const article = body.replace(/<h2>([0-9]+)\. (.*?)<\/h2>/g, (_, number, title) => {
+    const id = 'section-' + number;
+    links.push(`<a href="#${id}"><span>${number.padStart(2, '0')}</span>${title}</a>`);
+    return `<h2 id="${id}">${number}. ${title}</h2>`;
+  });
+  const label = isZh ? '本页目录' : 'On this page';
+  return `  <main class="prose-main wrap">
+    <nav class="prose-index" aria-label="${label}">
+      <strong>${label}</strong>
+      ${links.join('\n      ')}
+    </nav>
+    <article class="prose">
+${article}
+    </article>
+  </main>`;
 }
 
 function renderPrivacyPage(lang) {
@@ -315,11 +339,7 @@ function renderPrivacyPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/privacy.html', campaign: isZh ? 'privacy_nav_zh' : 'privacy_nav_en' })}
-  <main class="prose-main">
-    <div class="container prose">
-${bodyHtml}
-    </div>
-  </main>
+${policyLayout(bodyHtml, isZh)}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -439,11 +459,7 @@ function renderTermsPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/terms.html', campaign: isZh ? 'terms_nav_zh' : 'terms_nav_en' })}
-  <main class="prose-main">
-    <div class="container prose">
-${bodyHtml}
-    </div>
-  </main>
+${policyLayout(bodyHtml, isZh)}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -515,11 +531,7 @@ function renderRefundPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/refund.html', campaign: isZh ? 'refund_nav_zh' : 'refund_nav_en' })}
-  <main class="prose-main">
-    <div class="container prose">
-${bodyHtml}
-    </div>
-  </main>
+${policyLayout(bodyHtml, isZh)}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -537,10 +549,10 @@ function render404Page() {
   });
 
   return `${head}
-<body class="seo-page">
+<body class="seo-page not-found">
   <header id="site-header">
     <div class="wrap bar">
-      <a class="brand" href="/"><img src="/assets/brand.png" width="32" height="32" alt="XPilot">XPilot</a>
+      <a class="brand" href="/">${S.logo}XPilot</a>
       <nav id="nav" aria-label="404 navigation">
         <a href="/">中文首页</a>
         <a href="/en/">English Home</a>
@@ -553,19 +565,19 @@ function render404Page() {
         <a class="lang-link" href="/en/" hreflang="en">EN</a>
       </div>
       <a class="btn nav-cta" href="${S.esc(S.cwsUrl('404_page'))}">免费试用 / Free Trial ↗</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
     </div>
   </header>
 
   <main class="seo-main">
     <div class="wrap">
-      <div class="seo-hero">
-        <span class="seo-kicker">404 · PAGE NOT FOUND</span>
-        <h1>页面未找到 · This page moved or doesn’t exist</h1>
-        <p>你可以返回 XPilot 中英文官网首页，或立即使用下方零门槛的免费 X (Twitter) 在线工具与热点挖掘指南：</p>
-        <div class="tool-btn-row" style="margin-top:22px">
-          <a class="tool-btn" href="/">返回中文首页 →</a>
-          <a class="tool-btn secondary" href="/en/">Go to English Home →</a>
+      <div class="missing-page">
+        <div class="kicker">XPILOT &nbsp; / &nbsp; 404</div>
+        <h1>页面未找到<span lang="en">Page not found</span></h1>
+        <p>你可以返回首页，或继续使用下方的免费工具。</p>
+        <div class="missing-actions">
+          <a class="btn primary" href="/">返回中文首页 →</a>
+          <a class="btn ghost" href="/en/">Go to English Home →</a>
         </div>
       </div>
 

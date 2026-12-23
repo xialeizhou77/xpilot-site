@@ -473,14 +473,14 @@
         if (hValEl) hValEl.textContent = `${r.hashtags.length}`;
         if (diagEl) {
           if (r.empty) {
-            diagEl.innerHTML = `<li class="diag-item info">${isZh ? '在左侧粘贴或输入你的推文草稿，实时查看 280 折叠线、外链降权与 AI 腔体检。' : 'Type or paste your X draft on the left for instant 280-weight, fold-line, link penalty, and AI cliché checks.'}</li>`;
+            diagEl.innerHTML = `<li class="diag-item info">${isZh ? '粘贴或输入你的推文草稿，实时查看 280 折叠线、外链降权与 AI 腔体检。' : 'Type or paste your X draft for instant 280-weight, fold-line, link penalty, and AI cliché checks.'}</li>`;
           } else {
             diagEl.innerHTML = r.warnings.map((w) => `<li class="diag-item ${w.level}">${escHtml(w.text)}</li>`).join('');
           }
         }
         if (foldEl) {
           if (r.empty) {
-            foldEl.innerHTML = `<span style="color:#94a3b8">${isZh ? '折叠线预览区（超过 280 加权字符的部分会被折叠到「显示更多」之后）' : 'Fold-line preview (text beyond 280 weighted chars folds behind "Show more")'}</span>`;
+            foldEl.innerHTML = `<span class="fold-empty">${isZh ? '折叠线预览区（超过 280 加权字符的部分会被折叠到「显示更多」之后）' : 'Fold-line preview (text beyond 280 weighted chars folds behind "Show more")'}</span>`;
           } else if (!r.fold.overFold) {
             foldEl.innerHTML = `${escHtml(r.fold.visiblePart)} <span class="fold-cutoff-mark">${isZh ? `✓ 未触发折叠（剩余 ${r.remainingWeight} 权值）` : `✓ Full post visible (${r.remainingWeight} weight left)`}</span>`;
           } else {
@@ -498,7 +498,7 @@
               : "In today's fast-paced world, our new launch is a total game changer! Unleash the power of workflows here: https://example.com/launch #AI #SaaS #Growth #BuildInPublic #Tech";
           } else {
             ta.value = isZh
-              ? '实测把主帖里的外链挪到评论区 1 楼后，同样题材的单帖自然曝光从 1,400 涨到了 2.6 万。\n\n整理了 3 个最容易踩的 X 推荐流隐形降权坑，准备发帖前建议花 5 秒对照检查一遍👇'
+              ? '实测把主帖里的外链挪到评论区 1 楼后，同样题材的单帖自然曝光从 1,400 涨到了 2.6 万。\n\n整理了 3 个最容易踩的 X 推荐流隐形降权坑，准备发帖前建议花 5 秒对照检查一遍。'
               : "Moving our launch URL from the main post to reply #1 lifted organic impressions from 1.4K to 26K on the exact same topic.\n\n3 silent X reach killers we stopped doing this month:";
           }
           renderAudit();
@@ -550,6 +550,8 @@
         setTxt('py-rpm-lbl', `$${val('py-rpm').toFixed(3)}`);
         setTxt('py-reply-lbl', `${val('py-reply')}%`);
 
+        const meter = pyRoot.querySelector('#py-progress-bar');
+        if (meter) meter.style.width = Math.min(res.impPct, 100) + '%';
         setTxt('py-kpi-progress', `${res.impPct}%`);
         setTxt(
           'py-kpi-eta',

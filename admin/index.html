@@ -3,35 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfaf5">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin Dashboard · XPilot</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css?v=170">
-  <script defer src="/locale.js?v=174"></script>
-  <script defer src="/app.js?v=174"></script>
-  <script defer src="/auth.js?v=174"></script>
-  <script defer src="/admin.js?v=170"></script>
+  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
+  <link rel="stylesheet" href="/editorial.css?v=175">
+  <link rel="stylesheet" href="/admin/editorial.css?v=175">
+  <script defer src="/locale.js?v=175"></script>
+  <script defer src="/app.js?v=175"></script>
+  <script defer src="/auth.js?v=175"></script>
+  <script defer src="/admin.js?v=175"></script>
 </head>
 <body class="admin-page">
-  <header><div class="wrap bar">
-    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="XPilot">XPilot</a>
+  <header id="site-header"><div class="wrap bar">
+    <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
     <nav id="nav" aria-label="Admin navigation">
       <a href="/account/"><span data-en="Account" data-zh="会员中心">会员中心</span></a>
       <a href="/pricing/"><span data-en="Pricing" data-zh="定价页">定价页</span></a>
-      <a href="/admin/"><span data-en="Admin" data-zh="运营后台">运营后台</span></a>
+      <a href="/admin/" aria-current="page"><span data-en="Admin" data-zh="运营后台">运营后台</span></a>
     </nav>
     <div class="lang">
       <input type="radio" name="site-lang" value="zh" id="lang-zh" checked><label for="lang-zh">中文</label>
       <input type="radio" name="site-lang" value="en" id="lang-en"><label for="lang-en">EN</label>
     </div>
-    <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
   </div></header>
 
   <main class="wrap admin-main">
-    <div id="admin-root" class="account-loading">正在校验管理员权限…</div>
+    <div id="admin-root" class="account-loading"><span data-en="Checking admin access…" data-zh="正在校验管理员权限…">正在校验管理员权限…</span></div>
   </main>
 </body>
 </html>

@@ -1,16 +1,5 @@
-/* The home page is a single, lightly printed sheet. Shared utility pages keep
-   their own colours and type. */
-html:has(body.nova), body.nova { background:#fbfaf5; color:#24251e; color-scheme:light; }
-body.nova {
-  --book: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --paper:#fbfaf5; --ink:#24251e; --olive:#516229; --muted:#67685f; --rule:#dfded3;
-  --page:min(1160px, calc(100% - clamp(40px, 10vw, 128px)));
-  font: 400 16px/1.5 var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-.nova ::selection { background:#e1e8ba; color:#26291a; }
-.nova :focus-visible { outline:2px solid var(--olive); outline-offset:4px; }
+/* Homepage spread and the interactive growth dashboard. */
+body.nova {line-height:1.5}
 .nova .n-icon { width:1.15em; height:1.15em; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .n-mark { width:1em; height:.92em; flex:none; }
 .nova #site-header { background:var(--paper); border:0; backdrop-filter:none; z-index:15; }

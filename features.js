@@ -1,4 +1,4 @@
-// Shared by the landing page and /pricing/. Icon order follows assets/features.svg.
+// Expand a feature directly beneath its row on the pricing page.
 (() => {
   const features = [
     ['涨粉与收益分析', 'Growth & earnings', '找出每千次曝光带来关注最多的帖子，结合历史收益估算下次到账区间。', 'Find posts that gained the most followers per 1,000 views and use payout history to estimate your next payment.'],
@@ -22,7 +22,7 @@
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-controls', description.id);
       const icon = document.createElement('i');
-      icon.style.setProperty('--slot', index);
+      icon.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       Object.assign(label.dataset, { zh, en });
       label.textContent = document.documentElement.lang.startsWith('zh') ? zh : en;

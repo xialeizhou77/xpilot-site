@@ -3,7 +3,7 @@
 
 /*
  * XPilot Bilingual Static SEO Site Builder:
- * 1. Bundles local CSS (styles.css + daylight.css + home.css + seo-tools.css) into /site.bundle.css (0 external Google Fonts);
+ * 1. Bundles local CSS (editorial.css + seo-tools.css) into /site.bundle.css (0 external Google Fonts);
  * 2. Generates 11 pure static Chinese pages at /... (<html lang="zh-CN">) and 11 pure static English pages at /en/... (<html lang="en">);
  * 3. Generates branded /404.html;
  * 4. Generates multi-language /sitemap.xml with bidirectional xhtml:link hreflang (zh-CN, en, x-default -> /en/...).
@@ -25,7 +25,7 @@ function writeRel(relPath, content) {
 }
 
 function buildCssBundle() {
-  const parts = ['styles.css', 'daylight.css', 'home.css', 'seo-tools.css'].map((file) => {
+  const parts = ['editorial.css', 'seo-tools.css'].map((file) => {
     const raw = fs.readFileSync(path.join(ROOT, file), 'utf8');
     return `/* === ${file} === */\n${raw.trim()}\n`;
   });

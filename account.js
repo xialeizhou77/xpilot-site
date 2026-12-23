@@ -227,7 +227,7 @@
       <div class="acc-login-wrap">
         ${toastHtml}
         <div class="acc-login-card">
-          <img class="acc-login-logo" src="/assets/brand.png" width="52" height="52" alt="XPilot">
+          <div class="auth-kicker">XPILOT ACCOUNT</div>
           <h2>${esc(title)}</h2>
           <p class="acc-login-sub">${esc(sub)}</p>
           ${tabsHtml}
@@ -368,13 +368,21 @@
     return esc(s);
   }
 
+  function quota(label, value, limit) {
+    const used = Number(value) || 0;
+    const pct = Math.max(0, Math.min(100, Math.round(used / limit * 100)));
+    return `<div class="acc-quota-box">
+      <span>${esc(label)}</span>
+      <strong>${used} <small>/ ${esc(String(limit))}</small></strong>
+      <div class="acc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }
+
   function renderOverviewPane() {
     const s = state.data?.summary || {};
     if (s.isPro) {
       const planLabel = PLAN_NAMES[s.activePlan] ? t(PLAN_NAMES[s.activePlan].zh, PLAN_NAMES[s.activePlan].en) : 'XPilot Pro';
       const st = STATUS_MAP[s.status] || { zh: '生效中', en: 'Active', cls: 'is-ok' };
-      const textPct = Math.min(100, Math.round(((s.usedToday || 0) / (s.limitText || 100)) * 100));
-      const imgPct = Math.min(100, Math.round(((s.photosMonth || 0) / (s.limitImages || 20)) * 100));
       return `
         <h2>${esc(t('会员概览', 'Membership overview'))}</h2>
         ${renderDiscountBanner()}
@@ -383,23 +391,14 @@
             <div>
               <div class="acc-kicker">XPILOT PRO</div>
               <h3>${esc(planLabel)} <span class="auth-badge ${st.cls}">${esc(t(st.zh, st.en))}</span></h3>
-              <p>${esc(t(`有效期至：${fmtDate(s.expires)} · 一次性买断，到期不自动续费`, `Valid until: ${fmtDate(s.expires)} · One-time pass, no auto-renewal`))}</p>
+              <p>${esc(t(`有效期至 ${fmtDate(s.expires)}，到期不自动续费`, `Valid until ${fmtDate(s.expires)} · No auto-renewal`))}</p>
+              <a class="btn ghost" href="/pricing/">${esc(t('续购 / 升级', 'Extend pass'))} →</a>
             </div>
-            <a class="btn ghost" href="/pricing/">${esc(t('续购 / 升级', 'Extend pass'))} →</a>
           </div>
           <div class="acc-quota-grid">
-            <div class="acc-quota-box">
-              <div class="acc-quota-top"><span>${esc(t('今日 AI 文本额度', 'Daily AI text'))}</span><strong>${s.usedToday || 0} / ${s.limitText || 100}</strong></div>
-              <div class="acc-bar"><i style="width:${textPct}%"></i></div>
-            </div>
-            <div class="acc-quota-box">
-              <div class="acc-quota-top"><span>${esc(t('本月 Grok 配图额度', 'Monthly Grok images'))}</span><strong>${s.photosMonth || 0} / ${s.limitImages || 20}</strong></div>
-              <div class="acc-bar"><i style="width:${imgPct}%"></i></div>
-            </div>
-            <div class="acc-quota-box">
-              <div class="acc-quota-top"><span>${esc(t('已绑定 Chrome 配置', 'Bound Chrome profiles'))}</span><strong>${s.deviceCount || 0} / ${s.seats || 3}</strong></div>
-              <div class="acc-bar"><i style="width:${Math.round(((s.deviceCount || 0) / (s.seats || 3)) * 100)}%"></i></div>
-            </div>
+            ${quota(t('今日 AI 文本额度', 'Daily AI text'), s.usedToday, s.limitText || 100)}
+            ${quota(t('本月 Grok 配图额度', 'Monthly Grok images'), s.photosMonth, s.limitImages || 20)}
+            ${quota(t('已绑定 Chrome 配置', 'Bound Chrome profiles'), s.deviceCount, s.seats || 3)}
           </div>
         </div>
       `;
@@ -411,11 +410,11 @@
       <div class="acc-hero">
         <div class="acc-hero-head">
           <div>
-            <div class="acc-kicker">XPILOT PRO ✦</div>
+            <div class="acc-kicker">XPILOT PRO</div>
             <h3>${esc(t('升级 XPilot Pro', 'Upgrade to XPilot Pro'))}</h3>
             <p>${esc(t('解锁自动巡检批量回复、博主写作分身、分身批量排期与 100 次/日 AI 额度，3 个 Chrome 配置共享。', 'Unlock automated reply scans, creator voice personas, batch scheduling, and 100 daily AI requests across 3 Chrome profiles.'))}</p>
+            <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
           </div>
-          <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
         </div>
       </div>
       <div class="acc-quick-plans">
@@ -453,18 +452,17 @@
         </div>
       `;
     }
+    const columns = [
+      t('套餐', 'Plan'), t('订单号', 'Order ID'), t('金额', 'Amount'),
+      t('状态', 'Status'), t('有效期', 'Valid until'), t('设备', 'Profiles'),
+    ];
     return `
       <h2>${esc(t('购买记录', 'Order history'))}</h2>
       <div class="acc-table-wrap">
         <table class="acc-table">
           <thead>
             <tr>
-              <th>${esc(t('套餐', 'Plan'))}</th>
-              <th>${esc(t('订单号', 'Order ID'))}</th>
-              <th>${esc(t('金额', 'Amount'))}</th>
-              <th>${esc(t('状态', 'Status'))}</th>
-              <th>${esc(t('有效期', 'Valid until'))}</th>
-              <th>${esc(t('设备', 'Profiles'))}</th>
+              ${columns.map(name => `<th scope="col">${esc(name)}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
@@ -473,12 +471,12 @@
               const st = STATUS_MAP[o.status] || { zh: o.status, en: o.status, cls: '' };
               return `
                 <tr>
-                  <td><strong>${esc(plan)}</strong></td>
-                  <td><code>${esc(o.orderId || '—')}</code></td>
-                  <td>${esc(fmtMoney(o.currency, o.amountCents))}</td>
-                  <td><span class="auth-badge ${st.cls}">${esc(t(st.zh, st.en))}</span></td>
-                  <td>${esc(fmtDate(o.expires))}</td>
-                  <td>${o.deviceCount} / ${o.seats}</td>
+                  <td data-label="${esc(columns[0])}"><strong>${esc(plan)}</strong></td>
+                  <td data-label="${esc(columns[1])}"><code>${esc(o.orderId || '—')}</code></td>
+                  <td data-label="${esc(columns[2])}">${esc(fmtMoney(o.currency, o.amountCents))}</td>
+                  <td data-label="${esc(columns[3])}"><span class="auth-badge ${st.cls}">${esc(t(st.zh, st.en))}</span></td>
+                  <td data-label="${esc(columns[4])}">${esc(fmtDate(o.expires))}</td>
+                  <td data-label="${esc(columns[5])}">${o.deviceCount} / ${o.seats}</td>
                 </tr>
               `;
             }).join('')}
@@ -550,6 +548,18 @@
     `;
   }
 
+  function memberTabs() {
+    const tabs = [
+      ['overview', t('会员概览', 'Overview'), 'M4 20v-7m8 7V4m8 16V9'],
+      ['orders', t('购买记录', 'Orders'), 'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 5h4'],
+      ['devices', t('设备与激活', 'Devices & activation'), 'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM8 21h8m-4-4v4'],
+      ['password', t('修改密码', 'Password'), 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3'],
+    ];
+    return tabs.map(([id, label, path]) => `<button type="button" data-tab="${id}"${state.tab === id ? ' aria-current="page"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${esc(label)}
+    </button>`).join('');
+  }
+
   function renderWorkspace() {
     const u = state.user;
     const isPro = !!state.data?.summary?.isPro;
@@ -576,10 +586,7 @@
             </div>
           </div>
           <div class="acc-nav">
-            <button type="button" class="${state.tab === 'overview' ? 'is-active' : ''}" data-tab="overview">${esc(t('会员概览', 'Overview'))}</button>
-            <button type="button" class="${state.tab === 'orders' ? 'is-active' : ''}" data-tab="orders">${esc(t('购买记录', 'Orders'))}</button>
-            <button type="button" class="${state.tab === 'devices' ? 'is-active' : ''}" data-tab="devices">${esc(t('设备与激活', 'Devices & activation'))}</button>
-            <button type="button" class="${state.tab === 'password' ? 'is-active' : ''}" data-tab="password">${esc(t('修改密码', 'Password'))}</button>
+            ${memberTabs()}
             ${u.isAdmin ? `<a class="acc-nav-admin" href="/admin/">${esc(t('管理员后台', 'Admin dashboard'))} ↗</a>` : ''}
           </div>
           <div class="acc-side-foot">

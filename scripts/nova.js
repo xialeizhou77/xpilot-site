@@ -1,5 +1,5 @@
 'use strict';
-const { esc, cwsUrl } = require('./seo-shared');
+const { esc, cwsUrl, logo } = require('./seo-shared');
 
 const shapes = {
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2',
@@ -17,7 +17,6 @@ const shapes = {
   chrome: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8'
 };
 const icon = name => `<svg class="n-icon n-${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
-const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 
 function chart(t) {
   const daily = [2700, 6100, 4400, 10400, 7900, 12600, 16200];

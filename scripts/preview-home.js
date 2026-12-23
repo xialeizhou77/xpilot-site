@@ -25,12 +25,13 @@ function preview(lang) {
     .replace(/src="(\/assets\/[^"]+\.(?:png|jpg))"/g, (_, asset) => 'src="'+data(asset, asset.endsWith('.jpg') ? 'image/jpeg' : 'image/png')+'"');
 }
 const body = preview(primary)+'<template id="preview-'+alternate+'">'+preview(alternate)+'</template>';
-const styles = ['site.bundle.css','nova.css','home-more.css'].map(read).join('\n').replace(/url\(\/assets\/features.svg[^)]*\)/g, 'url('+data('assets/features.svg','image/svg+xml')+')');
+const styles = ['site.bundle.css','nova.css','home-more.css'].map(read).join('\n')
+  .replace('url("/assets/field-notes.jpg")', () => 'url("' + data('assets/field-notes.jpg','image/jpeg') + '")');
 const result = `<!doctype html>
 <html lang="${english ? 'en' : 'zh-CN'}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <title>XPilot · ${english ? 'Homepage preview' : '官网预览'}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="${data('assets/favicon.png','image/png')}">
+<link rel="icon" href="${data('assets/favicon.svg','image/svg+xml')}">
 <style>${styles}</style></head>
 <body id="top" class="nova">${body}
 <script>

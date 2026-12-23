@@ -5,7 +5,9 @@ const path = require('node:path');
 const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8');
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
-const ASSET_VER = '174';
+const ASSET_VER = '175';
+const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
+const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 const LAST_MOD = '2026-12-23';
 
 const WAFFO_PRODUCTS = {
@@ -29,38 +31,6 @@ function esc(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-// Exact sips-verified pixel dimensions per language to eliminate CLS
-const MEDIA_DIMS = {
-  boards:    { zh: { w: 776, h: 1182 }, en: { w: 776, h: 1182 } },
-  batch:     { zh: { w: 840, h: 1023, vw: 738, vh: 900 }, en: { w: 750, h: 888, vw: 750, vh: 888 } },
-  creator:   { zh: { w: 840, h: 1023, vw: 738, vh: 900 }, en: { w: 840, h: 1023, vw: 738, vh: 900 } },
-  dashboard: { zh: { w: 776, h: 1470 }, en: { w: 776, h: 1470 } },
-  inbox:     { zh: { w: 1200, h: 730, vw: 1104, vh: 672 }, en: { w: 2180, h: 1034, vw: 1090, vh: 536 } },
-  keyword:   { zh: { w: 1200, h: 730, vw: 1104, vh: 672 }, en: { w: 2180, h: 984, vw: 1090, vh: 500 } },
-  likes:     { zh: { w: 840, h: 1023, vw: 738, vh: 900 }, en: { w: 750, h: 969, vw: 750, vh: 968 } },
-  outreach:  { zh: { w: 1000, h: 560, vw: 1000, vh: 560 }, en: { w: 1000, h: 560, vw: 1000, vh: 560 } },
-  thread:    { zh: { w: 840, h: 1023, vw: 738, vh: 900 }, en: { w: 750, h: 969, vw: 750, vh: 968 } },
-  viral:     { zh: { w: 1000, h: 560, vw: 1000, vh: 560 }, en: { w: 1000, h: 560, vw: 1000, vh: 560 } },
-};
-
-function shotImgHtml(name, lang, alt, opts = {}) {
-  const k = lang === 'zh' ? 'zh' : 'en';
-  const d = MEDIA_DIMS[name][k];
-  const hasVideo = Boolean(d.vw && d.vh);
-  const videoAttrs = hasVideo
-    ? ` data-video="/assets/demos/${name}-${k}.mp4" data-vw="${d.vw}" data-vh="${d.vh}"`
-    : '';
-  // Follow Modern Web Guidance optimize-image-priority:
-  // - LCP hero active image gets fetchpriority="high" (never loading="lazy")
-  // - Hidden above-the-fold tab images get fetchpriority="low" + loading="lazy"
-  // - Standard below-the-fold images get loading="lazy" alone
-  let prioAttr = ' loading="lazy"';
-  if (opts.lcp) prioAttr = ' fetchpriority="high"';
-  else if (opts.hiddenAboveFold) prioAttr = ' fetchpriority="low" loading="lazy"';
-
-  return `<img src="/assets/${name}-${k}.webp" width="${d.w}" height="${d.h}" data-shot="${name}"${videoAttrs} alt="${esc(alt)}"${prioAttr}>`;
 }
 
 function routePair(basePath) {
@@ -111,7 +81,7 @@ function softwareApplicationNode(lang) {
     url: isZh ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/en/`,
     installUrl: CWS_BASE,
     downloadUrl: CWS_BASE,
-    screenshot: isZh ? `${SITE_ORIGIN}/assets/og-zh.png` : `${SITE_ORIGIN}/assets/og-en.png`,
+    screenshot: shareImage(lang),
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     description: isZh
       ? '原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。'
@@ -192,10 +162,10 @@ function renderHead({
   const htmlLang = isZh ? 'zh-CN' : 'en';
   const pair = routePair(basePath);
   const canonical = isZh ? pair.zhUrl : pair.enUrl;
-  const ogImage = isZh ? `${SITE_ORIGIN}/assets/og-zh.png` : `${SITE_ORIGIN}/assets/og-en.png`;
+  const ogImage = shareImage(lang);
   const ogImageAlt = isZh
-    ? 'XPilot · X (推特) 热点挖掘雷达、任意博主 7 天爆款透视与 AI 自动运营 Chrome 插件'
-    : 'XPilot — X (Twitter) Viral Trend Radar, Creator 7-Day Top Posts & AI Growth Copilot';
+    ? 'XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉'
+    : 'XPilot sidebar for X showing seven days of views and net follower growth';
   const ogLocale = isZh ? 'zh_CN' : 'en_US';
   const ogAltLocale = isZh ? 'en_US' : 'zh_CN';
 
@@ -223,6 +193,7 @@ function renderHead({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfaf5">
 ${robotsHtml}  <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
 ${hreflangHtml}  <meta property="og:type" content="website">
@@ -241,10 +212,11 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${ogImage}">
   <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
-  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
 ${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${ldScript}${scriptTags}
 </head>`;
@@ -296,16 +268,16 @@ function renderHeader({ lang, basePath, campaign, isHome = false }) {
 
   return `  <header id="site-header">
     <div class="wrap bar">
-      <a class="brand" href="${homeHref}"><img src="/assets/brand.png" width="32" height="32" alt="XPilot">XPilot</a>
+      <a class="brand" href="${homeHref}">${logo}XPilot</a>
       <nav id="nav" aria-label="${isZh ? '主导航' : 'Main navigation'}">
-        ${navItems.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('\n        ')}
+        ${navItems.map(([href, label]) => `<a href="${href}"${href === pfx + basePath ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('\n        ')}
       </nav>
       <div class="lang" aria-label="${isZh ? '切换语言' : 'Language switcher'}">
         <a class="lang-link${isZh ? ' is-active' : ''}" href="${pair.zhPath}" hreflang="zh-CN"${isZh ? ' aria-current="page"' : ''}>中文</a>
         <a class="lang-link${!isZh ? ' is-active' : ''}" href="${pair.enPath}" hreflang="en"${!isZh ? ' aria-current="page"' : ''}>EN</a>
       </div>
       <a class="btn nav-cta" href="${esc(cwsUrl(campaign))}">${isZh ? '免费试用 ↗' : 'Free Trial ↗'}</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
     </div>
   </header>`;
 }
@@ -316,7 +288,7 @@ function renderFooter(lang) {
   const homeHref = isZh ? '/' : '/en/';
   return `  <footer>
     <div class="wrap">
-      <a class="brand" href="${homeHref}"><img src="/assets/brand.png" width="30" height="30" alt="XPilot">XPilot</a>
+      <a class="brand" href="${homeHref}">${logo}XPilot</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? 'X 热点挖掘' : 'X Trend Finder'}</a>
       <a href="${pfx}/tools/x-search-builder/">${isZh ? '爆款搜索器' : 'Search Builder'}</a>
       <a href="${pfx}/tools/x-post-checker/">${isZh ? '字数降权体检' : 'Post Checker'}</a>
@@ -400,12 +372,11 @@ module.exports = {
   SITE_ORIGIN,
   CWS_BASE,
   ASSET_VER,
+  logo,
   LAST_MOD,
-  MEDIA_DIMS,
   waffoUrl,
   cwsUrl,
   esc,
-  shotImgHtml,
   routePair,
   organizationNode,
   softwareApplicationNode,
