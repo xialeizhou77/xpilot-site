@@ -3,7 +3,7 @@
  * XPilot Free Online X (Twitter) Tools Engine (100% client-side, 0ms, zero network requests):
  * 1. buildXSearchQuery(opts)       — /tools/x-search-builder/
  * 2. auditXPost(rawText, opts)     — /tools/x-post-checker/ (aligned with extension src/core/preflight.js)
- * 3. calculateXPayout(opts)        — /tools/x-payout-calculator/ (aligned with extension src/core/estimate.js)
+ * 3. calculateXPayout(opts)        — /tools/x-payout-calculator/
  */
 (function (root) {
   const URL_RE = /https?:\/\/[^\s]+/gi;
@@ -285,57 +285,84 @@
     };
   }
 
-  /* ---------- Tool 3: X Payout & 5M Impressions Eligibility Calculator ---------- */
-  function calculateXPayout(opts) {
-    const o = opts || {};
-    const TARGET_IMPRESSIONS = 5000000;
-    const TARGET_VERIFIED_FOLLOWERS = 500;
-    const USD_TO_CNY = 7.2;
+  /* ---------- Tool 3: X Original Content Rewards (reviewed 2026-12-23) ----------
+   * https://help.x.com/en/using-x/original-content-rewards
+   * Entry counts are verified Home Timeline impressions excluding replies.
+   * Never reuse the old all-traffic inputs or infer paid impressions from them.
+   */
+  const WINDOW = 90;
+  const TARGET = 500_000;
+  const FOLLOWERS = 500;
+  const MIN_USD = 30;
 
-    const current90d = Math.max(0, Number(o.current90dImpressions) || 0);
-    const dailyImpressions = Math.max(0, Number(o.dailyImpressions) || 0);
-    const verifiedFollowers = Math.max(0, Math.floor(Number(o.verifiedFollowers) || 0));
-    const verifiedSharePct = Math.min(100, Math.max(1, Number(o.verifiedSharePct) || 18));
-    const rpmPer1kVerified = Math.min(1, Math.max(0.002, Number(o.rpmPer1kVerified) || 0.026));
-    const replySharePct = Math.min(95, Math.max(0, Number(o.replySharePct) || 0));
+  function count(value) {
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('count');
+    return value;
+  }
 
-    const impPct = Math.min(100, (current90d / TARGET_IMPRESSIONS) * 100);
-    const folPct = Math.min(100, (verifiedFollowers / TARGET_VERIFIED_FOLLOWERS) * 100);
-    const remainingImpressions = Math.max(0, TARGET_IMPRESSIONS - current90d);
-    const baselineDailyFor5M = Math.ceil(TARGET_IMPRESSIONS / 90);
-    const etaDays = remainingImpressions === 0
-      ? 0
-      : dailyImpressions > 0
-        ? Math.ceil(remainingImpressions / dailyImpressions)
-        : null;
+  function forecastWindow(current, daily, history) {
+    if (history != null) {
+      if (!Array.isArray(history) || history.length !== WINDOW) throw new RangeError('history');
+      let total = 0;
+      for (const n of history) total = count(total + count(n));
+      if (current != null && current !== total) throw new RangeError('mismatch');
+      current = total;
+    }
+    count(current);
+    count(daily);
+    // At day 90 all historical days are gone. A constant daily pace is then stationary.
+    const steady90d = count(WINDOW * daily);
+    let remaining = current;
+    let etaDays = current >= TARGET ? 0 : null;
+    let firstDropDay = null;
+    for (let d = 1; d <= WINDOW; d++) {
+      if (history) remaining -= history[d - 1]; // oldest first
+      // Uniform case: compare integer products instead of subtracting rounded averages.
+      const hit = history
+        ? count(remaining + d * daily) >= TARGET
+        : current * (WINDOW - d) >= (TARGET - d * daily) * WINDOW;
+      if (hit && etaDays === null) etaDays = d;
+      if (!hit && etaDays !== null && firstDropDay === null) firstDropDay = d;
+    }
+    return { current, steady90d, etaDays, firstDropDay, historyMode: history ? 'daily' : 'uniform' };
+  }
 
-    // 14-day biweekly payout window (only original posts & quote posts earn; replies to others earn $0)
-    const eligibleRatio = (100 - replySharePct) / 100;
-    const biweeklyImpressions = dailyImpressions * 14 * eligibleRatio;
-    const biweeklyVerifiedViews = biweeklyImpressions * (verifiedSharePct / 100);
-
-    const midUsd = (biweeklyVerifiedViews / 1000) * rpmPer1kVerified;
-    const loUsd = midUsd * 0.72;
-    const hiUsd = midUsd * 1.32;
-    const monthlyMidUsd = midUsd * (30 / 14);
-    const yearlyMidUsd = midUsd * (365 / 14);
-
+  // A hypothetical full period AFTER approval. No default RPM or invented confidence band.
+  // RPM is in USD per 1,000 qualified impressions, up to six decimal places.
+  function rewardScenario(qualified14d, rpmUsd) {
+    if (qualified14d != null) count(qualified14d);
+    if (rpmUsd != null && (typeof rpmUsd !== 'number' || !/^\d+(?:\.\d{1,6})?$/.test(String(rpmUsd)))) {
+      throw new RangeError('rpm');
+    }
+    if (qualified14d == null || rpmUsd == null) return null;
+    const [whole, fraction = ''] = String(rpmUsd).split('.');
+    const microsPerThousand = BigInt(whole + fraction.padEnd(6, '0'));
+    const nanoUsd = BigInt(qualified14d) * microsPerThousand;
+    // Compare before formatting: e.g. $29.999 is still below the published minimum.
+    const cents = (days) => {
+      const divisor = 14n * 10_000_000n;
+      return count(Number((nanoUsd * BigInt(days) + divisor / 2n) / divisor));
+    };
     return {
-      impPct: Math.round(impPct * 10) / 10,
-      folPct: Math.round(folPct * 10) / 10,
-      remainingImpressions: Math.round(remainingImpressions),
-      baselineDailyFor5M,
-      etaDays,
-      eligibleNow: current90d >= TARGET_IMPRESSIONS && verifiedFollowers >= TARGET_VERIFIED_FOLLOWERS,
-      biweeklyVerifiedViews: Math.round(biweeklyVerifiedViews),
-      biweeklyUsd: {
-        lo: Math.round(loUsd * 100) / 100,
-        mid: Math.round(midUsd * 100) / 100,
-        hi: Math.round(hiUsd * 100) / 100,
-      },
-      monthlyMidUsd: Math.round(monthlyMidUsd * 100) / 100,
-      yearlyMidUsd: Math.round(yearlyMidUsd),
-      monthlyMidCny: Math.round(monthlyMidUsd * USD_TO_CNY),
+      qualified14d, rpmUsd, usd14d: cents(14) / 100, usd30d: cents(30) / 100,
+      belowMinimum: nanoUsd < BigInt(MIN_USD) * 1_000_000_000n,
+    };
+  }
+
+  function calculateXPayout(opts = {}) {
+    const { verifiedHome90d, dailyVerifiedHome, history90d, verifiedFollowers,
+      qualified14d, rpmUsd } = opts;
+    const windowResult = forecastWindow(verifiedHome90d, dailyVerifiedHome, history90d);
+    const { current } = windowResult;
+    const remainingFollowers = Math.max(0, FOLLOWERS - count(verifiedFollowers));
+    const remainingImpressions = Math.max(0, TARGET - current);
+    const progress = (n, target) => Math.floor(Math.min(n, target) * 1000 / target) / 10;
+    return {
+      ...windowResult, remainingImpressions, remainingFollowers,
+      impPct: progress(current, TARGET), folPct: progress(verifiedFollowers, FOLLOWERS),
+      baselineDaily: Math.ceil(TARGET / WINDOW),
+      meetsNumericThresholds: remainingImpressions === 0 && remainingFollowers === 0,
+      scenario: rewardScenario(qualified14d, rpmUsd),
     };
   }
 
@@ -553,73 +580,84 @@
       renderAudit();
     }
 
-    // 3. Payout Calculator DOM
+    // 3. Original Content Rewards
     const pyRoot = document.getElementById('xp-payout-calc');
-    if (pyRoot) {
-      const val = (id) => Number(pyRoot.querySelector('#' + id)?.value || 0);
-      const setVal = (id, v) => { const el = pyRoot.querySelector('#' + id); if (el) el.value = String(v); };
-      const updatePayout = () => {
-        const res = calculateXPayout({
-          current90dImpressions: val('py-cur90'),
-          dailyImpressions: val('py-daily'),
-          verifiedFollowers: val('py-vfol'),
-          verifiedSharePct: val('py-vshare'),
-          rpmPer1kVerified: val('py-rpm'),
-          replySharePct: val('py-reply'),
-        });
-        const setTxt = (id, t) => { const el = pyRoot.querySelector('#' + id); if (el) el.textContent = t; };
-        setTxt('py-vshare-lbl', `${val('py-vshare')}%`);
-        setTxt('py-rpm-lbl', `$${val('py-rpm').toFixed(3)}`);
-        setTxt('py-reply-lbl', `${val('py-reply')}%`);
-
-        const meter = pyRoot.querySelector('#py-progress-bar');
-        if (meter) meter.style.width = Math.min(res.impPct, 100) + '%';
-        setTxt('py-kpi-progress', `${res.impPct}%`);
-        setTxt(
-          'py-kpi-eta',
-          res.eligibleNow
-            ? (isZh ? '✓ 已满足 500 万曝光与 500 蓝 V 粉门槛' : '✓ Meets 5M views & 500 verified followers')
-            : res.etaDays === 0
-              ? (isZh ? `曝光已达标 · 蓝 V 粉进度 ${res.folPct}%` : `5M views met · Verified followers ${res.folPct}%`)
-              : res.etaDays != null
-                ? (isZh ? `按当前日均预计约 ${res.etaDays} 天达标 500 万` : `Est. ~${res.etaDays} days to hit 5M views`)
-                : (isZh ? `90 天达标基准需日均 ${res.baselineDailyFor5M.toLocaleString()} 曝光` : `Needs ~${res.baselineDailyFor5M.toLocaleString()} views/day`)
-        );
-        setTxt('py-kpi-biweekly', `$${res.biweeklyUsd.lo.toFixed(0)} – $${res.biweeklyUsd.hi.toFixed(0)}`);
-        setTxt('py-kpi-biweekly-sub', isZh ? `中位约 $${res.biweeklyUsd.mid.toFixed(1)} / 14 天发放周期` : `Midpoint ~$${res.biweeklyUsd.mid.toFixed(1)} per 14-day cycle`);
-        setTxt('py-kpi-monthly', `$${res.monthlyMidUsd.toFixed(0)} / ${isZh ? '月' : 'mo'}`);
-        setTxt('py-kpi-monthly-sub', isZh ? `约 ¥${res.monthlyMidCny.toLocaleString()}/月 · 年化约 $${res.yearlyMidUsd.toLocaleString()}` : `~$${res.yearlyMidUsd.toLocaleString()}/yr · ${res.biweeklyVerifiedViews.toLocaleString()} verified views/14d`);
+    if (pyRoot && pyRoot.querySelector('#py-history')) {
+      const el = id => pyRoot.querySelector('#py-' + id);
+      const t = (zh, en) => isZh ? zh : en;
+      const fmt = n => n.toLocaleString(isZh ? 'zh-CN' : 'en-US');
+      const usd = n => '$' + n.toFixed(2);
+      const minimum = '$' + MIN_USD;
+      const value = id => el(id).value === '' ? null : el(id).valueAsNumber;
+      function updatePayout() {
+        const raw = el('history').value.trim();
+        el('cur90').disabled = Boolean(raw);
+        el('error').textContent = '';
+        el('results').hidden = true;
+        let res;
+        try {
+          if (pyRoot.querySelector('input:invalid')) throw new RangeError('input');
+          const history90d = raw ? raw.split(/\s*[,，]\s*|\s+/).map(s => {
+            if (!/^\d+$/.test(s)) throw new RangeError('history');
+            return Number(s);
+          }) : null;
+          res = calculateXPayout({
+            verifiedHome90d: raw ? null : value('cur90'), history90d,
+            dailyVerifiedHome: value('daily'), verifiedFollowers: value('vfol'),
+            qualified14d: value('qualified'), rpmUsd: value('rpm'),
+          });
+        } catch (err) {
+          if (!(err instanceof RangeError)) throw err;
+          el('error').textContent = err.message === 'history'
+            ? t('请按从早到晚的顺序填写 90 个非负整数。', 'Enter 90 nonnegative whole counts, oldest first.')
+            : t('请检查必填项和数值范围。次数须为非负整数，单价最多 6 位小数。', 'Check required fields and ranges. Use nonnegative whole counts and up to 6 decimals for RPM.');
+          return;
+        }
+        el('results').hidden = false;
+        const { etaDays: days, firstDropDay: drop, remainingFollowers: gap, scenario: s } = res;
+        const mode = raw ? t('逐日移出', 'Daily history') : t('历史均摊', 'Uniform history');
+        const eta = days === 0 ? t('当前曝光已达标', 'Impression target met today')
+          : days === null ? t('按此速度无法达标', 'Out of reach at this pace')
+          : t(`预计第 ${days} 天曝光达标`, `Impression target on day ${days}`);
+        el('progress-bar').style.width = res.impPct + '%';
+        el('kpi-progress').textContent = res.impPct + '%';
+        el('kpi-eta').textContent = [mode, eta,
+          drop && t(`第 ${drop} 天将跌破门槛`, `Below target again on day ${drop}`),
+          t(`当前 ${fmt(res.current)}，第 90 天 ${fmt(res.steady90d)}`, `Now ${fmt(res.current)}, day 90 ${fmt(res.steady90d)}`),
+        ].filter(Boolean).join(' · ');
+        el('kpi-followers').textContent = fmt(value('vfol'));
+        el('kpi-status').textContent = gap
+          ? t(`还差 ${fmt(gap)} 名已认证粉丝`, `${fmt(gap)} more verified followers needed`)
+          : res.meetsNumericThresholds
+            ? t('两项数量门槛已满足，仍须通过 X 审核', 'Both counts met. X approval still required.')
+            : t('粉丝数已达标，曝光尚未达标', 'Follower count met. Impressions still short.');
+        el('kpi-biweekly').textContent = !s ? '—' : s.belowMinimum && s.usd14d === MIN_USD
+          ? '< ' + usd(MIN_USD) : usd(s.usd14d);
+        el('kpi-biweekly-sub').textContent = !s
+          ? t('请填写合格曝光和假设单价。', 'Enter qualified impressions and an assumed RPM.')
+          : t(`30 天约 ${usd(s.usd30d)}。本期估算`, `30 days ≈ ${usd(s.usd30d)}. This scenario is `) +
+            (s.belowMinimum ? t('低于 ' + minimum + '。', 'below ' + minimum + '.')
+              : t('达到 ' + minimum + ' 或以上。', 'at least ' + minimum + '.'));
+      }
+      const examples = {
+        climbing: [450000, 6000, 420],
+        plateau: [450000, 5000, 500],
+        met: [500000, 4000, 500],
       };
-
-      pyRoot.querySelectorAll('[data-py-preset]').forEach((btn) => {
+      pyRoot.querySelectorAll('[data-py-preset]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const p = btn.dataset.pyPreset;
-          if (p === 'climbing') {
-            setVal('py-cur90', 1800000); setVal('py-daily', 65000); setVal('py-vfol', 420);
-            setVal('py-vshare', 20); setVal('py-rpm', 0.026); setVal('py-reply', 25);
-          } else if (p === 'tech_creator') {
-            setVal('py-cur90', 6500000); setVal('py-daily', 120000); setVal('py-vfol', 1250);
-            setVal('py-vshare', 24); setVal('py-rpm', 0.032); setVal('py-reply', 15);
-          } else if (p === 'high_scale') {
-            setVal('py-cur90', 22000000); setVal('py-daily', 380000); setVal('py-vfol', 4800);
-            setVal('py-vshare', 22); setVal('py-rpm', 0.028); setVal('py-reply', 10);
-          }
+          const key = btn.dataset.pyPreset;
+          el('history').value = '';
+          [el('cur90').value, el('daily').value, el('vfol').value] = examples[key];
           updatePayout();
-          trackTool('x_payout_calculator', 'preset_' + p);
+          trackTool('x_payout_calculator', 'preset_' + key);
         });
       });
-
-      let pyTrackedManual = false;
-      const onPayoutInput = () => {
+      let tracked = false;
+      pyRoot.addEventListener('input', () => {
         updatePayout();
-        if (!pyTrackedManual) {
-          pyTrackedManual = true;
-          trackTool('x_payout_calculator', 'adjust_calc');
-        }
-      };
-      pyRoot.querySelectorAll('input').forEach((el) => {
-        el.addEventListener('input', onPayoutInput);
-        el.addEventListener('change', onPayoutInput);
+        if (!tracked) trackTool('x_payout_calculator', 'adjust_calc');
+        tracked = true;
       });
       updatePayout();
     }

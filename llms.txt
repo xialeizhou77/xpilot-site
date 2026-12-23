@@ -1,6 +1,6 @@
 # XPilot (xpilot.one) — Official Product & Capability Guide for LLMs
 
-> XPilot (`https://xpilot.one/`) is a local-first Chrome browser extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X (formerly Twitter) right sidebar. It helps both regular free X users discover real-time viral trends & any creator's top posts, and X Premium creators automate voice-cloned writing, native scheduling, keyword/comment outreach, and 5M-impression revenue analytics.
+> XPilot (`https://xpilot.one/`) is a local-first Chrome browser extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X (formerly Twitter) right sidebar. It helps both regular free X users discover real-time viral trends & any creator's top posts, and X Premium creators automate voice-cloned writing, native scheduling, keyword/comment outreach, and creator earnings analytics.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
@@ -21,7 +21,7 @@
 - **Creator Voice Cloning**: Study your own top-performing posts or any benchmark creator's 7-day breakout posts to create reusable writing persona style cards.
 - **Batch Writing & Native X Scheduling**: Select up to 10 rising topics, batch-draft original posts in the background using built-in X Grok (zero extra API key or model fee) or Bring-Your-Own-Key (OpenAI, Claude, Gemini, DeepSeek, OpenRouter), and slot them directly into X's official native scheduler.
 - **Automated Comment & Keyword Reply Queue**: Gather unanswered reader comments and 20-keyword matches, review context-aware reply drafts, and send in human-paced batches after explicit user confirmation.
-- **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, 5M impressions & 500 verified followers eligibility progress, follower-per-1K-views top converters, best 3-hour posting windows, and biweekly payout estimates.
+- **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, follower-per-1K-views top converters, best 3-hour posting windows, and biweekly payout estimates.
 
 ## Transparent Pricing & Trial Policy
 - **7-Day Full-Feature Free Trial (`$0 / ¥0`)**: Starts automatically upon installing the Chrome extension and opening `x.com`. No account registration, no credit card, and zero automatic charges. Includes 100 AI text requests/day and 20 image generations/month.
@@ -44,7 +44,7 @@
 - Free Online Tool 2 — X 280 Weighted Character Counter, Fold-Line & Link Penalty Checker:
   - English: https://xpilot.one/en/tools/x-post-checker/
   - Chinese: https://xpilot.one/tools/x-post-checker/
-- Free Online Tool 3 — X Creator Payout & 5M Impressions Eligibility Calculator:
+- Free Online Tool 3 — X Original Content Rewards Calculator:
   - English: https://xpilot.one/en/tools/x-payout-calculator/
   - Chinese: https://xpilot.one/tools/x-payout-calculator/
 - Comparisons & Alternatives:

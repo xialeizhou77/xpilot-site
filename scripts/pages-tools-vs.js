@@ -24,7 +24,7 @@ function renderRelatedStrip(lang, excludePath) {
     ? [
       ['/tools/x-search-builder/', '免费工具', '', 'X 爆款高级搜索生成器', '可视化勾选 min_faves、时间段与去回复过滤，直跳 X 搜高赞爆款。'],
       ['/tools/x-post-checker/', '免费工具', '', 'X 280 字数 & 外链降权体检器', '实时检测 280 加权字符折叠线、t.co 链接 23 字折算与 AI 套话。'],
-      ['/tools/x-payout-calculator/', '免费工具', '', 'X 蓝 V 收益 & 500 万曝光计算器', '测算 500 万曝光达标天数与每 14 天双周创作者分成预估。'],
+      ['/tools/x-payout-calculator/', '免费工具', '', 'X 原创内容奖励计算器', '按 90 天滚动窗口测算 50 万次申请曝光进度，另可模拟获批后的收益。'],
       ['/features/x-trend-finder/', '功能专题', 'guide', '免蓝 V 实时热点挖掘与博主爆款透视', '普通免费 X 账号装上即刷热榜、看流速标、监控 20 关键词。'],
       ['/vs/twemex/', '替代对比', 'vs', 'Twemex 停更平替方案对比', '原生适配 x.com 右侧栏，一键查看任意博主近 7/30 天高曝光代表作。'],
       ['/vs/typefully-tweethunter/', '性价比对比', 'vs', 'Typefully & Tweet Hunter 平替', '告别 $29–$49/月自动扣费，原生嵌入 X 侧栏直接写入官方定时排期。'],
@@ -32,7 +32,7 @@ function renderRelatedStrip(lang, excludePath) {
     : [
       ['/tools/x-search-builder/', 'Free Tool', '', 'X Viral Advanced Search Builder', 'Visually combine min_faves, date windows, handles, and reply filters on X.'],
       ['/tools/x-post-checker/', 'Free Tool', '', 'X 280 Weighted Char & Link Checker', 'Check X’s 280 weighted limit, "Show more" cutoff, link penalties & AI clichés.'],
-      ['/tools/x-payout-calculator/', 'Free Tool', '', 'X Creator Payout & 5M Views Calculator', 'Model days to hit 5M impressions and biweekly X revenue sharing payouts.'],
+      ['/tools/x-payout-calculator/', 'Free Tool', '', 'X Original Content Rewards Calculator', 'Track the rolling 500,000 verified Home Timeline impression target, excluding replies.'],
       ['/features/x-trend-finder/', 'Feature Guide', 'guide', 'X Viral Trend Finder & Creator Top Posts', 'No X Premium needed: live velocity badges, creator 7d top posts & 20 keywords.'],
       ['/vs/twemex/', 'Alternative', 'vs', 'Best Twemex Alternative for X.com', 'Native X.com sidebar for any creator’s 7/30-day top posts and live velocity.'],
       ['/vs/typefully-tweethunter/', 'Comparison', 'vs', 'XPilot vs Typefully & Tweet Hunter', 'Skip $29–$49/mo recurring SaaS fees with native X scheduling & one-time passes.'],
@@ -373,25 +373,24 @@ function renderPayoutCalculatorPage(lang) {
   const basePath = '/tools/x-payout-calculator/';
   const pair = S.routePair(basePath);
 
-  const title = isZh
-    ? 'X (推特/Twitter) 蓝 V 创作者收益计算器 & 500 万曝光达标天数测算 | XPilot'
-    : 'X (Twitter) Creator Revenue Payout Calculator & 5M Impressions Tracker | XPilot';
-
-  const description = isZh
-    ? '免费在线 X（推特）蓝 V 创作者广告分成收益计算器：输入日均曝光与蓝 V 认证读者占比，即时测算距离 90 天 500 万曝光门槛还需几天，以及每 14 天双周发放收益区间。'
-    : 'Free X (Twitter) Creator Revenue Sharing payout calculator and 5M impressions eligibility estimator. Model biweekly payouts based on verified viewer share and engagement.';
-
-  const faqs = isZh
-    ? [
-      ['开通 X 蓝 V 创作者广告收益分成（Creator Revenue Sharing）需要满足什么硬门槛？', '需同时满足 3 项核心条件：① 订阅 X Premium（蓝 V）或认证机构账号；② 过去 90 天内累计获得至少 500 万次自然曝光（平均每天约 55,556 次曝光）；③ 拥有至少 500 名蓝 V 认证粉丝（Verified Followers）。'],
-      ['为什么同样 100 万总曝光，不同博主的 X 收益相差几倍甚至十倍？', '因为 X 官方只根据「蓝 V 认证用户（Verified Users）产生的有效阅读与互动」结算收益！AI、科技、独立开发、美股加密等高净值赛道的蓝 V 读者占比往往高达 20%–35%，而泛娱乐搬运号的蓝 V 占比可能不足 3%。此外，你在别人帖子下的评论回复（Replies）就算拿了再高曝光也不计入你的创作者分成。'],
-      ['怎么自动查看我自己账号真实的每日蓝 V 曝光占比和下次发放预估？', '安装 XPilot Chrome 插件并同步 X 数据分析页后，插件会自动根据你真实的每日认证曝光（Verified Views）与历史到账单价（$/1K Verified Views）校准测算下一期发放金额，并找出帮你带来最多蓝 V 粉丝的代表作。'],
-    ]
-    : [
-      ['What are the exact X Creator Revenue Sharing eligibility requirements?', 'You need: (1) an active X Premium subscription, (2) at least 5,000,000 organic impressions across the last 90 days (~55,556 impressions/day), and (3) at least 500 Verified (X Premium) followers.'],
-      ['Why do two accounts with 1M impressions earn wildly different X payouts?', 'X only pays for verified X Premium user engagement and views — unverified impressions earn $0. Niches like AI, software, finance, and startups often see 20%–35% verified viewer share, whereas general entertainment memes may see under 4%. Replies under other people’s posts also earn $0 unless you promote them into standalone original posts.'],
-      ['Can XPilot track my real 5M impression countdown and calibrate my actual RPM?', 'Yes. Once installed in Chrome, XPilot reads your own X Analytics & Creator Rewards progress locally in your browser, tracks daily verified follower gains, and calibrates your exact $/1K verified-view payout rate from past biweekly payouts.'],
-    ];
+  const t = (zh, en) => isZh ? zh : en;
+  const name = t('X 原创内容奖励计算器', 'X Original Content Rewards Calculator');
+  const title = name + t(' · 90 天曝光与收益估算 | XPilot', ' · 90-Day Forecast | XPilot');
+  const description = t(
+    '按近 90 天来自已认证用户的首页时间线曝光（排除回复），估算何时达到 50 万次，核对 500 名已认证粉丝门槛。另可模拟获批后的双周收益。',
+    'Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.'
+  );
+  const faqs = isZh ? [
+    ['X 官方规则｜满足两个数字就能加入吗？', '近 90 天来自已认证用户的首页时间线曝光须至少 50 万次（不含回复），并有至少 500 名已认证粉丝。申请人还须年满 18 岁，位于支持地区，持有符合要求的有效订阅，使用合规的个人或企业账号并持续发布原创内容。政治或政府组织不符合条件。最终由 X 审核。'],
+    ['X 官方规则｜哪些曝光能产生奖励？', '合规原创内容须在 Premium 用户的首页时间线中至少有 50% 可见。同一账号对同一帖只计一次。付费、推广、虚假或人为制造的曝光不计。通过自动化方式创建或发布的内容也不符合奖励条件。'],
+    ['XPilot 估算｜为什么差 5 万次，每天新增 6,000 次还要 50 天？', '若近 90 天的 45 万次曝光均匀分布，每天有 5,000 次移出，净增只有 1,000 次。提供明细后，模型每天扣除最早一天的实际曝光。假设未来每天新增相同，第 90 天起总量固定。预测只针对曝光，粉丝数单独核对。'],
+    ['XPilot 估算｜怎样设置单价？', '用同一期间的奖励金额除以该期合格曝光，再乘 1,000。不要混用跨期到账金额与单期曝光。X 未公布固定单价。模型按相同速度外推 30 天，不考虑历史余额、费用或税款。X 当前每两周处理一次付款，最低 30 美元，实际金额和时间以 X 为准。'],
+  ] : [
+    ['X rules · Do both counts guarantee entry?', 'You need at least 500,000 Home Timeline impressions from verified users over 90 days, excluding replies, and 500 verified followers. Applicants must be 18 or older, in a supported country, with an eligible subscription and a personal or business account in good standing that actively publishes original work. Political and government organizations are excluded. X reviews applications.'],
+    ['X rules · Which impressions can earn rewards?', 'A Premium viewer must see at least half of an eligible original post in the Home Timeline. Each account counts once per post. Paid, promoted, artificial and fraudulent impressions are excluded. Content created or posted through automation is ineligible.'],
+    ['XPilot estimate · Why can a gap of 50,000 take 50 days at 6,000 per day?', 'With 450,000 impressions spread evenly over 90 days, 5,000 expire daily. The net gain is 1,000 per day. With daily history, we remove the actual oldest day instead. New daily volume stays constant, so the total stabilizes on day 90. The forecast covers impressions only. Followers are checked separately.'],
+    ['XPilot estimate · How should I set the rate?', 'Divide earnings by qualified impressions for the same period and multiply by 1,000. Avoid mixing payments covering multiple periods with a single period of impressions. X publishes no fixed rate. We extrapolate 30 days at the same pace, ignoring balances, fees and taxes. X currently processes payouts every two weeks with a $30 minimum. Actual amounts and dates can vary.'],
+  ];
 
   const head = S.renderHead({
     lang,
@@ -403,15 +402,16 @@ function renderPayoutCalculatorPage(lang) {
       webToolNode({
         lang,
         url: isZh ? pair.zhUrl : pair.enUrl,
-        name: isZh ? 'X (推特) 蓝 V 创作者收益与 500 万曝光计算器' : 'X (Twitter) Creator Payout & 5M Impressions Calculator',
+        name,
         description,
       }),
       S.breadcrumbNode([
         [isZh ? '首页' : 'Home', isZh ? '/' : '/en/'],
-        [isZh ? 'X 蓝 V 收益与 500 万曝光计算器' : 'X Creator Payout Calculator', isZh ? pair.zhPath : pair.enPath],
+        [name, isZh ? pair.zhPath : pair.enPath],
       ]),
       S.faqNode(faqs),
     ],
+    version: S.ASSET_VER + '-ocr1',
     scripts: ['/app.js', '/tools.js'],
   });
 
@@ -423,84 +423,101 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_payout_calc_nav' })}
       <nav class="seo-crumb" aria-label="Breadcrumb">
         <a href="${isZh ? '/' : '/en/'}">${isZh ? 'XPilot 首页' : 'XPilot Home'}</a>
         <span>/</span>
-        <span>${isZh ? 'X 蓝 V 收益 & 500 万曝光计算器' : 'X Payout & 5M Impressions Calculator'}</span>
+        <span>${name}</span>
       </nav>
 
       <div class="seo-hero">
-        <span class="seo-kicker">${isZh ? '免费工具 · 预估收益' : 'Free tool · Estimated earnings'}</span>
-        <h1>${isZh ? 'X 创作者收益计算器' : 'X creator payout calculator'}</h1>
-        <p>${isZh ? '输入近 90 天曝光量和蓝 V 粉丝数，查看距离 500 万曝光还需多久。调整认证读者占比和单价，估算每 14 天的收益区间。' : 'Estimate how long it may take to reach 5 million impressions on X (Twitter). Adjust verified views and payout rates to see a range for each 14-day period.'}</p>
+        <span class="seo-kicker">${t('免费工具 · X 原创内容奖励', 'Free tool · X Original Content Rewards')}</span>
+        <h1>${t('距 50 万次曝光还有多久？', 'When could you reach 500,000 impressions?')}</h1>
+        <p>${t('X 申请门槛看近 90 天已认证用户在首页时间线产生的曝光，排除回复。请用 Creator Studio 中符合这一口径的数据。达到数量门槛后仍需申请和审核。', 'For entry, X counts Home Timeline impressions from verified users over the last 90 days, excluding replies. Use the matching metric in Creator Studio. X reviews all applications.')}</p>
       </div>
 
-      <section class="tool-shell" id="xp-payout-calc" aria-label="${isZh ? '蓝 V 收益计算器' : 'X creator payout calculator'}">
+      <section class="tool-shell" id="xp-payout-calc" aria-label="${name}">
         <div class="tool-presets">
-          <span class="tool-presets-lbl">${isZh ? '账号示例' : 'Sample accounts'}</span>
-          <button type="button" class="preset-chip" data-py-preset="climbing">${isZh ? '冲刺 500 万曝光' : 'Approaching 5M'}</button>
-          <button type="button" class="preset-chip" data-py-preset="tech_creator">${isZh ? '科技与 AI 创作者' : 'Tech and AI creator'}</button>
-          <button type="button" class="preset-chip" data-py-preset="high_scale">${isZh ? '高频日更博主' : 'High-volume creator'}</button>
+          <span class="tool-presets-lbl">${t('申请示例 · 会替换历史', 'Entry examples · replace history')}</span>
+          <button type="button" class="preset-chip" data-py-preset="climbing">${t('稳步增长', 'Growing')}</button>
+          <button type="button" class="preset-chip" data-py-preset="plateau">${t('增长停滞', 'Plateau')}</button>
+          <button type="button" class="preset-chip" data-py-preset="met">${t('刚好达标', 'At target')}</button>
         </div>
-
         <div class="tool-grid cols-3">
           <div class="tool-field">
-            <label for="py-cur90">${isZh ? '当前近 90 天累计总曝光' : 'Current 90-Day Impressions'}</label>
-            <input id="py-cur90" class="tool-input" type="number" min="0" step="50000" value="2400000">
-            <small>${isZh ? 'X 开通收益门槛为 5,000,000' : 'Eligibility threshold: 5,000,000'}</small>
+            <label for="py-cur90">${t('近 90 天申请曝光', '90-day entry impressions')}</label>
+            <input id="py-cur90" class="tool-input" type="number" min="0" required value="450000">
+            <small>${t('目标 500,000 次，勿填全站总曝光', 'Target 500,000. Exclude other views.')}</small>
           </div>
           <div class="tool-field">
-            <label for="py-daily">${isZh ? '近期日均总曝光（Views / 天）' : 'Average Daily Impressions'}</label>
-            <input id="py-daily" class="tool-input" type="number" min="0" step="5000" value="85000">
-            <small>${isZh ? '90 天达标基准线为 55,556 / 天' : '5M in 90d baseline: 55,556 / day'}</small>
+            <label for="py-daily">${t('预计每天新增申请曝光', 'Expected new entry impressions per day')}</label>
+            <input id="py-daily" class="tool-input" type="number" min="0" required value="6000">
+            <small>${t('若每天相同，长期需每天至少 5,556 次', 'A steady 5,556 per day sustains the target.')}</small>
           </div>
           <div class="tool-field">
-            <label for="py-vfol">${isZh ? '当前蓝 V 认证粉丝数' : 'Verified (Blue) Followers'}</label>
-            <input id="py-vfol" class="tool-input" type="number" min="0" step="10" value="560">
-            <small>${isZh ? 'X 开通收益门槛为 500 蓝 V 粉' : 'Eligibility threshold: 500 verified'}</small>
-          </div>
-
-          <div class="tool-field">
-            <label for="py-vshare">${isZh ? '蓝 V 认证读者曝光占比：' : 'Verified Viewer Share: '}<span id="py-vshare-lbl">20%</span></label>
-            <input id="py-vshare" type="range" min="2" max="55" step="1" value="20">
-            <small>${isZh ? '科技/AI/金融通常 18%–32%，泛娱乐约 4%–10%' : 'Tech/Finance ~18%–32%; General ~4%–10%'}</small>
-          </div>
-          <div class="tool-field">
-            <label for="py-rpm">${isZh ? '每千次蓝 V 曝光单价：' : 'RPM per 1K Verified Views: '}<span id="py-rpm-lbl">$0.026</span></label>
-            <input id="py-rpm" type="range" min="0.008" max="0.065" step="0.002" value="0.026">
-            <small>${isZh ? '折合每百万蓝 V 曝光约 $8–$65' : 'Equivalent to ~$8–$65 per 1M verified views'}</small>
-          </div>
-          <div class="tool-field">
-            <label for="py-reply">${isZh ? '他人帖下回复流量占比：' : 'Non-Monetized Reply Share: '}<span id="py-reply-lbl">20%</span></label>
-            <input id="py-reply" type="range" min="0" max="85" step="5" value="20">
-            <small>${isZh ? '评论回复不计分成（可用 XPilot 一键提纯为主帖）' : 'Replies to others earn $0 until promoted to original posts'}</small>
+            <label for="py-vfol">${t('当前已认证粉丝数', 'Verified followers today')}</label>
+            <input id="py-vfol" class="tool-input" type="number" min="0" required value="420">
+            <small>${t('目标 500 人，单独核对', 'Target 500. Checked separately.')}</small>
           </div>
         </div>
+        <details class="tool-fold">
+          <summary>${t('添加逐日曝光明细（可选）', 'Add daily impression counts (optional)')}</summary>
+          <div class="tool-field">
+            <label for="py-history">${t('从最早到最近，粘贴 90 个整数，以空格、换行或逗号分隔，数字中不要加千分位。', 'Paste 90 integers from oldest to newest. Use spaces, line breaks or commas. Omit thousands separators.')}</label>
+            <textarea id="py-history" class="tool-textarea" spellcheck="false"></textarea>
+            <small>${t('明细合计会替代上方总量，清空后恢复。', 'Daily counts override the total until cleared.')}</small>
+          </div>
+        </details>
+        <div class="kpi-sub">${t('XPilot 假设未来日增不变，每天移出最早一天。没有明细时，将总量均摊至 90 天。', 'XPilot keeps future daily volume constant and removes the oldest day. Without daily counts, we spread the total evenly over 90 days.')}</div>
 
-        <div class="kpi-grid" aria-live="polite">
-          <div class="kpi-card">
-            <div class="kpi-lbl">${isZh ? '500 万曝光门槛完成度' : '5M Impressions Progress'}</div>
-            <div class="kpi-val" id="py-kpi-progress">48%</div>
-            <div class="kpi-meter" aria-hidden="true"><span id="py-progress-bar"></span></div>
-            <div class="kpi-sub" id="py-kpi-eta"></div>
-          </div>
-          <div class="kpi-card highlight">
-            <div class="kpi-lbl">${isZh ? '每 14 天预估收益' : 'Estimated 14-day payout'}</div>
-            <div class="kpi-val" id="py-kpi-biweekly">$0 – $0</div>
-            <div class="kpi-sub" id="py-kpi-biweekly-sub"></div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-lbl">${isZh ? '月度与年度预估收益' : 'Monthly and annual estimates'}</div>
-            <div class="kpi-val" id="py-kpi-monthly">$0 / mo</div>
-            <div class="kpi-sub" id="py-kpi-monthly-sub"></div>
+        <div class="tool-output-box">
+          <strong>${t('获批后的收益模拟 · 可选', 'Earnings after approval · optional')}</strong>
+          <p class="kpi-sub">${t('仅计算合规原创内容。Premium 用户须在首页时间线看到至少一半帖子，每人每帖只计一次。自动化创建或发布的内容不计。', 'Use eligible original posts only. Premium viewers must see at least half the post in the Home Timeline. Count each viewer once per post. Exclude content created or posted through automation.')}</p>
+          <div class="tool-grid cols-3">
+            <div class="tool-field">
+              <label for="py-qualified">${t('预计 14 天合格曝光', 'Qualified impressions in 14 days')}</label>
+              <input id="py-qualified" class="tool-input" type="number" min="0">
+            </div>
+            <div class="tool-field">
+              <label for="py-rpm">${t('假设每千次收益（美元）', 'Assumed USD per 1,000')}</label>
+              <input id="py-rpm" class="tool-input" type="number" min="0" step="0.000001">
+            </div>
+            <div class="tool-field">
+              <small>${t('估算金额 = 合格曝光 ÷ 1,000 × 假设单价。X 未公布固定单价。每两周处理一次付款，最低 30 美元。此处不预测到账。', 'Estimate = qualified impressions ÷ 1,000 × assumed rate. X publishes no fixed rate. Payouts are processed every two weeks with a $30 minimum. Actual transfers may differ.')}</small>
+            </div>
           </div>
         </div>
+        <div id="py-error" role="alert"></div>
+        <div id="py-results" aria-live="polite" hidden>
+          <div class="kpi-grid">
+            <div class="kpi-card highlight">
+              <div class="kpi-lbl">${t('申请曝光进度', 'Entry impressions')}</div>
+              <div class="kpi-val" id="py-kpi-progress"></div>
+              <div class="kpi-meter" aria-hidden="true"><span id="py-progress-bar"></span></div>
+              <div class="kpi-sub" id="py-kpi-eta"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">${t('已认证粉丝', 'Verified followers')}</div>
+              <div class="kpi-val" id="py-kpi-followers"></div>
+              <div class="kpi-sub" id="py-kpi-status"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">${t('获批后 14 天假设收益', '14-day scenario after approval')}</div>
+              <div class="kpi-val" id="py-kpi-biweekly"></div>
+              <div class="kpi-sub" id="py-kpi-biweekly-sub"></div>
+            </div>
+          </div>
+        </div>
+        <noscript>${t('请启用 JavaScript 计算。', 'Enable JavaScript to calculate.')}</noscript>
       </section>
-
+      <p class="kpi-sub">${t('官方来源 · 核对日期 2026-12-23', 'Official sources · checked 2026-12-23')} ·
+        <a class="tool-link" href="https://help.x.com/en/using-x/original-content-rewards">${t('X 原创内容奖励规则', 'X program rules')}</a> ·
+        <a class="tool-link" href="https://legal.x.com/en/original-content-rewards-terms.html">${t('计划条款（第 5 节）', 'Terms (§5)')}</a> ·
+        <a class="tool-link" href="https://help.x.com/en/using-x/creator-revenue-sharing">${t('旧计划已于 2026-09-07 结束', 'Previous program ended 2026-09-07')}</a>
+      </p>
+${S.renderFaqBox(lang, faqs)}
 ${S.renderCtaBanner(
   lang,
   'tool_payout_calculator',
-  isZh ? '在 X 右侧栏自动追踪真实蓝 V 曝光进度 + AI 批量排期冲刺 500 万' : 'Track Real Verified Views & Hit 5M Faster with XPilot in Chrome',
-  isZh ? '装入 XPilot：自动读取真实认证曝光、用历史发放单价精准预估下期收益，并把高曝光评论一键提纯为有收益的原创主帖。' : 'Install XPilot to sync your real daily verified impressions, calibrate exact biweekly payout RPM, and turn high-view replies into monetized original posts.'
+  t('在 X 侧栏查看增长趋势', 'Follow your growth in the X sidebar'),
+  t('用 XPilot 回顾曝光与涨粉变化。申请状态和实际收益请在 X Creator Studio 查看。', 'Review impression and follower trends with XPilot. Check X Creator Studio for application status and actual earnings.')
 )}
-${S.renderFaqBox(lang, faqs)}
 ${renderRelatedStrip(lang, basePath)}
     </div>
   </main>

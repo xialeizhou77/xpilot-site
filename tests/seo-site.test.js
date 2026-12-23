@@ -267,28 +267,22 @@ test('4. Stage 2 Pure-Frontend Online Tools (tools.js): unit & edge-case tests',
   assert.ok(aSpam.warnings.some((w) => w.code === 'ai_smell'));
   assert.ok(aSpam.warnings.some((w) => w.code === 'hashtag_spam'));
 
-  // Tool 3: Payout Calculator edge cases
-  const pZero = Tools.calculateXPayout({ current90dImpressions: -500, dailyImpressions: 0, verifiedFollowers: -2 });
-  assert.equal(pZero.impPct, 0);
-  assert.equal(pZero.folPct, 0);
-  assert.equal(pZero.etaDays, null);
-  assert.equal(pZero.eligibleNow, false);
-  assert.equal(pZero.biweeklyUsd.mid, 0);
-
-  const pMet = Tools.calculateXPayout({
-    current90dImpressions: 6000000,
-    dailyImpressions: 100000,
-    verifiedFollowers: 800,
-    verifiedSharePct: 25,
-    rpmPer1kVerified: 0.03,
-    replySharePct: 20,
+  // Tool 3: separate entry metrics and the post-approval scenario.
+  const entry = Tools.calculateXPayout({
+    verifiedHome90d: 450000, dailyVerifiedHome: 6000, verifiedFollowers: 499,
   });
-  assert.equal(pMet.eligibleNow, true);
-  assert.equal(pMet.etaDays, 0);
-  // 100,000 * 14 * 0.80 * 0.25 = 280,000 verified views -> 280 * $0.03 = $8.40 biweekly mid
-  assert.equal(pMet.biweeklyVerifiedViews, 280000);
-  assert.equal(pMet.biweeklyUsd.mid, 8.4);
-  assert.ok(pMet.biweeklyUsd.lo < pMet.biweeklyUsd.mid && pMet.biweeklyUsd.mid < pMet.biweeklyUsd.hi);
+  assert.equal(entry.etaDays, 50);
+  assert.equal(entry.meetsNumericThresholds, false);
+  assert.equal(entry.scenario, null);
+
+  const met = Tools.calculateXPayout({
+    verifiedHome90d: 500000, dailyVerifiedHome: 6000, verifiedFollowers: 500,
+    qualified14d: 280000, rpmUsd: 0.03,
+  });
+  assert.equal(met.meetsNumericThresholds, true);
+  assert.equal(met.etaDays, 0);
+  assert.equal(met.scenario.usd14d, 8.4);
+  assert.equal(met.scenario.belowMinimum, true);
 });
 
 test('5. GA4 Measurement ID & conversion tracking coverage', () => {

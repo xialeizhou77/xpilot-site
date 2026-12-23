@@ -94,7 +94,7 @@ function softwareApplicationNode(lang) {
         '24 小时最多 20 个赛道关键词与话题精准监控',
         'Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检',
         '一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期',
-        '90 天涨粉效率归因、500 万认证曝光达标进度与创作者收益预估',
+        '90 天涨粉效率归因、曝光趋势与创作者收益预估',
       ]
       : [
         'Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)',
@@ -102,7 +102,7 @@ function softwareApplicationNode(lang) {
         '24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out',
         'Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker',
         'Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK',
-        '90-day follower conversion attribution & 5M impressions creator payout analytics',
+        '90-day follower conversion attribution & creator earnings analytics',
       ],
     offers: isZh
       ? [
@@ -317,7 +317,7 @@ function renderHubCards(lang) {
     ? [
       ['免费工具', '', `${pfx}/tools/x-search-builder/`, 'X / 推特爆款高级搜索指令生成器', '可视化设置点赞门槛 min_faves、时间范围、语言与去回复/去外链过滤，一键直跳 X 搜出赛道真爆款。', '打开搜索生成器 →'],
       ['免费工具', '', `${pfx}/tools/x-post-checker/`, 'X 280 加权字数、折叠线 & 外链降权体检器', '100% 复用插件本地算法，0ms 检测中日韩双倍权值、t.co 链接 23 字折算、「显示更多」截断位置与 AI 套话。', '立即检测推文草稿 →'],
-      ['免费工具', '', `${pfx}/tools/x-payout-calculator/`, 'X 蓝 V 创作者收益 & 500 万曝光达标计算器', '输入当前曝光与认证读者占比，测算距离 500 万门槛还需几天、以及每 14 天双周广告分成预估区间。', '测算曝光与收益 →'],
+      ['免费工具', '', `${pfx}/tools/x-payout-calculator/`, 'X 原创内容奖励计算器', '测算 90 天内已认证用户首页时间线曝光进度，排除回复，另可模拟获批后的收益。', '测算曝光与收益 →'],
       ['热点专题', 'guide', `${pfx}/features/x-trend-finder/`, '免蓝 V 实时热点挖掘与任意博主 7 天代表作透视', '普通免费 X 账号装上即用：6+1 实时公开热榜、信息流每小时流速标、大 V 爆款透视与 20 关键词监控。', '查看热点挖掘指南 →'],
       ['插件平替', 'vs', `${pfx}/vs/twemex/`, 'Twemex 停更替代方案：原生适配 x.com 侧边栏', '承接 Twemex 停更后的侧栏爆款检索刚需，一键提取任意博主 7/30 天高曝光原创帖并核验账号属地改名记录。', '对比 Twemex 差异 →'],
       ['高性价比', 'vs', `${pfx}/vs/typefully-tweethunter/`, 'Typefully & Tweet Hunter 平替：告别 $49/月自动扣费', '无需第三方 OAuth 授权外部后台，原生嵌在 X 右侧栏直接写入官方排期，7 天免绑卡试用 + ¥29.9 起按需买断。', '查看三方深度对比 →'],
@@ -325,7 +325,7 @@ function renderHubCards(lang) {
     : [
       ['Free Tool', '', `${pfx}/tools/x-search-builder/`, 'X (Twitter) Advanced Viral Search Builder', 'Visually combine min_faves, date windows, creator handles, language, and reply/link filters to surface viral posts on X.', 'Open Search Builder →'],
       ['Free Tool', '', `${pfx}/tools/x-post-checker/`, 'X 280 Weighted Character & Link Penalty Checker', 'Instant offline pre-flight check for X’s 280 weighted limit, "Show more" fold cutoff, external link reach penalty, and AI clichés.', 'Audit a Draft Free →'],
-      ['Free Tool', '', `${pfx}/tools/x-payout-calculator/`, 'X Creator Payout & 5M Impressions Calculator', 'Estimate days remaining to hit 5M impressions / 500 verified followers and model biweekly X revenue sharing payouts.', 'Calculate Payouts →'],
+      ['Free Tool', '', `${pfx}/tools/x-payout-calculator/`, 'X Original Content Rewards Calculator', 'Track the 90-day verified Home Timeline target excluding replies and model earnings after approval.', 'Calculate Payouts →'],
       ['Feature Guide', 'guide', `${pfx}/features/x-trend-finder/`, 'X Viral Trend Finder & Creator 7-Day Top Posts', 'Works on free X accounts without X Premium: live feed velocity badges, ad-free browsing, creator top posts & 20-keyword radar.', 'Explore Trend Radar →'],
       ['Comparison', 'vs', `${pfx}/vs/twemex/`, 'Best Twemex Alternative for X.com (2026)', 'Replace broken Twemex with a native X.com sidebar showing any creator’s 7/30-day top original posts, live velocity & account history.', 'See Twemex Comparison →'],
       ['Comparison', 'vs', `${pfx}/vs/typefully-tweethunter/`, 'XPilot vs Typefully & Tweet Hunter ($4.49 vs $49/mo)', 'Skip $29–$49/mo auto-renewing dashboards. Draft with built-in X Grok and schedule natively inside X with a one-time pass.', 'Compare All Three →'],

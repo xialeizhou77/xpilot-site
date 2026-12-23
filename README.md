@@ -9,7 +9,7 @@ XPilot lives natively inside the X (`x.com`) right sidebar for **both regular fr
 - **24h 20-Keyword Niche Monitor**: Track up to 20 keywords or hashtags with retweets and spam filtered out.
 - **`Option+P` Pre-Flight Draft Audit**: Instant offline check for X's 280 weighted character limit, "Show more" fold line, external link reach penalty, and AI clichés.
 - **Voice-Cloned Batch Writing & Native X Scheduling**: Clone creator writing voices, batch-draft posts using built-in X Grok (zero extra API fee) or BYOK (OpenAI / Claude / Gemini / DeepSeek), and schedule directly into X's native queue.
-- **90-Day Follower Attribution & 5M Impressions Payout Tracker**: Track X Creator Revenue Sharing progress and biweekly payout estimates.
+- **90-Day Follower Attribution & Creator Analytics**: Review impression trends and model earnings separately.
 
 ---
 
@@ -19,7 +19,7 @@ XPilot lives natively inside the X (`x.com`) right sidebar for **both regular fr
 |---|---|---|
 | **X Viral Advanced Search Builder** | [xpilot.one/en/tools/x-search-builder/](https://xpilot.one/en/tools/x-search-builder/) | [xpilot.one/tools/x-search-builder/](https://xpilot.one/tools/x-search-builder/) |
 | **X 280 Weighted Character & Link Penalty Checker** | [xpilot.one/en/tools/x-post-checker/](https://xpilot.one/en/tools/x-post-checker/) | [xpilot.one/tools/x-post-checker/](https://xpilot.one/tools/x-post-checker/) |
-| **X Creator Payout & 5M Impressions Calculator** | [xpilot.one/en/tools/x-payout-calculator/](https://xpilot.one/en/tools/x-payout-calculator/) | [xpilot.one/tools/x-payout-calculator/](https://xpilot.one/tools/x-payout-calculator/) |
+| **X Original Content Rewards Calculator** | [xpilot.one/en/tools/x-payout-calculator/](https://xpilot.one/en/tools/x-payout-calculator/) | [xpilot.one/tools/x-payout-calculator/](https://xpilot.one/tools/x-payout-calculator/) |
 
 ## Guides & Comparisons
 
@@ -31,7 +31,7 @@ XPilot lives natively inside the X (`x.com`) right sidebar for **both regular fr
 
 ## XPilot · X (推特) 热点挖掘雷达、爆款透视与 AI 自动运营 Chrome 插件
 
-无论你是**没开蓝 V 的普通 X 用户**（刷 24h 热榜、看信息流实时流速、扒任意大 V 近 7/30 天高曝光代表作、监控 20 个赛道关键词），还是**持续输出的创作者**（一键克隆爆款写作分身、跨榜批量写稿写入 X 原生排期、`Option+P` 去 AI 味降权体检、追踪 500 万认证曝光与创作者收益），安装扩展即可免注册免绑卡享受 **7 天全功能免费试用**。
+无论你是**没开蓝 V 的普通 X 用户**（刷 24h 热榜、看信息流实时流速、扒任意大 V 近 7/30 天高曝光代表作、监控 20 个赛道关键词），还是**持续输出的创作者**（一键克隆爆款写作分身、跨榜批量写稿写入 X 原生排期、`Option+P` 去 AI 味降权体检、追踪曝光与创作者收益），安装扩展即可免注册免绑卡享受 **7 天全功能免费试用**。
 
 - 官网首页：<https://xpilot.one/>
 - Chrome 应用商店：<https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=github&utm_medium=readme&utm_campaign=xpilot_site_zh>
