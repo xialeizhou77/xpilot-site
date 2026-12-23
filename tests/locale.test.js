@@ -128,8 +128,18 @@ test('A switch still works when local storage is blocked and does not loop back'
 });
 
 test('Search crawlers, offline copies and the bilingual 404 keep their original content', () => {
-  for (const userAgent of ['Googlebot/2.1', 'Bingbot', 'Baiduspider', 'GPTBot', 'facebookexternalhit']) {
-    assert.equal(visit('/', {navigator: {userAgent, language: 'en'}}).redirect, null);
+  for (const userAgent of [
+    'Googlebot/2.1',
+    'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GoogleOther)',
+    'Google-Extended',
+    'Chrome-Lighthouse',
+    'Bingbot',
+    'Baiduspider',
+    'GPTBot',
+    'facebookexternalhit',
+  ]) {
+    assert.equal(visit('/', {navigator: {userAgent, language: 'en'}}).redirect, null, userAgent);
   }
   assert.equal(visit('file:///index.html').redirect, null);
   assert.equal(visit('/404.html').redirect, null);
