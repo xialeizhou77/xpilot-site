@@ -1,0 +1,67 @@
+# XPilot Official Website — https://xpilot.one/
+# Chrome Web Store ID: dejfhjbmonpjnpiifeepkhhbjjaklmgn
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
+
+User-agent: Twitterbot
+Allow: /
+
+Sitemap: https://xpilot.one/sitemap.xml

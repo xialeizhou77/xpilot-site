@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>X (Twitter) Weighted Character Counter, Fold-Line &amp; Link Penalty Checker | XPilot</title>
+  <meta name="description" content="Free X (Twitter) 280 weighted character counter and pre-flight reach checker. Preview exact &quot;Show more&quot; fold cutoffs, 23-char t.co URL weights, CJK double weights, outbound link penalties, and AI clichés.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/x-post-checker/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-post-checker/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-post-checker/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-post-checker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="X (Twitter) Weighted Character Counter, Fold-Line &amp; Link Penalty Checker | XPilot">
+  <meta property="og:description" content="Free X (Twitter) 280 weighted character counter and pre-flight reach checker. Preview exact &quot;Show more&quot; fold cutoffs, 23-char t.co URL weights, CJK double weights, outbound link penalties, and AI clichés.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/x-post-checker/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot — X (Twitter) Viral Trend Radar, Creator 7-Day Top Posts &amp; AI Growth Copilot">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X (Twitter) Weighted Character Counter, Fold-Line &amp; Link Penalty Checker | XPilot">
+  <meta name="twitter:description" content="Free X (Twitter) 280 weighted character counter and pre-flight reach checker. Preview exact &quot;Show more&quot; fold cutoffs, 23-char t.co URL weights, CJK double weights, outbound link penalties, and AI clichés.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png">
+  <meta name="twitter:image:alt" content="XPilot — X (Twitter) Viral Trend Radar, Creator 7-Day Top Posts &amp; AI Growth Copilot">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/site.bundle.css?v=170">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X (Twitter) 280 Weighted Character & Link Penalty Checker","url":"https://xpilot.one/en/tools/x-post-checker/","inLanguage":"en","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"Free X (Twitter) 280 weighted character counter and pre-flight reach checker. Preview exact \"Show more\" fold cutoffs, 23-char t.co URL weights, CJK double weights, outbound link penalties, and AI clichés."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X Post & Link Penalty Checker","item":"https://xpilot.one/en/tools/x-post-checker/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does X (Twitter) calculate the 280 weighted character limit?","acceptedAnswer":{"@type":"Answer","text":"X counts standard ASCII letters, numbers, and punctuation as 1 weighted character, CJK characters and most emojis as 2 weighted characters, and every http/https URL as a flat 23 weighted characters (via t.co wrapping) regardless of actual URL length."}},{"@type":"Question","name":"Do external links in an X post really hurt organic reach?","acceptedAnswer":{"@type":"Answer","text":"Yes. Posts containing external off-platform URLs consistently receive lower For You timeline distribution because they send users away from X. Keeping your main post link-free and placing the URL in reply #1 preserves reach while still driving clicks."}},{"@type":"Question","name":"Can I run this pre-flight check directly inside the X composer?","acceptedAnswer":{"@type":"Answer","text":"Yes! Install the XPilot Chrome extension and press Option+P (Alt+P) inside any X compose or reply box. Offline Pre-Flight character, fold-line, and link-penalty checks remain free forever even after your 7-day Pro trial ends."}}]}]}</script>
+  <script defer src="/app.js?v=170"></script>
+  <script defer src="/tools.js?v=170"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><img src="/assets/brand.png" width="32" height="32" alt="XPilot">XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/features/x-trend-finder/">Trend Finder</a>
+        <a href="/en/tools/x-search-builder/">Search Builder</a>
+        <a href="/en/tools/x-post-checker/">Post Checker</a>
+        <a href="/en/tools/x-payout-calculator/">Payout Calc</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/account/">Account</a>
+      </nav>
+      <div class="lang" aria-label="Language switcher">
+        <a class="lang-link" href="/tools/x-post-checker/" hreflang="zh-CN">中文</a>
+        <a class="lang-link is-active" href="/en/tools/x-post-checker/" hreflang="en" aria-current="page">EN</a>
+      </div>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_post_checker_nav">Free Trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">XPilot Home</a>
+        <span>/</span>
+        <span>X Weighted Character & Link Checker</span>
+      </nav>
+
+      <div class="seo-hero">
+        <span class="seo-kicker">FREE OFFLINE X PRE-FLIGHT CHECKER · 0MS</span>
+        <h1>X (Twitter) 280 Weighted Character &amp; Link Penalty Checker</h1>
+        <p>Powered by XPilot’s Pre-Flight engine: accurately measures X’s 280 weighted limit (23-char URLs & double-weight CJK), previews the exact "Show more" fold cutoff, and flags external link reach penalties & AI clichés.</p>
+      </div>
+
+      <section class="tool-shell" id="xp-post-checker" aria-label="X post pre-flight checker">
+        <div class="tool-presets">
+          <span class="tool-presets-lbl">Load Test Draft:</span>
+          <button type="button" class="preset-chip" data-pc-sample="good">✓ High-Reach Clean Post Sample</button>
+          <button type="button" class="preset-chip" data-pc-sample="bad">⚠️ Link Penalty + AI Cliché Sample</button>
+        </div>
+
+        <div class="checker-layout">
+          <div>
+            <div class="tool-field">
+              <label for="pc-input">Paste or Type Your X (Twitter) Draft</label>
+              <textarea id="pc-input" class="tool-textarea" rows="8" placeholder="Type or paste your draft here… (100% local in your browser, never uploaded)"></textarea>
+            </div>
+            <div class="tool-btn-row">
+              <button type="button" id="pc-strip-urls" class="tool-btn secondary">Strip External URLs for Reply #1</button>
+              <button type="button" id="pc-copy" class="tool-btn">Copy Draft</button>
+              <span id="pc-toast" class="tool-toast" aria-live="polite"></span>
+            </div>
+
+            <div style="margin-top:20px">
+              <strong style="font-size:13.5px;color:#334155">Timeline 280-Weight Fold Cutoff Preview:</strong>
+              <div id="pc-fold" class="fold-preview"></div>
+            </div>
+          </div>
+
+          <div class="score-panel">
+            <div class="score-top">
+              <span style="font-size:13.5px;font-weight:750;color:#475569">🛫 Pre-Flight Reach Score</span>
+              <span id="pc-score" class="score-big">100 / 100</span>
+            </div>
+            <div class="weight-bar-track" aria-hidden="true">
+              <div id="pc-bar" class="weight-bar-fill" style="width:0%"></div>
+            </div>
+            <div class="metric-chips">
+              <div class="metric-chip"><span>Weighted Chars</span><b id="pc-weight">0 / 280</b></div>
+              <div class="metric-chip"><span>Raw Characters</span><b id="pc-chars">0</b></div>
+              <div class="metric-chip"><span>External URLs</span><b id="pc-links">0</b></div>
+              <div class="metric-chip"><span>Hashtags</span><b id="pc-tags">0</b></div>
+            </div>
+            <ul id="pc-diags" class="diag-list" aria-live="polite"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="seo-cta-banner">
+        <h2>Press Option+P Right Inside X to Check &amp; Polish Any Draft</h2>
+        <p>Install XPilot in Chrome: offline Option+P checks stay free forever, plus 1-click AI voice rewrites and thread splitting during your 7-day free trial.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_post_checker">Free Trial · Add to Chrome ↗</a>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>How does X (Twitter) calculate the 280 weighted character limit?</span></summary>
+            <p>X counts standard ASCII letters, numbers, and punctuation as 1 weighted character, CJK characters and most emojis as 2 weighted characters, and every http/https URL as a flat 23 weighted characters (via t.co wrapping) regardless of actual URL length.</p>
+          </details>
+          <details>
+            <summary><span>Do external links in an X post really hurt organic reach?</span></summary>
+            <p>Yes. Posts containing external off-platform URLs consistently receive lower For You timeline distribution because they send users away from X. Keeping your main post link-free and placing the URL in reply #1 preserves reach while still driving clicks.</p>
+          </details>
+          <details>
+            <summary><span>Can I run this pre-flight check directly inside the X composer?</span></summary>
+            <p>Yes! Install the XPilot Chrome extension and press Option+P (Alt+P) inside any X compose or reply box. Offline Pre-Flight character, fold-line, and link-penalty checks remain free forever even after your 7-day Pro trial ends.</p>
+          </details>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="related-heading">
+        <h2 id="related-heading">More Free X (Twitter) Tools &amp; Guides</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/en/tools/x-search-builder/">
+            <div>
+              <span class="hub-tag">Free Tool</span>
+              <h3>X Viral Advanced Search Builder</h3>
+              <p>Visually combine min_faves, date windows, handles, and reply filters on X.</p>
+            </div>
+            <span class="hub-go">Explore →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-payout-calculator/">
+            <div>
+              <span class="hub-tag">Free Tool</span>
+              <h3>X Creator Payout &amp; 5M Views Calculator</h3>
+              <p>Model days to hit 5M impressions and biweekly X revenue sharing payouts.</p>
+            </div>
+            <span class="hub-go">Explore →</span>
+          </a>
+          <a class="hub-card" href="/en/features/x-trend-finder/">
+            <div>
+              <span class="hub-tag guide">Feature Guide</span>
+              <h3>X Viral Trend Finder &amp; Creator Top Posts</h3>
+              <p>No X Premium needed: live velocity badges, creator 7d top posts &amp; 20 keywords.</p>
+            </div>
+            <span class="hub-go">Explore →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><img src="/assets/brand.png" width="30" height="30" alt="XPilot">XPilot</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/x-search-builder/">Search Builder</a>
+      <a href="/en/tools/x-post-checker/">Post Checker</a>
+      <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
+      <a href="/en/vs/twemex/">Twemex Alternative</a>
+      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

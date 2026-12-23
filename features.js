@@ -25,7 +25,7 @@
       icon.style.setProperty('--slot', index);
       const label = document.createElement('span');
       Object.assign(label.dataset, { zh, en });
-      label.textContent = en;
+      label.textContent = document.documentElement.lang.startsWith('zh') ? zh : en;
       button.append(icon, label);
       button.addEventListener('click', () => {
         const expand = button.getAttribute('aria-expanded') === 'false';

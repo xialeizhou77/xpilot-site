@@ -6,16 +6,18 @@
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin Dashboard · XPilot</title>
-  <link rel="icon" href="/assets/brand.png">
-  <link rel="stylesheet" href="/styles.css?v=138">
-  <script defer src="/app.js?v=138"></script>
-  <script defer src="/auth.js?v=138"></script>
-  <script defer src="/admin.js?v=138"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=170">
+  <script defer src="/app.js?v=170"></script>
+  <script defer src="/auth.js?v=170"></script>
+  <script defer src="/admin.js?v=170"></script>
 </head>
 <body class="admin-page">
   <header><div class="wrap bar">
-    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="">XPilot</a>
-    <nav id="nav">
+    <a class="brand" href="/"><img src="/assets/brand.png" width="34" height="34" alt="XPilot">XPilot</a>
+    <nav id="nav" aria-label="Admin navigation">
       <a href="/account/"><span data-en="Account" data-zh="会员中心">会员中心</span></a>
       <a href="/pricing/"><span data-en="Pricing" data-zh="定价页">定价页</span></a>
       <a href="/admin/"><span data-en="Admin" data-zh="运营后台">运营后台</span></a>
@@ -24,7 +26,7 @@
       <input type="radio" name="site-lang" value="zh" id="lang-zh" checked><label for="lang-zh">中文</label>
       <input type="radio" name="site-lang" value="en" id="lang-en"><label for="lang-en">EN</label>
     </div>
-    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
   </div></header>
 
   <main class="wrap admin-main">
