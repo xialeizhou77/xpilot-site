@@ -181,6 +181,8 @@ function renderHead({
   description,
   noindex = false,
   jsonLdGraph = [],
+  styles = [],
+  version = ASSET_VER,
   scripts = ['/app.js'],
 }) {
   const isZh = lang === 'zh';
@@ -208,7 +210,7 @@ function renderHead({
     : '';
 
   const scriptTags = scripts
-    .map((src) => `  <script defer src="${src}?v=${ASSET_VER}"></script>`)
+    .map((src) => `  <script defer src="${src}?v=${version}"></script>`)
     .join('\n');
 
   return `<!DOCTYPE html>
@@ -240,7 +242,7 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
-${ldScript}${scriptTags}
+${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${ldScript}${scriptTags}
 </head>`;
 }
 

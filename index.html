@@ -31,592 +31,274 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/site.bundle.css?v=170">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png","publisher":{"@id":"https://xpilot.one/#organization"},"description":"原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。","featureList":["免蓝 V 6+1 实时热点榜与信息流每小时流速雷达（自动隐藏推广广告）","透视任意 X 博主近 7/30 天高曝光原创代表作与账号注册属地/改名核验","24 小时最多 20 个赛道关键词与话题精准监控","Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检","一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期","90 天涨粉效率归因、500 万认证曝光达标进度与创作者收益预估"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没有开通 X 蓝 V（Premium）的普通免费账号能用 XPilot 挖掘热点吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以！XPilot 专为普通 X 用户与创作者双人群设计。无需订阅 X 蓝 V，免费 X 账号装上即可直接使用 6+1 实时热点榜（24h 最热、上升最快、低粉爆款、海外在火、长文榜、冠军博主）、信息流每小时流速雷达（自动隐藏推广广告）、透视任意博主近 7/30 天高曝光代表作与账号注册属地/改名核验、20 关键词监控及 Option+P 发帖前体检。仅个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V。"}},{"@type":"Question","name":"7 天免费试用到期后还能继续免费用哪些功能？","acceptedAnswer":{"@type":"Answer","text":"试用到期绝不会自动扣费。到期后，非蓝 V 普通用户仍永久免费保留热榜前 3 条公开预览与任意输入框 Option+P（Alt+P）本地 280 加权字数/折叠线/外链降权体检；蓝 V 账号免费保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。解锁完整热榜、AI 分身写稿排期与自动巡检只需按需买断激活 Pro。"}},{"@type":"Question","name":"AI 全自动运营会未经确认乱发帖或影响账号安全吗？","acceptedAnswer":{"@type":"Answer","text":"不会。XPilot 把耗时 90% 的选题监控、分身写稿和评论拟稿全部在后台自动化完成；最终写入 X 官方原生排期队列、批量发送回复或点赞均必须由你本人点击确认才触发，并内置拟人安全间隔与无需第三方 OAuth 授权的本地架构保护账号安全。"}},{"@type":"Question","name":"支持哪些 AI 模型？使用内置 X Grok 需要额外付模型 API 费吗？","acceptedAnswer":{"@type":"Answer","text":"开箱即支持直接复用你当前已登录 X 会话自带的内置 X Grok 完成分身拆解、批量写稿与排期，无需配置 API Key，也没有任何额外模型 API 费用；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini、DeepSeek 或 OpenRouter 密钥（Grok 智能配图需自备图片 API Key，由对应服务商按量计费）。"}},{"@type":"Question","name":"每天的 AI 生成额度够日更和高频互动吗？","acceptedAnswer":{"@type":"Answer","text":"非常充裕。试用与 Pro 均包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享同一份额度。"}},{"@type":"Question","name":"我的账号数据和草稿保存在哪里？","acceptedAnswer":{"@type":"Answer","text":"你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器，也绝不收集你的 X 密码或会话 Cookie；仅在校验试用/Pro 授权与额度计数时连接 api.xpilot.one。"}},{"@type":"Question","name":"买断卡如何计费、激活与申请 7 天无理由退款？","acceptedAnswer":{"@type":"Answer","text":"月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）均为一次性付清买断，从首次输入激活码或网页绑定设备起按自然月计算，绝不自动续费。购买 7 个自然日内发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可办理 100% 无理由全额退款（名义销售方为 Waffo.com Limited）。"}},{"@type":"Question","name":"XPilot 是 X 官方出品吗？与网上其他同名工具有什么区别？","acceptedAnswer":{"@type":"Answer","text":"XPilot（唯一官方网站 https://xpilot.one/，Chrome 商店 ID：dejfhjbmonpjnpiifeepkhhbjjaklmgn）是面向 X 用户与创作者独立研发的 Chrome 浏览器扩展，与 X Corp.、tryxpilot.com 及 xpilot.ink 无任何隶属或关联关系。"}}]}]}</script>
-  <script defer src="/app.js?v=170"></script>
-  <script defer src="/auth.js?v=170"></script>
+  <link rel="stylesheet" href="/nova.css?v=173">
+  <link rel="stylesheet" href="/home-more.css?v=173">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png","publisher":{"@id":"https://xpilot.one/#organization"},"description":"原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。","featureList":["免蓝 V 6+1 实时热点榜与信息流每小时流速雷达（自动隐藏推广广告）","透视任意 X 博主近 7/30 天高曝光原创代表作与账号注册属地/改名核验","24 小时最多 20 个赛道关键词与话题精准监控","Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检","一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期","90 天涨粉效率归因、500 万认证曝光达标进度与创作者收益预估"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没有开通 X 蓝 V（Premium）的普通免费账号能用 XPilot 挖掘热点吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以！XPilot 专为普通 X 用户与创作者双人群设计。无需订阅 X 蓝 V，免费 X 账号装上即可直接使用 6+1 实时热点榜（24h 最热、上升最快、低粉爆款、海外在火、长文榜、冠军博主）、信息流每小时流速雷达（自动隐藏推广广告）、透视任意博主近 7/30 天高曝光代表作与账号注册属地/改名核验、20 关键词监控及 Option+P 发帖前体检。仅个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V。"}},{"@type":"Question","name":"7 天免费试用到期后还能继续免费用哪些功能？","acceptedAnswer":{"@type":"Answer","text":"试用到期绝不会自动扣费。到期后，非蓝 V 普通用户仍永久免费保留热榜前 3 条公开预览与任意输入框 Option+P（Alt+P）本地 280 加权字数/折叠线/外链降权体检；蓝 V 账号免费保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。解锁完整热榜、AI 分身写稿排期与自动巡检只需按需买断激活 Pro。"}},{"@type":"Question","name":"AI 全自动运营会未经确认乱发帖或影响账号安全吗？","acceptedAnswer":{"@type":"Answer","text":"不会。XPilot 在后台完成选题监控、分身写稿和评论拟稿；最终写入 X 官方原生排期队列、批量发送回复或点赞均必须由你本人点击确认才触发，并内置拟人安全间隔与无需第三方 OAuth 授权的本地架构保护账号安全。"}},{"@type":"Question","name":"支持哪些 AI 模型？使用内置 X Grok 需要额外付模型 API 费吗？","acceptedAnswer":{"@type":"Answer","text":"开箱即支持直接复用你当前已登录 X 会话自带的内置 X Grok 完成分身拆解、批量写稿与排期，无需配置 API Key，也没有任何额外模型 API 费用；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini、DeepSeek 或 OpenRouter 密钥（Grok 智能配图需自备图片 API Key，由对应服务商按量计费）。"}},{"@type":"Question","name":"每天的 AI 生成额度够日更和高频互动吗？","acceptedAnswer":{"@type":"Answer","text":"非常充裕。试用与 Pro 均包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享同一份额度。"}},{"@type":"Question","name":"我的账号数据和草稿保存在哪里？","acceptedAnswer":{"@type":"Answer","text":"你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器，也绝不收集你的 X 密码或会话 Cookie；仅在校验试用/Pro 授权与额度计数时连接 api.xpilot.one。"}},{"@type":"Question","name":"买断卡如何计费、激活与申请 7 天无理由退款？","acceptedAnswer":{"@type":"Answer","text":"月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）均为一次性付清买断，从首次输入激活码或网页绑定设备起按自然月计算，绝不自动续费。购买 7 个自然日内发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可办理 100% 无理由全额退款（名义销售方为 Waffo.com Limited）。"}},{"@type":"Question","name":"XPilot 是 X 官方出品吗？与网上其他同名工具有什么区别？","acceptedAnswer":{"@type":"Answer","text":"XPilot（唯一官方网站 https://xpilot.one/，Chrome 商店 ID：dejfhjbmonpjnpiifeepkhhbjjaklmgn）是面向 X 用户与创作者独立研发的 Chrome 浏览器扩展，与 X Corp.、tryxpilot.com 及 xpilot.ink 无任何隶属或关联关系。"}}]}]}</script>
+  <script defer src="/app.js?v=173"></script>
+  <script defer src="/auth.js?v=173"></script>
+  <script defer src="/nova.js?v=173"></script>
+  <script defer src="/film.js?v=173"></script>
+  <script defer src="/player.js?v=173"></script>
 </head>
-<body class="home">
-  <header id="site-header">
-    <div class="wrap bar">
-      <a class="brand" href="/"><img src="/assets/brand.png" width="32" height="32" alt="XPilot">XPilot</a>
+<body class="nova">
+  <header id="site-header"><div class="bar">
+      <a class="n-brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
-        <a href="#hero-deck">免蓝V挖热点</a>
-        <a href="#engine">AI 分身排期</a>
-        <a href="#autopilot">关键词巡检</a>
+        <a href="#engine">产品演示</a>
         <a href="#tools-hub">免费工具</a>
         <a href="#pricing">价格方案</a>
-        <a href="/account/">会员中心</a>
         <a href="#faq">常见问题</a>
+        <a href="/account/">会员中心</a>
       </nav>
-      <div class="lang" aria-label="切换语言">
-        <a class="lang-link is-active" href="/" hreflang="zh-CN" aria-current="page">中文</a>
-        <a class="lang-link" href="/en/" hreflang="en">EN</a>
-      </div>
-      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_nav_zh">免费试用 ↗</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
-    </div>
-  </header>
-
+      <a class="lang-link n-language" href="/en/" hreflang="en"><svg class="n-icon n-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_nav_zh">免费试用<svg class="n-icon n-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+      <button type="button" id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg class="n-icon n-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+    </div></header>
   <main>
-    <!-- HERO: DUAL-AUDIENCE POSITIONING (NON-BLUE TREND FINDER + CREATOR AI AUTOPILOT) -->
-    <section class="hero" aria-labelledby="headline">
-      <div class="hero-ambient" aria-hidden="true"></div>
-      <div class="wrap hero-intro">
-        <div class="hero-audience-pills">
-          <span class="aud-pill emerald">✓ 普通免费 X 账号：免蓝 V 刷热榜 · 看流速 · 扒博主 7 天爆款</span>
-          <span class="aud-pill">✦ 创作者进阶：写作分身批量排期 · 20 词巡检 · 收益看板</span>
-        </div>
-        <h1 id="headline">
-          <span class="hl-line">免蓝 V 实时挖掘 X 爆款热点</span>
-          <span class="hl-line hl-accent">AI 全自动运营你的推特增长</span>
-        </h1>
-        <p class="hero-sub">原生嵌入 X (Twitter) 右侧栏：实时聚合 6+1 热点榜与信息流每小时流速标（自动去广告），一键透视任意博主近 7/30 天代表作并监控 20 个赛道关键词；更支持克隆爆款写作分身、批量写稿写入 X 原生排期。</p>
-        <div class="hero-cta-row">
-          <a class="btn primary hero-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_hero_zh">
-            <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#34a853"/><path fill="#ea4335" d="M3 8.5A15 15 0 0 1 29 8.5H16L10 20Z"/><path fill="#fbbc04" d="M29 8.5A15 15 0 0 1 16 31l6.5-11.3L16 8.5Z"/><circle cx="16" cy="16" r="6.8" fill="#4285f4" stroke="white" stroke-width="2"/></svg>
-            <span>免费试用 · 添加至 Chrome</span>
-          </a>
-          <span class="hero-trust">普通免费 X 账号与蓝 V 创作者皆可用 · 免费试用 7 天（免注册免绑卡 · 到期不自动扣费）</span>
-        </div>
+    <section class="n-hero" aria-labelledby="nova-headline">
+      <div class="n-lead">
+        <h1 id="nova-headline">捕捉 X 热点，<br>写出你的风格。</h1>
+        <p>在 X 侧栏发现正在升温的帖子。<br>AI 用你的口吻起草，审阅后直接排期。</p>
+        <div class="n-actions"><a class="n-button n-install" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_hero_zh"><svg class="n-icon n-chrome" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>免费添加到 Chrome</a><button id="play-all" type="button" class="n-button"><span><svg class="n-icon n-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 16 12 9 16.5Z"/></svg></span>观看宣传片</button></div>
+        <small><svg class="n-icon n-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V12A9 9 0 1 1 14 3.25M7.8 10.8 12 15 21 4"/></svg>无需蓝 V 即可看热点 · 免费试用 7 天</small>
       </div>
-
-      <!-- REALISTIC X.COM BROWSER WINDOW + DOCKED XPILOT EXTENSION -->
-      <div class="wrap hero-stage-wrap" data-deck id="hero-deck" data-layout="sidebar">
-        <div class="x-browser">
-          <div class="xb-chrome">
-            <div class="xb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="xb-url" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
-              <span>x.com/home</span>
-            </div>
-            <div class="xb-tabs" role="tablist" aria-label="首屏实机功能演示">
-              <button type="button" role="tab" id="ht-boards" data-select="boards" data-wide="false" aria-selected="true" aria-pressed="true">
-                <span>🔥 免蓝V 24h热榜</span>
-              </button>
-              <button type="button" role="tab" id="ht-batch" data-select="batch" data-wide="false" aria-selected="false" aria-pressed="false">
-                <span>分身批量写稿排期</span>
-              </button>
-              <button type="button" role="tab" id="ht-creator" data-select="creator" data-wide="false" aria-selected="false" aria-pressed="false">
-                <span>博主 7 天爆款透视</span>
-              </button>
-              <button type="button" role="tab" id="ht-outreach" data-select="outreach" data-wide="true" aria-selected="false" aria-pressed="false">
-                <span>20 词监控与截流</span>
-              </button>
-              <button type="button" role="tab" id="ht-dashboard" data-select="dashboard" data-wide="false" aria-selected="false" aria-pressed="false">
-                <span>涨粉收益看板</span>
-              </button>
-            </div>
-            <div class="xb-actions">
-              <button class="film-switch" type="button" aria-label="暂停演示"></button>
-              <button type="button" class="xb-reel-btn" id="play-all" aria-haspopup="dialog">
-                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                <span>8 步全景演示</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="xb-viewport">
-            <!-- Left Simulated X Host Context -->
-            <div class="x-host-col" aria-hidden="true">
-              <div class="xh-topbar">
-                <strong>为你推荐</strong>
-                <span>正在关注</span>
-                <span class="xh-radar-on">✦ 免蓝 V 流速雷达已开启 · 已自动过滤推广广告</span>
-              </div>
-
-              <div class="xh-post is-picked">
-                <div class="xh-ava a1">AK</div>
-                <div class="xh-main">
-                  <div class="xh-meta">
-                    <b>Andrej Karpathy</b>
-                    <span>@karpathy · 2h</span>
-                    <em class="xh-vel">21.9万/时 · 飙升热帖</em>
-                  </div>
-                  <p>新一代 AI Agent 工作流正在把「手动拼提示词」变成后台持续运转的自动化流水线，单人团队的内容与研发产能被放大了 10 倍。</p>
-                  <div class="xh-bar">
-                    <span class="xh-check">✓ 实时流速标命中 · 可一键看该博主 7 天代表作或借势改写</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="xh-post">
-                <div class="xh-ava a2">SL</div>
-                <div class="xh-main">
-                  <div class="xh-meta">
-                    <b>levelsio</b>
-                    <span>@levelsio · 4h</span>
-                    <em class="xh-vel soft">8.4万/时 · 高转粉代表作</em>
-                  </div>
-                  <p>保持每天在黄金活跃时段稳定输出真实观点、第一时间切入同赛道正在起飞的热门讨论，依然是 X 自然涨粉最快的方式。</p>
-                  <div class="xh-bar">
-                    <span class="xh-check muted">✦ 已匹配 24h 关键词监控队列 · 回复草稿就绪</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="xh-float-grid">
-                <div class="xh-float-card">
-                  <div class="xhf-icon">
-                    <svg class="line-icon" viewBox="0 0 24 24"><path d="M12 3l2.3 5.5L20 10.8l-5.7 2.3L12 18.6l-2.3-5.5L4 10.8l5.7-2.3Z"/></svg>
-                  </div>
-                  <div>
-                    <strong>任意博主 7/30 天爆款一键透视</strong>
-                    <span>跳过转推水帖 · 附带属地与改名次数核验</span>
-                  </div>
-                </div>
-                <div class="xh-float-card">
-                  <div class="xhf-icon emerald">
-                    <svg class="line-icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
-                  </div>
-                  <div>
-                    <strong>24h 监控 20 个赛道关键词</strong>
-                    <span>过滤广告转推 · 第一时间捕捉新热点</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Docked XPilot Live Extension Panel -->
-            <div class="x-ext-col">
-              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-boards" data-panel="boards">
-                <button type="button" class="shot" aria-label="放大查看 24h 实时热点榜"><img src="/assets/boards-zh.webp" width="776" height="1182" data-shot="boards" alt="免蓝 V 在 X 右侧栏直刷 6+1 实时热点榜、上升最快与低粉爆款" fetchpriority="high"></button>
-              </div>
-              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-batch" data-panel="batch" hidden>
-                <button type="button" class="shot" aria-label="放大查看分身批量写稿排期"><img src="/assets/batch-zh.webp" width="840" height="1023" data-shot="batch" data-video="/assets/demos/batch-zh.mp4" data-vw="738" data-vh="900" alt="AI 分身跨榜选题、批量写稿并排入 X 24 小时原生定时队列" fetchpriority="low" loading="lazy"></button>
-              </div>
-              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-creator" data-panel="creator" hidden>
-                <button type="button" class="shot" aria-label="放大查看博主 7 天爆款透视"><img src="/assets/creator-zh.webp" width="840" height="1023" data-shot="creator" data-video="/assets/demos/creator-zh.mp4" data-vw="738" data-vh="900" alt="一键透视任意博主近 7 天高曝光原创代表作并克隆写作分身" fetchpriority="low" loading="lazy"></button>
-              </div>
-              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-outreach" data-panel="outreach" hidden>
-                <button type="button" class="shot" aria-label="放大查看 20 关键词监控截流"><img src="/assets/outreach-zh.webp" width="1000" height="560" data-shot="outreach" data-video="/assets/demos/outreach-zh.mp4" data-vw="1000" data-vh="560" alt="24 小时监控最多 20 个赛道关键词并按安全间隔批量回复" fetchpriority="low" loading="lazy"></button>
-              </div>
-              <div class="demo-panel" role="tabpanel" aria-labelledby="ht-dashboard" data-panel="dashboard" hidden>
-                <button type="button" class="shot" aria-label="放大查看涨粉收益看板"><img src="/assets/dashboard-zh.webp" width="776" height="1470" data-shot="dashboard" alt="实时追踪曝光增速、蓝 V 500 万门槛进度与创作者收益预估" fetchpriority="low" loading="lazy"></button>
-              </div>
-            </div>
-          </div>
+      <div class="n-stage" id="hero-deck" role="group" aria-label="XPilot 侧栏体验，数据为示例">
+      <div class="n-map" aria-hidden="true"><svg viewBox="0 0 260 410" preserveAspectRatio="xMinYMid slice" fill="none" stroke="currentColor" stroke-width=".9"><path d="M-10 40C106 -80 -54 -70 200 -90S310 120 320 0"/><path d="M-10 51C104 -63 -50 -47 200 -71S310 120 320 0"/><path d="M-10 62C102 -46 -46 -24 200 -52S310 120 320 0"/><path d="M-10 73C100 -29 -42 -1 200 -33S310 120 320 0"/><path d="M-10 84C98 -12 -38 22 200 -14S310 120 320 0"/><path d="M-10 95C96 5 -34 45 200 5S310 120 320 0"/><path d="M-10 106C94 22 -30 68 200 24S310 120 320 0"/><path d="M-10 117C92 39 -26 91 200 43S310 120 320 0"/><path d="M-10 128C90 56 -22 114 200 62S310 120 320 0"/><path d="M-10 139C88 73 -18 137 200 81S310 120 320 0"/><path d="M-10 150C86 90 -14 160 200 100S310 120 320 0"/><path d="M-10 161C84 107 -10 183 200 119S310 120 320 0"/><path d="M-10 172C82 124 -6 206 200 138S310 120 320 0"/><path d="M-10 183C80 141 -2 229 200 157S310 120 320 0"/><path d="M-10 194C78 158 2 252 200 176S310 120 320 0"/><path d="M-10 205C76 175 6 275 200 195S310 120 320 0"/><path d="M-10 216C74 192 10 298 200 214S310 120 320 0"/><path d="M-10 227C72 209 14 321 200 233S310 120 320 0"/><path d="M-10 238C70 226 18 344 200 252S310 120 320 0"/><path d="M-10 249C68 243 22 367 200 271S310 120 320 0"/><path d="M-10 260C66 260 26 390 200 290S310 120 320 0"/><path d="M-10 271C64 277 30 413 200 309S310 120 320 0"/><path d="M-10 282C62 294 34 436 200 328S310 120 320 0"/><path d="M-10 293C60 311 38 459 200 347S310 120 320 0"/><path d="M-10 304C58 328 42 482 200 366S310 120 320 0"/><path d="M-10 315C56 345 46 505 200 385S310 120 320 0"/><path d="M-10 326C54 362 50 528 200 404S310 120 320 0"/><path d="M-10 337C52 379 54 551 200 423S310 120 320 0"/><path d="M-10 348C50 396 58 574 200 442S310 120 320 0"/><path d="M-10 359C48 413 62 597 200 461S310 120 320 0"/><path d="M-10 370C46 430 66 620 200 480S310 120 320 0"/></svg></div>
+      <img class="n-print" width="1122" height="1402" aria-hidden="true" alt="山峰与日出" fetchpriority="high" src="/assets/field-notes.jpg">
+      <div class="n-sheet">
+        <div class="n-appbar"><span><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</span><span><i aria-hidden="true">M</i>@mikabuilds</span></div>
+        <div class="n-tabs" role="tablist" aria-label="选择侧栏功能">
+          <button id="n-tab-0" type="button" role="tab" aria-selected="true" aria-controls="n-view-0" tabindex="0"><svg class="n-icon n-chart" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M10 20V5M16 20V10M22 20V2"/></svg>增长看板</button><button id="n-tab-1" type="button" role="tab" aria-selected="false" aria-controls="n-view-1" tabindex="-1"><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>热点榜</button><button id="n-tab-2" type="button" role="tab" aria-selected="false" aria-controls="n-view-2" tabindex="-1"><svg class="n-icon n-calendar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5M8 2V8M16 2V8M3 11H21"/></svg>排期</button>
         </div>
+        <div class="n-views"><div id="n-view-0" class="n-view" role="tabpanel" aria-labelledby="n-tab-0"><div class="n-analytics">
+    <div class="n-metric-head">
+      <span>蓝 V 曝光</span>
+      <span class="n-period"><svg class="n-icon n-calendar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5M8 2V8M16 2V8M3 11H21"/></svg>近 7 天</span>
+    </div>
+    <div class="n-total">60,300 <small><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>100%</small></div>
+    <div class="n-curve">
+      <svg viewBox="0 0 352 146" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 12H352 M0 56H352 M0 100H352 M0 145H352" stroke="#d7d8c9" stroke-dasharray="3,4" stroke-width="1"/>
+        <path d="M0 124 C3.0 123.2 11.8 122.0 18.0 119.0 C24.2 116.0 30.2 109.9 37.0 106.0 C43.8 102.1 51.3 96.9 58.7 95.5 C66.0 94.2 74.3 96.3 81.0 98.0 C87.7 99.7 92.9 104.0 99.0 106.0 C105.1 108.0 111.0 111.4 117.3 109.8 C123.7 108.1 130.7 102.1 137.0 96.0 C143.3 89.9 148.5 79.1 155.0 73.0 C161.5 66.9 169.5 60.9 176.0 59.5 C182.5 58.2 188.0 62.1 194.0 65.0 C200.0 67.9 205.2 74.4 212.0 77.0 C218.8 79.6 227.7 82.8 234.7 80.5 C241.7 78.1 247.9 69.1 254.0 63.0 C260.1 56.9 264.4 47.6 271.0 44.0 C277.6 40.4 287.0 41.5 293.3 41.1 C299.7 40.8 303.9 42.9 309.0 42.0 C314.1 41.1 319.0 39.7 324.0 36.0 C329.0 32.3 334.3 24.2 339.0 20.0 C343.7 15.8 349.8 12.5 352.0 11.0V146H0Z" fill="#e8edd6" opacity=".8"/>
+        <path class="n-ink" d="M0 124 C3.0 123.2 11.8 122.0 18.0 119.0 C24.2 116.0 30.2 109.9 37.0 106.0 C43.8 102.1 51.3 96.9 58.7 95.5 C66.0 94.2 74.3 96.3 81.0 98.0 C87.7 99.7 92.9 104.0 99.0 106.0 C105.1 108.0 111.0 111.4 117.3 109.8 C123.7 108.1 130.7 102.1 137.0 96.0 C143.3 89.9 148.5 79.1 155.0 73.0 C161.5 66.9 169.5 60.9 176.0 59.5 C182.5 58.2 188.0 62.1 194.0 65.0 C200.0 67.9 205.2 74.4 212.0 77.0 C218.8 79.6 227.7 82.8 234.7 80.5 C241.7 78.1 247.9 69.1 254.0 63.0 C260.1 56.9 264.4 47.6 271.0 44.0 C277.6 40.4 287.0 41.5 293.3 41.1 C299.7 40.8 303.9 42.9 309.0 42.0 C314.1 41.1 319.0 39.7 324.0 36.0 C329.0 32.3 334.3 24.2 339.0 20.0 C343.7 15.8 349.8 12.5 352.0 11.0" stroke="#586d2d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" pathLength="1"/>
+        <circle cx="352" cy="11" r="5.2" fill="#586d2d" stroke="#fffef8" stroke-width="2"/>
+      </svg>
+      <div class="n-probes"><span tabindex="0" role="img" aria-label="12 月 13 日 · 2,700 蓝 V 曝光 · +13 粉丝" style="--x:0%;--y:84.93150684931507%"><b>12 月 13 日 &nbsp; 2,700</b></span><span tabindex="0" role="img" aria-label="12 月 14 日 · 6,100 蓝 V 曝光 · +23 粉丝" style="--x:16.666666666666664%;--y:65.4388635210553%"><b>12 月 14 日 &nbsp; 6,100</b></span><span tabindex="0" role="img" aria-label="12 月 15 日 · 4,400 蓝 V 曝光 · +22 粉丝" style="--x:33.33333333333333%;--y:75.18518518518519%"><b>12 月 15 日 &nbsp; 4,400</b></span><span tabindex="0" role="img" aria-label="12 月 16 日 · 10,400 蓝 V 曝光 · +31 粉丝" style="--x:50%;--y:40.78640284119736%"><b>12 月 16 日 &nbsp; 10,400</b></span><span tabindex="0" role="img" aria-label="12 月 17 日 · 7,900 蓝 V 曝光 · +20 粉丝" style="--x:66.66666666666666%;--y:55.119228817858954%"><b>12 月 17 日 &nbsp; 7,900</b></span><span tabindex="0" role="img" aria-label="12 月 18 日 · 12,600 蓝 V 曝光 · +29 粉丝" style="--x:83.33333333333334%;--y:28.173515981735164%"><b>12 月 18 日 &nbsp; 12,600</b></span><span tabindex="0" role="img" aria-label="12 月 19 日 · 16,200 蓝 V 曝光 · +37 粉丝" style="--x:100%;--y:7.534246575342466%"><b>12 月 19 日 &nbsp; 16,200</b></span></div>
+    </div>
+    <div class="n-axis"><span>12 月 13 日</span><span>12 月 16 日</span><span>12 月 19 日</span></div>
+    <div class="n-bottom">
+      <div><span>净涨粉</span><div class="n-total">+175 <small><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>39%</small></div></div>
+      <div class="n-bars" aria-hidden="true"><i style="--h:35.13513513513514%;--i:0"></i><i style="--h:62.16216216216216%;--i:1"></i><i style="--h:59.45945945945946%;--i:2"></i><i style="--h:83.78378378378379%;--i:3"></i><i style="--h:54.054054054054056%;--i:4"></i><i style="--h:78.37837837837837%;--i:5"></i><i style="--h:100%;--i:6"></i></div>
+    </div>
+  </div></div><div id="n-view-1" class="n-view" role="tabpanel" aria-labelledby="n-tab-1" hidden><div class="n-ranks">
+    <div class="n-metric-head"><span>上升最快</span><span>近 6 小时新增帖数</span></div>
+    <button type="button" data-topic="0" aria-label="查看草稿 · 一个人做产品"><span>01</span><strong>一个人做产品</strong><em>+401</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="1" aria-label="查看草稿 · AI 视频工作流"><span>02</span><strong>AI 视频工作流</strong><em>+112</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="2" aria-label="查看草稿 · 开源设计工具"><span>03</span><strong>开源设计工具</strong><em>+46</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="3" aria-label="查看草稿 · 周末上线计划"><span>04</span><strong>周末上线计划</strong><em>+38</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="4" aria-label="查看草稿 · 第一位客户"><span>05</span><strong>第一位客户</strong><em>+32</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button>
+    <p>点开话题，看看写作分身的初稿。</p></div>
+    <div class="n-draft" hidden>
+      <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>热点榜</button>
+      <h3>一个人做产品</h3><p>做产品第 30 天，我砍掉了一半功能，才等到第一个付费用户。</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI 分身初稿 · 仅作演示</small>
+    </div><div class="n-draft" hidden>
+      <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>热点榜</button>
+      <h3>AI 视频工作流</h3><p>把剪辑交给 AI 后，我花在脚本上的时间反而翻了一倍。</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI 分身初稿 · 仅作演示</small>
+    </div><div class="n-draft" hidden>
+      <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>热点榜</button>
+      <h3>开源设计工具</h3><p>这个周末，我用一个开源工具替换了三份订阅。</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI 分身初稿 · 仅作演示</small>
+    </div><div class="n-draft" hidden>
+      <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>热点榜</button>
+      <h3>周末上线计划</h3><p>如果只有一个周末，我会先做一个让人愿意掏钱的按钮。</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI 分身初稿 · 仅作演示</small>
+    </div><div class="n-draft" hidden>
+      <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>热点榜</button>
+      <h3>第一位客户</h3><p>我的第一位客户，来自一条只有 300 次曝光的帖子。</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI 分身初稿 · 仅作演示</small>
+    </div></div><div id="n-view-2" class="n-view" role="tabpanel" aria-labelledby="n-tab-2" hidden><div class="n-metric-head"><span>今日排期</span><span>3 篇帖子</span></div>
+    <div class="n-planner"><div><time>16:10</time><p>做产品第 30 天，我砍掉了一半功能，才等到第一个付费用户。</p></div><div><time>19:15</time><p>把剪辑交给 AI 后，我花在脚本上的时间反而翻了一倍。</p></div><div><time>22:20</time><p>这个周末，我用一个开源工具替换了三份订阅。</p></div></div>
+    <small class="n-native"><svg class="n-icon n-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V12A9 9 0 1 1 14 3.25M7.8 10.8 12 15 21 4"/></svg>确认后加入 X 原生排期</small></div></div>
       </div>
+    </div>
     </section>
 
-    <!-- SECTION 2: AI CONTENT GENERATION PIPELINE -->
-    <section id="engine" class="engine-sec">
-      <div class="wrap engine-grid" id="studio" data-deck>
-        <div class="engine-copy">
-          <h2>从全网抓热点、扒大 V 代表作到整日排期，一套引擎全跑通</h2>
-          <p class="sec-intro">无论你是找行业情报选题，还是持续日更打造个人 IP：XPilot 替你盯住高增速话题，并用克隆好的写作分身并行生成零 AI 味的原创推文。</p>
-
-          <div class="flow-cards" role="tablist" aria-label="热点透视与分身写稿流程">
-            <button type="button" role="tab" id="et-creator" data-select="creator" aria-selected="true" aria-pressed="true">
-              <span class="fc-title">透视任意博主近 7/30 天爆款代表作 & 克隆文风（Twemex 平替）</span>
-              <span class="fc-desc">打开任意 X 博主主页或榜单，一键提取其近 7/30 天最高曝光原创帖（自动剔除转推与碎回复），核验注册属地与改名记录，并可沉淀为可复用的写作分身。</span>
+    <section id="engine" class="xm-section xm-walk" aria-labelledby="xm-tour-title">
+      <div class="xm-film-title">
+        <h2 id="xm-tour-title">从选题到复盘</h2>
+        <span>产品演示<time datetime="PT48S">00:48</time></span>
+      </div>
+      <div class="xm-slot">
+        <span class="xm-anchor" id="autopilot" aria-hidden="true"></span>
+        <span class="xm-anchor" id="capabilities" aria-hidden="true"></span>
+        <div id="xm-player" class="xm-player" role="group" aria-label="从选题到复盘">
+          <div class="xm-cinema">
+            <button type="button" id="xm-screen" aria-label="播放" aria-keyshortcuts="K">
+              <span class="xm-graphic" aria-hidden="true"></span>
             </button>
-
-            <button type="button" role="tab" id="et-batch" data-select="batch" aria-selected="false" aria-pressed="false">
-              <span class="fc-title">勾选高潜热点话题，后台并行写稿写入 X 原生排期</span>
-              <span class="fc-desc">内置 X Grok 免配 Key 零额外模型费（亦支持自备 OpenAI / Claude / DeepSeek Key），一次勾选多条潜力话题异步写稿，双滑块均匀排入 X 官方定时发布队列。</span>
-            </button>
-
-            <button type="button" role="tab" id="et-thread" data-select="thread" aria-selected="false" aria-pressed="false">
-              <span class="fc-title">主帖评论区批量拟稿，拉满二次曝光权重</span>
-              <span class="fc-desc">发帖后打开详情页，自动结合主帖语境为每条未回读者留言生成自然回复草稿，你审阅确认后一键按安全间隔发送。</span>
-            </button>
-
-            <button type="button" role="tab" id="et-likes" data-select="likes" aria-selected="false" aria-pressed="false">
-              <span class="fc-title">智能过滤已赞与黑名单，拟人间隔回赞读者</span>
-              <span class="fc-desc">自动跳过本人留言、已点过赞的评论与免打扰账号，按安全随机间隔一键回赞互动，遇限流自动熔断暂停。</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="engine-showcase">
-          <div class="es-aura" aria-hidden="true"></div>
-          <div class="es-backcard" aria-hidden="true">
-            <div class="es-bc-head">
-              <span>𝕏</span>
-              <strong>实时高流速选题池</strong>
-            </div>
-            <div class="es-bc-row"><i>✓</i><span>上升最快 · AI Agent 自动化开发范式</span><em>+401%</em></div>
-            <div class="es-bc-row"><i>✓</i><span>低粉爆款 · 一人公司 SaaS 冷启动复盘</span><em>+265%</em></div>
-            <div class="es-bc-row"><i>✓</i><span>高转粉帖 · 外链移至首评曝光暴涨实验</span><em>+188%</em></div>
-          </div>
-
-          <div class="es-front">
-            <div class="demo-panel" role="tabpanel" aria-labelledby="et-creator" data-panel="creator">
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/creator-zh.webp" width="840" height="1023" data-shot="creator" data-video="/assets/demos/creator-zh.mp4" data-vw="738" data-vh="900" alt="一键透视博主近 7 天爆款并克隆写作分身" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="et-batch" data-panel="batch" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/batch-zh.webp" width="840" height="1023" data-shot="batch" data-video="/assets/demos/batch-zh.mp4" data-vw="738" data-vh="900" alt="跨榜勾选热帖，后台并行批量写稿排期" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="et-thread" data-panel="thread" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/thread-zh.webp" width="840" height="1023" data-shot="thread" data-video="/assets/demos/thread-zh.mp4" data-vw="738" data-vh="900" alt="主帖评论区批量拟稿回复" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="et-likes" data-panel="likes" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/likes-zh.webp" width="840" height="1023" data-shot="likes" data-video="/assets/demos/likes-zh.mp4" data-vw="738" data-vh="900" alt="智能过滤批量回赞评论" loading="lazy"></button>
+            <div class="xm-controls">
+              <button type="button" class="xm-play" aria-label="播放" title="播放">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                  <path class="xm-start" d="M6 3.6a1 1 0 0 1 1.5-.85l13 8.4a1 1 0 0 1 0 1.7l-13 8.4A1 1 0 0 1 6 20.4z"/>
+                  <path class="xm-stop" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+                </svg>
+              </button>
+              <span class="xm-clock" aria-hidden="true">0:00</span>
+              <input class="xm-seek" type="range" min="0" step="0.01" value="0" aria-label="播放进度">
+              <span class="xm-duration" aria-hidden="true"></span>
+              <button type="button" class="xm-sound" aria-label="背景音乐" aria-pressed="false" title="开启配乐">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                  <path class="xm-mute" d="M16 10l5 5m0-5-5 5"/>
+                  <path class="xm-waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+                </svg>
+              </button>
+              <button type="button" class="xm-expand" aria-label="放大播放" title="放大播放" aria-keyshortcuts="F">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+              </button>
             </div>
           </div>
-
-          <div class="es-toolbar">
-            <span>点击卡片可全屏放大细节</span>
-            <button class="film-switch" type="button" aria-label="暂停演示"></button>
+          <div class="xm-chapters" role="group" aria-label="宣传片章节">
+              <button type="button" data-chapter="0" aria-pressed="true" aria-controls="xm-screen" aria-description="查看每小时曝光量，在热门话题中挑选选题。">
+                <span class="xm-index" aria-hidden="true">01</span>热点捕捉
+              </button>
+              <button type="button" data-chapter="1" aria-pressed="false" aria-controls="xm-screen" aria-description="回看博主近 7 天或 30 天的高曝光原创帖，分析选题和表达方式。">
+                <span class="xm-index" aria-hidden="true">02</span>博主拆解
+              </button>
+              <button type="button" data-chapter="2" aria-pressed="false" aria-controls="xm-screen" aria-description="让写作分身按你的风格起草多篇帖子，再逐篇编辑。">
+                <span class="xm-index" aria-hidden="true">03</span>分身写稿
+              </button>
+              <button type="button" data-chapter="3" aria-pressed="false" aria-controls="xm-screen" aria-description="选择发布时间段，确认后加入 X 原生排期。">
+                <span class="xm-index" aria-hidden="true">04</span>智能排期
+              </button>
+              <button type="button" data-chapter="4" aria-pressed="false" aria-controls="xm-screen" aria-description="跟踪最多 20 个关键词，检查评论和回复草稿，确认后发送。">
+                <span class="xm-index" aria-hidden="true">05</span>互动巡检
+              </button>
+              <button type="button" data-chapter="5" aria-pressed="false" aria-controls="xm-screen" aria-description="对照帖子曝光和涨粉趋势，找出带来关注的内容。">
+                <span class="xm-index" aria-hidden="true">06</span>涨粉复盘
+              </button>
           </div>
         </div>
       </div>
+      <dialog id="reel" class="xm-reel" closedby="any" aria-label="XPilot · 从选题到复盘"></dialog>
     </section>
 
-    <!-- SECTION 3: 24/7 KEYWORD & VELOCITY RADAR -->
-    <section id="autopilot" class="patrol-sec">
-      <div class="wrap" data-deck>
-        <div class="patrol-head">
-          <h2>信息流实时流速雷达 + 20 关键词监控，不错过任何破圈热点</h2>
-          <p class="sec-intro">无需高价 API 或蓝 V 权限：刷 X 时间线自动标注每小时曝光增速并隐藏推广广告，后台定时扫描最多 20 个赛道关键词新帖。</p>
-        </div>
+    <section id="tools-hub" class="xm-section xm-resources" aria-label="免费工具与指南">
+      <div>
+        <h2 id="xm-tools-title">免费工具</h2>
 
-        <div class="patrol-window">
-          <div class="pw-bar">
-            <div class="xb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="pw-tabs" role="tablist" aria-label="流速雷达与自动巡检实录">
-              <button type="button" role="tab" id="pt-viral" data-select="viral" aria-selected="true" aria-pressed="true">
-                <span>信息流实时流速标</span>
-              </button>
-              <button type="button" role="tab" id="pt-keyword" data-select="keyword" aria-selected="false" aria-pressed="false">
-                <span>20 关键词精准监控</span>
-              </button>
-              <button type="button" role="tab" id="pt-outreach" data-select="outreach" aria-selected="false" aria-pressed="false">
-                <span>一键批量外发回复</span>
-              </button>
-              <button type="button" role="tab" id="pt-inbox" data-select="inbox" aria-selected="false" aria-pressed="false">
-                <span>未回评论自动汇总</span>
-              </button>
-            </div>
-            <button class="film-switch" type="button" aria-label="暂停演示"></button>
-          </div>
+          <a class="xm-link" href="/tools/x-search-builder/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+            <span>X 高级搜索生成器<small>按互动量、日期和语言筛选帖子</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/tools/x-post-checker/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h6m4 1 2.5 2.5L22 14"/></svg>
+            <span>发帖前体检<small>检查字数、折叠位置和外链</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/tools/x-payout-calculator/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h17M8 16v-5m5 5V6m5 10V9"/></svg>
+            <span>X 收益计算器<small>估算分成收入，查看离门槛还有多远</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+      </div>
+      <div>
+        <h2>指南与对比</h2>
 
-          <div class="pw-stage">
-            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-viral" data-panel="viral">
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/viral-zh.webp" width="1000" height="560" data-shot="viral" data-video="/assets/demos/viral-zh.mp4" data-vw="1000" data-vh="560" alt="刷 X 首页自动亮起每小时高流速热度徽章并隐藏推广广告" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-keyword" data-panel="keyword" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/keyword-zh.webp" width="1200" height="730" data-shot="keyword" data-video="/assets/demos/keyword-zh.mp4" data-vw="1104" data-vh="672" alt="监控最多 20 个赛道关键词，过滤转推广告并自动拟稿" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-outreach" data-panel="outreach" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/outreach-zh.webp" width="1000" height="560" data-shot="outreach" data-video="/assets/demos/outreach-zh.mp4" data-vw="1000" data-vh="560" alt="勾选 AI 拟好的关键词回复草稿，按自然间隔依次发出" loading="lazy"></button>
-            </div>
-            <div class="demo-panel" role="tabpanel" aria-labelledby="pt-inbox" data-panel="inbox" hidden>
-              <button type="button" class="shot" aria-label="放大查看演示"><img src="/assets/inbox-zh.webp" width="1200" height="730" data-shot="inbox" data-video="/assets/demos/inbox-zh.mp4" data-vw="1104" data-vh="672" alt="自动汇总近 24 小时所有未回复读者留言并对照原帖拟稿" loading="lazy"></button>
-            </div>
-          </div>
-
-          <div class="pw-caption">
-            <p data-description="viral"><span>刷时间线时自动计算每条推文的每小时曝光增速，飙升苗头帖直接亮起热度标并自动屏蔽推广广告；悬停看互动率，点一下立即搜同类热帖或借势改写。</span></p>
-            <p data-description="keyword" hidden><span>设置最多 20 个赛道关键词或竞品词，自动剔除广告、转推与低质噪音，精准锁定过去 24 小时正在起飞的原创讨论。</span></p>
-            <p data-description="outreach" hidden><span>集中审阅为高潜热帖拟好的互动草稿，勾选认可的回复后按拟人安全间隔逐条送达，高频混脸熟抢占前排曝光。</span></p>
-            <p data-description="inbox" hidden><span>自动归集近 24 小时内你所有帖子下尚未回复的读者留言，结合主帖上下文生成得体答复，零遗漏维护核心粉丝。</span></p>
-          </div>
-        </div>
+          <a class="xm-link" href="/features/x-trend-finder/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9m-7 0h7v7"/></svg>
+            <span>热点挖掘指南<small>用普通 X 账号发现正在升温的话题</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/vs/twemex/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-1a7 5 0 0 1 14 0v1M16 7.5a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z"/></svg>
+            <span>XPilot 与 Twemex<small>对比两款侧栏工具的博主分析功能</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/vs/typefully-tweethunter/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+            <span>Typefully 与 Tweet Hunter<small>与 XPilot 对比写稿、排期和价格</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
       </div>
     </section>
 
-    <!-- SECTION 4: BENTO CAPABILITIES -->
-    <section id="capabilities" class="bento-sec">
-      <div class="wrap">
-        <div class="bento-head">
-          <h2>打开 X 即拥有完整的热点情报与 AI 创作工作台</h2>
-          <p class="sec-intro">告别在十几个外部 SaaS 标签页之间来回复制粘贴，也无需把账号 OAuth 权限交给第三方后台。</p>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card span-7">
-            <div class="bc-copy">
-              <div class="bc-icon">
-                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>
-              </div>
-              <h3>免蓝 V 跨榜热点雷达 & 任意博主爆款透视</h3>
-              <p>中文圈独享 6+1 实时热榜（现在最热、上升最快、低粉爆款、海外在火、长文榜、冠军博主），全球通用信息流流速标与任意账号近 7/30 天代表作 + 注册属地/改名次数核验。</p>
-            </div>
-            <div class="bc-preview" aria-hidden="true">
-              <div class="mini-voices">
-                <div class="mv-row">
-                  <span class="mv-ava v1">K</span>
-                  <div class="mv-info"><b>@karpathy</b><span>近 7 天代表作 · 极简硬核短句</span></div>
-                  <em>可透视</em>
-                </div>
-                <div class="mv-row">
-                  <span class="mv-ava v2">S</span>
-                  <div class="mv-info"><b>@sama</b><span>近 30 天高赞 · 宏大趋势判断</span></div>
-                  <em>可透视</em>
-                </div>
-                <div class="mv-row">
-                  <span class="mv-ava v3">L</span>
-                  <div class="mv-info"><b>@levelsio</b><span>独立开发实录 · 高互动收尾</span></div>
-                  <em>可透视</em>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card span-5">
-            <div class="bc-copy">
-              <div class="bc-icon">
-                <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4Z"/></svg>
-              </div>
-              <h3>Option+P 0ms 本地降权体检、润色与拆串推</h3>
-              <p>在任意 X 输入框按 Option+P 即刻检测 280 加权字数折叠线、外链降权风险与 AI 腔（试用到期后仍永久免费可用！），并支持三版润色或一键拆成 Thread。</p>
-            </div>
-            <div class="bc-preview" aria-hidden="true">
-              <div class="mini-audit">
-                <div class="ma-top">
-                  <strong>发帖前体检 · 96 分</strong>
-                  <span>✓ 零 AI 套话 · 零外链降权</span>
-                </div>
-                <div class="ma-bar"><i style="width:96%"></i></div>
-                <div class="ma-modes">
-                  <span class="on">✦ 三版润色</span>
-                  <span>拆成 Thread</span>
-                  <span>回复转主帖</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card span-4">
-            <div class="bc-icon">
-              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
-            </div>
-            <h3>24h 可视化双滑块原生排期</h3>
-            <p>自动回读 X 已排期队列避让时段冲突，把多篇新草稿直接写入 X 官方定时队列，关机也能准点发布。</p>
-          </article>
-
-          <article class="bento-card span-4">
-            <div class="bc-icon">
-              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
-            </div>
-            <h3>内置 X Grok 免额外模型费 + 多模型自选</h3>
-            <p>默认复用当前 X 会话内置 Grok 零门槛写稿拆解；亦支持自备 OpenAI、Claude、Gemini、DeepSeek 接口密钥。</p>
-          </article>
-
-          <article class="bento-card span-4">
-            <div class="bc-icon">
-              <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11m5 8V6m5 13v-5m5 5V4"/></svg>
-            </div>
-            <h3>90 天涨粉归因与 500 万曝光收益看板</h3>
-            <p>定位每千次曝光转粉最高的代表作，实时追踪蓝 V 500 万认证曝光达标进度并结合历史单价估算下期收益。</p>
-          </article>
-        </div>
+    <section id="pricing" class="xm-section xm-split" aria-labelledby="xm-price-title">
+      <div class="xm-offer">
+        <h2 id="xm-price-title">免费试用 7 天</h2>
+        <p>装好插件，打开 X，就能试用全部 Pro 功能。无需注册或绑卡，到期不扣费。</p>
+        <a href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_trial_zh" class="xm-install">添加至 Chrome<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <p class="xm-note">到期后仍可免费使用本地发帖体检。普通 X 账号可预览热榜前 3 条，蓝 V 账号保留基础数据看板。</p>
       </div>
-    </section>
-
-    <!-- NEW SECTION: FREE ONLINE X TOOLS & ALTERNATIVE GUIDES HUB -->
-    <section id="tools-hub" class="seo-hub-sec" aria-labelledby="hub-heading">
-      <div class="wrap">
-        <div class="seo-hub-head">
-          <h2 id="hub-heading">免费在线 X (推特) 运营工具箱 & 深度对比指南</h2>
-          <p>无需登录、零服务器上传、打开即用——把 XPilot 核心本地算法拆成 3 个免费网页小工具，助你立刻搜爆款、查降权、算收益。</p>
-        </div>
-        <div class="seo-hub-grid">
-          <a class="hub-card" href="/tools/x-search-builder/">
-            <div>
-              <span class="hub-tag">免费工具</span>
-              <h3>X / 推特爆款高级搜索指令生成器</h3>
-              <p>可视化设置点赞门槛 min_faves、时间范围、语言与去回复/去外链过滤，一键直跳 X 搜出赛道真爆款。</p>
-            </div>
-            <span class="hub-go">打开搜索生成器 →</span>
-          </a>
-          <a class="hub-card" href="/tools/x-post-checker/">
-            <div>
-              <span class="hub-tag">免费工具</span>
-              <h3>X 280 加权字数、折叠线 &amp; 外链降权体检器</h3>
-              <p>100% 复用插件本地算法，0ms 检测中日韩双倍权值、t.co 链接 23 字折算、「显示更多」截断位置与 AI 套话。</p>
-            </div>
-            <span class="hub-go">立即检测推文草稿 →</span>
-          </a>
-          <a class="hub-card" href="/tools/x-payout-calculator/">
-            <div>
-              <span class="hub-tag">免费工具</span>
-              <h3>X 蓝 V 创作者收益 &amp; 500 万曝光达标计算器</h3>
-              <p>输入当前曝光与认证读者占比，测算距离 500 万门槛还需几天、以及每 14 天双周广告分成预估区间。</p>
-            </div>
-            <span class="hub-go">测算曝光与收益 →</span>
-          </a>
-          <a class="hub-card" href="/features/x-trend-finder/">
-            <div>
-              <span class="hub-tag guide">热点专题</span>
-              <h3>免蓝 V 实时热点挖掘与任意博主 7 天代表作透视</h3>
-              <p>普通免费 X 账号装上即用：6+1 实时公开热榜、信息流每小时流速标、大 V 爆款透视与 20 关键词监控。</p>
-            </div>
-            <span class="hub-go">查看热点挖掘指南 →</span>
-          </a>
-          <a class="hub-card" href="/vs/twemex/">
-            <div>
-              <span class="hub-tag vs">插件平替</span>
-              <h3>Twemex 停更替代方案：原生适配 x.com 侧边栏</h3>
-              <p>承接 Twemex 停更后的侧栏爆款检索刚需，一键提取任意博主 7/30 天高曝光原创帖并核验账号属地改名记录。</p>
-            </div>
-            <span class="hub-go">对比 Twemex 差异 →</span>
-          </a>
-          <a class="hub-card" href="/vs/typefully-tweethunter/">
-            <div>
-              <span class="hub-tag vs">高性价比</span>
-              <h3>Typefully &amp; Tweet Hunter 平替：告别 $49/月自动扣费</h3>
-              <p>无需第三方 OAuth 授权外部后台，原生嵌在 X 右侧栏直接写入官方排期，7 天免绑卡试用 + ¥29.9 起按需买断。</p>
-            </div>
-            <span class="hub-go">查看三方深度对比 →</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: PRICING (COMPATIBLE WITH AUTH.JS & WAFFO) -->
-    <section id="pricing" class="plans wrap">
-      <section aria-labelledby="rate-title" class="rates">
-        <div class="rates-head">
-          <h2 id="rate-title">先免费试用 7 天全部功能，满意再按需单次买断</h2>
-          <p class="rates-sub">装入 Chrome 打开 X 自动解锁 7 天全功能试用 · 支持支付宝、微信支付与国际银行卡 · 7 天无理由全额退款</p>
-        </div>
-
-        <div class="trial-starter">
-          <div class="ts-main">
-            <div class="ts-title-row">
-              <h3>新用户专享 · 免费试用 + 永久免费基础工具</h3>
-              <span class="ts-price"><b>¥0</b><small> / 完整 7 天（168 小时）全功能解锁</small></span>
-            </div>
-            <p>无需注册登录、无需绑卡、到期绝不自动扣费；试用期完整包含每天 100 次 AI 请求与每月 20 张配图额度，到期后仍永久保留 Option+P 本地字数体检、热榜前 3 条预览与基础进度看板。</p>
-          </div>
-          <a class="btn primary ts-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_trial_zh">
-            <span>免费试用 · 立即安装</span> ↗
-          </a>
-        </div>
-
-        <ul class="pro-perks">
-          <li>每日 100 次 AI 写稿、拆解与自动巡检（内置 X Grok 免额外模型费）</li>
-          <li>完整 6+1 实时热榜、任意博主 7/30 天爆款透视与 X 原生批量排期</li>
-          <li>最多 3 个 Chrome 浏览器配置文件共享同一份 Pro 额度</li>
-          <li>90 天全周期涨粉归因、蓝 V 门槛进度与 AI 数据复盘顾问</li>
-        </ul>
-
+      <div class="rates xm-passes">
+        <h3>XPilot Pro</h3>
+        <p>一次付清，不自动续费。最多可在 3 个 Chrome 配置文件间共享额度。</p>
         <div class="tiers">
-          <article>
-            <h3>月度通行证</h3>
-            <div class="cost"><b>¥29.90</b></div>
-            <p class="tier-note">1 个自然月 · 单次买断不续费 · 3 配置共享</p>
-            <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY"><span>购买月卡</span> ↗</a>
-          </article>
 
-          <article class="tier-featured">
-            <h3>季度通行证（主力推荐）</h3>
-            <div class="cost"><b>¥84.50</b></div>
-            <p class="tier-note">3 个自然月 · 折合 ¥28.1/月（省 6%）</p>
-            <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY"><span>购买季卡</span> ↗</a>
-          </article>
-
-          <article>
-            <h3>年度通行证（长期超值）</h3>
-            <div class="cost"><b>¥299</b></div>
-            <p class="tier-note">12 个自然月 · 折合 ¥24.9/月（省 17%）</p>
-            <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY"><span>购买年卡</span> ↗</a>
-          </article>
+            <article>
+              <h3>月卡</h3>
+              <div class="cost"><b>¥29.90</b></div>
+              <a class="tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY" aria-label="购买 Pro 月卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            </article>
+            <article>
+              <h3>季卡</h3>
+              <div class="cost"><b>¥84.50</b></div>
+              <a class="tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY" aria-label="购买 Pro 季卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            </article>
+            <article>
+              <h3>年卡</h3>
+              <div class="cost"><b>¥299</b></div>
+              <a class="tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY" aria-label="购买 Pro 年卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            </article>
         </div>
-      </section>
-
-      <div class="fine">
-        <span>不确定是否适合？先装入 Chrome 免费体验 7 天全部功能。</span>
-        <a href="/refund.html">7 天无理由全额退款</a> · <a href="/terms.html">计费条款</a>
+        <p class="xm-note">试用和 Pro 均含每天 100 次 AI 文本请求、每月 20 张配图额度。用内置 X Grok 写稿不另收费。配图需自备密钥，服务商另行计费。</p>
+        <div class="xm-policies">
+          <a href="/pricing/">查看完整权益</a>
+          <a href="/refund.html">7 天退款政策</a>
+          <a href="/terms.html">计费条款</a>
+        </div>
       </div>
     </section>
-
-    <!-- SECTION 6: FAQ -->
-    <section class="wrap faq-sec" id="faq" aria-labelledby="faq-heading">
-      <div class="faq-lead">
-        <h2 id="faq-heading">常见问题</h2>
-        <p>关于普通账号免蓝 V 挖热点、自动化安全边界、本地隐私、内置模型费用与买断计费的透明说明。</p>
-      </div>
-      <div class="faq-list">
-        <details open>
-          <summary><span>没有开通 X 蓝 V（Premium）的普通免费账号能用 XPilot 挖掘热点吗？</span></summary>
+    <section id="faq" class="xm-section xm-split" aria-labelledby="xm-faq-title">
+      <h2 id="xm-faq-title">常见问题</h2>
+      <div class="xm-answers">
+        <details>
+          <summary>没有开通 X 蓝 V（Premium）的普通免费账号能用 XPilot 挖掘热点吗？</summary>
           <p>完全可以！XPilot 专为普通 X 用户与创作者双人群设计。无需订阅 X 蓝 V，免费 X 账号装上即可直接使用 6+1 实时热点榜（24h 最热、上升最快、低粉爆款、海外在火、长文榜、冠军博主）、信息流每小时流速雷达（自动隐藏推广广告）、透视任意博主近 7/30 天高曝光代表作与账号注册属地/改名核验、20 关键词监控及 Option+P 发帖前体检。仅个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V。</p>
         </details>
         <details>
-          <summary><span>7 天免费试用到期后还能继续免费用哪些功能？</span></summary>
+          <summary>7 天免费试用到期后还能继续免费用哪些功能？</summary>
           <p>试用到期绝不会自动扣费。到期后，非蓝 V 普通用户仍永久免费保留热榜前 3 条公开预览与任意输入框 Option+P（Alt+P）本地 280 加权字数/折叠线/外链降权体检；蓝 V 账号免费保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。解锁完整热榜、AI 分身写稿排期与自动巡检只需按需买断激活 Pro。</p>
         </details>
         <details>
-          <summary><span>AI 全自动运营会未经确认乱发帖或影响账号安全吗？</span></summary>
-          <p>不会。XPilot 把耗时 90% 的选题监控、分身写稿和评论拟稿全部在后台自动化完成；最终写入 X 官方原生排期队列、批量发送回复或点赞均必须由你本人点击确认才触发，并内置拟人安全间隔与无需第三方 OAuth 授权的本地架构保护账号安全。</p>
+          <summary>AI 全自动运营会未经确认乱发帖或影响账号安全吗？</summary>
+          <p>不会。XPilot 在后台完成选题监控、分身写稿和评论拟稿；最终写入 X 官方原生排期队列、批量发送回复或点赞均必须由你本人点击确认才触发，并内置拟人安全间隔与无需第三方 OAuth 授权的本地架构保护账号安全。</p>
         </details>
         <details>
-          <summary><span>支持哪些 AI 模型？使用内置 X Grok 需要额外付模型 API 费吗？</span></summary>
+          <summary>支持哪些 AI 模型？使用内置 X Grok 需要额外付模型 API 费吗？</summary>
           <p>开箱即支持直接复用你当前已登录 X 会话自带的内置 X Grok 完成分身拆解、批量写稿与排期，无需配置 API Key，也没有任何额外模型 API 费用；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini、DeepSeek 或 OpenRouter 密钥（Grok 智能配图需自备图片 API Key，由对应服务商按量计费）。</p>
         </details>
         <details>
-          <summary><span>每天的 AI 生成额度够日更和高频互动吗？</span></summary>
+          <summary>每天的 AI 生成额度够日更和高频互动吗？</summary>
           <p>非常充裕。试用与 Pro 均包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享同一份额度。</p>
         </details>
         <details>
-          <summary><span>我的账号数据和草稿保存在哪里？</span></summary>
+          <summary>我的账号数据和草稿保存在哪里？</summary>
           <p>你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器，也绝不收集你的 X 密码或会话 Cookie；仅在校验试用/Pro 授权与额度计数时连接 api.xpilot.one。</p>
         </details>
         <details>
-          <summary><span>买断卡如何计费、激活与申请 7 天无理由退款？</span></summary>
+          <summary>买断卡如何计费、激活与申请 7 天无理由退款？</summary>
           <p>月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）均为一次性付清买断，从首次输入激活码或网页绑定设备起按自然月计算，绝不自动续费。购买 7 个自然日内发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可办理 100% 无理由全额退款（名义销售方为 Waffo.com Limited）。</p>
         </details>
         <details>
-          <summary><span>XPilot 是 X 官方出品吗？与网上其他同名工具有什么区别？</span></summary>
+          <summary>XPilot 是 X 官方出品吗？与网上其他同名工具有什么区别？</summary>
           <p>XPilot（唯一官方网站 https://xpilot.one/，Chrome 商店 ID：dejfhjbmonpjnpiifeepkhhbjjaklmgn）是面向 X 用户与创作者独立研发的 Chrome 浏览器扩展，与 X Corp.、tryxpilot.com 及 xpilot.ink 无任何隶属或关联关系。</p>
         </details>
       </div>
     </section>
-
-    <!-- CLOSING BANNER -->
-    <section class="closing-sec">
-      <div class="wrap">
-        <div class="closing-card">
-          <h2>30 秒装入 Chrome，免蓝 V 挖热点 & 体验 AI 自动运营</h2>
-          <p>打开 X 自动激活 7 天全功能免费试用，无需注册绑卡，普通免费账号与蓝 V 创作者皆可即装即用。</p>
-          <a class="btn primary hero-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_closing_zh">
-            <span>免费试用 · 添加至 Chrome</span> ↗
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8-STEP FULL WALKTHROUGH MODAL -->
-    <dialog id="reel" closedby="any" aria-labelledby="reel-title">
-      <div class="reel-head">
-        <strong id="reel-title">XPilot 热点挖掘与自动运营 8 步实机演示</strong>
-        <form method="dialog"><button aria-label="关闭">×</button></form>
-      </div>
-      <div class="reel-body">
-        <div class="reel-menu">
-          <button type="button" data-scene="viral"><span>1. 信息流流速雷达</span></button>
-          <button type="button" data-scene="creator"><span>2. 博主 7 天爆款与分身</span></button>
-          <button type="button" data-scene="batch"><span>3. 分身批量写帖排期</span></button>
-          <button type="button" data-scene="keyword"><span>4. 20 关键词自动监控</span></button>
-          <button type="button" data-scene="outreach"><span>5. 批量外发互动回复</span></button>
-          <button type="button" data-scene="inbox"><span>6. 未回评论汇总拟稿</span></button>
-          <button type="button" data-scene="thread"><span>7. 主帖评论批量回复</span></button>
-          <button type="button" data-scene="likes"><span>8. 智能过滤批量点赞</span></button>
-        </div>
-        <div class="reel-player">
-          <div class="reel-view"></div>
-          <button type="button" class="reel-scale" aria-pressed="false"><span>放大查看</span><span>适应窗口</span></button>
-          <div class="reel-controls">
-            <button type="button" data-move="-1">← <span>上一步</span></button>
-            <button type="button" class="film-switch"></button>
-            <button type="button" data-move="1"><span>下一步</span> →</button>
-          </div>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog id="zoom" closedby="any" aria-label="高清演示预览">
-      <form method="dialog"><button aria-label="关闭">×</button></form>
-      <div></div>
-    </dialog>
+    <section class="n-last"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg><h2>从下一个选题开始。</h2>
+      <p>免费试用 7 天，无需绑卡，到期不自动扣费。</p>
+      <a class="n-button n-install" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_closing_zh"><svg class="n-icon n-chrome" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>免费添加到 Chrome</a></section>
   </main>
 
   <footer>
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/brand.png" width="30" height="30" alt="XPilot">XPilot</a>
+      <a class="n-brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <a href="/features/x-trend-finder/">X 热点挖掘</a>
       <a href="/tools/x-search-builder/">爆款搜索器</a>
       <a href="/tools/x-post-checker/">字数降权体检</a>

@@ -71,9 +71,15 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   assert.ok(homeZh.includes('<title>XPilot · X (推特/Twitter) 热点挖掘雷达、爆款透视与 AI 自动运营 Chrome 插件</title>'));
   assert.ok(homeEn.includes('<title>XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts &amp; AI Growth Chrome Extension</title>'));
 
-  // Cultural differentiation: ZH hero leads with boards-zh.webp; EN hero leads with viral-en.webp (not Chinese boards)
-  assert.match(homeZh, /<img src="\/assets\/boards-zh\.webp"[^>]*fetchpriority="high"/);
-  assert.match(homeEn, /<img src="\/assets\/viral-en\.webp"[^>]*fetchpriority="high"/);
+  // The bilingual homepage now renders one self-contained SVG film instead of fetching recordings.
+  for (const html of [homeZh, homeEn]) {
+    assert.match(html, /id="xm-player"/);
+    assert.match(html, /src="\/film\.js\?v=/);
+    assert.match(html, /src="\/player\.js\?v=/);
+    assert.doesNotMatch(html, /<video\b|data-shot|\/assets\/demos\//);
+  }
+  assert.ok(homeZh.includes('观看宣传片'));
+  assert.ok(homeEn.includes('Watch film'));
   assert.ok(!homeEn.includes('boards-en.webp'), 'English homepage must not mis-promote Chinese-only xbangdan boards');
 
   for (const r of ROUTES) {
