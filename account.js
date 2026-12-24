@@ -412,7 +412,7 @@
           <div>
             <div class="acc-kicker">XPILOT PRO</div>
             <h3>${esc(t('升级 XPilot Pro', 'Upgrade to XPilot Pro'))}</h3>
-            <p>${esc(t('解锁自动巡检与批量拟稿、博主写作分身、分身批量排期与 100 次/日 AI 额度，3 个 Chrome 配置共享。', 'Unlock automated reply scans, creator voice personas, batch scheduling, and 100 daily AI requests across 3 Chrome profiles.'))}</p>
+            <p>${esc(t('解锁自动巡检、批量回复、评论一键点赞、写作分身与批量排期。每天 100 次 AI 请求，3 个 Chrome 配置共享。', 'Unlock automatic scans, batch replies, batch likes on your posts, writing styles and batch scheduling. Share 100 daily AI requests across 3 Chrome profiles.'))}</p>
             <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
           </div>
         </div>

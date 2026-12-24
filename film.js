@@ -73,7 +73,7 @@
     const idx=Math.min(5,Math.floor(time/8));
     const t=idx===0 ? time+.91*(1-clamp(time/3)) : time-cuts[idx];
     const zh=lang==='zh',tr=(z,e)=>zh?z:e;
-    const names=tr(['每小时浏览量','作者热门帖','写草稿','排期','关键词','粉丝变化'],['Views per hour','Top posts','Drafts','Schedule','Keywords','Followers']);
+    const names=tr(['每小时浏览量','作者热门帖','写草稿','排期','互动巡检','粉丝变化'],['Views per hour','Top posts','Drafts','Schedule','Replies','Followers']);
     const topics=tr(['第一位用户','试用要不要注册','周末做的小工具'],['First users','Free trials','Weekend projects']);
     const posts=tr(['第一位用户问，能导出表格吗？','试个插件也要先收验证码？','周六我查了查收藏夹里的死链。'],['Can I export this to a spreadsheet?','An email code for a free trial?','I found 17 broken recipe links.']);
     const labels=['16:10','19:15','22:20'];
@@ -218,11 +218,11 @@
         text(-265,77,reveal(tr('我先发了一段 30 秒的产品演示。','I shared a 30-second demo.'),3.08,4.08),31)+
         text(-265,127,reveal(tr('第一位客户，就在那条帖子的评论区。','My first customer was in the replies.'),4.08,5.27),31)+
         fade(1-confirm,end(-6,216,tr('编辑','Edit'),26,muted))+
-        group(170,204,1-.08*Math.exp(-((t-6.08)**2)/.01),button(0,0,267,confirm>.5?tr('已打开 X','X opened'):tr('去 X 回复','Reply on X'),confirm>.5?olive:ink))+
+        group(170,204,1-.08*Math.exp(-((t-6.08)**2)/.01),button(0,0,267,confirm>.5?tr('已发送','Sent'):tr('确认回复','Send'),confirm>.5?olive:ink))+
         fade(smooth(t,5,5.34)*(1-smooth(t,6.34,6.8)),cursor(320-78*smooth(t,5.12,6.01),93+122*smooth(t,5.12,6.01),t,6.08));
       scene=title(tr('谁在聊','Who’s talking'),tr('独立开发？','about first sales?'),
         tr('监控最多 20 个关键词。','Track up to 20 keywords.'),
-        tr('改好草稿，去 X 确认发送。','Edit the draft and send it on X.'))+
+        tr('审阅后单条或批量回复。','Review and send one or more replies.'))+
         stage(group(0,0,1-connect*.4,scope,-connect*14,1-connect)+
           group(0,-100*(1-connect),1,question,0,connect)+group(0,80*(1-connect),1,reply,0,connect));
     } else {

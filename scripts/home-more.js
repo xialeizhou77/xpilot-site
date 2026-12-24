@@ -24,14 +24,14 @@ function renderWalkthrough(zh) {
     ['作者热门帖', '查看作者过去一周的热门原创和写法。'],
     ['写草稿', '选好话题，用写作分身起草帖子。'],
     ['排期', '核对每篇草稿的发布时间，确认后加入 X 排期。'],
-    ['关键词', '查看包含关键词的帖子，在 X 逐条确认回复。'],
+    ['互动巡检', '自动巡检评论和关键词匹配的帖子，审阅草稿后可单条或批量回复。'],
     ['粉丝变化', '比较每天的曝光和净涨粉。'],
   ] : [
     ['Views per hour', 'See average views per hour in your feed.'],
     ['Top posts', 'Read an author’s most viewed posts from the past week.'],
     ['Drafts', 'Choose topics and a writing style, then edit each draft.'],
     ['Schedule', 'Check the time for each post before scheduling on X.'],
-    ['Keywords', 'Find posts that mention your keywords and review a reply.'],
+    ['Replies', 'Scan comments and keyword matches automatically. Review drafts and send individual or batch replies.'],
     ['Followers', 'Compare daily views and follower changes.'],
   ];
   const play = zh ? '播放' : 'Play';

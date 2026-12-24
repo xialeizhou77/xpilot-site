@@ -91,7 +91,8 @@ function softwareApplicationNode(lang) {
       ? [
         '查看热点榜和推文平均每小时的浏览量，隐藏推广帖',
         '在博主主页看近 7 天原创帖，在分身写稿时看近 30 天已获取帖子中浏览量最高的 10 条',
-        '跟踪最多 20 个关键词',
+        '跟踪最多 20 个关键词，自动巡检评论和匹配的帖子，审阅后批量回复',
+        '勾选自己帖子下的评论批量点赞',
         '用 Option+P 或 Alt+P 在本地检查字数、外链和常见套话',
         '用 AI 起草帖子，编辑并确认后加入 X 排期',
         '查看曝光和粉丝变化，估算收益',
@@ -99,7 +100,8 @@ function softwareApplicationNode(lang) {
       : [
         'Browse trends, see average views per hour and hide promoted posts',
         'See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice',
-        'Follow up to 20 keywords',
+        'Monitor up to 20 keywords, scan comments automatically and review drafts before sending batch replies',
+        'Select comments on your own posts for batch likes',
         'Check draft length, links and common clichés locally with Option+P or Alt+P',
         'Review AI drafts before scheduling them on X',
         'Track impressions and follower changes and estimate earnings',

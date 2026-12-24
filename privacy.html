@@ -172,7 +172,7 @@
     </nav>
     <article class="prose">
       <h1>隐私政策</h1>
-      <p class="prose-meta">最后更新：2026 年 12 月 24 日 | 适用于 XPilot Chrome 扩展与 xpilot.one</p>
+      <p class="prose-meta">最后更新：2026 年 12 月 25 日 | 适用于 XPilot Chrome 扩展与 xpilot.one</p>
 
       <h2 id="section-1">1. 本地优先原则</h2>
       <p>XPilot 默认在本机处理创作数据。扩展在 X 页面使用当前登录会话，读取账号标识和 <code>ct0</code> Cookie，为发往 X 的请求提供安全校验。扩展不索取 X 密码，也不向 XPilot 服务器或第三方转发 X 会话 Cookie。</p>
@@ -189,7 +189,7 @@
       <ul>
         <li><strong>公开热榜读取</strong>：扩展后台使用不携带任何凭据（<code>credentials: 'omit'</code>）的只读请求拉取 <code>xbangdan.com</code> 公开榜单页面，不发送任何 X 账号信息、草稿或 Cookie。</li>
         <li><strong>Chrome 跨设备同步</strong>：仅当你主动点击「备份到 Chrome」时，对标库、风格卡与黑名单才会通过你本人登录的 Google Chrome Sync 存储同步到你的其他设备。</li>
-        <li><strong>X 操作</strong>：查询关键词或核对排期时，扩展可能临时打开 X 标签页。你确认后才会向 X 提交排期。回复和点赞由你在 X 上逐条操作。</li>
+        <li><strong>X 操作</strong>：查询关键词或核对排期时，扩展可能临时打开 X 标签页。你确认后，扩展才会向 X 提交排期、回复或点赞请求。你可以单条操作，也可以选择多条后启动批量回复，或在自己的帖子下批量点赞。批量操作开始后可以随时停止剩余任务。</li>
         <li><strong>AI 服务</strong>：写稿、分析、润色、拟回复和配图时，提示词及相关帖子、评论、指标或草稿会发往 X 内的 Grok 或你选择的服务商。自配 API Key 用于向对应服务商认证。查询 Grok 额度时，扩展使用 X 签发的 Grok 专用令牌向 grok.com 请求额度信息。</li>
         <li><strong>自动巡检</strong>：开启后，扩展可定期搜索 X，并将匹配内容自动发往相应 AI 服务拟稿，无需逐条点击。可在巡检设置中关闭。</li>
         <li><strong>会员与额度</strong>：扩展与 <code>api.xpilot.one</code> 同步会员状态，缓存返回的账号邮箱和昵称。设备绑定使用随机凭证，手动激活时还会提交激活码。额度核验发送请求编号、类型和结果，无需草稿正文。</li>

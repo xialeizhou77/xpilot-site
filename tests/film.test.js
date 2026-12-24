@@ -27,8 +27,8 @@ test('Visible copy matches the feature sequence, metric units and user confirmat
     [10.6, '近 7 天', '86.4K'], [14, '我的写作分身', '数字对比'],
     [18, '近 6 小时新增', '+401 帖'], [22.3, '第一位用户问，能导出表格吗？', '试个插件也要先收验证码？', '周六我查了查收藏夹里的死链。'],
     [29, '确认提交 3 篇到 X 排期'], [31, '已加入 X 原生排期'],
-    [33.8, '近 24 小时', '20 个关键词'], [37.5, '去 X 回复', '第一位客户，就在那条帖子的评论区。'],
-    [39, '已打开 X'], [44, '近 7 天净涨粉', '+175', '曝光', '个人数据分析需 X Premium'],
+    [33.8, '近 24 小时', '20 个关键词'], [37.5, '确认回复', '审阅后单条或批量回复。', '第一位客户，就在那条帖子的评论区。'],
+    [39, '已发送'], [44, '近 7 天净涨粉', '+175', '曝光', '个人数据分析需 X Premium'],
     [47, 'xpilot.one', '在 Chrome 里免费试用 7 天']
   ];
   for (const [t, ...parts] of expected) {
@@ -37,6 +37,8 @@ test('Visible copy matches the feature sequence, metric units and user confirmat
   }
   assert.ok(frame(22.3,'en').includes('I found 17 broken recipe links.'));
   assert.ok(frame(37.5,'en').includes('My first customer was in the replies.'));
+  assert.match(frame(37.5,'en'), />Send<\/text>/);
+  assert.match(frame(39,'en'), />Sent<\/text>/);
   assert.ok(frame(34,'en').includes('>first customer</text>'));
   assert.ok(frame(37.5,'en').includes('How did you find your first customer?'));
 });

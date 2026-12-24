@@ -29,7 +29,7 @@ function renderHomePage(lang) {
       ],
       [
         '写好草稿就会自动发出去吗？',
-        '不会。你可以逐篇修改，核对账号和发布时间。点确认后，XPilot 才会把选中的帖子加入 X 原生排期。回复可以批量拟稿，发送时请在 X 逐条确认。',
+        '不会。你可以逐篇修改，核对账号和发布时间。点确认后，XPilot 才会把选中的帖子加入 X 原生排期。开启自动巡检后，AI 会为未回复的评论和关键词匹配的帖子拟稿。你可以单条发送，或勾选后点「一键批量回复」。在自己的帖子下，还能勾选评论批量点赞。',
       ],
       [
         '写稿需要自己的 API 密钥吗？',
@@ -63,7 +63,7 @@ function renderHomePage(lang) {
       ],
       [
         'Does XPilot publish drafts automatically?',
-        'No. You can edit each draft and check the account and time before you confirm. XPilot then adds the posts you selected to X’s scheduling queue. You can prepare several replies at once and send each one yourself on X.',
+        'No. You can edit each draft and check the account and time before you confirm. XPilot then adds the posts you selected to X’s scheduling queue. Automatic scans can draft replies to comments and keyword matches. Review the drafts, then send one or select several and click “Batch reply”. You can also select comments to like in batches on your own posts.',
       ],
       [
         'Do I need an API key to draft posts?',
@@ -93,6 +93,7 @@ function renderHomePage(lang) {
       S.softwareApplicationNode(lang),
       S.faqNode(faqs),
     ],
+    version: `${S.ASSET_VER}.1`,
     scripts: ['/app.js', '/auth.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/home-more.css'],
   });
@@ -128,7 +129,7 @@ function renderPricingPage(lang) {
 
   const faqs = isZh
     ? [
-      ['我用的是普通 X 账号，能试用哪些功能？', '你可以查看热榜和博主近 7 天的热门原创，跟踪最多 20 个关键词，批量起草帖子并提交到 X 原生排期。购买 XPilot Pro 不会改变你在 X 上查看个人数据或收益的权限。'],
+      ['我用的是普通 X 账号，能试用哪些功能？', '你可以查看热榜和博主近 7 天的热门原创，跟踪最多 20 个关键词，开启自动巡检，审阅后批量回复。还可以给自己帖子下的评论批量点赞、批量写稿并提交到 X 原生排期。购买 XPilot Pro 不会改变你在 X 上查看个人数据或收益的权限。'],
       ['试用或 Pro 到期后会怎样？', '到期不扣费。按 Option+P 或 Alt+P 仍可在本地检查草稿。普通账号可以预览热榜前 3 条，蓝 V 账号可以查看近 90 天的认证曝光进度、认证粉丝数和当天的浏览与涨粉情况。'],
       ['除了 Pro 费用，写稿和配图还要花钱吗？', '用内置 X Grok 写稿，XPilot 不另收模型调用费。生成配图需要你自己的 Grok 图片 API 密钥。使用自己的密钥写稿或配图，费用由对应服务商另计。'],
       ['写稿和配图的额度怎么算？', '试用和 Pro 每天可发起 100 次文本请求，每月最多生成 20 张配图。文本额度每天北京时间零点重置，配图额度每月 1 日重置。最多 3 个 Chrome 配置文件共享同一份 Pro 额度。保存草稿、检查字数和提交排期不消耗额度。'],
@@ -136,7 +137,7 @@ function renderPricingPage(lang) {
       ['怎么申请退款？', '购买后 7 个自然日内，把结账邮箱和 Waffo 订单号发到 xiatiantian0809@gmail.com，即可申请无理由全额退款。退款期限从购买日算起。'],
     ]
     : [
-      ['What can I try with a free X account?', 'You can browse trends, see a creator’s top posts from the past week, track up to 20 keywords, draft several posts and schedule them on X. XPilot Pro doesn’t change your access to analytics or earnings on X.'],
+      ['What can I try with a free X account?', 'You can browse trends, see a creator’s top posts from the past week, track up to 20 keywords and schedule posts on X. Try automatic scans, batch replies and batch likes on comments under your own posts. XPilot Pro doesn’t change your access to analytics or earnings on X.'],
       ['What happens when my trial or pass ends?', 'You won’t be charged. Option+P or Alt+P still checks drafts locally. Free X accounts can preview the top three trends. X Premium accounts keep their 90-day verified impression progress, verified follower count and today’s views and follower changes.'],
       ['Do I pay extra for drafts or images?', 'You pay $0 extra model fees for drafts written with Grok in X. Images require your own Grok image API key. If you use your own key for text or images, your provider bills you separately.'],
       ['How many drafts and images can I generate?', 'The trial and Pro each allow 100 text requests a day and 20 images a month. Text limits reset daily and image limits reset on the first of each month, both at midnight Beijing time. Up to three Chrome profiles share your Pro allowance. Saving, checking and scheduling drafts don’t count toward it.'],
@@ -158,6 +159,7 @@ function renderPricingPage(lang) {
       ]),
       S.faqNode(faqs),
     ],
+    version: `${S.ASSET_VER}.1`,
     scripts: ['/features.js', '/app.js', '/auth.js'],
   });
 
@@ -269,7 +271,7 @@ function renderPrivacyPage(lang) {
 
   const bodyHtml = isZh
     ? `      <h1>隐私政策</h1>
-      <p class="prose-meta">最后更新：2026 年 12 月 24 日 | 适用于 XPilot Chrome 扩展与 xpilot.one</p>
+      <p class="prose-meta">最后更新：2026 年 12 月 25 日 | 适用于 XPilot Chrome 扩展与 xpilot.one</p>
 
       <h2>1. 本地优先原则</h2>
       <p>XPilot 默认在本机处理创作数据。扩展在 X 页面使用当前登录会话，读取账号标识和 <code>ct0</code> Cookie，为发往 X 的请求提供安全校验。扩展不索取 X 密码，也不向 XPilot 服务器或第三方转发 X 会话 Cookie。</p>
@@ -286,7 +288,7 @@ function renderPrivacyPage(lang) {
       <ul>
         <li><strong>公开热榜读取</strong>：扩展后台使用不携带任何凭据（<code>credentials: 'omit'</code>）的只读请求拉取 <code>xbangdan.com</code> 公开榜单页面，不发送任何 X 账号信息、草稿或 Cookie。</li>
         <li><strong>Chrome 跨设备同步</strong>：仅当你主动点击「备份到 Chrome」时，对标库、风格卡与黑名单才会通过你本人登录的 Google Chrome Sync 存储同步到你的其他设备。</li>
-        <li><strong>X 操作</strong>：查询关键词或核对排期时，扩展可能临时打开 X 标签页。你确认后才会向 X 提交排期。回复和点赞由你在 X 上逐条操作。</li>
+        <li><strong>X 操作</strong>：查询关键词或核对排期时，扩展可能临时打开 X 标签页。你确认后，扩展才会向 X 提交排期、回复或点赞请求。你可以单条操作，也可以选择多条后启动批量回复，或在自己的帖子下批量点赞。批量操作开始后可以随时停止剩余任务。</li>
         <li><strong>AI 服务</strong>：写稿、分析、润色、拟回复和配图时，提示词及相关帖子、评论、指标或草稿会发往 X 内的 Grok 或你选择的服务商。自配 API Key 用于向对应服务商认证。查询 Grok 额度时，扩展使用 X 签发的 Grok 专用令牌向 grok.com 请求额度信息。</li>
         <li><strong>自动巡检</strong>：开启后，扩展可定期搜索 X，并将匹配内容自动发往相应 AI 服务拟稿，无需逐条点击。可在巡检设置中关闭。</li>
         <li><strong>会员与额度</strong>：扩展与 <code>api.xpilot.one</code> 同步会员状态，缓存返回的账号邮箱和昵称。设备绑定使用随机凭证，手动激活时还会提交激活码。额度核验发送请求编号、类型和结果，无需草稿正文。</li>
@@ -308,7 +310,7 @@ function renderPrivacyPage(lang) {
       <h2>7. 联系方式</h2>
       <p>如对本隐私政策有任何疑问，请发送邮件至 <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>。</p>`
     : `      <h1>Privacy Policy</h1>
-      <p class="prose-meta">Last updated: December 24, 2026 | Applies to XPilot Chrome Extension and xpilot.one</p>
+      <p class="prose-meta">Last updated: December 25, 2026 | Applies to XPilot Chrome Extension and xpilot.one</p>
 
       <h2>1. Local-First Principle</h2>
       <p>XPilot processes creator data locally by default. On X pages, the extension uses your signed-in session and reads account identifiers and the <code>ct0</code> cookie to validate requests to X. It does not ask for your X password or forward X session cookies to XPilot servers or third parties.</p>
@@ -325,7 +327,7 @@ function renderPrivacyPage(lang) {
       <ul>
         <li><strong>Public Trend Rankings</strong>: Public ranking lists from <code>xbangdan.com</code> are fetched strictly with <code>credentials: 'omit'</code> — no cookies, X account details, keywords, or drafts are sent.</li>
         <li><strong>Chrome Cross-Device Sync</strong>: Only when you explicitly click Backup to Chrome, your watchlists, style cards, and blacklists are synced via your own signed-in Google Chrome Sync storage.</li>
-        <li><strong>Actions on X</strong>: Keyword searches and schedule checks may open temporary X tabs. XPilot submits schedules to X after you confirm. You send replies and like posts individually on X.</li>
+        <li><strong>Actions on X</strong>: Keyword searches and schedule checks may open temporary X tabs. XPilot submits schedules, replies and likes to X after you confirm. You can send one reply or select several and start a batch. You can also like selected comments in batches on your own posts. You can stop either batch to cancel remaining actions.</li>
         <li><strong>AI services</strong>: Writing, analysis, editing, reply drafts and image generation can send prompts and relevant posts, comments, metrics or drafts to Grok on X or your chosen provider. Your configured API key authenticates requests to its provider. For Grok credit checks, XPilot uses a Grok-specific token issued by X to request your balance from grok.com.</li>
         <li><strong>Automatic scans</strong>: When enabled, scans may periodically search X and send matches to the selected AI service for drafting without a separate click per match. Turn them off in patrol settings.</li>
         <li><strong>Membership and quotas</strong>: XPilot syncs membership status with <code>api.xpilot.one</code> and caches the returned account email and display name. Device linking uses a random credential. Manual activation also sends your activation code. Usage checks send request IDs, types and outcomes without draft text.</li>

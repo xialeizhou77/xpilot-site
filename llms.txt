@@ -20,7 +20,8 @@
 ### 2. X Creators & X Premium (Blue) Accounts
 - **Creator Voice Cloning**: Study your own top-performing posts or any benchmark creator's 7-day breakout posts to create reusable writing persona style cards.
 - **Batch Writing & Native X Scheduling**: Select up to 10 rising topics, batch-draft original posts in the background using built-in X Grok (zero extra API key or model fee) or Bring-Your-Own-Key (OpenAI, Claude, Gemini, DeepSeek, OpenRouter), and slot them directly into X's official native scheduler.
-- **Comment and keyword drafts**: Review matches and prepare drafts in batches. Send each reply manually on X. XPilot does not batch-like comments.
+- **Automatic scans and batch replies**: Enable scans for unanswered comments and keyword matches. Review the suggested drafts, then send a single reply or select several and start a batch. You can stop sending at any time.
+- **Batch likes**: On your own posts, select comments to like and start or stop the batch. XPilot skips your own comments, prior likes and excluded accounts.
 - **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, follower-per-1K-views top converters, best 3-hour posting windows, and biweekly payout estimates.
 
 ## Transparent Pricing & Trial Policy

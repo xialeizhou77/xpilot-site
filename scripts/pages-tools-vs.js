@@ -699,7 +699,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'feature_trend_finder_nav' })}
         <div>
           <span class="seo-kicker">${t('关键词监控', 'Keyword tracking')}</span>
           <h2>${t('谁在讨论你的产品？', 'Who’s talking about your product?')}</h2>
-          <p>${t('把产品名、常见缩写或话题标签加到列表里，最多可以保存 20 个。XPilot 会汇总过去 24 小时提到这些词的帖子，过滤转推和广告。', 'Track up to 20 terms, including product names, abbreviations and hashtags. XPilot collects matches from the past 24 hours and filters out reposts and ads.')}</p>
+          <p>${t('把产品名、常见缩写或话题标签加到列表里，最多可以保存 20 个。XPilot 会汇总过去 24 小时提到这些词的帖子，过滤转推和广告。开启自动巡检后，AI 可为匹配的帖子拟稿。你可以修改草稿，勾选后批量回复。', 'Track up to 20 terms, including product names, abbreviations and hashtags. XPilot collects matches from the past 24 hours and filters out reposts and ads. Turn on automatic scans to draft replies, then edit and send selected replies in a batch.')}</p>
         </div>
         ${monitor}
       </section>
@@ -854,7 +854,7 @@ function renderVsTypefullyTweetHunterPage(lang) {
       ['怎么找选题', '在 X 信息流看平均每小时浏览量、24 小时热榜和博主 7 天榜和分身写稿页的 30 天曝光前 10。', '按关键词或博主搜索历史热门推文库（停服前可把收藏导出为 CSV）。', '把想法存成草稿，邀请同事一起讨论与改稿。'],
       ['AI 辅助写作', '可用内置 X Grok 起草和润色（免额外模型 API 费），也可接入自备模型密钥。', '提供改写、长串推文选题和开头建议（随主站于 2027-01-31 停用）。', '在编辑器内根据写作风格改写或扩写草稿。'],
       ['排期与迁移方式', '不支持自动导入外部 CSV；确认新草稿后直接写入 X 原生排期列表。', '2027-01-31 之后的定时任务不会发布，排期队列需提前逐条手工另存。', '在共享日历里人工重建队列、审稿并安排多平台发布时间。'],
-      ['私信与跟进边界', '不提供自动私信或 CRM 导入；可监控最多 20 个关键词并为未回评论人工审阅拟稿。', '联系人名单与自动私信（Auto DM 将于 2026-12-31 提前停止）。', '在草稿上评论协作，提及需要审稿的同事。'],
+      ['私信与跟进边界', '不提供自动私信或 CRM 导入。可监控最多 20 个关键词，自动巡检未回评论，审阅后批量回复。', '联系人名单与自动私信（Auto DM 将于 2026-12-31 提前停止）。', '在草稿上评论协作，提及需要审稿的同事。'],
       ['支持发布平台', '仅 X（Twitter）', 'X', 'X、LinkedIn、Threads、Bluesky 和 Mastodon'],
     ]
     : [
@@ -863,7 +863,7 @@ function renderVsTypefullyTweetHunterPage(lang) {
       ['Topic research', 'Compare average views per hour, 24h trending boards and 7-day creator rankings, plus a 30-day top 10 in the writing workspace.', 'Search a historical viral post library (export saved posts to CSV before shutdown).', 'Save ideas as drafts and collaborate on threads with teammates.'],
       ['AI writing', 'Draft or revise with built-in X Grok ($0 extra model fee) or connect your own API key.', 'Thread hooks and post rewrites (available to existing users until Jan 31, 2027).', 'Rewrite or expand drafts inside the Typefully editor.'],
       ['Scheduling & migration', 'No automatic CSV import; review and add posts directly into X’s native scheduled queue.', 'Posts scheduled after Jan 31, 2027 will not publish; copy your scheduled queue manually.', 'Rebuild and schedule queues across platforms on a shared calendar.'],
-      ['DMs & outreach', 'No Auto DM or CRM import; track up to 20 keywords and review reply drafts manually before sending.', 'Lead lists and Auto DM (Auto DM ends Dec 31, 2026).', 'Inline draft comments and teammate review mentions.'],
+      ['DMs & outreach', 'No Auto DM or CRM import. Track up to 20 keywords, scan unanswered comments automatically and review drafts before sending batch replies.', 'Lead lists and Auto DM (Auto DM ends Dec 31, 2026).', 'Inline draft comments and teammate review mentions.'],
       ['Supported platforms', 'X (Twitter) only', 'X', 'X, LinkedIn, Threads, Bluesky and Mastodon'],
     ];
 
