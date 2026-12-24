@@ -294,12 +294,13 @@ function renderPrivacyPage(lang) {
         <li><strong>会员与额度</strong>：扩展与 <code>api.xpilot.one</code> 同步会员状态，缓存返回的账号邮箱和昵称。设备绑定使用随机凭证，手动激活时还会提交激活码。额度核验发送请求编号、类型和结果，无需草稿正文。</li>
         <li><strong>邮件提醒</strong>：逐帖开启后，同步时若达到目标，帖子 ID、目标值和事件编号会发给会员服务。Resend 处理订单邮箱和邮件内容以投递提醒。清除目标可停止后续提醒。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
-        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击和结账步骤。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
+        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击、结账步骤和已确认的购买。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
       </ul>
 
       <h2>4. 支付数据处理</h2>
       <p>购买 XPilot Pro 时，Waffo.com Limited（Waffo Pancake）托管收银台。我们不会接触或存储银行卡号或支付密码。为发码、核账及售后，我们记录订单号、金额、币种、套餐、状态和联系邮箱。</p>
-      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录购买时，这些类别和购买入口会随订单元数据交给 Waffo，并由 XPilot 对照确认付款和退款的订单统计渠道。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
+      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录或免登录创建收银台时，这些类别和购买入口会随订单元数据交给 Waffo。XPilot 用已确认的订单和退款汇总各渠道的实收金额，在后台按订单邮箱去重统计买家。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
+      <p>从公开页发起结账时，当前标签页最多保留两小时的随机核对凭据。收银台仅收到凭据摘要。付款经核实且已发放权益后，公开页可向 GA4 报告随机交易编号、套餐、实付金额、币种及来源和入口类别。核对凭据、支付平台订单号和邮箱不会发给 GA4。关闭标签页或屏蔽统计可能导致漏记，不影响发码和后台核账。</p>
 
       <h2>5. 数据使用限制（Chrome Web Store Limited Use）</h2>
       <p>我们不出售或出租用户数据，不将数据用于广告定向、数据经纪或信用评估。上文列出的服务仅为相应功能处理必要数据。</p>
@@ -333,12 +334,13 @@ function renderPrivacyPage(lang) {
         <li><strong>Membership and quotas</strong>: XPilot syncs membership status with <code>api.xpilot.one</code> and caches the returned account email and display name. Device linking uses a random credential. Manual activation also sends your activation code. Usage checks send request IDs, types and outcomes without draft text.</li>
         <li><strong>Email alerts</strong>: If you enable an alert for a post and a sync detects its target has been reached, the membership service receives the post ID, target and event ID. Resend processes the order email address and message for delivery. Clear the target to stop future alerts.</li>
         <li><strong>Optional Local CLI Bridge</strong>: Only when you explicitly enable the bridge and run the local server on your computer, snapshots are sent strictly to <code>127.0.0.1</code> or <code>localhost</code> on your own machine.</li>
-        <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks and checkout steps. Account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
+        <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks, checkout steps and verified purchases. Account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
       </ul>
 
       <h2>4. Payment Processing</h2>
       <p>Waffo.com Limited (Waffo Pancake) hosts checkout. We do not receive or store payment passwords or card numbers. We record order IDs, amounts, currencies, plans, payment status and contact email for licensing, reconciliation and support.</p>
-      <p>The current tab temporarily remembers the first recognized source, medium, preset campaign code and landing page category. For signed-in purchases, those categories and the checkout entry are passed to Waffo in order metadata. XPilot uses them to group confirmed and reversed orders. Attribution fields exclude GA client IDs, full URLs, email addresses and search terms. Unmatched orders are reported separately.</p>
+      <p>The current tab temporarily remembers the first recognized source, medium, preset campaign code and landing page category. When we create a signed-in or guest checkout, those categories and the checkout entry are passed to Waffo in order metadata. XPilot groups confirmed payments and reversals by source and counts distinct buyers using the order email internally. Attribution fields exclude GA client IDs, full URLs, email addresses and search terms. Unmatched orders are reported separately.</p>
+      <p>For checkout from a public page, the tab may keep a random verification token for up to two hours. Only its digest goes to the cashier. After we verify payment and issue access, a public page can report a random transaction ID, plan, actual charge, currency, source and entry category to GA4. We exclude the token, payment provider order number and email. Closing the tab or blocking analytics can prevent reporting without affecting access or reconciliation.</p>
 
       <h2>5. Chrome Web Store Limited Use Compliance</h2>
       <p>We do not sell or rent user data or use it for ad targeting, data brokering or credit decisions. We share only the data needed for the services described above.</p>

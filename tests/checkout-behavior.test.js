@@ -67,9 +67,17 @@ function visit(url, options = {}) {
   dialog.nodes = { '.auth-body': body, '.auth-close': new Element() };
   document.createElement = tag => tag === 'dialog' ? dialog : new Element();
   const session = options.storage || new Map();
-  const tabs = [], requests = [], events = [];
+  const tabs = [], requests = [], events = [], polls = [], routes = [];
+  const timers = new Set(), listeners = {};
+  async function poll() {
+    const [fn] = timers;
+    if (fn) { timers.delete(fn); await fn(); }
+  }
   const context = vm.createContext({
-    document, location, URL, URLSearchParams, clearInterval, setTimeout, addEventListener() {},
+    document, location, URL, URLSearchParams, clearInterval, navigator: options.navigator || {},
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
+    addEventListener(key, fn) { listeners[key] = fn; },
     history: { replaceState(state, title, value) { location.href = value; } },
     sessionStorage: {
       getItem(key) { return session.get(key); },
@@ -90,10 +98,16 @@ function visit(url, options = {}) {
         data = { user: options.guest ? null : user };
       }
       if (route === '/auth/password/login') data = { user };
-      if (route === '/checkout/create') {
+      if (route === '/checkout/receipt') {
+        polls.push(init);
+        if (options.offline) throw new Error('offline');
+        data = { purchase: options.purchase ?? null };
+      }
+      if (route === '/checkout/create' || route === '/checkout/guest') {
+        routes.push([route, init.credentials]);
         requests.push(JSON.parse(init.body));
         ok = !options.fail;
-        data = { checkoutUrl: destination };
+        data = { checkoutUrl: destination, receiptProof: options.proof };
       }
       return { ok, json: async () => ({ ok, code: ok ? undefined : 'checkout_unavailable', data }) };
     },
@@ -109,7 +123,7 @@ function visit(url, options = {}) {
   if (html.includes('/auth.js?')) vm.runInContext(read('auth.js'), context);
   if (accountPage) vm.runInContext(read('account.js'), context);
   function click(el, init) { document.fire('click', el.fire('click', init)); }
-  return { context, location, click, account: button, guest, form, tier, banner, dialog, tabs, requests, events,
+  return { context, location, poll, polls, routes, listeners, click, account: button, guest, form, tier, banner, dialog, tabs, requests, events,
     names: () => events.map(e => e.name), ready: context.XPilotAuth?.ready };
 }
 
@@ -187,15 +201,17 @@ test('Canceled sign-in, guest, direct links and login continuation emit separate
   assert.deepEqual(p.names(), ['checkout_intent', 'checkout_cancel']);
   p.click(p.tier);
   p.click(p.guest);
+  await tick();
+  assert.deepEqual(p.routes, [['/checkout/guest', 'omit']]);
   assert.equal(p.events.at(-1).flow, 'guest');
   p.click(p.tier, { metaKey: true });
   assert.equal(p.events.at(-1).flow, 'direct_link');
-  assert.equal(p.requests.length, 0);
+  assert.equal(p.requests.length, 1);
   p.click(p.tier);
   p.form.fire('submit');
   await tick();
-  assert.equal(p.requests.length, 1);
-  assert.deepEqual(p.names(), ['checkout_intent', 'checkout_cancel', 'checkout_intent', 'checkout_click',
+  assert.equal(p.requests.length, 2);
+  assert.deepEqual(p.names(), ['checkout_intent', 'checkout_cancel', 'checkout_intent', 'begin_checkout',
     'checkout_intent', 'checkout_click', 'checkout_intent', 'begin_checkout']);
 });
 
@@ -235,4 +251,90 @@ test('An automatic locale redirect retains only the recognized source, including
   await tick();
   assert.deepEqual(p.requests[0].attribution, { source: 'gemini', medium: 'ai', campaign: '', landing: '/en/pricing/' });
   assert.equal(storage.size, 1);
+});
+
+const proof = 'a'.repeat(64);
+const purchase = { transaction_id: 'xp_' + 'b'.repeat(32), cents: 1725, currency: 'CNY',
+  plan: 'month', channel: 'reddit', entry: 'pricing', email: user.email, orderId: 'privatePaymentID' };
+
+test('Logged-in and guest checkouts only report a verified charge on the public page, once', async () => {
+  for (const guest of [true, false]) {
+    const options = { guest, proof, offline: true, storage: new Map() };
+    const p = visit('/pricing/?utm_source=reddit', options);
+    await p.ready;
+    p.click(p.tier);
+    if (guest) { p.click(p.guest); p.click(p.guest); }
+    await tick();
+    assert.equal(p.requests.length, 1);
+    assert.equal(p.requests[0].attribution.source, 'reddit');
+    assert.equal(p.requests[0].requestReceipt, true);
+    assert.equal(p.tabs.length, 1);
+    assert.equal(p.tabs[0].location.href, destination);
+    await p.poll();
+    options.offline = false;
+    await p.poll();
+    assert.deepEqual(p.names(), ['checkout_intent','begin_checkout']);
+    assert.equal(p.polls[0].credentials, 'omit');
+    assert.deepEqual(JSON.parse(p.polls[0].body), { proof });
+    options.purchase = purchase;
+    p.listeners.focus();
+    await p.poll();
+    p.listeners.pageshow();
+    await p.poll();
+    assert.deepEqual(p.names(), ['checkout_intent','begin_checkout','purchase']);
+    const evt = p.events.at(-1);
+    assert.equal(evt.transaction_id, purchase.transaction_id);
+    assert.equal(evt.value, 17.25);
+    assert.equal(evt.currency, 'CNY');
+    assert.equal(evt.items[0].quantity, 1);
+    assert.equal(evt.items[0].price, evt.value);
+    assert.equal(evt.xp_channel, 'reddit');
+    assert.equal(options.storage.has('xp_pending_receipts_v1'),false);
+    assert.doesNotMatch(JSON.stringify(p.events), /privatePaymentID|example.invalid|aaaaaaaaaa|checkoutUrl|receiptProof/);
+  }
+});
+
+test('A guest can still pay through the original product link if the session is unavailable', async () => {
+  const p = visit('/pricing/', { guest:true, fail:true });
+  await p.ready;
+  p.click(p.tier);
+  p.click(p.guest);
+  await tick();
+  assert.equal(p.tabs.length, 1);
+  assert.equal(p.tabs[0].location.href,p.tier.href);
+  assert.deepEqual(p.names(), ['checkout_intent','checkout_click']);
+  assert.equal(p.events.at(-1).flow,'guest_fallback');
+  assert.equal(p.dialog.open,false);
+});
+
+test('No purchase from a return URL, account, disabled tracking, unconfirmed amount or private receipt data', async () => {
+  const storage = new Map([['xp_pending_receipts_v1', JSON.stringify([[proof,Date.now()+120000]])]]);
+  for (const dest of ['/success.html?plan=month&paid=yes','/account/','/admin/','/404.html']) {
+    const p=visit(dest,{storage,purchase});
+    await p.ready;
+    await p.poll();
+    assert.equal(p.polls.length,0);
+    assert.equal(p.context.xpWatchCheckout,undefined);
+  }
+  for (const navigator of [{globalPrivacyControl:true},{doNotTrack:'1'}]) {
+    const p=visit('/pricing/',{storage,purchase,navigator});
+    await p.ready;
+    p.click(p.tier);
+    await tick();
+    await p.poll();
+    assert.equal(p.requests[0].requestReceipt,false);
+    assert.equal(p.polls.length,0);
+  }
+  const options={storage};
+  const p=visit('/pricing/',options);
+  for(const invalid of [{cents:0},{cents:1.5},{currency:'ZZZ'},{plan:'other'},{transaction_id:'ORD_PRIVATE'}]) {
+    options.purchase={...purchase,...invalid};
+    await p.poll();
+  }
+  assert.deepEqual(p.names(),[]);
+  options.purchase=purchase;
+  const reloaded=visit('/en/pricing/',options);
+  await reloaded.poll();
+  assert.deepEqual(reloaded.names(),['purchase']);
+  assert.equal(storage.has('xp_pending_receipts_v1'),false);
 });

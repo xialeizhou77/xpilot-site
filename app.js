@@ -33,8 +33,8 @@
 
   // Keep only the first identifiable source in this tab. No account identifiers,
   // raw query strings, click IDs or free text enter storage or order metadata.
+  const recognizedSources = new Set('v2ex reddit linuxdo github x google bing chatgpt perplexity claude gemini copilot producthunt hackernews indiehackers extension direct other'.split(' '));
   function readSource() {
-    const sources = new Set('v2ex reddit linuxdo github x google bing chatgpt perplexity claude gemini copilot producthunt hackernews indiehackers extension direct other'.split(' '));
     const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
     const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh'];
     const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|features[/]x-trend-finder[/]|tools[/]x-(search-builder|post-checker|payout-calculator)[/]|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
@@ -42,7 +42,7 @@
     let prior;
     try {
       const saved = JSON.parse(sessionStorage.getItem(storeKey));
-      if (saved && typeof saved.source === 'string' && sources.has(saved.source)
+      if (saved && typeof saved.source === 'string' && recognizedSources.has(saved.source)
           && media.includes(saved.medium) && validLanding(saved.landing)) {
         prior = { source: saved.source, medium: saved.medium, landing: saved.landing,
           campaign: campaigns.includes(saved.campaign) ? saved.campaign : '' };
@@ -53,7 +53,7 @@
     if (!validLanding(landing)) return prior;
     const params = new URLSearchParams(location.search);
     const utm = key => (params.get('utm_' + key) || '').trim().toLowerCase();
-    const source = sources.has(window.xpRefSource) ? window.xpRefSource : 'direct';
+    const source = recognizedSources.has(window.xpRefSource) ? window.xpRefSource : 'direct';
     if (prior && ['direct', 'other'].includes(source)) return prior;
     let medium = utm('medium');
     if (medium === 'organic_social') medium = 'social';
@@ -81,6 +81,85 @@
     } catch {}
   }
   window.xpTrack = track;
+
+  // Only the public site can report a verified purchase. Keep proofs out of
+  // URLs, the data layer, return pages and any contact with third parties.
+  const canReport = () => Boolean(page && !isNoindexUtility && !accountPage &&
+    location.protocol === 'https:' && ['xpilot.one', 'www.xpilot.one'].includes(location.hostname) &&
+    typeof window.gtag === 'function' && !window.navigator?.globalPrivacyControl &&
+    window.navigator?.doNotTrack !== '1' && !window['ga-disable-G-EDMQGGLN3V']);
+  if (canReport()) {
+    const key = 'xp_pending_receipts_v1';
+    const ttl = 2 * 60 * 60 * 1000;
+    const valid = proof => typeof proof === 'string' && /^[a-f0-9]{64}$/.test(proof);
+    const pending = new Map();
+    const save = () => {
+      try {
+        if (pending.size) sessionStorage.setItem(key, JSON.stringify([...pending]));
+        else sessionStorage.removeItem(key);
+      } catch {}
+    };
+    let busy = false, timer, attempts = 0;
+    function retry(delay) {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(checkReceipts, delay);
+    }
+    async function checkReceipts() {
+      if (busy || !canReport()) return;
+      busy = true;
+      try {
+        for (const [proof, expires] of [...pending]) {
+          if (expires <= Date.now()) { pending.delete(proof); continue; }
+          try {
+            const response = await fetch('https://api.xpilot.one/checkout/receipt', {
+              method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ proof }), signal: globalThis.AbortSignal?.timeout?.(8000),
+            });
+            if (!response.ok) continue;
+            const reply = await response.json();
+            const p = reply?.data?.purchase;
+            if (!reply.ok || !p || !/^xp_[a-f0-9]{32}$/.test(p.transaction_id) ||
+                !Number.isSafeInteger(p.cents) || p.cents <= 0 ||
+                !['USD','CNY'].includes(p.currency) || !['month','quarter','year'].includes(p.plan)) continue;
+            pending.delete(proof);
+            if (!canReport()) continue;
+            const value = p.cents / 100;
+            track('purchase', {
+              transaction_id: p.transaction_id, currency: p.currency, value,
+              xp_channel: recognizedSources.has(p.channel) ? p.channel : 'unknown',
+              entry: ['home','pricing'].includes(p.entry) ? p.entry : 'other',
+              items: [{ item_id: 'xpilot_pro_' + p.plan, item_name: 'XPilot Pro', item_variant: p.plan, price: value, quantity: 1 }],
+            });
+          } catch { /* A network outage never affects payment. Retry while the tab is open. */ }
+        }
+      } finally {
+        busy = false;
+        save();
+        if (pending.size && ++attempts < 20) retry(Math.min(60000, 3000 * 2 ** attempts));
+      }
+    }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || '[]');
+      for (const [proof, expires] of saved.slice(-4)) {
+        if (valid(proof) && Number.isSafeInteger(expires) && expires > Date.now() &&
+            expires <= Date.now() + ttl) pending.set(proof, expires);
+      }
+      save();
+    } catch {}
+    const wake = () => { if (pending.size) { attempts = 0; retry(500); } };
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+    window.xpWatchCheckout = proof => {
+      if (!valid(proof) || !canReport()) return;
+      pending.set(proof, Date.now() + ttl);
+      if (pending.size > 4) pending.delete(pending.keys().next().value);
+      save();
+      attempts = 0;
+      retry(3000);
+    };
+    wake();
+  }
 
   function rememberLanguage(lang) {
     try {

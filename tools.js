@@ -147,12 +147,30 @@
     return entities;
   }
 
-  function stripExternalUrls(rawText) {
-    // Preserve the original code points outside each URL. NFC is for counting only.
-    const norm = String(rawText || '');
-    const externals = extractUrlEntities(norm).filter((e) => e.isExternal);
-    if (!externals.length) return norm;
-    let out = norm;
+  // A match suitable for estimating t.co length can still contain prose.
+  // Skip the entire span when its end is uncertain, never guess a shorter URL
+  // and delete part of a path. A bare name like logo.ai may also be a file.
+  function canStripUrl(url) {
+    const address = url.replace(/^https?:\/\//i, '');
+    const split = address.search(/[/?#]/);
+    if (split < 0 && address === url && !/^www\./i.test(address)) return false;
+    const host = split < 0 ? address : address.slice(0, split);
+    if (/\.\p{Script=Han}{3,}$/u.test(host)) return false;
+    if (split < 0) return true;
+    const path = address.slice(split);
+    // Sentence breaks, or a path running straight into CJK copy (a.zip解压).
+    // Allow standalone Unicode segments and explicit query values such as ?q=猫.
+    if (/!|\.{2}|:(?!\/)|\?(?![^?#/=&]+=)|\.[A-Z][a-z]/.test(path)) return false;
+    if (/[a-zA-Z0-9)]@\w/.test(path)) return false;
+    return !/[a-zA-Z0-9._~%+)\]-][#@(\[*$]?[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(path);
+  }
+
+  function planExternalUrlRemoval(rawText) {
+    // Use original indices rather than NFC offsets for all edits.
+    const text = String(rawText || '');
+    const found = extractUrlEntities(text).filter((e) => e.isExternal);
+    const externals = found.filter((e) => canStripUrl(e.url));
+    let out = text;
     for (let i = externals.length - 1; i >= 0; i--) {
       const { start, end } = externals[i];
       let before = out.slice(0, start);
@@ -168,7 +186,11 @@
       }
       out = before + after;
     }
-    return out;
+    return { text: out, removed: externals.length, kept: found.length - externals.length };
+  }
+
+  function stripExternalUrls(rawText) {
+    return planExternalUrlRemoval(rawText).text;
   }
 
   function segmentGraphemes(str) {
@@ -730,7 +752,25 @@
       const foldEl = pcRoot.querySelector('#pc-fold');
       const toast = pcRoot.querySelector('#pc-toast');
       const undoBtn = pcRoot.querySelector('#pc-undo-strip');
-      let lastBeforeStrip = null;
+      const notify = (message, duration) => {
+        if (!toast) return;
+        toast.textContent = message;
+        // An older undo/copy timer must not clear the current removal warning.
+        if (duration) setTimeout(() => {
+          if (toast.textContent === message) toast.textContent = '';
+        }, duration);
+      };
+      let removal = null;
+      let originalView = null;
+      const undoLabel = undoBtn?.textContent || (isZh ? '撤销移除' : 'Undo remove');
+      const updateUndo = () => {
+        originalView?.remove();
+        originalView = null;
+        if (!undoBtn) return;
+        undoBtn.hidden = !removal;
+        undoBtn.textContent = !removal || ta.value === removal.after
+          ? undoLabel : (isZh ? '查看移除前的原稿' : 'View original draft');
+      };
 
       const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -770,8 +810,9 @@
       pcRoot.querySelectorAll('[data-pc-sample]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!ta) return;
-          lastBeforeStrip = null;
-          if (undoBtn) undoBtn.hidden = true;
+          removal = null;
+          updateUndo();
+          if (toast) toast.textContent = '';
           if (btn.dataset.pcSample === 'bad') {
             ta.value = isZh
               ? '在这个时代，不得不说我们的新工具真是干货满满、重磅来袭！它不是简单的插件，而是内容运营的底层逻辑闭环。快来看看官网 https://example.com/launch #AI #出海 #副业 #SaaS #推特运营'
@@ -788,30 +829,44 @@
 
       pcRoot.querySelector('#pc-strip-urls')?.addEventListener('click', () => {
         if (!ta) return;
-        const norm = String(ta.value || '').normalize('NFC');
-        const urls = extractUrlEntities(norm).filter((e) => e.isExternal);
-        if (!urls.length) return;
-        lastBeforeStrip = ta.value;
-        ta.value = stripExternalUrls(ta.value);
-        if (undoBtn) undoBtn.hidden = false;
-        renderAudit();
-        trackTool('x_post_checker', 'strip_urls');
-        if (toast) {
-          toast.textContent = isZh ? `已移除 ${urls.length} 个站外链接（可点撤销恢复）` : `Removed ${urls.length} external link(s) (Undo available)`;
-          setTimeout(() => { toast.textContent = ''; }, 2800);
+        const { text, removed, kept } = planExternalUrlRemoval(ta.value);
+        if (removed) {
+          removal = { before: ta.value, after: text };
+          ta.value = text;
+          updateUndo();
+          renderAudit();
+          trackTool('x_post_checker', 'strip_urls');
         }
+        const messages = [];
+        if (removed) messages.push(isZh
+          ? `已移除 ${removed} 个站外链接。`
+          : `Removed ${removed} external link${removed === 1 ? '' : 's'}.`);
+        if (kept) messages.push(isZh
+          ? `有 ${kept} 处可能是文件名或连着正文，已保留。请手动检查。`
+          : `Kept ${kept} uncertain match${kept === 1 ? '' : 'es'}. Check for filenames or links joined to text.`);
+        notify(messages.join(isZh ? '' : ' ') || (isZh ? '没有可移除的站外链接。' : 'No external links to remove.'));
       });
 
       undoBtn?.addEventListener('click', () => {
-        if (!ta || lastBeforeStrip === null) return;
-        ta.value = lastBeforeStrip;
-        lastBeforeStrip = null;
-        undoBtn.hidden = true;
-        renderAudit();
-        if (toast) {
-          toast.textContent = isZh ? '已恢复移除前的原稿' : 'Restored original draft';
-          setTimeout(() => { toast.textContent = ''; }, 2200);
+        if (!ta || !removal) return;
+        // After more typing, offer a read-only copy instead of replacing new edits.
+        if (ta.value !== removal.after) {
+          if (originalView) return updateUndo();
+          originalView = document.createElement('textarea');
+          originalView.className = 'tool-textarea';
+          originalView.readOnly = true;
+          originalView.setAttribute('aria-label', isZh ? '移除前的原稿' : 'Original draft');
+          originalView.value = removal.before;
+          undoBtn.parentElement.after(originalView);
+          undoBtn.textContent = isZh ? '收起原稿' : 'Hide original draft';
+          originalView.select();
+          return;
         }
+        ta.value = removal.before;
+        removal = null;
+        updateUndo();
+        renderAudit();
+        notify(isZh ? '已恢复移除前的原稿' : 'Restored original draft', 2200);
       });
 
       pcRoot.querySelector('#pc-copy')?.addEventListener('click', async () => {
@@ -820,23 +875,17 @@
           if (!navigator.clipboard) throw new Error('no_clipboard');
           await navigator.clipboard.writeText(ta.value);
           trackTool('x_post_checker', 'copy_draft');
-          if (toast) {
-            toast.textContent = isZh ? '✓ 已复制草稿正文' : '✓ Copied draft text';
-            setTimeout(() => { toast.textContent = ''; }, 2200);
-          }
+          notify(isZh ? '✓ 已复制草稿正文' : '✓ Copied draft text', 2200);
         } catch {
           trackTool('x_post_checker', 'copy_failed');
-          if (toast) {
-            toast.textContent = isZh ? '复制失败，请在输入框中手动全选复制' : 'Copy failed — select text in the box manually';
-            setTimeout(() => { toast.textContent = ''; }, 3000);
-          }
+          notify(isZh ? '复制失败，请在输入框中手动全选复制' : 'Copy failed — select text in the box manually', 3000);
         }
       });
 
       let pcTrackedManual = false;
       ta?.addEventListener('input', () => {
-        lastBeforeStrip = null;
-        if (undoBtn) undoBtn.hidden = true;
+        updateUndo();
+        if (toast) toast.textContent = '';
         renderAudit();
         if (!pcTrackedManual && ta.value.trim().length >= 8) {
           pcTrackedManual = true;

@@ -13,11 +13,15 @@ class Control {
     this.dataset = dataset;
     this.value = value;
     this.textContent = '';
+    this.style = {};
+    this.parentElement = { after: node => { this.sibling = node; } };
   }
   addEventListener(type, fn) { this.listeners[type] = fn; }
   setAttribute(key, value) { this[key] = value; }
   removeAttribute(key) { delete this[key]; }
   focus() { this.focused = true; }
+  select() { this.selected = true; }
+  remove() { this.removed = true; }
   fire(type = 'click') {
     return this.listeners[type]({ preventDefault() {}, stopPropagation() {} });
   }
@@ -28,8 +32,9 @@ function mount(container, file, lang = 'zh-CN') {
   const controls = new Map();
   const inputs = [];
   const presets = [];
-  for (const [, tag, id, attrs] of html.matchAll(/<(input|select|code|button|a|p|span|small)\b[^>]*?\bid="([^"]+)"([^>]*)>/g)) {
+  for (const [, tag, id, attrs] of html.matchAll(/<(input|textarea|select|code|button|a|p|span|small|div|ul|b)\b[^>]*?\bid="([^"]+)"([^>]*)>/g)) {
     const node = new Control({}, attrs.match(/value="([^"]*)"/)?.[1]);
+    node.hidden = /\bhidden\b/.test(attrs);
     controls.set('#' + id, node);
     if (tag === 'input' || tag === 'select') inputs.push(node);
   }
@@ -45,7 +50,8 @@ function mount(container, file, lang = 'zh-CN') {
   const events = [], copies = [], urls = [];
   const ctx = {
     Date: class extends Date { static now() { return Date.parse('2028-03-01T00:00:01Z'); } },
-    document: { documentElement: { lang }, getElementById: (id) => id === container ? root : null },
+    document: { documentElement: { lang }, getElementById: (id) => id === container ? root : null,
+      createElement: tag => Object.assign(new Control(), { tag }) },
     navigator: { clipboard: { async writeText(value) { copies.push(value); } } },
     xpTrack: (type, payload) => events.push({ type, ...payload }),
     open: (url) => urls.push(new URL(url)),
@@ -129,6 +135,50 @@ test('weighted cutoff never splits Unicode URL paths or the adjacent emoji', () 
     visiblePart: prefix + url, foldedPart: '🙋🏽‍♂️', overFold: true,
   });
   assert.equal(splitAtFold('a' + prefix + url).foldedPart, url);
+});
+
+test('both post checkers keep uncertain spans, report only real removals and never overwrite later edits', () => {
+  for (const language of ['zh-CN', 'en']) {
+    const zh = language === 'zh-CN';
+    const { get, events } = mount('xp-post-checker', (zh ? '' : 'en/') + 'tools/x-post-checker/index.html', language);
+    const input = get('pc-input'), strip = get('pc-strip-urls'), undo = get('pc-undo-strip'), toast = get('pc-toast');
+    const edit = value => { input.value = value; input.fire('input'); };
+    const kept = '附件是 logo.ai 文件。下载 https://example.com/a.zip解压后双击。';
+    edit(kept);
+    strip.fire();
+    assert.equal(input.value, kept);
+    assert.equal(undo.hidden, true);
+    assert.match(toast.textContent, zh ? /2 处.*已保留/ : /Kept 2/);
+    assert.equal(events.filter(e => e.tool_action === 'strip_urls').length, 0);
+
+    const original = kept + '\ne\u0301 https://example.com/file.zip 下载';
+    const clean = kept + '\ne\u0301 下载';
+    edit(original);
+    strip.fire();
+    assert.equal(input.value, clean);
+    assert.equal(undo.hidden, false);
+    assert.match(toast.textContent, zh ? /移除 1 个.*2 处/ : /Removed 1 .*Kept 2/);
+    strip.fire();
+    assert.equal(events.filter(e => e.tool_action === 'strip_urls').length, 1);
+    undo.fire();
+    assert.equal(input.value, original);
+    assert.equal(undo.hidden, true);
+
+    strip.fire();
+    edit(clean + ' new edits');
+    assert.equal(undo.hidden, false);
+    assert.match(undo.textContent, zh ? /查看.*原稿/ : /View original/);
+    undo.fire();
+    assert.equal(input.value, clean + ' new edits');
+    assert.equal(undo.sibling.tag, 'textarea');
+    assert.equal(undo.sibling.readOnly, true);
+    assert.equal(undo.sibling.value, original);
+    assert.equal(undo.sibling.selected, true);
+    undo.fire();
+    assert.equal(undo.sibling.removed, true);
+    assert.equal(input.value, clean + ' new edits');
+    assert.doesNotMatch(JSON.stringify(events), /logo\.ai|example\.com|new edits|下载/);
+  }
 });
 
 test('velocity comparison rejects blank or fractional view counts, does not report stale values and tracks manual use once', () => {

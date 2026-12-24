@@ -24,6 +24,30 @@ test('external link removal leaves surrounding prose, punctuation and combining 
   }
 });
 
+test('removal protects filenames, mixed-script prose and sentence breaks while keeping link accounting intact', () => {
+  for (const value of [
+    '附件是 logo.ai 文件', '保留 libfoo.so 和 Photo.app', '说明 read.me',
+    '下载 https://example.com/a.zip解压后双击。', '下载 https://example.com/a!正文',
+    'See https://example.com/p...Next line', '正文 https://example.com/a:接着说',
+    '详情 https://example.com/a?你怎么看', 'See https://example.com/p.Next sentence.',
+    'https://example.com/p日本語', 'https://example.com/p한국어',
+    'https://example.com/a.zip(解压后打开)', 'https://example.com/a#正文', 'https://example.com/a@someone',
+    'https://例子.中国点击进入', 'https://example.com/docs/123正文',
+  ]) {
+    assert.equal(stripExternalUrls(value), value, value);
+  }
+
+  const ambiguous = 'https://example.com/a.zip解压后双击';
+  assert.equal(xWeightedLength(ambiguous), 23);
+  assert.equal(xWeightedLength('logo.ai'), 23);
+  assert.equal(stripExternalUrls('附件 logo.ai 参考 https://logo.ai 和 blog.example.co.uk/files/v1.3.zip 下载 ' + ambiguous),
+    '附件 logo.ai 参考 和 下载 ' + ambiguous);
+  for (const url of ['www.example.com', 'docs.example.com/a.b', 'https://example.ai', 'https://example.com/q?q=标题&lang=en',
+    'https://example.com/wiki/A_(B_(C))', 'https://example.com/中文路径/作品', 'https://xn--fsqu00a.xn--fiqs8s/下载']) {
+    assert.equal(stripExternalUrls('看 ' + url + '。'), '看。', url);
+  }
+});
+
 test('balanced paths, bare domains, quoted posts and Unicode use the same URL boundaries for length and removal', () => {
   for (const url of [
     'https://example.com/中文路径', 'https://例子.中国/作品',

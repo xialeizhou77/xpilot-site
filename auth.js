@@ -302,7 +302,7 @@
 
   // One customer action, including a login continuation, creates at most one
   // in-flight checkout per tab. A failed session or popup can always be retried.
-  async function startCheckout(plan, fallbackHref, triggerBtn, resuming = false) {
+  async function startCheckout(plan, fallbackHref, triggerBtn, resuming = false, guest = false) {
     if (state.checkoutBusy || !Object.hasOwn(PLAN_NAMES, plan)) return;
     state.checkoutBusy = true;
     const prevHtml = triggerBtn?.innerHTML || '';
@@ -316,7 +316,7 @@
       }
       if (!state.sessionChecked) await ready;
       if (!resuming) checkoutEvent('checkout_intent', plan, state.user ? 'signed_in' : 'login_prompt');
-      if (!state.user) {
+      if (!state.user && !guest) {
         state.pendingCheckout = { plan, fallbackHref };
         openModal();
         return;
@@ -324,7 +324,7 @@
 
       // Try a single synchronous popup. With noopener a successful open can
       // return null, so never call open() again when we must fall back.
-      if (!triggerBtn) setMsg(t('正在打开收银台…', 'Opening checkout…'));
+      if (!triggerBtn && !guest) setMsg(t('正在打开收银台…', 'Opening checkout…'));
       try {
         tab = window.open('', '_blank');
         if (tab) {
@@ -338,17 +338,33 @@
       }
       const currency = lang() === 'zh' ? 'CNY' : 'USD';
       const { entry, attribution } = window.xpCheckoutContext || {};
-      const data = await api('/checkout/create', {
+      const requestReceipt = typeof window.xpWatchCheckout === 'function' && ['home','pricing'].includes(entry);
+      const data = await api(guest ? '/checkout/guest' : '/checkout/create', {
         method: 'POST',
-        body: JSON.stringify({ plan, currency, lang: lang(), entry, attribution }),
+        ...(guest ? { credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(6500) } : {}),
+        body: JSON.stringify({ plan, currency, lang: lang(), entry, attribution, requestReceipt }),
       });
       const url = new URL(data?.checkoutUrl);
       if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid checkout destination');
+      if (requestReceipt && data.receiptProof) {
+        try { window.xpWatchCheckout(data.receiptProof); } catch {}
+      }
       if (tab && !tab.closed) tab.location.href = url.href;
       else window.location.href = url.href;
-      checkoutEvent('begin_checkout', plan, 'signed_in', { currency });
+      checkoutEvent('begin_checkout', plan, guest ? 'guest' : 'signed_in', { currency });
       if (dialog.open) dialog.close();
     } catch (e) {
+      if (guest && fallbackHref) {
+        // Preserve the original hosted product link if signed sessions fail.
+        const fallback = new URL(fallbackHref, location.origin);
+        if (fallback.origin === 'https://pancake.waffo.ai' && !fallback.username && !fallback.password) {
+          if (tab && !tab.closed) tab.location.href = fallback.href;
+          else window.location.href = fallback.href;
+          checkoutEvent('checkout_click', plan, 'guest_fallback');
+          if (dialog.open) dialog.close();
+          return;
+        }
+      }
       try { tab?.close(); } catch {}
       const reason = ['unauthorized', 'checkout_unavailable', 'discount_checkout_unconfigured', 'discount_coupon_failed']
         .includes(e.code) ? e.code : 'unavailable';
@@ -459,11 +475,19 @@
       ${pending?.fallbackHref ? `<div class="auth-guest"><a href="${escapeHtml(pending.fallbackHref)}" data-guest-checkout="1" target="_blank" rel="noopener noreferrer">${escapeHtml(t('免登录直接结账 ↗', 'Continue without signing in ↗'))}</a></div>` : ''}
     `;
 
-    bodyEl.querySelector('.auth-guest a')?.addEventListener('click', () => {
-      if (!pending?.plan || state.pendingCheckout !== pending) return;
+    bodyEl.querySelector('.auth-guest a')?.addEventListener('click', e => {
+      if (!pending?.plan || state.pendingCheckout !== pending || state.checkoutBusy) {
+        e.preventDefault();
+        return;
+      }
       state.pendingCheckout = null;
-      checkoutEvent('checkout_click', pending.plan, 'guest');
-      dialog.close();
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        checkoutEvent('checkout_click', pending.plan, 'guest');
+        dialog.close();
+        return;
+      }
+      e.preventDefault();
+      startCheckout(pending.plan, pending.fallbackHref, e.target, true, true);
     });
 
     bodyEl.querySelectorAll('[data-toggle-pwd]').forEach(btn => {

@@ -432,15 +432,19 @@
 
       ${Array.isArray(st.purchasesByChannel) ? `
       <section class="adm-panel">
-        <h3>${t(`近 ${st.days} 天按渠道查看订单`, `Orders by source · ${st.days} days`)}</h3>
-        <p class="acc-muted">${t('按下单日统计 Waffo 订单。剔除已退款、拒付与已知零元订单，金额仅计可核实的原币实收。游客直链和无渠道记录的订单列为未知。', 'Waffo orders by purchase date. Reversed and known zero-value orders are excluded from paid totals. Only confirmed charges are summed. Guest and untagged orders appear as unknown.')}</p>
+        <h3>${t(`近 ${st.days} 天各渠道的付费买家与订单`, `Paying buyers and orders by source · ${st.days} days`)}</h3>
+        <p class="acc-muted">${t('仅统计 Waffo 已确认实收的正额订单。金额待核、退款和撤销按原订单日期单列。缺少渠道记录的订单归入未知。', 'Only confirmed positive Waffo charges count as paid. Unverified and reversed orders appear separately by original order date. Untagged orders appear under Unknown.')}</p>
         <div class="acc-table-wrap"><table class="acc-table">
-          <thead><tr><th>${t('渠道','Source')}</th><th>${t('付款订单','Paid')}</th><th>CNY</th><th>USD</th><th>${t('金额待核','Unpriced')}</th><th>${t('退款或撤销','Reversed')}</th></tr></thead>
+          <thead><tr><th>${t('渠道','Source')}</th><th>${t('独立付费买家','Unique buyers')}</th><th>${t('首购买家','First-time buyers')}</th><th>${t('实付订单','Paid orders')}</th><th>${t('人民币订单 / 实收','CNY orders / total')}</th><th>${t('美元订单 / 实收','USD orders / total')}</th><th>${t('金额待核','Unverified')}</th><th>${t('退款或撤销','Reversed')}</th></tr></thead>
           <tbody>${st.purchasesByChannel.map(r => `<tr>
             <td>${r.channel === 'unknown' ? t('未知','Unknown') : esc(r.channel)}</td>
-            <td>${esc(String(r.paid))}</td><td>${esc(fmtCurrency('CNY',r.CNY))}</td><td>${esc(fmtCurrency('USD',r.USD))}</td>
-            <td>${esc(String(r.pendingAmount))}</td><td>${esc(String(r.refunded))}</td></tr>`).join('') || `<tr><td colspan="6">${t('本期暂无订单','No orders in this period')}</td></tr>`}</tbody>
+            <td>${esc(String(r.buyers ?? '—'))}</td><td>${esc(String(r.firstBuyers ?? '—'))}</td>
+            <td>${esc(String(r.cnyOrders == null ? '—' : r.paid))}</td>
+            <td>${esc(String(r.cnyOrders ?? '—'))} / ${esc(fmtCurrency('CNY',r.CNY))}</td>
+            <td>${esc(String(r.usdOrders ?? '—'))} / ${esc(fmtCurrency('USD',r.USD))}</td>
+            <td>${esc(String(r.pendingAmount))}</td><td>${esc(String(r.refunded))}</td></tr>`).join('') || `<tr><td colspan="8">${t('本期暂无订单','No orders in this period')}</td></tr>`}</tbody>
         </table></div>
+        <p class="acc-muted">${t('每个渠道按邮箱去重，缺少有效邮箱的订单只计订单和实收。同一买家可能在多个渠道购买，各渠道买家数不能直接相加。首购仅归属该邮箱历史上最早一笔有效实付的渠道。', 'Each source counts a buyer once per email. Orders without a valid email count only toward orders and revenue. Buyers can use several sources, so do not add unique buyer counts across rows. A first-time buyer counts only for the source of their earliest valid payment on record.')}</p>
       </section>` : ''}
 
       <section class="adm-tables">

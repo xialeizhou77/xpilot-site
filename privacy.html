@@ -133,11 +133,11 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <link rel="stylesheet" href="/site.bundle.css?v=179">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"隐私政策","item":"https://xpilot.one/privacy.html"}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=178"></script>
+  <script defer src="/app.js?v=179"></script>
 </head>
 <body class="legal">
   <header id="site-header">
@@ -195,12 +195,13 @@
         <li><strong>会员与额度</strong>：扩展与 <code>api.xpilot.one</code> 同步会员状态，缓存返回的账号邮箱和昵称。设备绑定使用随机凭证，手动激活时还会提交激活码。额度核验发送请求编号、类型和结果，无需草稿正文。</li>
         <li><strong>邮件提醒</strong>：逐帖开启后，同步时若达到目标，帖子 ID、目标值和事件编号会发给会员服务。Resend 处理订单邮箱和邮件内容以投递提醒。清除目标可停止后续提醒。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
-        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击和结账步骤。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
+        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击、结账步骤和已确认的购买。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
       </ul>
 
       <h2 id="section-4">4. 支付数据处理</h2>
       <p>购买 XPilot Pro 时，Waffo.com Limited（Waffo Pancake）托管收银台。我们不会接触或存储银行卡号或支付密码。为发码、核账及售后，我们记录订单号、金额、币种、套餐、状态和联系邮箱。</p>
-      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录购买时，这些类别和购买入口会随订单元数据交给 Waffo，并由 XPilot 对照确认付款和退款的订单统计渠道。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
+      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录或免登录创建收银台时，这些类别和购买入口会随订单元数据交给 Waffo。XPilot 用已确认的订单和退款汇总各渠道的实收金额，在后台按订单邮箱去重统计买家。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
+      <p>从公开页发起结账时，当前标签页最多保留两小时的随机核对凭据。收银台仅收到凭据摘要。付款经核实且已发放权益后，公开页可向 GA4 报告随机交易编号、套餐、实付金额、币种及来源和入口类别。核对凭据、支付平台订单号和邮箱不会发给 GA4。关闭标签页或屏蔽统计可能导致漏记，不影响发码和后台核账。</p>
 
       <h2 id="section-5">5. 数据使用限制（Chrome Web Store Limited Use）</h2>
       <p>我们不出售或出租用户数据，不将数据用于广告定向、数据经纪或信用评估。上文列出的服务仅为相应功能处理必要数据。</p>
