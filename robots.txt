@@ -63,5 +63,8 @@ Disallow: /success.html
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /success.html
 
 Sitemap: https://xpilot.one/sitemap.xml

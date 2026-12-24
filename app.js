@@ -26,11 +26,56 @@
   }
 
   const isNoindexUtility = Boolean(document.querySelector('meta[name="robots"][content*="noindex"]'));
+  const accountPage = /^[/]account[/](?:index[.]html)?$/.test(location.pathname);
+  const page = window.xpAnalyticsPage;
+  const entry = accountPage ? 'account' : /^[/](en[/])?pricing[/]$/.test(location.pathname)
+    ? 'pricing' : /^[/](en[/])?$/.test(location.pathname) ? 'home' : 'other';
+
+  // Keep only the first identifiable source in this tab. No account identifiers,
+  // raw query strings, click IDs or free text enter storage or order metadata.
+  function readSource() {
+    const sources = new Set('v2ex reddit linuxdo github x google bing chatgpt perplexity claude gemini copilot producthunt hackernews indiehackers extension direct other'.split(' '));
+    const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
+    const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh'];
+    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|features[/]x-trend-finder[/]|tools[/]x-(search-builder|post-checker|payout-calculator)[/]|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
+    const storeKey = 'xp_entry_v1';
+    let prior;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storeKey));
+      if (saved && typeof saved.source === 'string' && sources.has(saved.source)
+          && media.includes(saved.medium) && validLanding(saved.landing)) {
+        prior = { source: saved.source, medium: saved.medium, landing: saved.landing,
+          campaign: campaigns.includes(saved.campaign) ? saved.campaign : '' };
+        if (!['direct', 'other'].includes(prior.source)) return prior;
+      }
+    } catch {}
+    const landing = accountPage ? '/account/' : page?.page_path;
+    if (!validLanding(landing)) return prior;
+    const params = new URLSearchParams(location.search);
+    const utm = key => (params.get('utm_' + key) || '').trim().toLowerCase();
+    const source = sources.has(window.xpRefSource) ? window.xpRefSource : 'direct';
+    if (prior && ['direct', 'other'].includes(source)) return prior;
+    let medium = utm('medium');
+    if (medium === 'organic_social') medium = 'social';
+    if (!media.includes(medium)) {
+      if (['gemini', 'chatgpt', 'perplexity', 'claude', 'copilot'].includes(source)) medium = 'ai';
+      else if (['direct', 'extension'].includes(source)) medium = source;
+      else medium = 'referral';
+    }
+    const campaign = campaigns.includes(utm('campaign')) ? utm('campaign') : '';
+    const result = { source, medium, campaign, landing };
+    try { sessionStorage.setItem(storeKey, JSON.stringify(result)); } catch {}
+    return result;
+  }
+  const attribution = (!isNoindexUtility || accountPage) ? readSource() : undefined;
+  try { sessionStorage.removeItem('xp_redirect_source'); } catch {}
+  window.xpCheckoutContext = Object.freeze({ entry, attribution });
+
   function track(eventName, params) {
-    if (typeof window.gtag !== 'function') return;
+    if (!page || typeof window.gtag !== 'function') return;
     try {
       window.gtag('event', eventName, Object.assign({
-        page_path: location.pathname,
+        ...page,
         page_lang: isZh() ? 'zh' : 'en',
       }, params || {}));
     } catch {}
@@ -76,6 +121,18 @@
     PROD_1VxiWZ2TgQpRJmV4cbcGrb: 'year',
   };
 
+  const STORE_ID = 'dejfhjbmonpjnpiifeepkhhbjjaklmgn';
+  function isXPilotListing(href) {
+    try {
+      const u = new URL(href, location.origin);
+      return u.origin === 'https://chromewebstore.google.com'
+        && u.pathname.startsWith('/detail/')
+        && u.pathname.split('/').filter(Boolean).at(-1) === STORE_ID;
+    } catch {
+      return false;
+    }
+  }
+
   // Single delegated click listener handles both explicit-locale link propagation and GA4 conversion tracking.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || !event.target || typeof event.target.closest !== 'function') return;
@@ -89,24 +146,22 @@
     }
     const anyLink = event.target.closest('a[href]');
     if (!anyLink || typeof anyLink.href !== 'string') return;
-    if (anyLink.href.includes('chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn')) {
+    if (isXPilotListing(anyLink.href)) {
       let campaign = '';
-      try { campaign = new URL(anyLink.href).searchParams.get('utm_campaign') || ''; } catch {}
+      try { campaign = new URL(anyLink.href, location.origin).searchParams.get('utm_campaign') || ''; } catch {}
       track('cws_install_click', {
-        utm_campaign: campaign,
-        cta_label: (anyLink.textContent || '').trim().slice(0, 80),
-        link_url: anyLink.href,
+        utm_campaign: /^[a-z0-9_-]{1,60}$/i.test(campaign) ? campaign : 'unknown',
       });
-    } else if (anyLink.href.includes('pancake.waffo.ai/')) {
+    } else if (anyLink.origin === 'https://pancake.waffo.ai' && !anyLink.hasAttribute('data-guest-checkout')) {
       let plan = 'unknown';
       let currency = '';
       try {
         const u = new URL(anyLink.href);
-        currency = u.searchParams.get('currency') || '';
+        currency = ['USD', 'CNY'].includes(u.searchParams.get('currency')) ? u.searchParams.get('currency') : '';
         const pid = (u.pathname.match(/PROD_[A-Za-z0-9]+/) || [])[0];
         if (pid && PLAN_BY_PRODUCT[pid]) plan = PLAN_BY_PRODUCT[pid];
       } catch {}
-      track('checkout_click', { plan, currency, link_url: anyLink.href });
+      track('checkout_click', { plan, currency, flow: 'direct_link', entry });
     }
   });
   if (isNoindexUtility && radios.length) {

@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/x-search-builder/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>X (Twitter) Advanced Search Builder — Find Viral Tweets by Likes &amp; Date Free | XPilot</title>
-  <meta name="description" content="Free visual X (Twitter) advanced search query generator. Filter tweets by min_faves likes, date range, creator handle, language, and exclude replies or links in one click.">
+  <title>X (Twitter) Advanced Search Builder for Likes and Dates | XPilot</title>
+  <meta name="description" content="Build an X (Twitter) search by keyword, author, date, language and minimum likes. Exclude replies, reposts or links, then view results on X.">
   <link rel="canonical" href="https://xpilot.one/en/tools/x-search-builder/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="X (Twitter) Advanced Search Builder — Find Viral Tweets by Likes &amp; Date Free | XPilot">
-  <meta property="og:description" content="Free visual X (Twitter) advanced search query generator. Filter tweets by min_faves likes, date range, creator handle, language, and exclude replies or links in one click.">
+  <meta property="og:title" content="X (Twitter) Advanced Search Builder for Likes and Dates | XPilot">
+  <meta property="og:description" content="Build an X (Twitter) search by keyword, author, date, language and minimum likes. Exclude replies, reposts or links, then view results on X.">
   <meta property="og:url" content="https://xpilot.one/en/tools/x-search-builder/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="X (Twitter) Advanced Search Builder — Find Viral Tweets by Likes &amp; Date Free | XPilot">
-  <meta name="twitter:description" content="Free visual X (Twitter) advanced search query generator. Filter tweets by min_faves likes, date range, creator handle, language, and exclude replies or links in one click.">
+  <meta name="twitter:title" content="X (Twitter) Advanced Search Builder for Likes and Dates | XPilot">
+  <meta name="twitter:description" content="Build an X (Twitter) search by keyword, author, date, language and minimum likes. Exclude replies, reposts or links, then view results on X.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,12 +133,12 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X (Twitter) Advanced Viral Search Query Builder","url":"https://xpilot.one/en/tools/x-search-builder/","inLanguage":"en","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"Free visual X (Twitter) advanced search query generator. Filter tweets by min_faves likes, date range, creator handle, language, and exclude replies or links in one click."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X Advanced Search Builder","item":"https://xpilot.one/en/tools/x-search-builder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I search X (Twitter) for viral original posts without replies or retweets?","acceptedAnswer":{"@type":"Answer","text":"Combine min_faves:100 with -filter:replies and -filter:retweets. That tells X to hide low-signal thread replies and reposts so you only see original posts that crossed 100+ likes."}},{"@type":"Question","name":"How can I see a specific creator’s best tweets from the last 7 or 30 days?","acceptedAnswer":{"@type":"Answer","text":"Enter their handle in \"From Creator\" (from:handle), set a since: date or min_faves threshold, and open the results on X. Or install the XPilot Chrome extension to view any profile’s 7-day and 30-day top original posts automatically in your X sidebar (just like Twemex, built natively for x.com)."}},{"@type":"Question","name":"Does this tool require signing in or connecting my X account?","acceptedAnswer":{"@type":"Answer","text":"No. This search builder runs 100% locally in your browser with zero login or API permissions, then opens the standard search URL directly on x.com."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X (Twitter) Advanced Search Builder","url":"https://xpilot.one/en/tools/x-search-builder/","inLanguage":"en","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"Build an X (Twitter) search by keyword, author, date, language and minimum likes. Exclude replies, reposts or links, then view results on X."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X Advanced Search Builder","item":"https://xpilot.one/en/tools/x-search-builder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I list a creator’s original posts from the last 7 days without a like threshold?","acceptedAnswer":{"@type":"Answer","text":"Choose “Creator posts · 7 days” and enter their handle. It leaves minimum likes blank so smaller accounts still return posts, and clears leftover filters from previous presets."}},{"@type":"Question","name":"Does X’s “Top” search tab sort strictly by view count?","acceptedAnswer":{"@type":"Answer","text":"No. X’s Top tab blends relevance and engagement signals rather than sorting strictly by public views, and viewing search results requires signing in to X. Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days."}},{"@type":"Question","name":"Why do since: dates differ slightly from an exact 168-hour window?","acceptedAnswer":{"@type":"Answer","text":"The preset includes today and the previous six UTC calendar days. The since date is inclusive and the until date is exclusive. You can also check “Exclude posts with links” or exclude words like “giveaway” to trim noise."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
-  <script defer src="/tools.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/tools.js?v=178"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">
@@ -106,18 +165,19 @@
       <nav class="seo-crumb" aria-label="Breadcrumb">
         <a href="/en/">XPilot Home</a>
         <span>/</span>
-        <span>X Viral Search Builder</span>
+        <span>X advanced search builder</span>
       </nav>
 
       <div class="seo-hero">
-        <span class="seo-kicker">Free tool · No sign-in</span>
+        <span class="seo-kicker">Free tool · Local query builder</span>
         <h1>X advanced search builder</h1>
-        <p>Find popular posts on X (Twitter) by keyword, creator, date and likes. Start with a preset or combine your own filters, then open the results on X.</p>
+        <p>Want to see what a creator posted over the past week? Choose “Creator posts · 7 days”, enter their handle and open the query in X.</p>
       </div>
 
       <section class="tool-shell" id="xp-search-builder" aria-label="Advanced search query builder">
         <div class="tool-presets">
           <span class="tool-presets-lbl">Presets</span>
+          <button type="button" class="preset-chip" data-sb-preset="creator_7d">Creator posts · 7 days</button>
           <button type="button" class="preset-chip" data-sb-preset="ai_viral">AI posts · 7 days</button>
           <button type="button" class="preset-chip" data-sb-preset="creator_top">Top creator posts · 30 days</button>
           <button type="button" class="preset-chip" data-sb-preset="indie_pain">Product requests</button>
@@ -130,24 +190,24 @@
             <input id="sb-keywords" class="tool-input" type="text" placeholder="e.g. AI agent OR indie hacker" value="AI agent OR Cursor">
           </div>
           <div class="tool-field">
-            <label for="sb-exact">Exact Phrase ("...")</label>
+            <label for="sb-exact">Exact phrase</label>
             <input id="sb-exact" class="tool-input" type="text" placeholder="e.g. build in public">
           </div>
           <div class="tool-field">
-            <label for="sb-from">From Creator Handle (from:)</label>
+            <label for="sb-from">Author handle</label>
             <input id="sb-from" class="tool-input" type="text" placeholder="e.g. karpathy (without @)">
           </div>
 
           <div class="tool-field">
-            <label for="sb-faves">Minimum Likes (min_faves)</label>
+            <label for="sb-faves">Minimum likes</label>
             <input id="sb-faves" class="tool-input" type="number" min="0" step="10" value="100" placeholder="100">
           </div>
           <div class="tool-field">
-            <label for="sb-rts">Minimum Reposts (min_retweets)</label>
+            <label for="sb-rts">Minimum reposts</label>
             <input id="sb-rts" class="tool-input" type="number" min="0" step="5" placeholder="Optional, e.g. 20">
           </div>
           <div class="tool-field">
-            <label for="sb-lang">Post Language (lang:)</label>
+            <label for="sb-lang">Post language</label>
             <select id="sb-lang" class="tool-select">
               <option value="">Any language</option>
               <option value="zh">Chinese (lang:zh)</option>
@@ -158,15 +218,15 @@
           </div>
 
           <div class="tool-field">
-            <label for="sb-since">Start Date (since:)</label>
+            <label for="sb-since">Start date</label>
             <input id="sb-since" class="tool-input" type="date">
           </div>
           <div class="tool-field">
-            <label for="sb-until">End Date (until:)</label>
+            <label for="sb-until">End date</label>
             <input id="sb-until" class="tool-input" type="date">
           </div>
           <div class="tool-field">
-            <label for="sb-exclude">Exclude Words (-word)</label>
+            <label for="sb-exclude">Words to exclude</label>
             <input id="sb-exclude" class="tool-input" type="text" placeholder="e.g. giveaway airdrop">
           </div>
 
@@ -187,50 +247,52 @@
 
         <div class="tool-output-box">
           <div class="tool-output-lbl">Your X search query</div>
-          <code class="tool-query-code" id="sb-query-out"></code>
+          <code class="tool-query-code" id="sb-query-out">min_faves:100 -filter:replies -filter:retweets</code>
+          <p id="sb-author-hint" class="kpi-sub" role="status" hidden></p>
           <div class="tool-btn-row">
-            <a id="sb-open-top" class="tool-btn" href="https://x.com/search" target="_blank" rel="noopener noreferrer">Open Top Results on X ↗</a>
-            <a id="sb-open-live" class="tool-btn secondary" href="https://x.com/search" target="_blank" rel="noopener noreferrer">Open Latest on X ↗</a>
-            <button type="button" id="sb-copy" class="tool-btn secondary">Copy Query</button>
+            <a id="sb-open-top" class="tool-btn" href="https://x.com/search" target="_blank" rel="noopener noreferrer">Top posts on X ↗</a>
+            <a id="sb-open-live" class="tool-btn secondary" href="https://x.com/search" target="_blank" rel="noopener noreferrer">Latest posts on X ↗</a>
+            <button type="button" id="sb-copy" class="tool-btn secondary">Copy query</button>
             <button type="button" id="sb-reset" class="tool-btn secondary">Reset</button>
             <span id="sb-toast" class="tool-toast" aria-live="polite"></span>
           </div>
+          <p class="kpi-sub sb-scope-note">Presets include today in UTC. The since date is inclusive and the until date is exclusive. Sign in to view results on X. Top is not a strict view-count sort. Your query is sent to X only when you open results.</p>
         </div>
       </section>
 
       <section class="seo-content-sec">
-        <h2>Track trends in the X sidebar</h2>
+        <h2>How to compare posts on X</h2>
         <div class="seo-cards-grid">
           <article class="seo-info-card">
-            <h3>Views per hour, right in your feed</h3>
-            <p>Manual search only filters past likes. XPilot labels real-time views-per-hour velocity right on surging posts as you scroll X, while hiding promoted ads.</p>
+            <h3>Check when it was posted</h3>
+            <p>Did those 5,000 views come in half an hour or a whole day? XPilot shows average views per hour next to each post in your feed.</p>
           </article>
           <article class="seo-info-card">
-            <h3>A creator’s best posts in 7 or 30 days</h3>
-            <p>Skip typing from:handle — visit any X profile to surface their 7/30-day top original posts in one click, and monitor up to 20 niche keywords automatically.</p>
+            <h3>Compare posts by the same author</h3>
+            <p>Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.</p>
           </article>
         </div>
       </section>
 
       <section class="seo-cta-banner">
-        <h2>Get Automated Viral Trend Radar &amp; Creator Top Posts Inside X</h2>
-        <p>Install the XPilot Chrome extension for a 7-day full-feature free trial — works on free X accounts with zero credit card.</p>
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_search_builder">Free Trial · Add to Chrome ↗</a>
+        <h2>Running the same search every day?</h2>
+        <p>Save up to 20 keywords in XPilot to see matching posts from the past 24 hours on X.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_search_builder">Add to Chrome ↗</a>
       </section>
       <section class="seo-faq-box" aria-labelledby="page-faq-title">
         <h2 id="page-faq-title">Frequently Asked Questions</h2>
         <div class="faq-list">
           <details open>
-            <summary><span>How do I search X (Twitter) for viral original posts without replies or retweets?</span></summary>
-            <p>Combine min_faves:100 with -filter:replies and -filter:retweets. That tells X to hide low-signal thread replies and reposts so you only see original posts that crossed 100+ likes.</p>
+            <summary><span>How do I list a creator’s original posts from the last 7 days without a like threshold?</span></summary>
+            <p>Choose “Creator posts · 7 days” and enter their handle. It leaves minimum likes blank so smaller accounts still return posts, and clears leftover filters from previous presets.</p>
           </details>
           <details>
-            <summary><span>How can I see a specific creator’s best tweets from the last 7 or 30 days?</span></summary>
-            <p>Enter their handle in &quot;From Creator&quot; (from:handle), set a since: date or min_faves threshold, and open the results on X. Or install the XPilot Chrome extension to view any profile’s 7-day and 30-day top original posts automatically in your X sidebar (just like Twemex, built natively for x.com).</p>
+            <summary><span>Does X’s “Top” search tab sort strictly by view count?</span></summary>
+            <p>No. X’s Top tab blends relevance and engagement signals rather than sorting strictly by public views, and viewing search results requires signing in to X. Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.</p>
           </details>
           <details>
-            <summary><span>Does this tool require signing in or connecting my X account?</span></summary>
-            <p>No. This search builder runs 100% locally in your browser with zero login or API permissions, then opens the standard search URL directly on x.com.</p>
+            <summary><span>Why do since: dates differ slightly from an exact 168-hour window?</span></summary>
+            <p>The preset includes today and the previous six UTC calendar days. The since date is inclusive and the until date is exclusive. You can also check “Exclude posts with links” or exclude words like “giveaway” to trim noise.</p>
           </details>
         </div>
       </section>
@@ -239,27 +301,27 @@
         <div class="seo-hub-grid">
           <a class="hub-card" href="/en/tools/x-post-checker/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X 280 Weighted Char &amp; Link Checker</h3>
-              <p>Check X’s 280 weighted limit, &quot;Show more&quot; cutoff, link penalties &amp; AI clichés.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X post checker</h3>
+              <p>Check links and see what fits in 280 weighted characters.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-payout-calculator/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Original Content Rewards Calculator</h3>
-              <p>Track the rolling 500,000 verified Home Timeline impression target, excluding replies.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Original Content Rewards calculator</h3>
+              <p>Check your 90-day progress and estimate earnings after approval.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/features/x-trend-finder/">
             <div>
-              <span class="hub-tag guide">Feature Guide</span>
-              <h3>X Viral Trend Finder &amp; Creator Top Posts</h3>
-              <p>No X Premium needed: live velocity badges, creator 7d top posts &amp; 20 keywords.</p>
+              <span class="hub-tag guide">Guide</span>
+              <h3>Find trends on X</h3>
+              <p>Compare views per hour and see a creator’s top posts this week.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
         </div>
       </section>
@@ -272,8 +334,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

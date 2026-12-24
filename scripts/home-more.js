@@ -18,21 +18,21 @@ function icon(name) {
 }
 
 function renderWalkthrough(zh) {
-  const title = zh ? '从选题到复盘' : 'From discovery to results';
+  const title = zh ? '在 X 里怎么用' : 'Using XPilot on X';
   const chapters = zh ? [
-    ['热点捕捉', '查看每小时曝光量，在热门话题中挑选选题。'],
-    ['博主拆解', '回看博主近 7 天或 30 天的高曝光原创帖，分析选题和表达方式。'],
-    ['分身写稿', '让写作分身按你的风格起草多篇帖子，再逐篇编辑。'],
-    ['智能排期', '选择发布时间段，确认后加入 X 原生排期。'],
-    ['互动巡检', '跟踪最多 20 个关键词，检查评论和回复草稿，确认后发送。'],
-    ['涨粉复盘', '对照帖子曝光和涨粉趋势，找出带来关注的内容。'],
+    ['每小时浏览量', '在信息流里看帖子发布以来的平均每小时浏览量。'],
+    ['作者热门帖', '查看作者过去一周的热门原创和写法。'],
+    ['写草稿', '选好话题，用写作分身起草帖子。'],
+    ['排期', '核对每篇草稿的发布时间，确认后加入 X 排期。'],
+    ['关键词', '查看包含关键词的帖子，在 X 逐条确认回复。'],
+    ['粉丝变化', '比较每天的曝光和净涨粉。'],
   ] : [
-    ['Find trends', 'Track views per hour and pick a topic while it is taking off.'],
-    ['Study creators', 'Explore a creator’s top original posts from the last 7 or 30 days to study their style.'],
-    ['Draft posts', 'Draft several posts in your own voice and edit them one by one.'],
-    ['Schedule', 'Choose a time window and confirm to add posts to X’s native scheduler.'],
-    ['Engage', 'Monitor up to 20 keywords, review comments and approve replies before sending.'],
-    ['Track growth', 'Compare impressions and follower changes to find out which posts brought people in.'],
+    ['Views per hour', 'See average views per hour in your feed.'],
+    ['Top posts', 'Read an author’s most viewed posts from the past week.'],
+    ['Drafts', 'Choose topics and a writing style, then edit each draft.'],
+    ['Schedule', 'Check the time for each post before scheduling on X.'],
+    ['Keywords', 'Find posts that mention your keywords and review a reply.'],
+    ['Followers', 'Compare daily views and follower changes.'],
   ];
   const play = zh ? '播放' : 'Play';
   const expand = zh ? '放大播放' : 'Enlarge player';
@@ -78,7 +78,7 @@ function renderWalkthrough(zh) {
               </button>
             </div>
           </div>
-          <div class="xm-chapters" role="group" aria-label="${zh ? '宣传片章节' : 'Film chapters'}">${labels}
+          <div class="xm-chapters" role="group" aria-label="${zh ? '演示章节' : 'Film chapters'}">${labels}
           </div>
         </div>
       </div>
@@ -89,13 +89,13 @@ function renderWalkthrough(zh) {
 function renderResources(zh, base) {
   const tools = [
     ['search', '/tools/x-search-builder/', 'X 高级搜索生成器', 'X search builder', '按互动量、日期和语言筛选帖子', 'Find posts by engagement, date and language'],
-    ['post', '/tools/x-post-checker/', '发帖前体检', 'Post checker', '检查字数、折叠位置和外链', 'Check weighted length, truncation and links'],
+    ['post', '/tools/x-post-checker/', '发帖检查', 'Post checker', '粘贴草稿，预览前 280 个加权字符', 'Preview the first 280 weighted characters'],
     ['payout', '/tools/x-payout-calculator/', 'X 收益计算器', 'X payout calculator', '估算分成收入，查看离门槛还有多远', 'Estimate payouts and track eligibility'],
   ];
   const guides = [
-    ['finder', '/features/x-trend-finder/', '热点挖掘指南', 'Trend discovery guide', '用普通 X 账号发现正在升温的话题', 'Find rising posts with a free X account'],
+    ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read views per hour and find an author’s top posts'],
     ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator insights in the X sidebar'],
-    ['compare', '/vs/typefully-tweethunter/', 'Typefully 与 Tweet Hunter', 'Typefully and Tweet Hunter', '与 XPilot 对比写稿、排期和价格', 'Compare writing, scheduling and pricing with XPilot'],
+    ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移与 Typefully', 'Tweet Hunter Migration & Typefully', '2027-01-31 关停前备份清单，对比 XPilot 与 Typefully', 'Pre-shutdown backup checklist and Typefully comparison'],
   ];
   const list = links => links.map(([key, path, title, englishTitle, desc, englishDesc]) => `
           <a class="xm-link" href="${base}${path}">
@@ -127,15 +127,15 @@ function renderPasses(zh, base) {
     <section id="pricing" class="xm-section xm-split" aria-labelledby="xm-price-title">
       <div class="xm-offer">
         <h2 id="xm-price-title">${zh ? '免费试用 7 天' : 'Try it free for 7 days'}</h2>
-        <p>${zh ? '装好插件，打开 X，就能试用全部 Pro 功能。无需注册或绑卡，到期不扣费。' : 'Install XPilot and open X to try every Pro feature. No sign-up, card or automatic charge.'}</p>
+        <p>${zh ? '装好插件后打开 X，就能试用 Pro。试用期结束时不会扣费。' : 'Install XPilot and open X to try every Pro feature. No sign-up, card or automatic charge.'}</p>
         <a href="${install}" class="xm-install">${zh ? '添加至 Chrome' : 'Add to Chrome'}${icon('arrow')}</a>
         <p class="xm-note">${zh
-          ? '到期后仍可免费使用本地发帖体检。普通 X 账号可预览热榜前 3 条，蓝 V 账号保留基础数据看板。'
+          ? '试用结束后，发帖检查仍然免费。普通账号可以看热榜前三条，蓝 V 账号可以看基础数据。'
           : 'Local draft checks stay free. Free X accounts keep the top three trend previews. Premium accounts keep basic analytics.'}</p>
       </div>
       <div class="rates xm-passes">
         <h3>XPilot Pro</h3>
-        <p>${zh ? '一次付清，不自动续费。最多可在 3 个 Chrome 配置文件间共享额度。' : 'Pay once, with no auto-renewal. Share your allowance across up to three Chrome profiles.'}</p>
+        <p>${zh ? '按月、季或年购买，到期不自动续费。最多 3 个 Chrome 配置文件可以共用额度。' : 'Pay once, with no auto-renewal. Share your allowance across up to three Chrome profiles.'}</p>
         <div class="tiers">
           ${plans.map(([plan, name, duration, cny, usd]) => `
             <article>
@@ -145,8 +145,8 @@ function renderPasses(zh, base) {
             </article>`).join('')}
         </div>
         <p class="xm-note">${zh
-          ? '试用和 Pro 均含每天 100 次 AI 文本请求、每月 20 张配图额度。用内置 X Grok 写稿不另收费。配图需自备密钥，服务商另行计费。'
-          : 'Trial and Pro allow 100 AI text requests a day and 20 images a month. Drafting with built-in X Grok costs no extra. Images require your own API key and provider fees apply.'}</p>
+          ? '试用和 Pro 的额度相同，每天可发起 100 次 AI 文本请求，每月最多生成 20 张图。配图需自备密钥，费用由服务商另计。'
+          : 'Both the trial and Pro include 100 AI text requests a day and up to 20 images a month. Images require your own API key and incur provider fees.'}</p>
         <div class="xm-policies">
           <a href="${base}/pricing/">${zh ? '查看完整权益' : 'Compare features'}</a>
           <a href="${base}/refund.html">${zh ? '7 天退款政策' : '7-day refund policy'}</a>
@@ -163,7 +163,10 @@ module.exports = function more(lang, faqs) {
     ${renderResources(zh, base)}
     ${renderPasses(zh, base)}
     <section id="faq" class="xm-section xm-split" aria-labelledby="xm-faq-title">
-      <h2 id="xm-faq-title">${zh ? '常见问题' : 'Frequently asked questions'}</h2>
+      <div class="xm-help">
+        <h2 id="xm-faq-title">${zh ? '常见问题' : 'Questions'}</h2>
+        <a href="mailto:xiatiantian0809@gmail.com">${zh ? '给开发者写信' : 'Email the developer'} ${icon('arrow')}</a>
+      </div>
       <div class="xm-answers">${faqs.map(([q, a]) => `
         <details>
           <summary>${esc(q)}</summary>

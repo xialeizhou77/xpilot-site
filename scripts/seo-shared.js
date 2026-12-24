@@ -6,10 +6,10 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '176';
+const ASSET_VER = '178';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
-const LAST_MOD = '2026-12-23';
+const LAST_MOD = '2026-12-24';
 
 const WAFFO_PRODUCTS = {
   month: 'PROD_3JnJV7jCsgu0lqmbT9KGLU',
@@ -85,24 +85,24 @@ function softwareApplicationNode(lang) {
     screenshot: shareImage(lang),
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     description: isZh
-      ? '原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。'
-      : 'Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.',
+      ? 'XPilot 是一款 Chrome 插件。在 X（Twitter）上看每小时浏览量和作者的热门原创，在侧栏写稿并安排发布时间。'
+      : 'XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.',
     featureList: isZh
       ? [
-        '免蓝 V 6+1 实时热点榜与信息流每小时流速雷达（自动隐藏推广广告）',
-        '透视任意 X 博主近 7/30 天高曝光原创代表作与账号注册属地/改名核验',
-        '24 小时最多 20 个赛道关键词与话题精准监控',
-        'Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检',
-        '一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期',
-        '90 天涨粉效率归因、曝光趋势与创作者收益预估',
+        '查看热点榜和推文平均每小时的浏览量，隐藏推广帖',
+        '在博主主页看近 7 天原创帖，在分身写稿时看近 30 天已获取帖子中浏览量最高的 10 条',
+        '跟踪最多 20 个关键词',
+        '用 Option+P 或 Alt+P 在本地检查字数、外链和常见套话',
+        '用 AI 起草帖子，编辑并确认后加入 X 排期',
+        '查看曝光和粉丝变化，估算收益',
       ]
       : [
-        'Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)',
-        'Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)',
-        '24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out',
-        'Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker',
-        'Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK',
-        '90-day follower conversion attribution & creator earnings analytics',
+        'Browse trends, see average views per hour and hide promoted posts',
+        'See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice',
+        'Follow up to 20 keywords',
+        'Check draft length, links and common clichés locally with Option+P or Alt+P',
+        'Review AI drafts before scheduling them on X',
+        'Track impressions and follower changes and estimate earnings',
       ],
     offers: isZh
       ? [
@@ -148,6 +148,67 @@ function breadcrumbNode(crumbs) {
   };
 }
 
+// Runs before locale redirection or any third-party resource. Keep navigation
+// options separate from the URL sent to analytics. Never report a raw 404 path.
+function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+}
+
 function renderHead({
   lang,
   basePath,
@@ -188,13 +249,16 @@ function renderHead({
     .map((src) => `  <script defer src="${src}?v=${version}"></script>`)
     .join('\n');
 
+  const publicPath = noindex ? '/404.html' : new URL(canonical).pathname;
   const ga4Tags = `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}');}</script>`;
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}',window.xpAnalyticsPage);}</script>`;
 
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(${cleanPublicLocation.toString()})(${JSON.stringify(publicPath)});</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
@@ -227,49 +291,29 @@ ${scriptTags}
 </head>`;
 }
 
-function renderHeader({ lang, basePath, campaign, isHome = false }) {
+function renderHeader({ lang, basePath, campaign }) {
   const isZh = lang === 'zh';
   const pfx = isZh ? '' : '/en';
   const homeHref = isZh ? '/' : '/en/';
   const pair = routePair(basePath);
 
-  const navItems = isHome
-    ? (isZh
-      ? [
-        ['#hero-deck', '免蓝V挖热点'],
-        ['#engine', 'AI 分身排期'],
-        ['#autopilot', '关键词巡检'],
-        ['#tools-hub', '免费工具'],
-        ['#pricing', '价格方案'],
-        ['/account/', '会员中心'],
-        ['#faq', '常见问题'],
-      ]
-      : [
-        ['#hero-deck', 'Trend Radar'],
-        ['#engine', 'Voice & Schedule'],
-        ['#autopilot', 'Keyword Patrol'],
-        ['#tools-hub', 'Free Tools'],
-        ['#pricing', 'Pricing'],
-        ['/account/', 'Account'],
-        ['#faq', 'FAQ'],
-      ])
-    : (isZh
-      ? [
-        [`${pfx}/features/x-trend-finder/`, '热点挖掘专题'],
-        [`${pfx}/tools/x-search-builder/`, '爆款搜索器'],
-        [`${pfx}/tools/x-post-checker/`, '280字数体检'],
-        [`${pfx}/tools/x-payout-calculator/`, '收益计算器'],
-        [`${pfx}/pricing/`, '价格方案'],
-        ['/account/', '会员中心'],
-      ]
-      : [
-        [`${pfx}/features/x-trend-finder/`, 'Trend Finder'],
-        [`${pfx}/tools/x-search-builder/`, 'Search Builder'],
-        [`${pfx}/tools/x-post-checker/`, 'Post Checker'],
-        [`${pfx}/tools/x-payout-calculator/`, 'Payout Calc'],
-        [`${pfx}/pricing/`, 'Pricing'],
-        ['/account/', 'Account'],
-      ]);
+  const navItems = isZh
+    ? [
+      [`${pfx}/features/x-trend-finder/`, '热点指南'],
+      [`${pfx}/tools/x-search-builder/`, '高级搜索'],
+      [`${pfx}/tools/x-post-checker/`, '发帖检查'],
+      [`${pfx}/tools/x-payout-calculator/`, '收益计算器'],
+      [`${pfx}/pricing/`, '价格'],
+      ['/account/', '会员中心'],
+    ]
+    : [
+      [`${pfx}/features/x-trend-finder/`, 'Trend Finder'],
+      [`${pfx}/tools/x-search-builder/`, 'Search Builder'],
+      [`${pfx}/tools/x-post-checker/`, 'Post Checker'],
+      [`${pfx}/tools/x-payout-calculator/`, 'Payout Calc'],
+      [`${pfx}/pricing/`, 'Pricing'],
+      ['/account/', 'Account'],
+    ];
 
   return `  <header id="site-header">
     <div class="wrap bar">
@@ -294,13 +338,13 @@ function renderFooter(lang) {
   return `  <footer>
     <div class="wrap">
       <a class="brand" href="${homeHref}">${logo}XPilot</a>
-      <a href="${pfx}/features/x-trend-finder/">${isZh ? 'X 热点挖掘' : 'X Trend Finder'}</a>
-      <a href="${pfx}/tools/x-search-builder/">${isZh ? '爆款搜索器' : 'Search Builder'}</a>
-      <a href="${pfx}/tools/x-post-checker/">${isZh ? '字数降权体检' : 'Post Checker'}</a>
-      <a href="${pfx}/tools/x-payout-calculator/">${isZh ? '蓝V收益计算' : 'Payout Calculator'}</a>
-      <a href="${pfx}/vs/twemex/">${isZh ? 'Twemex 平替' : 'Twemex Alternative'}</a>
-      <a href="${pfx}/vs/typefully-tweethunter/">${isZh ? 'Tweet Hunter 平替' : 'vs Tweet Hunter'}</a>
-      <a href="${pfx}/pricing/">${isZh ? '价格方案' : 'Pricing'}</a>
+      <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
+      <a href="${pfx}/tools/x-search-builder/">${isZh ? '高级搜索' : 'Search Builder'}</a>
+      <a href="${pfx}/tools/x-post-checker/">${isZh ? '发帖检查' : 'Post Checker'}</a>
+      <a href="${pfx}/tools/x-payout-calculator/">${isZh ? '收益计算器' : 'Payout Calculator'}</a>
+      <a href="${pfx}/vs/twemex/">${isZh ? '对比 Twemex' : 'vs. Twemex'}</a>
+      <a href="${pfx}/vs/typefully-tweethunter/">${isZh ? '对比 Tweet Hunter' : 'vs. Tweet Hunter'}</a>
+      <a href="${pfx}/pricing/">${isZh ? '价格' : 'Pricing'}</a>
       <a href="/account/">${isZh ? '会员中心' : 'Account'}</a>
       <a href="${pfx}/terms.html">${isZh ? '服务条款' : 'Terms'}</a>
       <a href="${pfx}/privacy.html">${isZh ? '隐私政策' : 'Privacy'}</a>
@@ -313,23 +357,17 @@ function renderFooter(lang) {
 function renderHubCards(lang) {
   const isZh = lang === 'zh';
   const pfx = isZh ? '' : '/en';
-  const cards = isZh
-    ? [
-      ['免费工具', '', `${pfx}/tools/x-search-builder/`, 'X / 推特爆款高级搜索指令生成器', '可视化设置点赞门槛 min_faves、时间范围、语言与去回复/去外链过滤，一键直跳 X 搜出赛道真爆款。', '打开搜索生成器 →'],
-      ['免费工具', '', `${pfx}/tools/x-post-checker/`, 'X 280 加权字数、折叠线 & 外链降权体检器', '100% 复用插件本地算法，0ms 检测中日韩双倍权值、t.co 链接 23 字折算、「显示更多」截断位置与 AI 套话。', '立即检测推文草稿 →'],
-      ['免费工具', '', `${pfx}/tools/x-payout-calculator/`, 'X 原创内容奖励计算器', '测算 90 天内已认证用户首页时间线曝光进度，排除回复，另可模拟获批后的收益。', '测算曝光与收益 →'],
-      ['热点专题', 'guide', `${pfx}/features/x-trend-finder/`, '免蓝 V 实时热点挖掘与任意博主 7 天代表作透视', '普通免费 X 账号装上即用：6+1 实时公开热榜、信息流每小时流速标、大 V 爆款透视与 20 关键词监控。', '查看热点挖掘指南 →'],
-      ['插件平替', 'vs', `${pfx}/vs/twemex/`, 'Twemex 停更替代方案：原生适配 x.com 侧边栏', '承接 Twemex 停更后的侧栏爆款检索刚需，一键提取任意博主 7/30 天高曝光原创帖并核验账号属地改名记录。', '对比 Twemex 差异 →'],
-      ['高性价比', 'vs', `${pfx}/vs/typefully-tweethunter/`, 'Typefully & Tweet Hunter 平替：告别 $49/月自动扣费', '无需第三方 OAuth 授权外部后台，原生嵌在 X 右侧栏直接写入官方排期，7 天免绑卡试用 + ¥29.9 起按需买断。', '查看三方深度对比 →'],
-    ]
-    : [
-      ['Free Tool', '', `${pfx}/tools/x-search-builder/`, 'X (Twitter) Advanced Viral Search Builder', 'Visually combine min_faves, date windows, creator handles, language, and reply/link filters to surface viral posts on X.', 'Open Search Builder →'],
-      ['Free Tool', '', `${pfx}/tools/x-post-checker/`, 'X 280 Weighted Character & Link Penalty Checker', 'Instant offline pre-flight check for X’s 280 weighted limit, "Show more" fold cutoff, external link reach penalty, and AI clichés.', 'Audit a Draft Free →'],
-      ['Free Tool', '', `${pfx}/tools/x-payout-calculator/`, 'X Original Content Rewards Calculator', 'Track the 90-day verified Home Timeline target excluding replies and model earnings after approval.', 'Calculate Payouts →'],
-      ['Feature Guide', 'guide', `${pfx}/features/x-trend-finder/`, 'X Viral Trend Finder & Creator 7-Day Top Posts', 'Works on free X accounts without X Premium: live feed velocity badges, ad-free browsing, creator top posts & 20-keyword radar.', 'Explore Trend Radar →'],
-      ['Comparison', 'vs', `${pfx}/vs/twemex/`, 'Best Twemex Alternative for X.com (2026)', 'Replace broken Twemex with a native X.com sidebar showing any creator’s 7/30-day top original posts, live velocity & account history.', 'See Twemex Comparison →'],
-      ['Comparison', 'vs', `${pfx}/vs/typefully-tweethunter/`, 'XPilot vs Typefully & Tweet Hunter ($4.49 vs $49/mo)', 'Skip $29–$49/mo auto-renewing dashboards. Draft with built-in X Grok and schedule natively inside X with a one-time pass.', 'Compare All Three →'],
-    ];
+  const t = (zh, en) => isZh ? zh : en;
+  const tool = t('免费工具', 'Free tool');
+  const comparison = t('工具对比', 'Comparison');
+  const cards = [
+    [tool, '', pfx + '/tools/x-search-builder/', t('X 高级搜索', 'X search builder'), t('按作者、日期、语言和点赞数查找帖子。', 'Filter posts by author, date, language and likes.'), t('设置条件 →', 'Build a search →')],
+    [tool, '', pfx + '/tools/x-post-checker/', t('发帖检查', 'Post checker'), t('粘贴草稿，检查字数和链接。', 'Paste a draft to check length and links.'), t('检查草稿 →', 'Check a draft →')],
+    [tool, '', pfx + '/tools/x-payout-calculator/', t('X 收益计算器', 'X payout calculator'), t('查看近 90 天的曝光进度，估算获批后的收益。', 'Check your 90-day progress and estimate earnings after approval.'), t('打开计算器 →', 'Open calculator →')],
+    [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding trends on X'), t('用每小时浏览量和作者的热门帖找选题。', 'Find ideas using views per hour and a creator’s top posts.'), t('阅读指南 →', 'Read guide →')],
+    [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('看两款工具怎么查找作者的热门帖。', 'See how each tool finds a creator’s top posts.'), t('查看对比 →', 'Compare tools →')],
+    [comparison, 'vs', pfx + '/vs/typefully-tweethunter/', t('Tweet Hunter 迁移与 Typefully 对比', 'Tweet Hunter Migration & Typefully'), t('查看 2027-01-31 停服前备份清单与选型对比。', 'Pre-shutdown backup checklist and Typefully comparison.'), t('查看指南 →', 'Read guide →')],
+  ];
 
   return cards
     .map(([tag, cls, href, h3, p, go]) => `          <a class="hub-card" href="${href}">
@@ -360,12 +398,12 @@ function renderFaqBox(lang, faqs, heading) {
 function renderCtaBanner(lang, campaign, customTitle, customSub) {
   const isZh = lang === 'zh';
   const title = customTitle || (isZh
-    ? '装入 Chrome，在 X 侧边栏直接实时挖掘热点与爆款'
-    : 'Install XPilot in Chrome — Spot Viral X Trends & Schedule Natively');
+    ? '在 X 上试用 XPilot'
+    : 'Try XPilot on X');
   const sub = customSub || (isZh
-    ? '普通免费 X 账号与蓝 V 创作者皆可用 · 打开 X 自动享 7 天全功能免费试用（免注册免绑卡 · 到期绝不自动扣费）'
-    : 'Works with free X accounts & X Premium creators · Instant 7-day full-feature free trial with zero sign-up, credit card, or auto-renewal.');
-  const btn = isZh ? '免费试用 · 添加至 Chrome ↗' : 'Free Trial · Add to Chrome ↗';
+    ? '装好插件后打开 X，免费试用 7 天。无需绑卡，到期不扣费。'
+    : 'Install the extension and open X to start your free 7-day trial. No card required.');
+  const btn = isZh ? '添加到 Chrome ↗' : 'Add to Chrome ↗';
   return `      <section class="seo-cta-banner">
         <h2>${esc(title)}</h2>
         <p>${esc(sub)}</p>

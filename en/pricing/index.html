@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/pricing/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>Pricing — XPilot 7-Day Free Trial &amp; One-Time Passes (No Subscription)</title>
-  <meta name="description" content="Try every XPilot feature free for 7 days with no credit card. Compare free-forever tools and one-time Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) Pro passes with zero auto-renewal and a 7-day refund guarantee.">
+  <title>XPilot Pricing — 7-Day Free Trial and Pro Passes</title>
+  <meta name="description" content="Try XPilot Pro free for 7 days without a card. Pay $4.49 for a month, $12.49 for 3 months or $44.90 for a year. Passes don’t renew automatically.">
   <link rel="canonical" href="https://xpilot.one/en/pricing/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/pricing/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/pricing/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="Pricing — XPilot 7-Day Free Trial &amp; One-Time Passes (No Subscription)">
-  <meta property="og:description" content="Try every XPilot feature free for 7 days with no credit card. Compare free-forever tools and one-time Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) Pro passes with zero auto-renewal and a 7-day refund guarantee.">
+  <meta property="og:title" content="XPilot Pricing — 7-Day Free Trial and Pro Passes">
+  <meta property="og:description" content="Try XPilot Pro free for 7 days without a card. Pay $4.49 for a month, $12.49 for 3 months or $44.90 for a year. Passes don’t renew automatically.">
   <meta property="og:url" content="https://xpilot.one/en/pricing/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Pricing — XPilot 7-Day Free Trial &amp; One-Time Passes (No Subscription)">
-  <meta name="twitter:description" content="Try every XPilot feature free for 7 days with no credit card. Compare free-forever tools and one-time Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) Pro passes with zero auto-renewal and a 7-day refund guarantee.">
+  <meta name="twitter:title" content="XPilot Pricing — 7-Day Free Trial and Pro Passes">
+  <meta name="twitter:description" content="Try XPilot Pro free for 7 days without a card. Pay $4.49 for a month, $12.49 for 3 months or $44.90 for a year. Passes don’t renew automatically.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,13 +133,13 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.","featureList":["Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)","Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)","24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out","Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker","Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK","90-day follower conversion attribution & creator earnings analytics"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Pricing","item":"https://xpilot.one/en/pricing/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does XPilot work for regular free X accounts without X Premium?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free X accounts get full access to the live in-feed velocity radar (ad-free), any creator’s 7-day and 30-day top original posts, 20-keyword monitoring, Option+P pre-flight checks, voice cloning, and native X batch scheduling. Only your own personal X Analytics & Creator Revenue Sharing metrics require X Premium on X’s side."}},{"@type":"Question","name":"What stays free after the 7-day trial or pass expires?","acceptedAnswer":{"@type":"Answer","text":"There is never an automatic charge. After expiry, you permanently keep offline Option+P 280-character/fold-line/link-penalty checks and top-3 trending previews (plus 90-day verified impression progress, today’s views, and 1-day follower trends for X Premium accounts)."}},{"@type":"Question","name":"Are there extra AI model API fees?","acceptedAnswer":{"@type":"Answer","text":"No extra model API fees when using XPilot’s built-in X Grok integration on your signed-in X session for voice breakdowns, batch writing, polishing, and reply drafting. External provider fees apply only if you choose to plug in your own third-party API key (OpenAI, Claude, Gemini, DeepSeek) or your own Grok image generation API key."}},{"@type":"Question","name":"What are the daily and monthly AI limits?","acceptedAnswer":{"@type":"Answer","text":"100 AI text requests per day and 20 Grok image generations per month, resetting at midnight Beijing time. Pro passes share these limits across up to 3 Chrome profiles. Local pre-flight checks, saving drafts, and native scheduling are unlimited and free."}},{"@type":"Question","name":"How do billing and the 7-day refund guarantee work?","acceptedAnswer":{"@type":"Answer","text":"Each pass is a one-time payment lasting 1, 3, or 12 calendar months from first activation — no recurring subscription. Email your order ID and checkout email to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund (Merchant of Record: Waffo.com Limited)."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.","featureList":["Browse trends, see average views per hour and hide promoted posts","See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice","Follow up to 20 keywords","Check draft length, links and common clichés locally with Option+P or Alt+P","Review AI drafts before scheduling them on X","Track impressions and follower changes and estimate earnings"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Pricing","item":"https://xpilot.one/en/pricing/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What can I try with a free X account?","acceptedAnswer":{"@type":"Answer","text":"You can browse trends, see a creator’s top posts from the past week, track up to 20 keywords, draft several posts and schedule them on X. XPilot Pro doesn’t change your access to analytics or earnings on X."}},{"@type":"Question","name":"What happens when my trial or pass ends?","acceptedAnswer":{"@type":"Answer","text":"You won’t be charged. Option+P or Alt+P still checks drafts locally. Free X accounts can preview the top three trends. X Premium accounts keep their 90-day verified impression progress, verified follower count and today’s views and follower changes."}},{"@type":"Question","name":"Do I pay extra for drafts or images?","acceptedAnswer":{"@type":"Answer","text":"You pay $0 extra model fees for drafts written with Grok in X. Images require your own Grok image API key. If you use your own key for text or images, your provider bills you separately."}},{"@type":"Question","name":"How many drafts and images can I generate?","acceptedAnswer":{"@type":"Answer","text":"The trial and Pro each allow 100 text requests a day and 20 images a month. Text limits reset daily and image limits reset on the first of each month, both at midnight Beijing time. Up to three Chrome profiles share your Pro allowance. Saving, checking and scheduling drafts don’t count toward it."}},{"@type":"Question","name":"When does my pass start?","acceptedAnswer":{"@type":"Answer","text":"Your pass starts when you first activate it or link a device. It lasts for 1, 3 or 12 calendar months, depending on the pass you choose."}},{"@type":"Question","name":"How do I request a refund?","acceptedAnswer":{"@type":"Answer","text":"Write to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund. Include your Waffo order ID and the email address you used at checkout."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/features.js?v=176"></script>
-  <script defer src="/app.js?v=176"></script>
-  <script defer src="/auth.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/features.js?v=178"></script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/auth.js?v=178"></script>
 </head>
 <body class="pricing-page">
   <header id="site-header">
@@ -105,33 +164,33 @@
   <main>
     <section id="pricing" class="plans wrap">
       <div class="pricing-intro">
-        <div class="kicker">XPILOT PRO · PRICING</div>
-        <h1>Try it first. Pick a pass.</h1>
-        <p>Try every feature free for 7 days on install — no sign-up or card required, works with free X accounts &amp; X Premium creators.</p>
-        <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=pricing_trial_en"><span>Free Trial · Add to Chrome</span> ↗</a>
+        <div class="kicker">XPilot Pro</div>
+        <h1>7-day free trial</h1>
+        <p>Install XPilot and open X to try Pro. You don’t need an XPilot account or a credit card.</p>
+        <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=pricing_trial_en"><span>Add to Chrome</span> ↗</a>
       </div>
       <div class="pricing-offers">
         <section aria-labelledby="rate-title" class="rates">
-          <h2 id="rate-title">One-time Pro passes</h2>
-          <p class="rates-sub">Pay once per pass · Never auto-renews · Built-in X Grok at $0 extra model fee · Card, Apple Pay, Alipay &amp; WeChat Pay</p>
+          <h2 id="rate-title">Pro passes</h2>
+          <p class="rates-sub">Pay once with a card, Apple Pay, Alipay or WeChat Pay. Passes don’t renew automatically.</p>
           <div class="tiers">
             <article>
-              <h3>Monthly Pass</h3>
+              <h3>1 month</h3>
               <div class="cost"><b>$4.49</b></div>
-              <p class="tier-note">1 calendar month · Up to 3 Chrome profiles</p>
-              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD"><span>Buy Monthly</span> ↗</a>
+              <p class="tier-note">One calendar month</p>
+              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=USD"><span>Buy 1 month</span> ↗</a>
             </article>
             <article class="tier-featured">
-              <h3>Quarterly Pass (Popular)</h3>
+              <h3>3 months</h3>
               <div class="cost"><b>$12.49</b></div>
-              <p class="tier-note">3 calendar months · $4.16/mo (Save 6%)</p>
-              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD"><span>Buy Quarterly</span> ↗</a>
+              <p class="tier-note">About $4.16 per month</p>
+              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=USD"><span>Buy 3 months</span> ↗</a>
             </article>
             <article>
-              <h3>Yearly Pass (Best Value)</h3>
+              <h3>1 year</h3>
               <div class="cost"><b>$44.90</b></div>
-              <p class="tier-note">12 calendar months · $3.74/mo (Save 17%)</p>
-              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD"><span>Buy Yearly</span> ↗</a>
+              <p class="tier-note">About $3.74 per month</p>
+              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD"><span>Buy 1 year</span> ↗</a>
             </article>
           </div>
         </section>
@@ -140,20 +199,21 @@
         </div>
       </div>
       <div class="included">
-        <h2>What’s included?</h2>
+        <h2>What’s included in Pro?</h2>
         <div class="benefits"></div>
         <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
       </div>
     </section>
 
     <section class="wrap" id="faq">
-      <h2><span>Pricing &amp; Billing FAQ</span></h2>
+      <h2><span>Trials and billing</span></h2>
       <div>
-        <details open><summary><span>Does XPilot work for regular free X accounts without X Premium?</span></summary><p>Yes. Free X accounts get full access to the live in-feed velocity radar (ad-free), any creator’s 7-day and 30-day top original posts, 20-keyword monitoring, Option+P pre-flight checks, voice cloning, and native X batch scheduling. Only your own personal X Analytics &amp; Creator Revenue Sharing metrics require X Premium on X’s side.</p></details>
-        <details><summary><span>What stays free after the 7-day trial or pass expires?</span></summary><p>There is never an automatic charge. After expiry, you permanently keep offline Option+P 280-character/fold-line/link-penalty checks and top-3 trending previews (plus 90-day verified impression progress, today’s views, and 1-day follower trends for X Premium accounts).</p></details>
-        <details><summary><span>Are there extra AI model API fees?</span></summary><p>No extra model API fees when using XPilot’s built-in X Grok integration on your signed-in X session for voice breakdowns, batch writing, polishing, and reply drafting. External provider fees apply only if you choose to plug in your own third-party API key (OpenAI, Claude, Gemini, DeepSeek) or your own Grok image generation API key.</p></details>
-        <details><summary><span>What are the daily and monthly AI limits?</span></summary><p>100 AI text requests per day and 20 Grok image generations per month, resetting at midnight Beijing time. Pro passes share these limits across up to 3 Chrome profiles. Local pre-flight checks, saving drafts, and native scheduling are unlimited and free.</p></details>
-        <details><summary><span>How do billing and the 7-day refund guarantee work?</span></summary><p>Each pass is a one-time payment lasting 1, 3, or 12 calendar months from first activation — no recurring subscription. Email your order ID and checkout email to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund (Merchant of Record: Waffo.com Limited).</p></details>
+        <details open><summary><span>What can I try with a free X account?</span></summary><p>You can browse trends, see a creator’s top posts from the past week, track up to 20 keywords, draft several posts and schedule them on X. XPilot Pro doesn’t change your access to analytics or earnings on X.</p></details>
+        <details><summary><span>What happens when my trial or pass ends?</span></summary><p>You won’t be charged. Option+P or Alt+P still checks drafts locally. Free X accounts can preview the top three trends. X Premium accounts keep their 90-day verified impression progress, verified follower count and today’s views and follower changes.</p></details>
+        <details><summary><span>Do I pay extra for drafts or images?</span></summary><p>You pay $0 extra model fees for drafts written with Grok in X. Images require your own Grok image API key. If you use your own key for text or images, your provider bills you separately.</p></details>
+        <details><summary><span>How many drafts and images can I generate?</span></summary><p>The trial and Pro each allow 100 text requests a day and 20 images a month. Text limits reset daily and image limits reset on the first of each month, both at midnight Beijing time. Up to three Chrome profiles share your Pro allowance. Saving, checking and scheduling drafts don’t count toward it.</p></details>
+        <details><summary><span>When does my pass start?</span></summary><p>Your pass starts when you first activate it or link a device. It lasts for 1, 3 or 12 calendar months, depending on the pass you choose.</p></details>
+        <details><summary><span>How do I request a refund?</span></summary><p>Write to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund. Include your Waffo order ID and the email address you used at checkout.</p></details>
       </div>
     </section>
   </main>
@@ -164,8 +224,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/vs/twemex/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>Best Twemex Alternative for X.com (2026) — Sidebar Creator Top Posts &amp; Velocity Radar | XPilot</title>
-  <meta name="description" content="Looking for a working Twemex alternative on x.com? Compare Twemex vs XPilot: native X sidebar for any creator’s 7/30-day top posts, live views-per-hour velocity badges, 20-keyword monitor, and Option+P draft checks.">
+  <title>XPilot vs. Twemex | An X Sidebar Alternative for Finding Top Posts</title>
+  <meta name="description" content="Compare XPilot and Twemex (Tweet Hunter X) for finding a creator’s top posts in the X sidebar. See which time periods, search tools and free features each offers.">
   <link rel="canonical" href="https://xpilot.one/en/vs/twemex/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/twemex/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/twemex/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="Best Twemex Alternative for X.com (2026) — Sidebar Creator Top Posts &amp; Velocity Radar | XPilot">
-  <meta property="og:description" content="Looking for a working Twemex alternative on x.com? Compare Twemex vs XPilot: native X sidebar for any creator’s 7/30-day top posts, live views-per-hour velocity badges, 20-keyword monitor, and Option+P draft checks.">
+  <meta property="og:title" content="XPilot vs. Twemex | An X Sidebar Alternative for Finding Top Posts">
+  <meta property="og:description" content="Compare XPilot and Twemex (Tweet Hunter X) for finding a creator’s top posts in the X sidebar. See which time periods, search tools and free features each offers.">
   <meta property="og:url" content="https://xpilot.one/en/vs/twemex/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Best Twemex Alternative for X.com (2026) — Sidebar Creator Top Posts &amp; Velocity Radar | XPilot">
-  <meta name="twitter:description" content="Looking for a working Twemex alternative on x.com? Compare Twemex vs XPilot: native X sidebar for any creator’s 7/30-day top posts, live views-per-hour velocity badges, 20-keyword monitor, and Option+P draft checks.">
+  <meta name="twitter:title" content="XPilot vs. Twemex | An X Sidebar Alternative for Finding Top Posts">
+  <meta name="twitter:description" content="Compare XPilot and Twemex (Tweet Hunter X) for finding a creator’s top posts in the X sidebar. See which time periods, search tools and free features each offers.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,11 +133,11 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.","featureList":["Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)","Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)","24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out","Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker","Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK","90-day follower conversion attribution & creator earnings analytics"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Twemex Alternative","item":"https://xpilot.one/en/vs/twemex/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why did Twemex stop working properly on X.com?","acceptedAnswer":{"@type":"Answer","text":"After Twemex was acquired by the Tweet Hunter team, standalone extension updates stalled. As X migrated from twitter.com to x.com and updated its frontend architecture, Twemex’s legacy sidebar injection frequently broke. XPilot is built natively for modern x.com."}},{"@type":"Question","name":"Can I use XPilot strictly for research and reading without posting AI content?","acceptedAnswer":{"@type":"Answer","text":"Absolutely. XPilot never posts, replies, or schedules anything unless you explicitly click to do so. Many researchers, founders, and investors use XPilot purely for its ad-free feed velocity badges, creator 7/30-day top posts inspector, and 20-keyword monitor."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.","featureList":["Browse trends, see average views per hour and hide promoted posts","See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice","Follow up to 20 keywords","Check draft length, links and common clichés locally with Option+P or Alt+P","Review AI drafts before scheduling them on X","Track impressions and follower changes and estimate earnings"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Twemex Alternative","item":"https://xpilot.one/en/vs/twemex/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does Twemex appear as Tweet Hunter X, and does the shutdown affect it?","acceptedAnswer":{"@type":"Answer","text":"Twemex is listed on the Chrome Web Store as Tweet Hunter X. Tweet Hunter announced that it stopped accepting new customers on December 15, 2026 and will close its main service on January 31, 2027, without specifying a separate removal date for the sidebar extension. This page compares browser sidebar features based on current listing availability."}},{"@type":"Question","name":"Can I use XPilot just to read posts?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can check trends and a creator’s most viewed posts without generating drafts. After the trial, free X accounts can still preview the top three entries on the trends list."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">
@@ -111,79 +170,68 @@
       <div class="seo-hero">
         <span class="seo-kicker">Compare tools · X sidebar</span>
         <h1>An alternative to Twemex for X</h1>
-        <p>Compare XPilot and Twemex on x.com, from finding a creator’s best posts over 7 or 30 days to checking views per hour and tracking keywords.</p>
+        <p>Use Twemex Highlights to find a creator’s most popular posts of all time. Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.</p>
       </div>
 
       <div tabindex="0" role="region" aria-labelledby="twemex-cmp-caption" class="cmp-table-wrap">
         <table class="cmp-table" style="--col-2: 'XPilot'; --col-3: 'Twemex'">
-          <caption id="twemex-cmp-caption">XPilot vs Twemex Feature-by-Feature Comparison (2026)</caption>
+          <caption id="twemex-cmp-caption">XPilot and Twemex sidebar features</caption>
           <thead>
             <tr>
-              <th scope="col">Capability</th>
+              <th scope="col">Feature</th>
               <th scope="col" class="is-xp">XPilot (xpilot.one)</th>
               <th scope="col">Twemex</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Native X.com Compatibility (2026)</th>
-              <td class="is-xp">Actively maintained (v1.3+) for both classic x.com and modern X web layouts</td>
-              <td>Unmaintained after acquisition; frequently breaks after twitter.com → x.com DOM changes</td>
+              <th scope="row">Top posts</th>
+              <td class="is-xp">7-day original posts ranked by views. The writing workspace shows a separate 30-day top 10.</td>
+              <td>Highlights shows a creator’s most popular posts of all time.</td>
             </tr>
             <tr>
-              <th scope="row">Any Creator’s Recent Top Posts</th>
-              <td class="is-xp">1-click 7-day &amp; 30-day top original posts ranked by impressions or engagement (retweets &amp; replies stripped)</td>
-              <td>Relied on legacy all-time likes search syntax; often surfaced outdated multi-year-old tweets</td>
+              <th scope="row">Recent activity</th>
+              <td class="is-xp">Average views per hour in your feed and a 24-hour ranking in the sidebar.</td>
+              <td>Recent Hits surfaces popular posts from your timeline.</td>
             </tr>
             <tr>
-              <th scope="row">Live In-Feed Viral Velocity Radar</th>
-              <td class="is-xp">Real-time views-per-hour badges right on timeline posts + automatic promoted-ad hiding</td>
-              <td>No feed velocity metrics or ad hiding</td>
+              <th scope="row">Search</th>
+              <td class="is-xp">Track up to 20 keywords and review matches from the last 24 hours.</td>
+              <td>Use /user to search the current profile or /me to search your own posts.</td>
             </tr>
             <tr>
-              <th scope="row">Account Credibility Check</th>
-              <td class="is-xp">Public account region &amp; username rename count lookup</td>
-              <td>Not available</td>
+              <th scope="row">Profiles</th>
+              <td class="is-xp">Check the region and username changes that X makes public.</td>
+              <td>Our Conversations shows your past exchanges with the author.</td>
             </tr>
             <tr>
-              <th scope="row">24-Hour Keyword Monitoring</th>
-              <td class="is-xp">Automated 24h monitor for up to 20 keywords/hashtags with spam &amp; retweets removed</td>
-              <td>Manual search bar shortcuts only</td>
-            </tr>
-            <tr>
-              <th scope="row">Option+P Pre-Flight Draft Checker</th>
-              <td class="is-xp">Instant offline 280 weighted char, fold-line, link penalty &amp; AI cliché check (free forever)</td>
-              <td>Not available</td>
-            </tr>
-            <tr>
-              <th scope="row">Voice Cloning &amp; Native X Scheduling</th>
-              <td class="is-xp">Clone creator writing styles &amp; batch-schedule into X’s native queue (built-in X Grok at $0 extra API fee)</td>
-              <td>Read-only sidebar utility</td>
-            </tr>
-            <tr>
-              <th scope="row">Pricing &amp; Subscription Model</th>
-              <td class="is-xp">7-day free trial (no card) + free-forever local checks; optional $4.49/mo ($3.74/mo yearly) one-time pass</td>
-              <td>Folded into $49/mo+ Tweet Hunter recurring SaaS ecosystem</td>
+              <th scope="row">Free access</th>
+              <td class="is-xp">Try the extension for 7 days. Local character and link checks stay free.</td>
+              <td>The original Twemex features are free.</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="kpi-sub">Public page & notice · checked 2026-12-23 ·
+        <a class="tool-link" href="https://twemex.tweethunter.io/">Twemex (Tweet Hunter X)</a> ·
+        <a class="tool-link" href="https://intercom.help/tweethunter/en/articles/19020141-tweethunter-is-closing-what-you-need-to-know">Tweet Hunter closing notice</a>
+      </p>
 
       <section class="seo-cta-banner">
-        <h2>Replace Broken Twemex in 30 Seconds — Try XPilot Free for 7 Days</h2>
-        <p>Works on regular free X accounts and X Premium · 7-day full trial with no sign-up or credit card.</p>
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_twemex">Free Trial · Add to Chrome ↗</a>
+        <h2>Find a creator’s top posts in the X sidebar</h2>
+        <p>Install XPilot and open the 7-day list beside a post on X.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_twemex">Add to Chrome ↗</a>
       </section>
       <section class="seo-faq-box" aria-labelledby="page-faq-title">
         <h2 id="page-faq-title">Frequently Asked Questions</h2>
         <div class="faq-list">
           <details open>
-            <summary><span>Why did Twemex stop working properly on X.com?</span></summary>
-            <p>After Twemex was acquired by the Tweet Hunter team, standalone extension updates stalled. As X migrated from twitter.com to x.com and updated its frontend architecture, Twemex’s legacy sidebar injection frequently broke. XPilot is built natively for modern x.com.</p>
+            <summary><span>Why does Twemex appear as Tweet Hunter X, and does the shutdown affect it?</span></summary>
+            <p>Twemex is listed on the Chrome Web Store as Tweet Hunter X. Tweet Hunter announced that it stopped accepting new customers on December 15, 2026 and will close its main service on January 31, 2027, without specifying a separate removal date for the sidebar extension. This page compares browser sidebar features based on current listing availability.</p>
           </details>
           <details>
-            <summary><span>Can I use XPilot strictly for research and reading without posting AI content?</span></summary>
-            <p>Absolutely. XPilot never posts, replies, or schedules anything unless you explicitly click to do so. Many researchers, founders, and investors use XPilot purely for its ad-free feed velocity badges, creator 7/30-day top posts inspector, and 20-keyword monitor.</p>
+            <summary><span>Can I use XPilot just to read posts?</span></summary>
+            <p>Yes. You can check trends and a creator’s most viewed posts without generating drafts. After the trial, free X accounts can still preview the top three entries on the trends list.</p>
           </details>
         </div>
       </section>
@@ -192,27 +240,27 @@
         <div class="seo-hub-grid">
           <a class="hub-card" href="/en/tools/x-search-builder/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Viral Advanced Search Builder</h3>
-              <p>Visually combine min_faves, date windows, handles, and reply filters on X.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X advanced search builder</h3>
+              <p>Filter posts by author, date and likes.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-post-checker/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X 280 Weighted Char &amp; Link Checker</h3>
-              <p>Check X’s 280 weighted limit, &quot;Show more&quot; cutoff, link penalties &amp; AI clichés.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X post checker</h3>
+              <p>Check links and see what fits in 280 weighted characters.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-payout-calculator/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Original Content Rewards Calculator</h3>
-              <p>Track the rolling 500,000 verified Home Timeline impression target, excluding replies.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Original Content Rewards calculator</h3>
+              <p>Check your 90-day progress and estimate earnings after approval.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
         </div>
       </section>
@@ -225,8 +273,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

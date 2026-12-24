@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/features/x-trend-finder/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>How to Find Viral Tweets on X (Twitter) — Live Velocity Radar, Creator Top Posts &amp; Keyword Monitor | XPilot</title>
-  <meta name="description" content="Spot surging X (Twitter) trends without X Premium: live views-per-hour feed badges, ad-free browsing, any creator’s 7-day &amp; 30-day top original posts, account region/rename verification, and 20-keyword monitoring.">
+  <title>X (Twitter) Trend Finder, Top Posts and Keyword Tracking | XPilot</title>
+  <meta name="description" content="Find trending posts on X without X Premium. Compare average views per hour, check 7-day top posts or the 30-day top 10 in the writing workspace and follow up to 20 keywords.">
   <link rel="canonical" href="https://xpilot.one/en/features/x-trend-finder/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/features/x-trend-finder/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/features/x-trend-finder/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="How to Find Viral Tweets on X (Twitter) — Live Velocity Radar, Creator Top Posts &amp; Keyword Monitor | XPilot">
-  <meta property="og:description" content="Spot surging X (Twitter) trends without X Premium: live views-per-hour feed badges, ad-free browsing, any creator’s 7-day &amp; 30-day top original posts, account region/rename verification, and 20-keyword monitoring.">
+  <meta property="og:title" content="X (Twitter) Trend Finder, Top Posts and Keyword Tracking | XPilot">
+  <meta property="og:description" content="Find trending posts on X without X Premium. Compare average views per hour, check 7-day top posts or the 30-day top 10 in the writing workspace and follow up to 20 keywords.">
   <meta property="og:url" content="https://xpilot.one/en/features/x-trend-finder/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How to Find Viral Tweets on X (Twitter) — Live Velocity Radar, Creator Top Posts &amp; Keyword Monitor | XPilot">
-  <meta name="twitter:description" content="Spot surging X (Twitter) trends without X Premium: live views-per-hour feed badges, ad-free browsing, any creator’s 7-day &amp; 30-day top original posts, account region/rename verification, and 20-keyword monitoring.">
+  <meta name="twitter:title" content="X (Twitter) Trend Finder, Top Posts and Keyword Tracking | XPilot">
+  <meta name="twitter:description" content="Find trending posts on X without X Premium. Compare average views per hour, check 7-day top posts or the 30-day top 10 in the writing workspace and follow up to 20 keywords.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,11 +133,12 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.","featureList":["Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)","Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)","24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out","Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker","Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK","90-day follower conversion attribution & creator earnings analytics"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X Viral Trend Finder & Creator Top Posts","item":"https://xpilot.one/en/features/x-trend-finder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need X Premium (Blue) or a paid X API key to use XPilot’s trend finder?","acceptedAnswer":{"@type":"Answer","text":"Neither! XPilot runs directly inside your signed-in Chrome browser on regular free X accounts with zero API key setup. Live velocity badges, promoted-ad hiding, any creator’s 7/30-day top posts, and 20-keyword monitoring all work without X Premium."}},{"@type":"Question","name":"How does the In-Feed Velocity Radar spot viral posts earlier than X’s native Trending tab?","acceptedAnswer":{"@type":"Answer","text":"X’s native Trending tab is cluttered with broad news and promoted noise. XPilot calculates live views-per-hour momentum on every post in your niche feed — flagging posts that are surging in their first 1–3 hours so you can join the conversation early."}},{"@type":"Question","name":"Does checking a creator’s 7-day top posts follow them or alter my account?","acceptedAnswer":{"@type":"Answer","text":"Never. Ad-hoc creator lookups are strictly read-only and never follow accounts or modify your saved persona library unless you explicitly click to save a writing voice."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.","featureList":["Browse trends, see average views per hour and hide promoted posts","See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice","Follow up to 20 keywords","Check draft length, links and common clichés locally with Option+P or Alt+P","Review AI drafts before scheduling them on X","Track impressions and follower changes and estimate earnings"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X trend finder","item":"https://xpilot.one/en/features/x-trend-finder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use the trend finder with a free X account?","acceptedAnswer":{"@type":"Answer","text":"Yes. Sign in to X in Chrome. You don’t need an X API key. You can see the full rankings during the 7-day trial and preview the top three entries after it ends."}},{"@type":"Question","name":"What does 10k/h mean?","acceptedAnswer":{"@type":"Answer","text":"A post with 5,000 views in its first half hour averages 10,000 views per hour. The badge shows an average since publication. It can’t predict the next hour."}},{"@type":"Question","name":"Will looking up a creator’s top posts follow them?","acceptedAnswer":{"@type":"Answer","text":"No. Viewing the list leaves your follows unchanged. Saving a writing style takes a separate action."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/tools.js?v=178"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">
@@ -105,16 +165,16 @@
       <nav class="seo-crumb" aria-label="Breadcrumb">
         <a href="/en/">XPilot Home</a>
         <span>/</span>
-        <span>X Viral Trend Finder</span>
+        <span>X trend finder</span>
       </nav>
 
       <section class="seo-visual-split trend-lead">
         <div class="seo-hero">
-          <span class="seo-kicker">Trend finder · No X Premium or API key needed</span>
-          <h1>Spot rising trends on X</h1>
-          <p>See views per hour as you scroll X (Twitter), with promoted posts hidden. Check the sidebar to find breakout posts from the past 24 hours and see which topics are gaining momentum.</p>
+          <span class="seo-kicker">Works with a free X account</span>
+          <h1>What’s picking up on X?</h1>
+          <p>Open Rising in the XPilot sidebar to see how many new posts each topic drew in the last six hours. Switch to Top 24h to read the most popular posts.</p>
           <div class="tool-btn-row">
-            <a class="tool-btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder_hero">Add to Chrome for free ↗</a>
+            <a class="tool-btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder_hero">Add to Chrome ↗</a>
             <a class="tool-link" href="/en/tools/x-search-builder/">Try the search builder →</a>
           </div>
           <small>7-day trial · No credit card required</small>
@@ -128,56 +188,108 @@
         </figure>
       </section>
 
+      <section class="seo-content-sec" aria-labelledby="vph-compare-heading">
+        <span class="seo-kicker">Two-post velocity comparator · Editable example</span>
+        <h2 id="vph-compare-heading">Why can a post with fewer total views rank faster per hour?</h2>
+        <p>Post A has 20,000 views after 10 hours (2,000 views/h). Post B has 5,000 views in 30 minutes (10,000 views/h). On an author’s 7-day total-views list Post A ranks higher, while average views per hour puts Post B 5x ahead.</p>
+        <div class="tool-shell vph-shell" id="xp-vph-compare">
+          <div class="tool-presets">
+            <span class="tool-presets-lbl">Examples</span>
+            <button type="button" class="preset-chip" data-vph-preset="reversal">Rank reversal (20k/10h vs 5k/0.5h)</button>
+            <button type="button" class="preset-chip" data-vph-preset="fresh">3-minute-old post (6-min floor)</button>
+          </div>
+          <div class="vph-compare-grid">
+            <div class="vph-post-card">
+              <div class="vph-card-head"><strong>Post A</strong><span class="vph-badge" id="vph-a-out">2,000 /h</span></div>
+              <div class="tool-grid cols-2">
+                <div class="tool-field">
+                  <label for="vph-a-views">Public views</label>
+                  <input id="vph-a-views" class="tool-input" type="number" min="0" step="1" value="20000">
+                </div>
+                <div class="tool-field">
+                  <label for="vph-a-hours">Hours since posted</label>
+                  <input id="vph-a-hours" class="tool-input" type="number" min="0" step="any" value="10">
+                </div>
+              </div>
+              <small id="vph-a-note" class="kpi-sub">20,000 total views</small>
+            </div>
+            <div class="vph-post-card is-fast">
+              <div class="vph-card-head"><strong>Post B</strong><span class="vph-badge" id="vph-b-out">10,000 /h</span></div>
+              <div class="tool-grid cols-2">
+                <div class="tool-field">
+                  <label for="vph-b-views">Public views</label>
+                  <input id="vph-b-views" class="tool-input" type="number" min="0" step="1" value="5000">
+                </div>
+                <div class="tool-field">
+                  <label for="vph-b-hours">Hours since posted</label>
+                  <input id="vph-b-hours" class="tool-input" type="number" min="0" step="any" value="0.5">
+                </div>
+              </div>
+              <small id="vph-b-note" class="kpi-sub">5,000 total views</small>
+            </div>
+          </div>
+          <div class="tool-output-box vph-output">
+            <p id="vph-error" class="vph-err" role="alert"></p>
+            <p id="vph-summary" class="vph-sum">Post B averages 5x as many views per hour as Post A. Post A leads in total views.</p>
+            <p class="kpi-sub">Formula: total views ÷ max(hours since post, 0.1). Posts under 6 minutes old use a 6-minute (0.1h) minimum age. Views/h measures the average pace since publication — not last-hour net gain or a forecast for the next hour.</p>
+            <div class="tool-btn-row">
+              <a class="tool-btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_vph_compare">See views/h next to posts on X ↗</a>
+              <a class="tool-link" href="/en/tools/x-search-builder/">Filter a creator’s 7-day posts →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="seo-visual-split trend-profile">
         <div>
-          <span class="seo-kicker">Creator research</span>
-          <h2>See a creator’s top original posts</h2>
-          <p>Open any profile to see original posts ranked by views or engagement over 7 or 30 days. XPilot filters out reposts and replies, and shows the account’s public region and username change count.</p>
+          <span class="seo-kicker">Profiles</span>
+          <h2>Which posts got the most views?</h2>
+          <p>Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days. You can also check the account’s region and username changes when X makes them public.</p>
         </div>
         <figure class="trend-example trend-creator">
           <div class="trend-sheet">
             <figcaption><b><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</b><span>Sample data</span></figcaption>
             <div class="trend-period"><strong>Top posts</strong><span>Last 7 days</span></div>
             <div class="trend-author"><i aria-hidden="true">M</i>Mika <span>@mikabuilds</span></div>
-    <div class="trend-entry">I cut half the features. That’s when my first customer paid.<small>58,300 views</small></div><div class="trend-entry">I had one weekend to plan my first product launch.<small>21,700 views</small></div>
+    <div class="trend-entry">My first customer had one question. Could she export her data?<small>58,300 views</small></div><div class="trend-entry">I spent three hours answering emails on launch day.<small>21,700 views</small></div>
           </div>
         </figure>
       </section>
 
       <section class="seo-visual-split">
         <div>
-          <span class="seo-kicker">24-hour keyword monitor</span>
-          <h2>Follow up to 20 keywords</h2>
-          <p>Enter product names, competitors or hashtags. Review matching posts from the last 24 hours, with reposts, ads and irrelevant mentions filtered out.</p>
+          <span class="seo-kicker">Keyword tracking</span>
+          <h2>Who’s talking about your product?</h2>
+          <p>Track up to 20 terms, including product names, abbreviations and hashtags. XPilot collects matches from the past 24 hours and filters out reposts and ads.</p>
         </div>
         <figure class="trend-example trend-monitor">
           <div class="trend-sheet">
             <figcaption><b><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</b><span>Sample data</span></figcaption>
             <div class="trend-period"><strong>Keyword monitor</strong><span>Last 24 hours</span></div>
-            <div class="trend-entry"><div class="trend-author">@mikabuilds<span>12m ago</span></div>Which part of <mark>building solo</mark> takes the most time?</div><div class="trend-entry"><div class="trend-author">@linwrites<span>38m ago</span></div>Any favorite <mark>open design tools</mark> for a new project?</div>
+            <div class="trend-entry"><div class="trend-author">@mikabuilds<span>12m ago</span></div>If you’re <mark>building solo</mark>, how do you handle refunds?</div><div class="trend-entry"><div class="trend-author">@linwrites<span>38m ago</span></div>Any favorite <mark>open design tools</mark> for a new project?</div>
           </div>
         </figure>
       </section>
 
       <section class="seo-cta-banner">
-        <h2>Install XPilot in Chrome — Spot Viral X Trends &amp; Schedule Natively</h2>
-        <p>Works with free X accounts &amp; X Premium creators · Instant 7-day full-feature free trial with zero sign-up, credit card, or auto-renewal.</p>
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder">Free Trial · Add to Chrome ↗</a>
+        <h2>Try XPilot on X</h2>
+        <p>Install the extension and open X to start your free 7-day trial. No card required.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder">Add to Chrome ↗</a>
       </section>
       <section class="seo-faq-box" aria-labelledby="page-faq-title">
         <h2 id="page-faq-title">Frequently Asked Questions</h2>
         <div class="faq-list">
           <details open>
-            <summary><span>Do I need X Premium (Blue) or a paid X API key to use XPilot’s trend finder?</span></summary>
-            <p>Neither! XPilot runs directly inside your signed-in Chrome browser on regular free X accounts with zero API key setup. Live velocity badges, promoted-ad hiding, any creator’s 7/30-day top posts, and 20-keyword monitoring all work without X Premium.</p>
+            <summary><span>Can I use the trend finder with a free X account?</span></summary>
+            <p>Yes. Sign in to X in Chrome. You don’t need an X API key. You can see the full rankings during the 7-day trial and preview the top three entries after it ends.</p>
           </details>
           <details>
-            <summary><span>How does the In-Feed Velocity Radar spot viral posts earlier than X’s native Trending tab?</span></summary>
-            <p>X’s native Trending tab is cluttered with broad news and promoted noise. XPilot calculates live views-per-hour momentum on every post in your niche feed — flagging posts that are surging in their first 1–3 hours so you can join the conversation early.</p>
+            <summary><span>What does 10k/h mean?</span></summary>
+            <p>A post with 5,000 views in its first half hour averages 10,000 views per hour. The badge shows an average since publication. It can’t predict the next hour.</p>
           </details>
           <details>
-            <summary><span>Does checking a creator’s 7-day top posts follow them or alter my account?</span></summary>
-            <p>Never. Ad-hoc creator lookups are strictly read-only and never follow accounts or modify your saved persona library unless you explicitly click to save a writing voice.</p>
+            <summary><span>Will looking up a creator’s top posts follow them?</span></summary>
+            <p>No. Viewing the list leaves your follows unchanged. Saving a writing style takes a separate action.</p>
           </details>
         </div>
       </section>
@@ -186,27 +298,27 @@
         <div class="seo-hub-grid">
           <a class="hub-card" href="/en/tools/x-search-builder/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Viral Advanced Search Builder</h3>
-              <p>Visually combine min_faves, date windows, handles, and reply filters on X.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X advanced search builder</h3>
+              <p>Filter posts by author, date and likes.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-post-checker/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X 280 Weighted Char &amp; Link Checker</h3>
-              <p>Check X’s 280 weighted limit, &quot;Show more&quot; cutoff, link penalties &amp; AI clichés.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X post checker</h3>
+              <p>Check links and see what fits in 280 weighted characters.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-payout-calculator/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Original Content Rewards Calculator</h3>
-              <p>Track the rolling 500,000 verified Home Timeline impression target, excluding replies.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Original Content Rewards calculator</h3>
+              <p>Check your 90-day progress and estimate earnings after approval.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
         </div>
       </section>
@@ -219,8 +331,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

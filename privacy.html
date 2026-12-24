@@ -2,6 +2,65 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/privacy.html");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
@@ -74,22 +133,22 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"隐私政策","item":"https://xpilot.one/privacy.html"}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
 </head>
 <body class="legal">
   <header id="site-header">
     <div class="wrap bar">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
-        <a href="/features/x-trend-finder/">热点挖掘专题</a>
-        <a href="/tools/x-search-builder/">爆款搜索器</a>
-        <a href="/tools/x-post-checker/">280字数体检</a>
+        <a href="/features/x-trend-finder/">热点指南</a>
+        <a href="/tools/x-search-builder/">高级搜索</a>
+        <a href="/tools/x-post-checker/">发帖检查</a>
         <a href="/tools/x-payout-calculator/">收益计算器</a>
-        <a href="/pricing/">价格方案</a>
+        <a href="/pricing/">价格</a>
         <a href="/account/">会员中心</a>
       </nav>
       <div class="lang" aria-label="切换语言">
@@ -133,11 +192,12 @@
         <li><strong>AI 生成请求</strong>：当你触发写稿、拆解、润色、巡检拟稿或配图时，相关提示词与必要上下文会直接发往你所选的模型通道（内置 X Grok 或你自备 API Key 的模型服务商）。</li>
         <li><strong>会员与额度核验</strong>：试用与 Pro 激活及额度校验会向 <code>api.xpilot.one</code> 发送设备随机凭证与额度计数事件（计数无需上传推文草稿正文）。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
-        <li><strong>官网聚合访问统计</strong>：<code>xpilot.one</code> 官网页面使用 Google Analytics 4 统计匿名聚合访问量与 Chrome 商店跳转点击，用于优化教程与免费工具体验；你的搜索词、推文草稿及 Chrome 扩展本地数据绝不发往统计服务。</li>
+        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击和结账步骤。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
       </ul>
 
       <h2 id="section-4">4. 支付数据处理</h2>
-      <p>当你在 xpilot.one 购买 XPilot Pro 通行证时，支付收银台由名义销售方 Waffo.com Limited（Waffo Pancake）托管。我们不会接触或存储你的银行卡号或支付账户密码，仅接收用于发放激活授权与售后支持的订单确认号、套餐档位与结账联系邮箱。</p>
+      <p>购买 XPilot Pro 时，Waffo.com Limited（Waffo Pancake）托管收银台。我们不会接触或存储银行卡号或支付密码。为发码、核账及售后，我们记录订单号、金额、币种、套餐、状态和联系邮箱。</p>
+      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录购买时，这些类别和购买入口会随订单元数据交给 Waffo，并由 XPilot 对照确认付款和退款的订单统计渠道。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
 
       <h2 id="section-5">5. 数据不共享承诺（Chrome Web Store Limited Use）</h2>
       <p>我们严格遵守 Chrome 应用商店用户数据政策（包括 Limited Use 限制使用要求）：绝不向任何第三方出售、出租或转让用户数据，绝不用于广告定向、数据经纪或信用评估。</p>
@@ -152,13 +212,13 @@
   <footer>
     <div class="wrap">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
-      <a href="/features/x-trend-finder/">X 热点挖掘</a>
-      <a href="/tools/x-search-builder/">爆款搜索器</a>
-      <a href="/tools/x-post-checker/">字数降权体检</a>
-      <a href="/tools/x-payout-calculator/">蓝V收益计算</a>
-      <a href="/vs/twemex/">Twemex 平替</a>
-      <a href="/vs/typefully-tweethunter/">Tweet Hunter 平替</a>
-      <a href="/pricing/">价格方案</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/x-search-builder/">高级搜索</a>
+      <a href="/tools/x-post-checker/">发帖检查</a>
+      <a href="/tools/x-payout-calculator/">收益计算器</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
       <a href="/account/">会员中心</a>
       <a href="/terms.html">服务条款</a>
       <a href="/privacy.html">隐私政策</a>

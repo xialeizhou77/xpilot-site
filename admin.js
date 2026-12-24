@@ -271,9 +271,9 @@
 
       <section class="adm-kpis">
         <article class="adm-kpi">
-          <small>${t('今日访问量 (PV / UV)', 'Today’s traffic (PV / UV)')}</small>
+          <small>${t('部分页面访问量 (PV / UV)', 'Tracked pages (PV / UV)')}</small>
           <div class="adm-kpi-val">${s.todayPv.toLocaleString()} <span class="adm-kpi-sub">/ ${s.todayUv.toLocaleString()} UV</span></div>
-          <div class="adm-kpi-foot">${t('累计总访问：', 'All time · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
+          <div class="adm-kpi-foot">${t('累计访客日合计：', 'Cumulative daily sum · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
         </article>
         <article class="adm-kpi">
           <small>${t('累计注册用户数', 'Registered users')}</small>
@@ -281,9 +281,9 @@
           <div class="adm-kpi-foot"><span class="is-ok">+${s.todayUsers}</span> ${t('今日新增注册', 'today')}</div>
         </article>
         <article class="adm-kpi">
-          <small>${t('累计支付用户数', 'Paying customers')}</small>
+          <small>${t('累计支付买家数', 'Paying customers')}</small>
           <div class="adm-kpi-val">${s.totalPaidUsers.toLocaleString()}</div>
-          <div class="adm-kpi-foot"><span class="is-ok">+${s.todayPaidUsers}</span> ${t('今日新增 · 转化率 ', 'today · Conversion ')}${s.conversionRate}% · ${s.paidOrdersCount}${t(' 笔实付', ' orders')}</div>
+          <div class="adm-kpi-foot"><span class="is-ok">+${s.todayPaidUsers}</span> ${t('今日新增 · 买家/注册比 ', 'today · Paid/users ratio ')}${s.conversionRate}% · ${s.paidOrdersCount}${t(' 笔实付', ' orders')}</div>
         </article>
         <article class="adm-kpi is-accent">
           <small>${t('当前累计实收金额（扣退款）', 'Net revenue')}</small>
@@ -430,6 +430,19 @@
         </div>
       </section>
 
+      ${Array.isArray(st.purchasesByChannel) ? `
+      <section class="adm-panel">
+        <h3>${t(`近 ${st.days} 天按渠道查看订单`, `Orders by source · ${st.days} days`)}</h3>
+        <p class="acc-muted">${t('按下单日统计 Waffo 订单。剔除已退款、拒付与已知零元订单，金额仅计可核实的原币实收。游客直链和无渠道记录的订单列为未知。', 'Waffo orders by purchase date. Reversed and known zero-value orders are excluded from paid totals. Only confirmed charges are summed. Guest and untagged orders appear as unknown.')}</p>
+        <div class="acc-table-wrap"><table class="acc-table">
+          <thead><tr><th>${t('渠道','Source')}</th><th>${t('付款订单','Paid')}</th><th>CNY</th><th>USD</th><th>${t('金额待核','Unpriced')}</th><th>${t('退款或撤销','Reversed')}</th></tr></thead>
+          <tbody>${st.purchasesByChannel.map(r => `<tr>
+            <td>${r.channel === 'unknown' ? t('未知','Unknown') : esc(r.channel)}</td>
+            <td>${esc(String(r.paid))}</td><td>${esc(fmtCurrency('CNY',r.CNY))}</td><td>${esc(fmtCurrency('USD',r.USD))}</td>
+            <td>${esc(String(r.pendingAmount))}</td><td>${esc(String(r.refunded))}</td></tr>`).join('') || `<tr><td colspan="6">${t('本期暂无订单','No orders in this period')}</td></tr>`}</tbody>
+        </table></div>
+      </section>` : ''}
+
       <section class="adm-tables">
         <div class="adm-panel">
           <h3>${t(`最近订单（${st.recentOrders.length}）`, `Recent orders (${st.recentOrders.length})`)}</h3>
@@ -445,7 +458,8 @@
                       <td>${esc(o.email || '—')}</td>
                       <td>${esc(planName(o.plan))}</td>
                       <td>${o.amountCents > 0 ? esc(fmtCurrency(o.currency, o.amountCents)) : t('内部赠卡', 'Complimentary')}</td>
-                      <td><span class="auth-badge ${o.status === 'paid' ? 'is-ok' : o.status === 'refunded' ? 'is-bad' : 'is-warn'}">${esc(o.source)} · ${esc(o.status)}</span></td>
+                      <td><span class="auth-badge ${o.status === 'paid' ? 'is-ok' : o.status === 'refunded' ? 'is-bad' : 'is-warn'}">${esc(o.source)} · ${esc(o.status)}</span>
+                        ${o.source === 'waffo' && o.channel ? `<small style="display:block">${esc([o.channel,o.medium,o.campaign,o.landing,o.entry].filter(Boolean).join(' · '))}</small>` : ''}</td>
                       <td class="adm-ops">
                         <button type="button" class="auth-link adm-act" data-verb="reset" data-order="${esc(o.orderId)}">${t('清空设备', 'Reset devices')}</button>
                         ${o.status !== 'refunded' ? `<button type="button" class="auth-link is-bad adm-act" data-verb="revoke" data-order="${esc(o.orderId)}">${t('吊销', 'Revoke')}</button>` : ''}

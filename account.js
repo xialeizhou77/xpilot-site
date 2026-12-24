@@ -154,7 +154,7 @@
   function renderSignedOut() {
     clearInterval(state.timer);
     const mode = state.authMode || 'login';
-    const nextUrl = new URLSearchParams(location.search).get('next') || '';
+    const nextUrl = new URLSearchParams(location.search).get('next') === '/admin/' ? '/admin/' : '';
     const title = mode === 'register'
       ? t('注册 XPilot', 'Create account')
       : mode === 'reset'
@@ -412,7 +412,7 @@
           <div>
             <div class="acc-kicker">XPILOT PRO</div>
             <h3>${esc(t('升级 XPilot Pro', 'Upgrade to XPilot Pro'))}</h3>
-            <p>${esc(t('解锁自动巡检批量回复、博主写作分身、分身批量排期与 100 次/日 AI 额度，3 个 Chrome 配置共享。', 'Unlock automated reply scans, creator voice personas, batch scheduling, and 100 daily AI requests across 3 Chrome profiles.'))}</p>
+            <p>${esc(t('解锁自动巡检与批量拟稿、博主写作分身、分身批量排期与 100 次/日 AI 额度，3 个 Chrome 配置共享。', 'Unlock automated reply scans, creator voice personas, batch scheduling, and 100 daily AI requests across 3 Chrome profiles.'))}</p>
             <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
           </div>
         </div>
@@ -636,7 +636,7 @@
 
     root.querySelectorAll('.acc-buy').forEach(btn => {
       btn.addEventListener('click', () => {
-        window.XPilotAuth.startCheckout(btn.dataset.plan, '/pricing/', btn);
+        window.XPilotAuth.startCheckout(btn.dataset.plan, null, btn);
       });
     });
 

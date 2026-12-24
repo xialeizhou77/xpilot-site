@@ -40,7 +40,7 @@ function chart(t) {
       <span>${t('蓝 V 曝光','Verified views')}</span>
       <span class="n-period">${icon('calendar')}${t('近 7 天','Last 7 days')}</span>
     </div>
-    <div class="n-total">${daily.reduce((sum,v)=>sum+v,0).toLocaleString('en-US')} <small>${icon('trend')}100%</small></div>
+    <div class="n-total">${daily.reduce((sum,v)=>sum+v,0).toLocaleString('en-US')}</div>
     <div class="n-curve">
       <svg viewBox="0 0 352 146" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 12H352 M0 56H352 M0 100H352 M0 145H352" stroke="#d7d8c9" stroke-dasharray="3,4" stroke-width="1"/>
@@ -48,11 +48,11 @@ function chart(t) {
         <path class="n-ink" d="${plot}" stroke="#586d2d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" pathLength="1"/>
         <circle cx="352" cy="11" r="5.2" fill="#586d2d" stroke="#fffef8" stroke-width="2"/>
       </svg>
-      <div class="n-probes">${readable.map((label,i)=>`<span tabindex="0" role="img" aria-label="${label}" style="--x:${i/6*100}%;--y:${marks[i][1]/146*100}%"><b>${dates[i]} &nbsp; ${daily[i].toLocaleString('en-US')}</b></span>`).join('')}</div>
+      <div class="n-probes">${readable.map((label,i)=>`<span tabindex="0" role="img" aria-label="${label}" style="--x:${i/6*100}%;--y:${marks[i][1]/146*100}%"><b>${dates[i]}<br>${daily[i].toLocaleString('en-US')} ${t('次曝光','views')}<br>+${gained[i]} ${t('粉丝','followers')}</b></span>`).join('')}</div>
     </div>
     <div class="n-axis"><span>${t('12 月 13 日','Dec 13')}</span><span>${t('12 月 16 日','Dec 16')}</span><span>${t('12 月 19 日','Dec 19')}</span></div>
     <div class="n-bottom">
-      <div><span>${t('净涨粉','Net followers')}</span><div class="n-total">+${gained.reduce((sum,v)=>sum+v,0)} <small>${icon('trend')}39%</small></div></div>
+      <div><span>${t('净涨粉','Net followers')}</span><div class="n-total">+${gained.reduce((sum,v)=>sum+v,0)}</div></div>
       <div class="n-bars" aria-hidden="true">${gained.map((v,i)=>`<i style="--h:${v/37*100}%;--i:${i}"></i>`).join('')}</div>
     </div>
   </div>`;
@@ -61,20 +61,20 @@ function chart(t) {
 function product(t) {
   const tabs = [t('增长看板','Overview'),t('热点榜','Trends'),t('排期','Schedule')];
   const topics = [
-    [t('一个人做产品','Building solo'),401,t('做产品第 30 天，我砍掉了一半功能，才等到第一个付费用户。','On day 30, I cut half the features. That’s when my first customer paid.')],
-    [t('AI 视频工作流','AI video workflows'),112,t('把剪辑交给 AI 后，我花在脚本上的时间反而翻了一倍。','I handed editing over to AI. Now I spend twice as long writing the script.')],
-    [t('开源设计工具','Open design tools'),46,t('这个周末，我用一个开源工具替换了三份订阅。','This weekend I replaced three subscriptions with one open-source tool.')],
-    [t('周末上线计划','Weekend launches'),38,t('如果只有一个周末，我会先做一个让人愿意掏钱的按钮。','If I had one weekend, I’d start with the one button people would pay for.')],
-    [t('第一位客户','The first customer'),32,t('我的第一位客户，来自一条只有 300 次曝光的帖子。','My first customer came from a post that got just 300 views.')]
+    [t('第一位用户','First users'),401,t('第一位用户在演示帖下留了句话：「能导出成表格吗？」','My first user replied to the demo with “Can I export this to a spreadsheet?”')],
+    [t('试用要不要注册','Free trials'),112,t('试个插件也要先收验证码？这次我把注册留到了付款那一步。','An email code just to try an extension? This time I saved sign-up for checkout.')],
+    [t('周末做的小工具','Weekend projects'),46,t('周六写了个小工具，把收藏夹里失效的链接挑出来。光是食谱就有 17 个。','I checked my bookmarks for broken links on Saturday. Seventeen of them were recipes.')],
+    [t('开源字体','Open source fonts'),38,t('挑了一晚上字体，最后是拿「1、l、I」这三个字符定的。','I spent an evening picking a font. I chose the one where I could tell 1, l and I apart.')],
+    [t('定价','Pricing'),32,t('有人问能不能只买一个月。原来我把月卡入口藏在了价格表下面。','Someone asked if they could pay for just one month. I’d put the monthly option below the pricing table.')]
   ];
   const panel = (index,content) => `<div id="n-view-${index}" class="n-view" role="tabpanel" aria-labelledby="n-tab-${index}"${index?' hidden':''}>${content}</div>`;
   const trends=`<div class="n-ranks">
     <div class="n-metric-head"><span>${t('上升最快','Fastest rising')}</span><span>${t('近 6 小时新增帖数','New posts in 6h')}</span></div>
     ${topics.map(([name,count],i)=>`<button type="button" data-topic="${i}" aria-label="${t('查看草稿','Preview draft')} · ${name}"><span>0${i+1}</span><strong>${name}</strong><em>+${count}</em>${icon('chevron')}</button>`).join('')}
-    <p>${t('点开话题，看看写作分身的初稿。','Select a topic to preview a draft in your voice.')}</p></div>
+    <p>${t('点一个话题，看看草稿。','Pick a topic to read a sample draft.')}</p></div>
     ${topics.map(([name,,draft])=>`<div class="n-draft" hidden>
       <button type="button" class="n-back">${icon('back')}${t('热点榜','Trends')}</button>
-      <h3>${name}</h3><p>${draft}</p><small>${icon('pen')} ${t('AI 分身初稿 · 仅作演示','AI draft · Sample text')}</small>
+      <h3>${name}</h3><p>${draft}</p><small>${icon('pen')} ${t('AI 草稿示例','Sample AI draft')}</small>
     </div>`).join('')}`;
   const schedule=`<div class="n-metric-head"><span>${t('今日排期','Today’s schedule')}</span><span>${t('3 篇帖子','3 posts')}</span></div>
     <div class="n-planner">${['16:10','19:15','22:20'].map((time,i)=>`<div><time>${time}</time><p>${topics[i][2]}</p></div>`).join('')}</div>
@@ -83,7 +83,7 @@ function product(t) {
       <div class="n-map" aria-hidden="true">${contours()}</div>
       <img class="n-print" width="1122" height="1402" aria-hidden="true" alt="${t('山峰与日出','Sunrise over a mountain ridge')}" fetchpriority="high" src="/assets/field-notes.jpg">
       <div class="n-sheet">
-        <div class="n-appbar"><span>${logo}XPilot</span><span><i aria-hidden="true">M</i>@mikabuilds</span></div>
+        <div class="n-appbar"><span>${logo}XPilot</span><span>${t('示例数据','Sample data')}</span></div>
         <div class="n-tabs" role="tablist" aria-label="${t('选择侧栏功能','Explore the sidebar')}">
           ${tabs.map((name,i)=>`<button id="n-tab-${i}" type="button" role="tab" aria-selected="${!i}" aria-controls="n-view-${i}" tabindex="${i?-1:0}">${icon(['chart','trend','calendar'][i])}${name}</button>`).join('')}
         </div>
@@ -103,17 +103,16 @@ function hero(lang) {
   const zh = lang === 'zh';
   const t = (a,b) => zh ? a : b;
   const home = zh ? '/' : '/en/';
-  const install = where => `<a class="n-button n-install" href="${esc(cwsUrl('home_'+where+'_'+lang))}">${icon('chrome')}${t('免费添加到 Chrome','Add to Chrome for free')}</a>`;
+  const install = `<a class="n-button n-install" href="${esc(cwsUrl('home_hero_'+lang))}">${icon('chrome')}${t('添加到 Chrome','Add to Chrome')}</a>`;
   const brand = `<a class="n-brand" href="${home}">${logo}XPilot</a>`;
   return {
     header:`<header id="site-header"><div class="bar">
       ${brand}
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
-        <a href="#engine">${t('产品演示','Product')}</a>
+        <a href="#engine">${t('演示','Demo')}</a>
         <a href="#tools-hub">${t('免费工具','Free tools')}</a>
-        <a href="#pricing">${t('价格方案','Pricing')}</a>
+        <a href="#pricing">${t('价格','Pricing')}</a>
         <a href="#faq">${t('常见问题','FAQ')}</a>
-        <a href="/account/">${t('会员中心','Account')}</a>
       </nav>
       <a class="lang-link n-language" href="${t('/en/','/')}" hreflang="${t('en','zh-CN')}">${icon('globe')}${t('EN','中文')}</a>
       <a class="btn" href="${esc(cwsUrl('home_nav_'+lang))}">${t('免费试用','Try free')}${icon('arrow')}</a>
@@ -121,16 +120,13 @@ function hero(lang) {
     </div></header>`,
     intro:`<section class="n-hero" aria-labelledby="nova-headline">
       <div class="n-lead">
-        <h1 id="nova-headline">${t('捕捉 X 热点，<br>写出你的风格。','Catch the trend.<br>Keep your <em>voice.</em>')}</h1>
-        <p>${t('在 X 侧栏发现正在升温的帖子。<br>AI 用你的口吻起草，审阅后直接排期。','Find rising posts on X, draft in your own voice, and schedule right from the sidebar.')}</p>
-        <div class="n-actions">${install('hero')}<button id="play-all" type="button" class="n-button"><span>${icon('play')}</span>${t('观看宣传片','Watch film')}</button></div>
-        <small>${icon('check')}${t('无需蓝 V 即可看热点 · 免费试用 7 天','Free X accounts welcome · 7 days free')}</small>
+        <h1 id="nova-headline">${t('刷 X 时，<br>哪条值得点开？','What’s worth<br>reading on X?')}</h1>
+        <p>${t('XPilot 在推文旁标出平均每小时的浏览量。点一下「7天榜」，还能看到这位作者过去一周最受欢迎的原创帖。','XPilot shows each post’s average views per hour. Click “7d top” to see the author’s most viewed posts from the past week.')}</p>
+        <div class="n-actions">${install}<button id="play-all" type="button" class="n-button"><span>${icon('play')}</span>${t('看 48 秒演示','Watch demo · 48s')}</button></div>
+        <small>${t('普通 X 账号就能用。免费试 7 天，无需绑卡。','Works with a free X account. Try it for 7 days, no card needed.')}</small>
       </div>
       ${product(t)}
     </section>`,
-    end:`<section class="n-last">${logo}<h2>${t('从下一个选题开始。','Find your next story.')}</h2>
-      <p>${t('免费试用 7 天，无需绑卡，到期不自动扣费。','Try XPilot free for 7 days. No card or automatic renewal.')}</p>
-      ${install('closing')}</section>`,
     brand
   };
 }

@@ -9,7 +9,7 @@
   --xm-line: #dfded3;
   width: min(1160px, calc(100% - clamp(40px, 10vw, 128px)));
   margin-inline: auto;
-  padding-block: clamp(64px, 8vw, 112px);
+  padding-block: clamp(52px, 7vw, 96px);
   color: var(--xm-ink);
   font-family: var(--sans, sans-serif);
   text-align: left;
@@ -21,13 +21,13 @@
   margin: 0;
   font-family: var(--book, Georgia, serif);
   font-weight: 400;
-  font-size: clamp(36px, 4.2vw, 55px);
+  font-size: clamp(32px, 3.7vw, 48px);
   letter-spacing: -.048em;
   line-height: 1.1;
   color: var(--xm-ink);
   text-wrap: balance;
 }
-.nova .xm-section h2:lang(zh) { letter-spacing: -.035em; line-height: 1.24; }
+.nova .xm-section h2:lang(zh) { letter-spacing: -.018em; line-height: 1.3; }
 .nova .xm-section p {
   margin: 0;
   color: var(--xm-body);
@@ -42,12 +42,13 @@
 }
 
 /* The same figure moves between the article and the enlarged player. */
+.nova .xm-walk { padding-top: clamp(24px, 3vw, 46px); }
 .nova .xm-film-title {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: clamp(24px, 3vw, 42px);
+  margin-bottom: clamp(20px, 2.4vw, 32px);
 }
 .nova .xm-film-title span {
   display: flex;
@@ -70,7 +71,7 @@
   overflow: hidden;
   background: var(--xm-tint);
   border: 1px solid var(--xm-line);
-  border-radius: 14px;
+  border-radius: 10px;
 }
 .nova #xm-screen {
   display: block;
@@ -220,13 +221,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(54px, 8vw, 112px);
 }
-.nova .xm-resources h2 { font-size: clamp(32px, 3.5vw, 43px); margin-bottom: 30px; }
+.nova .xm-resources h2 { font-size: clamp(29px, 3.1vw, 39px); margin-bottom: 24px; }
 .nova .xm-link {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
-  padding: 24px 0;
+  padding: 20px 0;
   border-top: 1px solid var(--xm-line);
   color: var(--xm-ink);
   font-size: 18px;
@@ -348,6 +349,17 @@
 .nova .xm-policies a:hover { text-decoration-color: currentColor; }
 
 /* Open questions remain readable without client-side scripts. */
+.nova .xm-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-block: 6px;
+  font-size: 15px;
+  color: var(--xm-olive);
+}
+.nova .xm-help a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nova .xm-help svg { width: 16px; }
 .nova .xm-answers details { border-bottom: 1px solid var(--xm-line); }
 .nova .xm-answers summary {
   display: flex;
@@ -362,12 +374,14 @@
 }
 .nova .xm-answers details:first-child summary { padding-top: 8px; }
 .nova .xm-answers summary::after {
+  content: "+";
   flex: none;
   color: var(--xm-olive);
   font-size: 22px;
   font-weight: 400;
   line-height: 1.25;
 }
+.nova .xm-answers details[open] summary::after { content: "−"; }
 .nova .xm-answers summary:hover, .nova .xm-answers details[open] summary { color: var(--xm-olive); }
 .nova .xm-answers p { margin: -5px 32px 24px 0; line-height: 1.8; overflow-wrap: anywhere; }
 
@@ -380,12 +394,16 @@
   .nova .xm-split, .nova #faq.xm-split, .nova .xm-resources { grid-template-columns: minmax(0,1fr); gap: 42px; }
   .nova .xm-film-title span { font-size: 12px; }
   .nova .xm-film-title time { margin-left: 8px; padding-left: 8px; }
+  .nova #faq.xm-split { gap: 24px; }
+  .nova .xm-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; justify-content: space-between; }
+  .nova .xm-help a { margin-top: 0; }
   .nova .xm-link { padding: 19px 0; }
   .nova .xm-resources h2 { margin-bottom: 20px; }
   .nova .xm-answers summary { padding: 18px 0; }
 }
 @media (max-width: 520px) {
-  .nova .xm-film-title { display: block; }
+  .nova .xm-walk { padding-top: clamp(24px, 3vw, 46px); }
+.nova .xm-film-title { display: block; }
   .nova .xm-film-title span { margin-top: 10px; }
   .nova .xm-cinema { border-radius: 9px; }
   .nova .xm-passes .tiers article { grid-template-columns: minmax(72px, .7fr) minmax(0, 1fr) auto; }

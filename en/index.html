@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts &amp; AI Growth Chrome Extension</title>
-  <meta name="description" content="Lives natively inside your X (Twitter) sidebar: spot surging trends with live hourly velocity badges, inspect any creator’s 7-day top posts, monitor 20 keywords, run Option+P draft checks, clone voices &amp; schedule natively. 7-day free trial.">
+  <title>XPilot — X (Twitter) Trend Finder, Top Posts &amp; Scheduling for Chrome</title>
+  <meta name="description" content="See views per hour in your X (Twitter) feed, find a creator’s top posts this week and schedule your drafts on X. Try XPilot for Chrome free for 7 days.">
   <link rel="canonical" href="https://xpilot.one/en/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts &amp; AI Growth Chrome Extension">
-  <meta property="og:description" content="Lives natively inside your X (Twitter) sidebar: spot surging trends with live hourly velocity badges, inspect any creator’s 7-day top posts, monitor 20 keywords, run Option+P draft checks, clone voices &amp; schedule natively. 7-day free trial.">
+  <meta property="og:title" content="XPilot — X (Twitter) Trend Finder, Top Posts &amp; Scheduling for Chrome">
+  <meta property="og:description" content="See views per hour in your X (Twitter) feed, find a creator’s top posts this week and schedule your drafts on X. Try XPilot for Chrome free for 7 days.">
   <meta property="og:url" content="https://xpilot.one/en/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts &amp; AI Growth Chrome Extension">
-  <meta name="twitter:description" content="Lives natively inside your X (Twitter) sidebar: spot surging trends with live hourly velocity badges, inspect any creator’s 7-day top posts, monitor 20 keywords, run Option+P draft checks, clone voices &amp; schedule natively. 7-day free trial.">
+  <meta name="twitter:title" content="XPilot — X (Twitter) Trend Finder, Top Posts &amp; Scheduling for Chrome">
+  <meta name="twitter:description" content="See views per hour in your X (Twitter) feed, find a creator’s top posts this week and schedule your drafts on X. Try XPilot for Chrome free for 7 days.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,27 +133,26 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <link rel="stylesheet" href="/nova.css?v=176">
-  <link rel="stylesheet" href="/home-more.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.","featureList":["Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)","Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)","24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out","Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker","Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK","90-day follower conversion attribution & creator earnings analytics"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use XPilot to find viral trends on X without an X Premium (Blue) subscription?","acceptedAnswer":{"@type":"Answer","text":"Yes! Regular free X accounts can use XPilot’s live in-feed views-per-hour velocity badges (with promoted ads hidden), inspect any creator’s 7-day and 30-day top original posts (a modern Twemex alternative), verify public account region and username rename history, monitor up to 20 niche keywords, and run Option+P pre-flight draft checks — no X Premium subscription required. Only your own personal X Analytics & Creator Revenue Sharing dashboard requires X Premium due to X’s platform rules."}},{"@type":"Question","name":"What stays free after the 7-day free trial ends?","acceptedAnswer":{"@type":"Answer","text":"There is zero automatic charge when your 7-day trial ends. Free X accounts permanently keep offline Option+P (Alt+P) 280 weighted character, fold-line, and link-penalty checks plus top-3 trending previews; X Premium accounts also keep 90-day verified impression progress, verified follower tracking, today’s live views, and 1-day follower summaries. Upgrade to an XPilot Pro one-time pass anytime for full AI automation."}},{"@type":"Question","name":"Will XPilot publish posts or replies without my confirmation?","acceptedAnswer":{"@type":"Answer","text":"Never. XPilot works in the background — spotting surging threads, drafting in your writing voice, and preparing reply queues — while final native X scheduling, batch replies, and likes only execute after your explicit click at human-paced intervals."}},{"@type":"Question","name":"Which AI models work with XPilot, and does built-in X Grok cost extra API fees?","acceptedAnswer":{"@type":"Answer","text":"Out of the box, XPilot works directly with built-in X Grok on your signed-in X session with zero API key setup and $0 extra model API fees. You can also bring your own API key for OpenAI, Claude, Gemini, DeepSeek, or OpenRouter in Settings (AI image generation requires your own Grok image API key, billed directly by your provider)."}},{"@type":"Question","name":"Are the daily AI limits enough for daily posting and outreach?","acceptedAnswer":{"@type":"Answer","text":"The trial and Pro include 100 AI text requests a day and 20 image generations a month. The text allowance resets at midnight Beijing time. One batch can draft several posts. On Pro, up to three Chrome profiles share these limits."}},{"@type":"Question","name":"Where are my X analytics and drafts stored?","acceptedAnswer":{"@type":"Answer","text":"Your drafts, writing persona style cards, and analytics snapshots are stored locally inside Chrome on your machine. XPilot never collects your X password or session cookies and only contacts api.xpilot.one to verify trial/Pro status and quota counts."}},{"@type":"Question","name":"How do one-time passes and the 7-day refund guarantee work?","acceptedAnswer":{"@type":"Answer","text":"Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) passes are one-time payments valid for 1, 3, or 12 calendar months from activation — never an auto-renewing subscription. Email your order ID to xiatiantian0809@gmail.com within 7 calendar days of purchase for a 100% no-questions-asked refund (Merchant of Record: Waffo.com Limited)."}},{"@type":"Question","name":"Is XPilot affiliated with X Corp. or other similarly named sites?","acceptedAnswer":{"@type":"Answer","text":"XPilot (official website https://xpilot.one/, Chrome Web Store ID dejfhjbmonpjnpiifeepkhhbjjaklmgn) is an independent Chrome extension and is not affiliated with X Corp., tryxpilot.com, or xpilot.ink."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <link rel="stylesheet" href="/nova.css?v=178">
+  <link rel="stylesheet" href="/home-more.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.","featureList":["Browse trends, see average views per hour and hide promoted posts","See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice","Follow up to 20 keywords","Check draft length, links and common clichés locally with Option+P or Alt+P","Review AI drafts before scheduling them on X","Track impressions and follower changes and estimate earnings"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need X Premium to see trends?","acceptedAnswer":{"@type":"Answer","text":"No. During the trial or with XPilot Pro, a free X account can browse trends, see a creator’s top posts and track up to 20 keywords. Access to your own impression history and earnings depends on your X account."}},{"@type":"Question","name":"What does 2k/h mean next to a post?","acceptedAnswer":{"@type":"Answer","text":"The post has averaged 2,000 views per hour since it went live. For example, a post with 20,000 views after 10 hours shows 2k/h. For posts less than six minutes old, XPilot uses six minutes in the calculation."}},{"@type":"Question","name":"How do I find a creator’s most popular posts?","acceptedAnswer":{"@type":"Answer","text":"Click “7d top” next to a post. You’ll see the author’s original posts from the past week, ranked by views. The list excludes replies and reposts. Select a creator in the writing workspace for a separate 30-day top 10."}},{"@type":"Question","name":"Does XPilot publish drafts automatically?","acceptedAnswer":{"@type":"Answer","text":"No. You can edit each draft and check the account and time before you confirm. XPilot then adds the posts you selected to X’s scheduling queue. You can prepare several replies at once and send each one yourself on X."}},{"@type":"Question","name":"Do I need an API key to draft posts?","acceptedAnswer":{"@type":"Answer","text":"If your X account has access to Grok, you can use it to write without a separate key. You can also connect OpenAI, Gemini, DeepSeek or OpenRouter in Settings. Images require your own Grok image API key and the provider bills you separately."}},{"@type":"Question","name":"Where does XPilot save my drafts?","acceptedAnswer":{"@type":"Answer","text":"Chrome stores your drafts, writing styles and analytics snapshots on this device by default. When you ask AI to write or edit a post, XPilot sends your prompt and the relevant text to the model you chose."}},{"@type":"Question","name":"What stays free after the 7-day trial?","acceptedAnswer":{"@type":"Answer","text":"There’s no automatic charge. In the X composer, press Option+P or Alt+P to check the character count, preview the cutoff and review links. Free X accounts can preview the top three trends. X Premium accounts keep the basic dashboard."}},{"@type":"Question","name":"Is XPilot made by X?","acceptedAnswer":{"@type":"Answer","text":"XPilot is an independent Chrome extension at xpilot.one. We have no affiliation with X Corp., tryxpilot.com or xpilot.ink."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
-  <script defer src="/auth.js?v=176"></script>
-  <script defer src="/nova.js?v=176"></script>
-  <script defer src="/film.js?v=176"></script>
-  <script defer src="/player.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/auth.js?v=178"></script>
+  <script defer src="/nova.js?v=178"></script>
+  <script defer src="/film.js?v=178"></script>
+  <script defer src="/player.js?v=178"></script>
 </head>
 <body class="nova">
   <header id="site-header"><div class="bar">
       <a class="n-brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="Main navigation">
-        <a href="#engine">Product</a>
+        <a href="#engine">Demo</a>
         <a href="#tools-hub">Free tools</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
-        <a href="/account/">Account</a>
       </nav>
       <a class="lang-link n-language" href="/" hreflang="zh-CN"><svg class="n-icon n-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
       <a class="btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_nav_en">Try free<svg class="n-icon n-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
@@ -103,16 +161,16 @@
   <main>
     <section class="n-hero" aria-labelledby="nova-headline">
       <div class="n-lead">
-        <h1 id="nova-headline">Catch the trend.<br>Keep your <em>voice.</em></h1>
-        <p>Find rising posts on X, draft in your own voice, and schedule right from the sidebar.</p>
-        <div class="n-actions"><a class="n-button n-install" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_hero_en"><svg class="n-icon n-chrome" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>Add to Chrome for free</a><button id="play-all" type="button" class="n-button"><span><svg class="n-icon n-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 16 12 9 16.5Z"/></svg></span>Watch film</button></div>
-        <small><svg class="n-icon n-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V12A9 9 0 1 1 14 3.25M7.8 10.8 12 15 21 4"/></svg>Free X accounts welcome · 7 days free</small>
+        <h1 id="nova-headline">What’s worth<br>reading on X?</h1>
+        <p>XPilot shows each post’s average views per hour. Click “7d top” to see the author’s most viewed posts from the past week.</p>
+        <div class="n-actions"><a class="n-button n-install" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_hero_en"><svg class="n-icon n-chrome" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>Add to Chrome</a><button id="play-all" type="button" class="n-button"><span><svg class="n-icon n-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 16 12 9 16.5Z"/></svg></span>Watch demo · 48s</button></div>
+        <small>Works with a free X account. Try it for 7 days, no card needed.</small>
       </div>
       <div class="n-stage" id="hero-deck" role="group" aria-label="XPilot sidebar preview with sample data">
       <div class="n-map" aria-hidden="true"><svg viewBox="0 0 260 410" preserveAspectRatio="xMinYMid slice" fill="none" stroke="currentColor" stroke-width=".9"><path d="M-10 40C106 -80 -54 -70 200 -90S310 120 320 0"/><path d="M-10 51C104 -63 -50 -47 200 -71S310 120 320 0"/><path d="M-10 62C102 -46 -46 -24 200 -52S310 120 320 0"/><path d="M-10 73C100 -29 -42 -1 200 -33S310 120 320 0"/><path d="M-10 84C98 -12 -38 22 200 -14S310 120 320 0"/><path d="M-10 95C96 5 -34 45 200 5S310 120 320 0"/><path d="M-10 106C94 22 -30 68 200 24S310 120 320 0"/><path d="M-10 117C92 39 -26 91 200 43S310 120 320 0"/><path d="M-10 128C90 56 -22 114 200 62S310 120 320 0"/><path d="M-10 139C88 73 -18 137 200 81S310 120 320 0"/><path d="M-10 150C86 90 -14 160 200 100S310 120 320 0"/><path d="M-10 161C84 107 -10 183 200 119S310 120 320 0"/><path d="M-10 172C82 124 -6 206 200 138S310 120 320 0"/><path d="M-10 183C80 141 -2 229 200 157S310 120 320 0"/><path d="M-10 194C78 158 2 252 200 176S310 120 320 0"/><path d="M-10 205C76 175 6 275 200 195S310 120 320 0"/><path d="M-10 216C74 192 10 298 200 214S310 120 320 0"/><path d="M-10 227C72 209 14 321 200 233S310 120 320 0"/><path d="M-10 238C70 226 18 344 200 252S310 120 320 0"/><path d="M-10 249C68 243 22 367 200 271S310 120 320 0"/><path d="M-10 260C66 260 26 390 200 290S310 120 320 0"/><path d="M-10 271C64 277 30 413 200 309S310 120 320 0"/><path d="M-10 282C62 294 34 436 200 328S310 120 320 0"/><path d="M-10 293C60 311 38 459 200 347S310 120 320 0"/><path d="M-10 304C58 328 42 482 200 366S310 120 320 0"/><path d="M-10 315C56 345 46 505 200 385S310 120 320 0"/><path d="M-10 326C54 362 50 528 200 404S310 120 320 0"/><path d="M-10 337C52 379 54 551 200 423S310 120 320 0"/><path d="M-10 348C50 396 58 574 200 442S310 120 320 0"/><path d="M-10 359C48 413 62 597 200 461S310 120 320 0"/><path d="M-10 370C46 430 66 620 200 480S310 120 320 0"/></svg></div>
       <img class="n-print" width="1122" height="1402" aria-hidden="true" alt="Sunrise over a mountain ridge" fetchpriority="high" src="/assets/field-notes.jpg">
       <div class="n-sheet">
-        <div class="n-appbar"><span><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</span><span><i aria-hidden="true">M</i>@mikabuilds</span></div>
+        <div class="n-appbar"><span><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</span><span>Sample data</span></div>
         <div class="n-tabs" role="tablist" aria-label="Explore the sidebar">
           <button id="n-tab-0" type="button" role="tab" aria-selected="true" aria-controls="n-view-0" tabindex="0"><svg class="n-icon n-chart" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V13M10 20V5M16 20V10M22 20V2"/></svg>Overview</button><button id="n-tab-1" type="button" role="tab" aria-selected="false" aria-controls="n-view-1" tabindex="-1"><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>Trends</button><button id="n-tab-2" type="button" role="tab" aria-selected="false" aria-controls="n-view-2" tabindex="-1"><svg class="n-icon n-calendar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5M8 2V8M16 2V8M3 11H21"/></svg>Schedule</button>
         </div>
@@ -121,7 +179,7 @@
       <span>Verified views</span>
       <span class="n-period"><svg class="n-icon n-calendar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5M8 2V8M16 2V8M3 11H21"/></svg>Last 7 days</span>
     </div>
-    <div class="n-total">60,300 <small><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>100%</small></div>
+    <div class="n-total">60,300</div>
     <div class="n-curve">
       <svg viewBox="0 0 352 146" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 12H352 M0 56H352 M0 100H352 M0 145H352" stroke="#d7d8c9" stroke-dasharray="3,4" stroke-width="1"/>
@@ -129,34 +187,34 @@
         <path class="n-ink" d="M0 124 C3.0 123.2 11.8 122.0 18.0 119.0 C24.2 116.0 30.2 109.9 37.0 106.0 C43.8 102.1 51.3 96.9 58.7 95.5 C66.0 94.2 74.3 96.3 81.0 98.0 C87.7 99.7 92.9 104.0 99.0 106.0 C105.1 108.0 111.0 111.4 117.3 109.8 C123.7 108.1 130.7 102.1 137.0 96.0 C143.3 89.9 148.5 79.1 155.0 73.0 C161.5 66.9 169.5 60.9 176.0 59.5 C182.5 58.2 188.0 62.1 194.0 65.0 C200.0 67.9 205.2 74.4 212.0 77.0 C218.8 79.6 227.7 82.8 234.7 80.5 C241.7 78.1 247.9 69.1 254.0 63.0 C260.1 56.9 264.4 47.6 271.0 44.0 C277.6 40.4 287.0 41.5 293.3 41.1 C299.7 40.8 303.9 42.9 309.0 42.0 C314.1 41.1 319.0 39.7 324.0 36.0 C329.0 32.3 334.3 24.2 339.0 20.0 C343.7 15.8 349.8 12.5 352.0 11.0" stroke="#586d2d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" pathLength="1"/>
         <circle cx="352" cy="11" r="5.2" fill="#586d2d" stroke="#fffef8" stroke-width="2"/>
       </svg>
-      <div class="n-probes"><span tabindex="0" role="img" aria-label="Dec 13 · 2,700 verified views · +13 followers" style="--x:0%;--y:84.93150684931507%"><b>Dec 13 &nbsp; 2,700</b></span><span tabindex="0" role="img" aria-label="Dec 14 · 6,100 verified views · +23 followers" style="--x:16.666666666666664%;--y:65.4388635210553%"><b>Dec 14 &nbsp; 6,100</b></span><span tabindex="0" role="img" aria-label="Dec 15 · 4,400 verified views · +22 followers" style="--x:33.33333333333333%;--y:75.18518518518519%"><b>Dec 15 &nbsp; 4,400</b></span><span tabindex="0" role="img" aria-label="Dec 16 · 10,400 verified views · +31 followers" style="--x:50%;--y:40.78640284119736%"><b>Dec 16 &nbsp; 10,400</b></span><span tabindex="0" role="img" aria-label="Dec 17 · 7,900 verified views · +20 followers" style="--x:66.66666666666666%;--y:55.119228817858954%"><b>Dec 17 &nbsp; 7,900</b></span><span tabindex="0" role="img" aria-label="Dec 18 · 12,600 verified views · +29 followers" style="--x:83.33333333333334%;--y:28.173515981735164%"><b>Dec 18 &nbsp; 12,600</b></span><span tabindex="0" role="img" aria-label="Dec 19 · 16,200 verified views · +37 followers" style="--x:100%;--y:7.534246575342466%"><b>Dec 19 &nbsp; 16,200</b></span></div>
+      <div class="n-probes"><span tabindex="0" role="img" aria-label="Dec 13 · 2,700 verified views · +13 followers" style="--x:0%;--y:84.93150684931507%"><b>Dec 13<br>2,700 views<br>+13 followers</b></span><span tabindex="0" role="img" aria-label="Dec 14 · 6,100 verified views · +23 followers" style="--x:16.666666666666664%;--y:65.4388635210553%"><b>Dec 14<br>6,100 views<br>+23 followers</b></span><span tabindex="0" role="img" aria-label="Dec 15 · 4,400 verified views · +22 followers" style="--x:33.33333333333333%;--y:75.18518518518519%"><b>Dec 15<br>4,400 views<br>+22 followers</b></span><span tabindex="0" role="img" aria-label="Dec 16 · 10,400 verified views · +31 followers" style="--x:50%;--y:40.78640284119736%"><b>Dec 16<br>10,400 views<br>+31 followers</b></span><span tabindex="0" role="img" aria-label="Dec 17 · 7,900 verified views · +20 followers" style="--x:66.66666666666666%;--y:55.119228817858954%"><b>Dec 17<br>7,900 views<br>+20 followers</b></span><span tabindex="0" role="img" aria-label="Dec 18 · 12,600 verified views · +29 followers" style="--x:83.33333333333334%;--y:28.173515981735164%"><b>Dec 18<br>12,600 views<br>+29 followers</b></span><span tabindex="0" role="img" aria-label="Dec 19 · 16,200 verified views · +37 followers" style="--x:100%;--y:7.534246575342466%"><b>Dec 19<br>16,200 views<br>+37 followers</b></span></div>
     </div>
     <div class="n-axis"><span>Dec 13</span><span>Dec 16</span><span>Dec 19</span></div>
     <div class="n-bottom">
-      <div><span>Net followers</span><div class="n-total">+175 <small><svg class="n-icon n-trend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 10 10 14 14 22 5M15 5H22V12"/></svg>39%</small></div></div>
+      <div><span>Net followers</span><div class="n-total">+175</div></div>
       <div class="n-bars" aria-hidden="true"><i style="--h:35.13513513513514%;--i:0"></i><i style="--h:62.16216216216216%;--i:1"></i><i style="--h:59.45945945945946%;--i:2"></i><i style="--h:83.78378378378379%;--i:3"></i><i style="--h:54.054054054054056%;--i:4"></i><i style="--h:78.37837837837837%;--i:5"></i><i style="--h:100%;--i:6"></i></div>
     </div>
   </div></div><div id="n-view-1" class="n-view" role="tabpanel" aria-labelledby="n-tab-1" hidden><div class="n-ranks">
     <div class="n-metric-head"><span>Fastest rising</span><span>New posts in 6h</span></div>
-    <button type="button" data-topic="0" aria-label="Preview draft · Building solo"><span>01</span><strong>Building solo</strong><em>+401</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="1" aria-label="Preview draft · AI video workflows"><span>02</span><strong>AI video workflows</strong><em>+112</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="2" aria-label="Preview draft · Open design tools"><span>03</span><strong>Open design tools</strong><em>+46</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="3" aria-label="Preview draft · Weekend launches"><span>04</span><strong>Weekend launches</strong><em>+38</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="4" aria-label="Preview draft · The first customer"><span>05</span><strong>The first customer</strong><em>+32</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button>
-    <p>Select a topic to preview a draft in your voice.</p></div>
+    <button type="button" data-topic="0" aria-label="Preview draft · First users"><span>01</span><strong>First users</strong><em>+401</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="1" aria-label="Preview draft · Free trials"><span>02</span><strong>Free trials</strong><em>+112</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="2" aria-label="Preview draft · Weekend projects"><span>03</span><strong>Weekend projects</strong><em>+46</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="3" aria-label="Preview draft · Open source fonts"><span>04</span><strong>Open source fonts</strong><em>+38</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button><button type="button" data-topic="4" aria-label="Preview draft · Pricing"><span>05</span><strong>Pricing</strong><em>+32</em><svg class="n-icon n-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button>
+    <p>Pick a topic to read a sample draft.</p></div>
     <div class="n-draft" hidden>
       <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>Trends</button>
-      <h3>Building solo</h3><p>On day 30, I cut half the features. That’s when my first customer paid.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI draft · Sample text</small>
+      <h3>First users</h3><p>My first user replied to the demo with “Can I export this to a spreadsheet?”</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> Sample AI draft</small>
     </div><div class="n-draft" hidden>
       <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>Trends</button>
-      <h3>AI video workflows</h3><p>I handed editing over to AI. Now I spend twice as long writing the script.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI draft · Sample text</small>
+      <h3>Free trials</h3><p>An email code just to try an extension? This time I saved sign-up for checkout.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> Sample AI draft</small>
     </div><div class="n-draft" hidden>
       <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>Trends</button>
-      <h3>Open design tools</h3><p>This weekend I replaced three subscriptions with one open-source tool.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI draft · Sample text</small>
+      <h3>Weekend projects</h3><p>I checked my bookmarks for broken links on Saturday. Seventeen of them were recipes.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> Sample AI draft</small>
     </div><div class="n-draft" hidden>
       <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>Trends</button>
-      <h3>Weekend launches</h3><p>If I had one weekend, I’d start with the one button people would pay for.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI draft · Sample text</small>
+      <h3>Open source fonts</h3><p>I spent an evening picking a font. I chose the one where I could tell 1, l and I apart.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> Sample AI draft</small>
     </div><div class="n-draft" hidden>
       <button type="button" class="n-back"><svg class="n-icon n-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>Trends</button>
-      <h3>The first customer</h3><p>My first customer came from a post that got just 300 views.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> AI draft · Sample text</small>
+      <h3>Pricing</h3><p>Someone asked if they could pay for just one month. I’d put the monthly option below the pricing table.</p><small><svg class="n-icon n-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6 14 17 3Q18 2 20 4Q22 6 21 7L10 18ZM15 5 19 9M14 20H22"/></svg> Sample AI draft</small>
     </div></div><div id="n-view-2" class="n-view" role="tabpanel" aria-labelledby="n-tab-2" hidden><div class="n-metric-head"><span>Today’s schedule</span><span>3 posts</span></div>
-    <div class="n-planner"><div><time>16:10</time><p>On day 30, I cut half the features. That’s when my first customer paid.</p></div><div><time>19:15</time><p>I handed editing over to AI. Now I spend twice as long writing the script.</p></div><div><time>22:20</time><p>This weekend I replaced three subscriptions with one open-source tool.</p></div></div>
+    <div class="n-planner"><div><time>16:10</time><p>My first user replied to the demo with “Can I export this to a spreadsheet?”</p></div><div><time>19:15</time><p>An email code just to try an extension? This time I saved sign-up for checkout.</p></div><div><time>22:20</time><p>I checked my bookmarks for broken links on Saturday. Seventeen of them were recipes.</p></div></div>
     <small class="n-native"><svg class="n-icon n-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V12A9 9 0 1 1 14 3.25M7.8 10.8 12 15 21 4"/></svg>Review before scheduling on X</small></div></div>
       </div>
     </div>
@@ -164,13 +222,13 @@
 
     <section id="engine" class="xm-section xm-walk" aria-labelledby="xm-tour-title">
       <div class="xm-film-title">
-        <h2 id="xm-tour-title">From discovery to results</h2>
+        <h2 id="xm-tour-title">Using XPilot on X</h2>
         <span>Product tour<time datetime="PT48S">00:48</time></span>
       </div>
       <div class="xm-slot">
         <span class="xm-anchor" id="autopilot" aria-hidden="true"></span>
         <span class="xm-anchor" id="capabilities" aria-hidden="true"></span>
-        <div id="xm-player" class="xm-player" role="group" aria-label="From discovery to results">
+        <div id="xm-player" class="xm-player" role="group" aria-label="Using XPilot on X">
           <div class="xm-cinema">
             <button type="button" id="xm-screen" aria-label="Play" aria-keyshortcuts="K">
               <span class="xm-graphic" aria-hidden="true"></span>
@@ -199,28 +257,28 @@
             </div>
           </div>
           <div class="xm-chapters" role="group" aria-label="Film chapters">
-              <button type="button" data-chapter="0" aria-pressed="true" aria-controls="xm-screen" aria-description="Track views per hour and pick a topic while it is taking off.">
-                <span class="xm-index" aria-hidden="true">01</span>Find trends
+              <button type="button" data-chapter="0" aria-pressed="true" aria-controls="xm-screen" aria-description="See average views per hour in your feed.">
+                <span class="xm-index" aria-hidden="true">01</span>Views per hour
               </button>
-              <button type="button" data-chapter="1" aria-pressed="false" aria-controls="xm-screen" aria-description="Explore a creator’s top original posts from the last 7 or 30 days to study their style.">
-                <span class="xm-index" aria-hidden="true">02</span>Study creators
+              <button type="button" data-chapter="1" aria-pressed="false" aria-controls="xm-screen" aria-description="Read an author’s most viewed posts from the past week.">
+                <span class="xm-index" aria-hidden="true">02</span>Top posts
               </button>
-              <button type="button" data-chapter="2" aria-pressed="false" aria-controls="xm-screen" aria-description="Draft several posts in your own voice and edit them one by one.">
-                <span class="xm-index" aria-hidden="true">03</span>Draft posts
+              <button type="button" data-chapter="2" aria-pressed="false" aria-controls="xm-screen" aria-description="Choose topics and a writing style, then edit each draft.">
+                <span class="xm-index" aria-hidden="true">03</span>Drafts
               </button>
-              <button type="button" data-chapter="3" aria-pressed="false" aria-controls="xm-screen" aria-description="Choose a time window and confirm to add posts to X’s native scheduler.">
+              <button type="button" data-chapter="3" aria-pressed="false" aria-controls="xm-screen" aria-description="Check the time for each post before scheduling on X.">
                 <span class="xm-index" aria-hidden="true">04</span>Schedule
               </button>
-              <button type="button" data-chapter="4" aria-pressed="false" aria-controls="xm-screen" aria-description="Monitor up to 20 keywords, review comments and approve replies before sending.">
-                <span class="xm-index" aria-hidden="true">05</span>Engage
+              <button type="button" data-chapter="4" aria-pressed="false" aria-controls="xm-screen" aria-description="Find posts that mention your keywords and review a reply.">
+                <span class="xm-index" aria-hidden="true">05</span>Keywords
               </button>
-              <button type="button" data-chapter="5" aria-pressed="false" aria-controls="xm-screen" aria-description="Compare impressions and follower changes to find out which posts brought people in.">
-                <span class="xm-index" aria-hidden="true">06</span>Track growth
+              <button type="button" data-chapter="5" aria-pressed="false" aria-controls="xm-screen" aria-description="Compare daily views and follower changes.">
+                <span class="xm-index" aria-hidden="true">06</span>Followers
               </button>
           </div>
         </div>
       </div>
-      <dialog id="reel" class="xm-reel" closedby="any" aria-label="XPilot · From discovery to results"></dialog>
+      <dialog id="reel" class="xm-reel" closedby="any" aria-label="XPilot · Using XPilot on X"></dialog>
     </section>
 
     <section id="tools-hub" class="xm-section xm-resources" aria-label="Free tools and guides">
@@ -234,7 +292,7 @@
           </a>
           <a class="xm-link" href="/en/tools/x-post-checker/">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h6m4 1 2.5 2.5L22 14"/></svg>
-            <span>Post checker<small>Check weighted length, truncation and links</small></span>
+            <span>Post checker<small>Preview the first 280 weighted characters</small></span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
           </a>
           <a class="xm-link" href="/en/tools/x-payout-calculator/">
@@ -248,7 +306,7 @@
 
           <a class="xm-link" href="/en/features/x-trend-finder/">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9m-7 0h7v7"/></svg>
-            <span>Trend discovery guide<small>Find rising posts with a free X account</small></span>
+            <span>Trend discovery guide<small>Read views per hour and find an author’s top posts</small></span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
           </a>
           <a class="xm-link" href="/en/vs/twemex/">
@@ -258,7 +316,7 @@
           </a>
           <a class="xm-link" href="/en/vs/typefully-tweethunter/">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
-            <span>Typefully and Tweet Hunter<small>Compare writing, scheduling and pricing with XPilot</small></span>
+            <span>Tweet Hunter Migration &amp; Typefully<small>Pre-shutdown backup checklist and Typefully comparison</small></span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
           </a>
       </div>
@@ -292,7 +350,7 @@
               <a class="tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=USD" aria-label="Buy Pro for 1 year">Buy<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             </article>
         </div>
-        <p class="xm-note">Trial and Pro allow 100 AI text requests a day and 20 images a month. Drafting with built-in X Grok costs no extra. Images require your own API key and provider fees apply.</p>
+        <p class="xm-note">Both the trial and Pro include 100 AI text requests a day and up to 20 images a month. Images require your own API key and incur provider fees.</p>
         <div class="xm-policies">
           <a href="/en/pricing/">Compare features</a>
           <a href="/en/refund.html">7-day refund policy</a>
@@ -301,45 +359,45 @@
       </div>
     </section>
     <section id="faq" class="xm-section xm-split" aria-labelledby="xm-faq-title">
-      <h2 id="xm-faq-title">Frequently asked questions</h2>
+      <div class="xm-help">
+        <h2 id="xm-faq-title">Questions</h2>
+        <a href="mailto:xiatiantian0809@gmail.com">Email the developer <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
       <div class="xm-answers">
         <details>
-          <summary>Can I use XPilot to find viral trends on X without an X Premium (Blue) subscription?</summary>
-          <p>Yes! Regular free X accounts can use XPilot’s live in-feed views-per-hour velocity badges (with promoted ads hidden), inspect any creator’s 7-day and 30-day top original posts (a modern Twemex alternative), verify public account region and username rename history, monitor up to 20 niche keywords, and run Option+P pre-flight draft checks — no X Premium subscription required. Only your own personal X Analytics &amp; Creator Revenue Sharing dashboard requires X Premium due to X’s platform rules.</p>
+          <summary>Do I need X Premium to see trends?</summary>
+          <p>No. During the trial or with XPilot Pro, a free X account can browse trends, see a creator’s top posts and track up to 20 keywords. Access to your own impression history and earnings depends on your X account.</p>
         </details>
         <details>
-          <summary>What stays free after the 7-day free trial ends?</summary>
-          <p>There is zero automatic charge when your 7-day trial ends. Free X accounts permanently keep offline Option+P (Alt+P) 280 weighted character, fold-line, and link-penalty checks plus top-3 trending previews; X Premium accounts also keep 90-day verified impression progress, verified follower tracking, today’s live views, and 1-day follower summaries. Upgrade to an XPilot Pro one-time pass anytime for full AI automation.</p>
+          <summary>What does 2k/h mean next to a post?</summary>
+          <p>The post has averaged 2,000 views per hour since it went live. For example, a post with 20,000 views after 10 hours shows 2k/h. For posts less than six minutes old, XPilot uses six minutes in the calculation.</p>
         </details>
         <details>
-          <summary>Will XPilot publish posts or replies without my confirmation?</summary>
-          <p>Never. XPilot works in the background — spotting surging threads, drafting in your writing voice, and preparing reply queues — while final native X scheduling, batch replies, and likes only execute after your explicit click at human-paced intervals.</p>
+          <summary>How do I find a creator’s most popular posts?</summary>
+          <p>Click “7d top” next to a post. You’ll see the author’s original posts from the past week, ranked by views. The list excludes replies and reposts. Select a creator in the writing workspace for a separate 30-day top 10.</p>
         </details>
         <details>
-          <summary>Which AI models work with XPilot, and does built-in X Grok cost extra API fees?</summary>
-          <p>Out of the box, XPilot works directly with built-in X Grok on your signed-in X session with zero API key setup and $0 extra model API fees. You can also bring your own API key for OpenAI, Claude, Gemini, DeepSeek, or OpenRouter in Settings (AI image generation requires your own Grok image API key, billed directly by your provider).</p>
+          <summary>Does XPilot publish drafts automatically?</summary>
+          <p>No. You can edit each draft and check the account and time before you confirm. XPilot then adds the posts you selected to X’s scheduling queue. You can prepare several replies at once and send each one yourself on X.</p>
         </details>
         <details>
-          <summary>Are the daily AI limits enough for daily posting and outreach?</summary>
-          <p>The trial and Pro include 100 AI text requests a day and 20 image generations a month. The text allowance resets at midnight Beijing time. One batch can draft several posts. On Pro, up to three Chrome profiles share these limits.</p>
+          <summary>Do I need an API key to draft posts?</summary>
+          <p>If your X account has access to Grok, you can use it to write without a separate key. You can also connect OpenAI, Gemini, DeepSeek or OpenRouter in Settings. Images require your own Grok image API key and the provider bills you separately.</p>
         </details>
         <details>
-          <summary>Where are my X analytics and drafts stored?</summary>
-          <p>Your drafts, writing persona style cards, and analytics snapshots are stored locally inside Chrome on your machine. XPilot never collects your X password or session cookies and only contacts api.xpilot.one to verify trial/Pro status and quota counts.</p>
+          <summary>Where does XPilot save my drafts?</summary>
+          <p>Chrome stores your drafts, writing styles and analytics snapshots on this device by default. When you ask AI to write or edit a post, XPilot sends your prompt and the relevant text to the model you chose.</p>
         </details>
         <details>
-          <summary>How do one-time passes and the 7-day refund guarantee work?</summary>
-          <p>Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) passes are one-time payments valid for 1, 3, or 12 calendar months from activation — never an auto-renewing subscription. Email your order ID to xiatiantian0809@gmail.com within 7 calendar days of purchase for a 100% no-questions-asked refund (Merchant of Record: Waffo.com Limited).</p>
+          <summary>What stays free after the 7-day trial?</summary>
+          <p>There’s no automatic charge. In the X composer, press Option+P or Alt+P to check the character count, preview the cutoff and review links. Free X accounts can preview the top three trends. X Premium accounts keep the basic dashboard.</p>
         </details>
         <details>
-          <summary>Is XPilot affiliated with X Corp. or other similarly named sites?</summary>
-          <p>XPilot (official website https://xpilot.one/, Chrome Web Store ID dejfhjbmonpjnpiifeepkhhbjjaklmgn) is an independent Chrome extension and is not affiliated with X Corp., tryxpilot.com, or xpilot.ink.</p>
+          <summary>Is XPilot made by X?</summary>
+          <p>XPilot is an independent Chrome extension at xpilot.one. We have no affiliation with X Corp., tryxpilot.com or xpilot.ink.</p>
         </details>
       </div>
     </section>
-    <section class="n-last"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg><h2>Find your next story.</h2>
-      <p>Try XPilot free for 7 days. No card or automatic renewal.</p>
-      <a class="n-button n-install" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_closing_en"><svg class="n-icon n-chrome" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>Add to Chrome for free</a></section>
   </main>
 
   <footer>
@@ -349,8 +407,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

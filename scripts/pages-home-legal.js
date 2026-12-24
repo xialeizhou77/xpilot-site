@@ -6,80 +6,80 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot · X (推特/Twitter) 热点挖掘雷达、爆款透视与 AI 自动运营 Chrome 插件'
-    : 'XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts & AI Growth Chrome Extension';
+    ? 'XPilot · X（推特）热点榜、博主热门帖与排期 Chrome 插件'
+    : 'XPilot — X (Twitter) Trend Finder, Top Posts & Scheduling for Chrome';
 
   const description = isZh
-    ? '原生嵌入 X (推特) 右侧栏：普通免费账号免蓝 V 实时刷 6+1 热点榜、看信息流流速标、扒任意博主 7 天爆款代表作并监控 20 个关键词；创作者一键克隆写作分身、批量排期与追踪蓝 V 收益。免费试用 7 天。'
-    : 'Lives natively inside your X (Twitter) sidebar: spot surging trends with live hourly velocity badges, inspect any creator’s 7-day top posts, monitor 20 keywords, run Option+P draft checks, clone voices & schedule natively. 7-day free trial.';
+    ? 'XPilot 在 X（Twitter）信息流里标出每条帖子的平均每小时浏览量。点开「7天榜」看博主最近的热门原创，也可以在侧栏选题、写草稿，确认后提交到 X 原生排期。普通 X 账号即可试用 7 天。'
+    : 'See views per hour in your X (Twitter) feed, find a creator’s top posts this week and schedule your drafts on X. Try XPilot for Chrome free for 7 days.';
 
   const faqs = isZh
     ? [
       [
-        '没有开通 X 蓝 V（Premium）的普通免费账号能用 XPilot 挖掘热点吗？',
-        '完全可以！XPilot 专为普通 X 用户与创作者双人群设计。无需订阅 X 蓝 V，免费 X 账号装上即可直接使用 6+1 实时热点榜（24h 最热、上升最快、低粉爆款、海外在火、长文榜、冠军博主）、信息流每小时流速雷达（自动隐藏推广广告）、透视任意博主近 7/30 天高曝光代表作与账号注册属地/改名核验、20 关键词监控及 Option+P 发帖前体检。仅个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V。',
+        '没开蓝 V，能用 XPilot 看热点吗？',
+        '可以。试用期间和 Pro 有效期内，普通 X 账号也能看热点榜、按浏览量查找博主的热门原创，或跟踪最多 20 个关键词。个人曝光历史和收益数据取决于你的 X 账号权限。',
       ],
       [
-        '7 天免费试用到期后还能继续免费用哪些功能？',
-        '试用到期绝不会自动扣费。到期后，非蓝 V 普通用户仍永久免费保留热榜前 3 条公开预览与任意输入框 Option+P（Alt+P）本地 280 加权字数/折叠线/外链降权体检；蓝 V 账号免费保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。解锁完整热榜、AI 分身写稿排期与自动巡检只需按需买断激活 Pro。',
+        '帖子旁边的 2k/h 是什么意思？',
+        '这条帖子发布以来，平均每小时有 2,000 次浏览。比如一条帖子发了 10 小时，累计 2 万次浏览，旁边就会显示 2k/h。刚发出不到 6 分钟的帖子按 6 分钟计算。',
       ],
       [
-        'AI 全自动运营会未经确认乱发帖或影响账号安全吗？',
-        '不会。XPilot 在后台完成选题监控、分身写稿和评论拟稿；最终写入 X 官方原生排期队列、批量发送回复或点赞均必须由你本人点击确认才触发，并内置拟人安全间隔与无需第三方 OAuth 授权的本地架构保护账号安全。',
+        '怎么找一个博主最近最火的帖子？',
+        '点帖子旁边的「7天榜」，就能看到这位博主过去一周的原创帖，按浏览量从高到低排列。回复和转帖不计入排名。在分身写稿页选中该博主，还可查看近 30 天曝光前 10。',
       ],
       [
-        '支持哪些 AI 模型？使用内置 X Grok 需要额外付模型 API 费吗？',
-        '开箱即支持直接复用你当前已登录 X 会话自带的内置 X Grok 完成分身拆解、批量写稿与排期，无需配置 API Key，也没有任何额外模型 API 费用；同时也支持在设置中一键接入你自备的 OpenAI、Claude、Gemini、DeepSeek 或 OpenRouter 密钥（Grok 智能配图需自备图片 API Key，由对应服务商按量计费）。',
+        '写好草稿就会自动发出去吗？',
+        '不会。你可以逐篇修改，核对账号和发布时间。点确认后，XPilot 才会把选中的帖子加入 X 原生排期。回复可以批量拟稿，发送时请在 X 逐条确认。',
       ],
       [
-        '每天的 AI 生成额度够日更和高频互动吗？',
-        '非常充裕。试用与 Pro 均包含每天 100 次 AI 文本请求（批量写稿一次可产出多篇）与每月 20 张智能配图额度，每日北京时间零点自动重置。Pro 会员还可在最多 3 个 Chrome 浏览器配置文件之间共享同一份额度。',
+        '写稿需要自己的 API 密钥吗？',
+        '如果你的 X 账号能用 Grok，就可以直接用它写稿，无需另配密钥。想换模型，可以在设置里接入 OpenAI、Gemini、DeepSeek 或 OpenRouter。生成配图需要自己的 Grok 图片 API 密钥，费用由服务商另计。',
       ],
       [
-        '我的账号数据和草稿保存在哪里？',
-        '你的草稿箱、写作分身卡与账号分析快照默认保存在本机 Chrome 浏览器本地存储中，不上传第三方内容服务器，也绝不收集你的 X 密码或会话 Cookie；仅在校验试用/Pro 授权与额度计数时连接 api.xpilot.one。',
+        '草稿存在哪儿？',
+        '草稿、写作分身和数据快照默认保存在当前设备的 Chrome 里。使用 AI 起草或润色时，XPilot 会把提示词和相关内容发给你选用的模型。',
       ],
       [
-        '买断卡如何计费、激活与申请 7 天无理由退款？',
-        '月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）均为一次性付清买断，从首次输入激活码或网页绑定设备起按自然月计算，绝不自动续费。购买 7 个自然日内发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可办理 100% 无理由全额退款（名义销售方为 Waffo.com Limited）。',
+        '7 天试用结束后，还能用什么？',
+        '到期不扣费。你仍可在 X 输入框里按 Option+P 或 Alt+P 检查字数、折叠位置和外链。普通账号可以预览热榜前 3 条，蓝 V 账号可以继续看基础数据。',
       ],
       [
-        'XPilot 是 X 官方出品吗？与网上其他同名工具有什么区别？',
-        'XPilot（唯一官方网站 https://xpilot.one/，Chrome 商店 ID：dejfhjbmonpjnpiifeepkhhbjjaklmgn）是面向 X 用户与创作者独立研发的 Chrome 浏览器扩展，与 X Corp.、tryxpilot.com 及 xpilot.ink 无任何隶属或关联关系。',
+        'XPilot 是 X 官方的插件吗？',
+        'XPilot 是独立开发的 Chrome 插件，官网是 xpilot.one。我们与 X Corp.、tryxpilot.com 和 xpilot.ink 均无隶属或合作关系。',
       ],
     ]
     : [
       [
-        'Can I use XPilot to find viral trends on X without an X Premium (Blue) subscription?',
-        'Yes! Regular free X accounts can use XPilot’s live in-feed views-per-hour velocity badges (with promoted ads hidden), inspect any creator’s 7-day and 30-day top original posts (a modern Twemex alternative), verify public account region and username rename history, monitor up to 20 niche keywords, and run Option+P pre-flight draft checks — no X Premium subscription required. Only your own personal X Analytics & Creator Revenue Sharing dashboard requires X Premium due to X’s platform rules.',
+        'Do I need X Premium to see trends?',
+        'No. During the trial or with XPilot Pro, a free X account can browse trends, see a creator’s top posts and track up to 20 keywords. Access to your own impression history and earnings depends on your X account.',
       ],
       [
-        'What stays free after the 7-day free trial ends?',
-        'There is zero automatic charge when your 7-day trial ends. Free X accounts permanently keep offline Option+P (Alt+P) 280 weighted character, fold-line, and link-penalty checks plus top-3 trending previews; X Premium accounts also keep 90-day verified impression progress, verified follower tracking, today’s live views, and 1-day follower summaries. Upgrade to an XPilot Pro one-time pass anytime for full AI automation.',
+        'What does 2k/h mean next to a post?',
+        'The post has averaged 2,000 views per hour since it went live. For example, a post with 20,000 views after 10 hours shows 2k/h. For posts less than six minutes old, XPilot uses six minutes in the calculation.',
       ],
       [
-        'Will XPilot publish posts or replies without my confirmation?',
-        'Never. XPilot works in the background — spotting surging threads, drafting in your writing voice, and preparing reply queues — while final native X scheduling, batch replies, and likes only execute after your explicit click at human-paced intervals.',
+        'How do I find a creator’s most popular posts?',
+        'Click “7d top” next to a post. You’ll see the author’s original posts from the past week, ranked by views. The list excludes replies and reposts. Select a creator in the writing workspace for a separate 30-day top 10.',
       ],
       [
-        'Which AI models work with XPilot, and does built-in X Grok cost extra API fees?',
-        'Out of the box, XPilot works directly with built-in X Grok on your signed-in X session with zero API key setup and $0 extra model API fees. You can also bring your own API key for OpenAI, Claude, Gemini, DeepSeek, or OpenRouter in Settings (AI image generation requires your own Grok image API key, billed directly by your provider).',
+        'Does XPilot publish drafts automatically?',
+        'No. You can edit each draft and check the account and time before you confirm. XPilot then adds the posts you selected to X’s scheduling queue. You can prepare several replies at once and send each one yourself on X.',
       ],
       [
-        'Are the daily AI limits enough for daily posting and outreach?',
-        'The trial and Pro include 100 AI text requests a day and 20 image generations a month. The text allowance resets at midnight Beijing time. One batch can draft several posts. On Pro, up to three Chrome profiles share these limits.',
+        'Do I need an API key to draft posts?',
+        'If your X account has access to Grok, you can use it to write without a separate key. You can also connect OpenAI, Gemini, DeepSeek or OpenRouter in Settings. Images require your own Grok image API key and the provider bills you separately.',
       ],
       [
-        'Where are my X analytics and drafts stored?',
-        'Your drafts, writing persona style cards, and analytics snapshots are stored locally inside Chrome on your machine. XPilot never collects your X password or session cookies and only contacts api.xpilot.one to verify trial/Pro status and quota counts.',
+        'Where does XPilot save my drafts?',
+        'Chrome stores your drafts, writing styles and analytics snapshots on this device by default. When you ask AI to write or edit a post, XPilot sends your prompt and the relevant text to the model you chose.',
       ],
       [
-        'How do one-time passes and the 7-day refund guarantee work?',
-        'Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) passes are one-time payments valid for 1, 3, or 12 calendar months from activation — never an auto-renewing subscription. Email your order ID to xiatiantian0809@gmail.com within 7 calendar days of purchase for a 100% no-questions-asked refund (Merchant of Record: Waffo.com Limited).',
+        'What stays free after the 7-day trial?',
+        'There’s no automatic charge. In the X composer, press Option+P or Alt+P to check the character count, preview the cutoff and review links. Free X accounts can preview the top three trends. X Premium accounts keep the basic dashboard.',
       ],
       [
-        'Is XPilot affiliated with X Corp. or other similarly named sites?',
-        'XPilot (official website https://xpilot.one/, Chrome Web Store ID dejfhjbmonpjnpiifeepkhhbjjaklmgn) is an independent Chrome extension and is not affiliated with X Corp., tryxpilot.com, or xpilot.ink.',
+        'Is XPilot made by X?',
+        'XPilot is an independent Chrome extension at xpilot.one. We have no affiliation with X Corp., tryxpilot.com or xpilot.ink.',
       ],
     ];
 
@@ -105,7 +105,6 @@ function renderHomePage(lang) {
   <main>
     ${nova.intro}
     ${more(lang,faqs)}
-    ${nova.end}
   </main>
 
 ${S.renderFooter(lang).replace(/<a class="brand"[^>]*>.*?<\/a>/, nova.brand)}
@@ -120,27 +119,29 @@ function renderPricingPage(lang) {
   const cur = isZh ? 'CNY' : 'USD';
 
   const title = isZh
-    ? '价格方案 · XPilot 7 天免费试用与单次买断通行证（不自动续费）'
-    : 'Pricing — XPilot 7-Day Free Trial & One-Time Passes (No Subscription)';
+    ? 'XPilot 价格 · 7 天免费试用与 Pro 月卡、季卡、年卡'
+    : 'XPilot Pricing — 7-Day Free Trial and Pro Passes';
 
   const description = isZh
-    ? '免费安装试用 XPilot 全部功能 7 天（免注册免绑卡）。对比免费永久保留能力与 Pro 月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）单次买断方案，内置 X Grok 免额外模型费，享 7 天无理由全额退款。'
-    : 'Try every XPilot feature free for 7 days with no credit card. Compare free-forever tools and one-time Monthly ($4.49), Quarterly ($12.49), and Yearly ($44.90) Pro passes with zero auto-renewal and a 7-day refund guarantee.';
+    ? 'XPilot Pro 免费试用 7 天，无需绑卡。月卡 ¥29.90、季卡 ¥84.50、年卡 ¥299，按所选期限一次付清，到期不自动续费。查看试用结束后保留的功能、使用额度和 7 天退款政策。'
+    : 'Try XPilot Pro free for 7 days without a card. Pay $4.49 for a month, $12.49 for 3 months or $44.90 for a year. Passes don’t renew automatically.';
 
   const faqs = isZh
     ? [
-      ['普通免费 X 账号（未开蓝 V）购买或试用有意义吗？', '非常有价值。除个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V 外，XPilot 的 6+1 实时热榜、信息流流速标（去广告）、任意博主 7/30 天高曝光代表作透视、20 关键词监控、Option+P 降权体检、写作分身克隆与 X 原生批量定时排期均对免费 X 账号完整开放。'],
-      ['7 天试用到期后还能免费使用什么？', '试用或 Pro 通行证到期后绝不自动扣费。非蓝 V 账号永久免费保留热榜前 3 条预览与 Option+P 本地 280 字数/折叠线/外链降权体检；蓝 V 账号同时保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉趋势。'],
-      ['使用 AI 写稿和排期有额外的模型 API 费用吗？', '使用 XPilot 默认内置的 X Grok 通道（复用你当前已登录的 X 会话）完成分身拆解、批量写稿、润色与巡检拟稿，无需额外支付任何模型 API 费用！仅当你在设置中主动接入自备的第三方模型 API Key（如 OpenAI / Claude / DeepSeek），或使用自备的 Grok 图片 API Key 生成配图时，才由对应模型服务商按实际调用计费。'],
-      ['每天和每月的 AI 额度是多少？', '试用与 Pro 均包含每天 100 次 AI 文本请求、每月 20 张 Grok 智能配图额度，按北京时间每日零点自动重置。Pro 通行证支持在最多 3 个 Chrome 浏览器配置文件间共享额度。保存草稿、本地体检与原生排期均不消耗 AI 次数。'],
-      ['买断通行证如何计费与申请退款？', '月卡、季卡、年卡均为单次付清买断，从首次激活起按自然月计算（1 / 3 / 12 个月），到期不会自动续费。自购买之日起 7 个自然日内，发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可申请 100% 无理由全额退款（名义销售方：Waffo.com Limited）。'],
+      ['我用的是普通 X 账号，能试用哪些功能？', '你可以查看热榜和博主近 7 天的热门原创，跟踪最多 20 个关键词，批量起草帖子并提交到 X 原生排期。购买 XPilot Pro 不会改变你在 X 上查看个人数据或收益的权限。'],
+      ['试用或 Pro 到期后会怎样？', '到期不扣费。按 Option+P 或 Alt+P 仍可在本地检查草稿。普通账号可以预览热榜前 3 条，蓝 V 账号可以查看近 90 天的认证曝光进度、认证粉丝数和当天的浏览与涨粉情况。'],
+      ['除了 Pro 费用，写稿和配图还要花钱吗？', '用内置 X Grok 写稿，XPilot 不另收模型调用费。生成配图需要你自己的 Grok 图片 API 密钥。使用自己的密钥写稿或配图，费用由对应服务商另计。'],
+      ['写稿和配图的额度怎么算？', '试用和 Pro 每天可发起 100 次文本请求，每月最多生成 20 张配图。文本额度每天北京时间零点重置，配图额度每月 1 日重置。最多 3 个 Chrome 配置文件共享同一份 Pro 额度。保存草稿、检查字数和提交排期不消耗额度。'],
+      ['有效期从哪天算？', '首次激活或绑定设备时开始计时。月卡、季卡和年卡分别可用 1、3 和 12 个自然月。'],
+      ['怎么申请退款？', '购买后 7 个自然日内，把结账邮箱和 Waffo 订单号发到 xiatiantian0809@gmail.com，即可申请无理由全额退款。退款期限从购买日算起。'],
     ]
     : [
-      ['Does XPilot work for regular free X accounts without X Premium?', 'Yes. Free X accounts get full access to the live in-feed velocity radar (ad-free), any creator’s 7-day and 30-day top original posts, 20-keyword monitoring, Option+P pre-flight checks, voice cloning, and native X batch scheduling. Only your own personal X Analytics & Creator Revenue Sharing metrics require X Premium on X’s side.'],
-      ['What stays free after the 7-day trial or pass expires?', 'There is never an automatic charge. After expiry, you permanently keep offline Option+P 280-character/fold-line/link-penalty checks and top-3 trending previews (plus 90-day verified impression progress, today’s views, and 1-day follower trends for X Premium accounts).'],
-      ['Are there extra AI model API fees?', 'No extra model API fees when using XPilot’s built-in X Grok integration on your signed-in X session for voice breakdowns, batch writing, polishing, and reply drafting. External provider fees apply only if you choose to plug in your own third-party API key (OpenAI, Claude, Gemini, DeepSeek) or your own Grok image generation API key.'],
-      ['What are the daily and monthly AI limits?', '100 AI text requests per day and 20 Grok image generations per month, resetting at midnight Beijing time. Pro passes share these limits across up to 3 Chrome profiles. Local pre-flight checks, saving drafts, and native scheduling are unlimited and free.'],
-      ['How do billing and the 7-day refund guarantee work?', 'Each pass is a one-time payment lasting 1, 3, or 12 calendar months from first activation — no recurring subscription. Email your order ID and checkout email to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund (Merchant of Record: Waffo.com Limited).'],
+      ['What can I try with a free X account?', 'You can browse trends, see a creator’s top posts from the past week, track up to 20 keywords, draft several posts and schedule them on X. XPilot Pro doesn’t change your access to analytics or earnings on X.'],
+      ['What happens when my trial or pass ends?', 'You won’t be charged. Option+P or Alt+P still checks drafts locally. Free X accounts can preview the top three trends. X Premium accounts keep their 90-day verified impression progress, verified follower count and today’s views and follower changes.'],
+      ['Do I pay extra for drafts or images?', 'You pay $0 extra model fees for drafts written with Grok in X. Images require your own Grok image API key. If you use your own key for text or images, your provider bills you separately.'],
+      ['How many drafts and images can I generate?', 'The trial and Pro each allow 100 text requests a day and 20 images a month. Text limits reset daily and image limits reset on the first of each month, both at midnight Beijing time. Up to three Chrome profiles share your Pro allowance. Saving, checking and scheduling drafts don’t count toward it.'],
+      ['When does my pass start?', 'Your pass starts when you first activate it or link a device. It lasts for 1, 3 or 12 calendar months, depending on the pass you choose.'],
+      ['How do I request a refund?', 'Write to xiatiantian0809@gmail.com within 7 calendar days of purchase for a full refund. Include your Waffo order ID and the email address you used at checkout.'],
     ];
 
   const head = S.renderHead({
@@ -166,37 +167,37 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
   <main>
     <section id="pricing" class="plans wrap">
       <div class="pricing-intro">
-        <div class="kicker">XPILOT PRO · ${isZh ? '价格方案' : 'PRICING'}</div>
-        <h1>${isZh ? '先试用，再选期限。' : 'Try it first. Pick a pass.'}</h1>
+        <div class="kicker">XPilot Pro</div>
+        <h1>${isZh ? '免费试用 7 天' : '7-day free trial'}</h1>
         <p>${isZh
-          ? '安装即可免费试用全部功能 7 天，无需注册或绑卡。普通 X 账号和蓝 V 均可使用。'
-          : 'Try every feature free for 7 days on install — no sign-up or card required, works with free X accounts &amp; X Premium creators.'}</p>
-        <a class="btn primary trial" href="${S.esc(S.cwsUrl(isZh ? 'pricing_trial_zh' : 'pricing_trial_en'))}"><span>${isZh ? '免费试用 · 添加至 Chrome' : 'Free Trial · Add to Chrome'}</span> ↗</a>
+          ? '装好插件，打开 X 就能试用 Pro。无需注册 XPilot 账号，也不用绑卡。'
+          : 'Install XPilot and open X to try Pro. You don’t need an XPilot account or a credit card.'}</p>
+        <a class="btn primary trial" href="${S.esc(S.cwsUrl(isZh ? 'pricing_trial_zh' : 'pricing_trial_en'))}"><span>${isZh ? '添加至 Chrome' : 'Add to Chrome'}</span> ↗</a>
       </div>
       <div class="pricing-offers">
         <section aria-labelledby="rate-title" class="rates">
-          <h2 id="rate-title">${isZh ? 'Pro 通行证' : 'One-time Pro passes'}</h2>
+          <h2 id="rate-title">${isZh ? 'Pro 价格' : 'Pro passes'}</h2>
           <p class="rates-sub">${isZh
-            ? '按所选时长一次付清 · 绝不自动续费 · 内置 X Grok 免额外模型费 · 支持支付宝 / 微信支付 / 国际银行卡'
-            : 'Pay once per pass · Never auto-renews · Built-in X Grok at $0 extra model fee · Card, Apple Pay, Alipay &amp; WeChat Pay'}</p>
+            ? '一次付清，到期不自动续费。支持支付宝、微信支付和国际银行卡。'
+            : 'Pay once with a card, Apple Pay, Alipay or WeChat Pay. Passes don’t renew automatically.'}</p>
           <div class="tiers">
             <article>
-              <h3>${isZh ? '月度通行证' : 'Monthly Pass'}</h3>
+              <h3>${isZh ? '月卡' : '1 month'}</h3>
               <div class="cost"><b>${isZh ? '¥29.90' : '$4.49'}</b></div>
-              <p class="tier-note">${isZh ? '1 个自然月 · 最多 3 个配置共享' : '1 calendar month · Up to 3 Chrome profiles'}</p>
-              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('month', cur))}"><span>${isZh ? '购买月卡' : 'Buy Monthly'}</span> ↗</a>
+              <p class="tier-note">${isZh ? '有效期 1 个自然月' : 'One calendar month'}</p>
+              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('month', cur))}"><span>${isZh ? '购买月卡' : 'Buy 1 month'}</span> ↗</a>
             </article>
             <article class="tier-featured">
-              <h3>${isZh ? '季度通行证（推荐）' : 'Quarterly Pass (Popular)'}</h3>
+              <h3>${isZh ? '季卡' : '3 months'}</h3>
               <div class="cost"><b>${isZh ? '¥84.50' : '$12.49'}</b></div>
-              <p class="tier-note">${isZh ? '3 个自然月 · 折合 ¥28.1/月（省 6%）' : '3 calendar months · $4.16/mo (Save 6%)'}</p>
-              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('quarter', cur))}"><span>${isZh ? '购买季卡' : 'Buy Quarterly'}</span> ↗</a>
+              <p class="tier-note">${isZh ? '有效期 3 个自然月，约 ¥28.17/月' : 'About $4.16 per month'}</p>
+              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('quarter', cur))}"><span>${isZh ? '购买季卡' : 'Buy 3 months'}</span> ↗</a>
             </article>
             <article>
-              <h3>${isZh ? '年度通行证（超值）' : 'Yearly Pass (Best Value)'}</h3>
+              <h3>${isZh ? '年卡' : '1 year'}</h3>
               <div class="cost"><b>${isZh ? '¥299' : '$44.90'}</b></div>
-              <p class="tier-note">${isZh ? '12 个自然月 · 折合 ¥24.9/月（省 17%）' : '12 calendar months · $3.74/mo (Save 17%)'}</p>
-              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('year', cur))}"><span>${isZh ? '购买年卡' : 'Buy Yearly'}</span> ↗</a>
+              <p class="tier-note">${isZh ? '有效期 12 个自然月，约 ¥24.92/月' : 'About $3.74 per month'}</p>
+              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('year', cur))}"><span>${isZh ? '购买年卡' : 'Buy 1 year'}</span> ↗</a>
             </article>
           </div>
         </section>
@@ -205,14 +206,14 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
         </div>
       </div>
       <div class="included">
-        <h2>${isZh ? '通行证包含哪些功能？' : 'What’s included?'}</h2>
+        <h2>${isZh ? 'Pro 包含哪些功能？' : 'What’s included in Pro?'}</h2>
         <div class="benefits"></div>
         <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
       </div>
     </section>
 
     <section class="wrap" id="faq">
-      <h2><span>${isZh ? '定价与计费常见问题' : 'Pricing &amp; Billing FAQ'}</span></h2>
+      <h2><span>${isZh ? '试用与付费' : 'Trials and billing'}</span></h2>
       <div>
         ${faqs.map(([q, a], idx) => `<details${idx === 0 ? ' open' : ''}><summary><span>${S.esc(q)}</span></summary><p>${S.esc(a)}</p></details>`).join('\n        ')}
       </div>
@@ -288,11 +289,12 @@ function renderPrivacyPage(lang) {
         <li><strong>AI 生成请求</strong>：当你触发写稿、拆解、润色、巡检拟稿或配图时，相关提示词与必要上下文会直接发往你所选的模型通道（内置 X Grok 或你自备 API Key 的模型服务商）。</li>
         <li><strong>会员与额度核验</strong>：试用与 Pro 激活及额度校验会向 <code>api.xpilot.one</code> 发送设备随机凭证与额度计数事件（计数无需上传推文草稿正文）。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
-        <li><strong>官网聚合访问统计</strong>：<code>xpilot.one</code> 官网页面使用 Google Analytics 4 统计匿名聚合访问量与 Chrome 商店跳转点击，用于优化教程与免费工具体验；你的搜索词、推文草稿及 Chrome 扩展本地数据绝不发往统计服务。</li>
+        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击和结账步骤。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
       </ul>
 
       <h2>4. 支付数据处理</h2>
-      <p>当你在 xpilot.one 购买 XPilot Pro 通行证时，支付收银台由名义销售方 Waffo.com Limited（Waffo Pancake）托管。我们不会接触或存储你的银行卡号或支付账户密码，仅接收用于发放激活授权与售后支持的订单确认号、套餐档位与结账联系邮箱。</p>
+      <p>购买 XPilot Pro 时，Waffo.com Limited（Waffo Pancake）托管收银台。我们不会接触或存储银行卡号或支付密码。为发码、核账及售后，我们记录订单号、金额、币种、套餐、状态和联系邮箱。</p>
+      <p>本站在当前标签页临时保留首个可识别的来源、媒介、预设活动代码和入口页面类别。登录购买时，这些类别和购买入口会随订单元数据交给 Waffo，并由 XPilot 对照确认付款和退款的订单统计渠道。归因字段不含 GA 客户端标识、完整网址、邮箱或搜索内容。无法匹配的订单单独列出。</p>
 
       <h2>5. 数据不共享承诺（Chrome Web Store Limited Use）</h2>
       <p>我们严格遵守 Chrome 应用商店用户数据政策（包括 Limited Use 限制使用要求）：绝不向任何第三方出售、出租或转让用户数据，绝不用于广告定向、数据经纪或信用评估。</p>
@@ -323,11 +325,12 @@ function renderPrivacyPage(lang) {
         <li><strong>AI Requests</strong>: When you run AI writing, voice analysis, polishing, reply drafting, or image generation, prompts and relevant context are sent directly to your selected provider (built-in X Grok or your configured BYOK endpoint).</li>
         <li><strong>Membership &amp; Quota Verification</strong>: Trial/Pro status and quota checks send random device credentials and quota events to <code>api.xpilot.one</code> without requiring your draft text.</li>
         <li><strong>Optional Local CLI Bridge</strong>: Only when you explicitly enable the bridge and run the local server on your computer, snapshots are sent strictly to <code>127.0.0.1</code> or <code>localhost</code> on your own machine.</li>
-        <li><strong>Website Aggregate Analytics</strong>: Public pages on <code>xpilot.one</code> use Google Analytics 4 to measure aggregate visits and Chrome Web Store install-link clicks. Your free-tool inputs, post drafts, and Chrome extension data are never sent to analytics.</li>
+        <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks and checkout steps. Account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
       </ul>
 
       <h2>4. Payment Processing</h2>
-      <p>When you purchase an XPilot Pro pass on xpilot.one, checkout is hosted by our Merchant of Record, Waffo.com Limited (Waffo Pancake). We never receive or store your credit card numbers or payment credentials — only your order confirmation ID, pass tier, and checkout email needed to deliver your license and support.</p>
+      <p>Waffo.com Limited (Waffo Pancake) hosts checkout. We do not receive or store payment passwords or card numbers. We record order IDs, amounts, currencies, plans, payment status and contact email for licensing, reconciliation and support.</p>
+      <p>The current tab temporarily remembers the first recognized source, medium, preset campaign code and landing page category. For signed-in purchases, those categories and the checkout entry are passed to Waffo in order metadata. XPilot uses them to group confirmed and reversed orders. Attribution fields exclude GA client IDs, full URLs, email addresses and search terms. Unmatched orders are reported separately.</p>
 
       <h2>5. Chrome Web Store Limited Use Compliance</h2>
       <p>We strictly comply with the Chrome Web Store User Data Policy, including the Limited Use requirements: we never sell, rent, or transfer user data to third parties for advertising, data brokering, or creditworthiness evaluation.</p>
@@ -390,7 +393,7 @@ function renderTermsPage(lang) {
         <tr><th>Pro 年度通行证</th><td>¥299</td><td>$44.90</td><td>12 个自然月（单次买断）</td></tr>
       </table></div>
       <p>中文页面以人民币（CNY）计价，英文及其他语言页面以美元（USD）计价。每张通行证均为一次性付清买断，到期绝不自动续费。有效期从首次激活或绑定设备起按自然月计算。</p>
-      <p>首次安装使用 XPilot 起自动享连续 168 小时（7 天）全功能免费试用，无需绑卡，到期绝不自动扣款。试用或 Pro 到期落入免费基础层后，仍保留 <code>Option+P</code> 本地 280 字数/折叠线/外链降权体检、非蓝 V 热榜前 3 条公开预览，以及蓝 V 账号 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。</p>
+      <p>首次安装使用 XPilot 起自动享连续 168 小时（7 天）全功能免费试用，无需绑卡，到期绝不自动扣款。试用或 Pro 到期落入免费基础层后，仍保留 <code>Option+P</code> 本地 280 字数/折叠线/外链检查、非蓝 V 热榜前 3 条公开预览，以及蓝 V 账号 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉概览。</p>
       <p><strong>AI 额度与模型费用说明</strong>：试用与 Pro 均包含每天 100 次 AI 文本请求与每月 20 张智能配图额度（北京时间每日零点重置，Pro 最多支持 3 个 Chrome 配置文件共享额度）。<strong>使用 XPilot 默认内置的 X Grok 通道（基于当前已登录 X 会话）无任何额外模型 API 费用</strong>；仅当你主动接入自备的第三方模型 API Key（如 OpenAI / Claude / Gemini / DeepSeek）或使用自备的 Grok 图片 API Key 生成配图时，相关第三方 API 调用费由对应模型服务商另行计收。</p>
 
       <h2>4. 订单、收单与名义销售方（Merchant of Record）</h2>

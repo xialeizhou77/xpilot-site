@@ -73,9 +73,9 @@
     const idx=Math.min(5,Math.floor(time/8));
     const t=idx===0 ? time+.91*(1-clamp(time/3)) : time-cuts[idx];
     const zh=lang==='zh',tr=(z,e)=>zh?z:e;
-    const names=tr(['热点捕捉','博主拆解','分身写稿','智能排期','互动巡检','涨粉复盘'],['Trend radar','Voice analysis','AI drafts','Scheduling','Engagement','Analytics']);
-    const topics=tr(['独立开发者的第一单','一个人做产品','周末上线计划'],['The first sale','Building solo','Weekend launch']);
-    const posts=tr(['第 30 天，我拿下了第一单。','我砍掉了产品一半的功能。','这个周末，我只做一件事。'],['My first sale took 30 days.','I cut half the features.','One weekend. One goal.']);
+    const names=tr(['每小时浏览量','作者热门帖','写草稿','排期','关键词','粉丝变化'],['Views per hour','Top posts','Drafts','Schedule','Keywords','Followers']);
+    const topics=tr(['第一位用户','试用要不要注册','周末做的小工具'],['First users','Free trials','Weekend projects']);
+    const posts=tr(['第一位用户问，能导出表格吗？','试个插件也要先收验证码？','周六我查了查收藏夹里的死链。'],['Can I export this to a spreadsheet?','An email code for a free trial?','I found 17 broken recipe links.']);
     const labels=['16:10','19:15','22:20'];
     const tag=tr('演示数据','Sample data');
     const move=ease(t,0,.85);
@@ -86,17 +86,16 @@
     const ribbon=arr(6,i=>rect(72+i*segment,base,segment-16,4,2,rule)+
        rect(72+i*segment,base,(segment-16)*span(time,i*8,i*8+8),4,2,olive));
     const title=(l1,l2,d1,d2)=>{
-      const txts=[l1,l2,d1,d2],sz=zh?76:70;
+      const txts=[l1,l2,d1,d2],sz=zh?71:64;
       const lines=portrait?[201,286,372,423]:[351,445,547,598];
       const bodySize=(zh?31:29)+(portrait?5:0);
       const anchor=portrait?'middle':'start';
       return arr(4,i=>{
         const q=ease(t,i*.13,i*.13+.68);
         return group(portrait?460:82,lines[i]+26*(1-q),1,
-          i<2?display(0,0,txts[i],sz,i?olive:ink,zh?650:400,anchor,i===1&&!zh):
+          i<2?display(0,0,txts[i],sz,i?olive:ink,zh?550:400,anchor):
             text(0,0,txts[i],bodySize,muted,450,anchor),0,q);
-      })+group(portrait?336:86,lines[1]+24,1,
-        trace('M0 1Q79 -10 244 -3Q159 -3 109 2',ochre,5,390,ease(t,.62,1.57)));
+      });
     };
     const stage=(body,s=1)=>group(
       (portrait?460:1089)+66*(1-move),portrait?851:451,
@@ -117,9 +116,9 @@
       const launch=smooth(p,.48,.78);
       const post=panel(-365,-247,730,507)+
         avatar(-277,-171,40)+text(-213,-174,'Mika Chen',31,ink,650)+text(-213,-136,'@mikabuilds',24,muted,450)+
-        text(-308,-58,tr('第一位客户从哪来？','My first customer?'),35,ink,550)+
-        group(0,38,1,chart)+text(-302,218,tr('每小时曝光','Views per hour'),26,muted)+end(305,218,tag,23,muted);
-      scene=title(tr('这条推文，','This post is'),tr('正在起飞。','taking off.'),tr('刷 X 时，直接看每小时曝光。','See views per hour in your feed.'),tr('趁话题还在升温，找到切入点。','Join the conversation early.'))+
+        text(-308,-58,tr('第一位客户从哪来？','Who was your first customer?'),35,ink,550)+
+        group(0,38,1,chart)+text(-302,218,tr('每小时浏览量','Views per hour'),26,muted)+end(305,218,tag,23,muted);
+      scene=title(tr('这条推文','How fast is'),tr('涨得快吗？','this post rising?'),tr('帖子旁边的 /h 表示发布以来','The /h label shows'),tr('平均每小时有多少次浏览。','average views per hour.'))+
         stage(post+
           group(-180,27,.98*pop(t,.52,1.14),path('M-137 -34L126 -42L136 32L-139 39Z',wash)+
             path('M-114 18L-78 -17M-107 -17H-78V11','none',brick,5)+text(-60,17,v+'K/h',47,ink,650))+
@@ -145,7 +144,7 @@
         signature(smooth(t,4.25,5.88),1-smooth(t,5.72,6.03))+
         arr(3,i=>{const q=pop(t,4.05+.28*i,4.61+.28*i);return group(-191+i*191,133,q,
           rect(-87,-31,174,62,12,i===1?wash:sage)+center(0,10,tr(['亲身经历','数字对比','反问收尾'],['First person','Use data','Ask readers'])[i],zh?27:24,ink,550))});
-      scene=title(tr('看懂爆款，','Study a hit.'),tr('学会写法。','Find your voice.'),tr('从博主近 7 天的高曝光原帖中，','Turn a creator’s best posts from'),tr('提炼开场、结构和语气。','the last week into a style card.'))+
+      scene=title(tr('点开作者的','Click'),tr('「7天榜」','“7d top”.'),tr('原创帖按浏览量排序。','See the author’s top posts this week.'),tr('选前几篇，看看作者怎么写开头。','Compare their opening lines.'))+
         stage(group(0,-66*form,1-.16*form,inspect,-7*form,1-form)+
         group(0,54*(1-form),.87+.13*pop(t,3.48,4.6),voice,9-9*form,form));
     } else if(idx===2) {
@@ -169,7 +168,7 @@
           text(-286,45,line1+(line1.length<posts[i].length?'▏':''),zh?32:31,ink,570)+
           group(276,-21,pop(t,a+1.31,a+1.7),check(0,0,16)),(1-q)*13+(i-1)*2,q);
       });
-      scene=title(tr('三个选题，','Three topics.'),tr('三篇新稿。','Three drafts.'),tr('勾选正在升温的话题。','Pick rising topics and a voice.'),tr('选好分身，每个话题各写一篇。','Get one draft for each topic.'))+
+      scene=title(tr('每个话题','A draft for'),tr('写一篇草稿','each topic.'),tr('选好话题和写作分身后，','Pick a style and a few topics.'),tr('可以逐篇改，也可以只留一篇。','Edit the drafts and keep the ones you like.'))+
         stage(group(-40*fold,0,1-.25*fold,board,-11*fold,1-fold)+sheets);
 
     } else if(idx===3) {
@@ -197,7 +196,7 @@
         end(305,-191,tr('均匀分配','Even spacing'),25,olive,550)+slots+
         group(0,195,1-.08*Math.exp(-((t-5.62)**2)/.011),button(0,0,616,accepted>.55?tr('已加入 X 原生排期','Scheduled on X'):tr('确认提交 3 篇到 X 排期','Confirm 3 posts on X'),accepted>.55?olive:ink))+
         fade(smooth(t,4.12,4.43)*(1-smooth(t,6,6.4)),cursor(282-104*smooth(t,4.3,5.53),-9+220*smooth(t,4.3,5.53),t,5.62));
-      scene=title(tr('时间排好，','Set the time.'),tr('由你确认。','You decide.'),tr('先审稿，再选发帖时段。','Review the drafts and set a window.'),tr('确认后写入 X 原生排期。','Confirm before scheduling on X.'))+
+      scene=title(tr('这三条','When should'),tr('几点发？','these go out?'),tr('选个时段，检查每条的发布时间。','Pick a time range and check the slots.'),tr('确认后才会加入 X 排期。','Confirm to schedule them on X.'))+
         stage(group(0,-36,.94-dissolve*.42,dial,18*dissolve,1-dissolve)+group(0,58*(1-dissolve),.86+.14*dissolve,schedule,0,dissolve));
     } else if(idx===4) {
       const connect=smooth(t,2.27,3.15),confirm=smooth(t,6.06,6.46);
@@ -219,11 +218,11 @@
         text(-265,77,reveal(tr('我先发了一段 30 秒的产品演示。','I shared a 30-second demo.'),3.08,4.08),31)+
         text(-265,127,reveal(tr('第一位客户，就在那条帖子的评论区。','My first customer was in the replies.'),4.08,5.27),31)+
         fade(1-confirm,end(-6,216,tr('编辑','Edit'),26,muted))+
-        group(170,204,1-.08*Math.exp(-((t-6.08)**2)/.01),button(0,0,267,confirm>.5?tr('已发送','Sent'):tr('确认回复','Send reply'),confirm>.5?olive:ink))+
+        group(170,204,1-.08*Math.exp(-((t-6.08)**2)/.01),button(0,0,267,confirm>.5?tr('已打开 X','X opened'):tr('去 X 回复','Reply on X'),confirm>.5?olive:ink))+
         fade(smooth(t,5,5.34)*(1-smooth(t,6.34,6.8)),cursor(320-78*smooth(t,5.12,6.01),93+122*smooth(t,5.12,6.01),t,6.08));
-      scene=title(tr('有人在问，','Find the right'),tr('你正好懂。','conversation.'),
+      scene=title(tr('谁在聊','Who’s talking'),tr('独立开发？','about first sales?'),
         tr('监控最多 20 个关键词。','Track up to 20 keywords.'),
-        tr('AI 拟好回复，你审阅后再发送。','Review AI replies before sending.'))+
+        tr('改好草稿，去 X 确认发送。','Edit the draft and send it on X.'))+
         stage(group(0,0,1-connect*.4,scope,-connect*14,1-connect)+
           group(0,-100*(1-connect),1,question,0,connect)+group(0,80*(1-connect),1,reply,0,connect));
     } else {
@@ -245,11 +244,11 @@
       const chartExit=smooth(t,5.42,5.68), outro=smooth(t,5.68,6.02);
       const outroLogo=mark(0,-90,142,olive)+
         center(0,73,'XPilot',91,ink,700)+
-        display(0,168,tr('捕捉 X 热点，写出你的风格','Catch the trend. Keep your voice.'),44,ink,zh?600:400,'middle',!zh)+
+        display(0,168,tr('在 Chrome 里免费试用 7 天','Try it free for 7 days in Chrome'),44,ink,zh?600:400,'middle',!zh)+
         center(0,270,'xpilot.one',35,olive,600);
-      scene=fade(1-chartExit,title(tr('哪篇帖子，','Which post'),tr('带来了新粉？','won a follow?'),
-        tr('对照发布时间和涨粉趋势，','Compare posting time and growth.'),
-        tr('找出下次值得再写的选题。','See what to write about next.'))+
+      scene=fade(1-chartExit,title(tr('这周哪天','When did you'),tr('涨粉最多？','gain followers?'),
+        tr('把每天的曝光和涨粉放在一起看，','Compare daily views and new follows.'),
+        tr('再翻翻那天发了什么。','Look back at what you posted that day.'))+
         stage(metrics)+text(portrait?460:82,portrait?508:671,tr('个人数据分析需 X Premium','Personal analytics require X Premium'),portrait?27:24,olive,550,portrait?'middle':'start'))+
         fade(outro,group(width/2,portrait?578:391,.91+.09*pop(t,5.68,6.23),outroLogo));
     }

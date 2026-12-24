@@ -68,8 +68,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   const homeZh = readRel('index.html');
   const homeEn = readRel('en/index.html');
 
-  assert.ok(homeZh.includes('<title>XPilot · X (推特/Twitter) 热点挖掘雷达、爆款透视与 AI 自动运营 Chrome 插件</title>'));
-  assert.ok(homeEn.includes('<title>XPilot — X (Twitter) Viral Trend Finder, Creator Top Posts &amp; AI Growth Chrome Extension</title>'));
+  assert.ok(homeZh.includes('<title>XPilot · X（推特）热点榜、博主热门帖与排期 Chrome 插件</title>'));
+  assert.ok(homeEn.includes('<title>XPilot — X (Twitter) Trend Finder, Top Posts &amp; Scheduling for Chrome</title>'));
 
   // The bilingual homepage now renders one self-contained SVG film instead of fetching recordings.
   for (const html of [homeZh, homeEn]) {
@@ -78,8 +78,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
     assert.match(html, /src="\/player\.js\?v=/);
     assert.doesNotMatch(html, /<video\b|data-shot|\/assets\/demos\//);
   }
-  assert.ok(homeZh.includes('观看宣传片'));
-  assert.ok(homeEn.includes('Watch film'));
+  assert.ok(homeZh.includes('看 48 秒演示'));
+  assert.ok(homeEn.includes('Watch demo · 48s'));
   assert.ok(!homeEn.includes('boards-en.webp'), 'English homepage must not mis-promote Chinese-only xbangdan boards');
 
   for (const r of ROUTES) {
@@ -231,6 +231,7 @@ test('4. Stage 2 Pure-Frontend Online Tools (tools.js): unit & edge-case tests',
   // Tool 2: Post Checker & Fold-Line Splitter edge cases
   const emptyAudit = Tools.auditXPost('   ');
   assert.equal(emptyAudit.empty, true);
+  assert.equal(emptyAudit.score, null);
   assert.equal(emptyAudit.weightedLen, 0);
 
   // 140 Chinese characters = exact 280 weighted length (no fold); 141 triggers over_fold at index 140
@@ -267,6 +268,36 @@ test('4. Stage 2 Pure-Frontend Online Tools (tools.js): unit & edge-case tests',
   assert.ok(aSpam.warnings.some((w) => w.code === 'ai_smell'));
   assert.ok(aSpam.warnings.some((w) => w.code === 'hashtag_spam'));
 
+  // Audit §8.2 C boundary regressions: ZWJ family emoji, NFC normalization, CJK punctuation URL strip, trailing spaces
+  const emoji280 = Tools.auditXPost('a'.repeat(278) + '👨‍👩‍👧‍👦', { lang: 'en' });
+  assert.equal(emoji280.weightedLen, 280);
+  assert.equal(emoji280.fold.overFold, false);
+  assert.equal(emoji280.fold.visiblePart, 'a'.repeat(278) + '👨‍👩‍👧‍👦');
+
+  const emoji281 = Tools.auditXPost('a'.repeat(279) + '👨‍👩‍👧‍👦', { lang: 'en' });
+  assert.equal(emoji281.weightedLen, 281);
+  assert.equal(emoji281.fold.overFold, true);
+  assert.equal(emoji281.fold.visiblePart, 'a'.repeat(279));
+  assert.equal(emoji281.fold.foldedPart, '👨‍👩‍👧‍👦', 'ZWJ emoji cluster must never be split across fold');
+
+  assert.equal(Tools.xWeightedLength('e\u0301'), 1, 'NFC normalization must count decomposed é as 1');
+
+  const cjkLinkDraft = '看 https://example.com；正文';
+  const cjkAudit = Tools.auditXPost(cjkLinkDraft, { lang: 'zh' });
+  assert.deepEqual(cjkAudit.externalUrls, ['https://example.com']);
+  assert.equal(Tools.stripExternalUrls(cjkLinkDraft), '看；正文', 'stripping URL before CJK semicolon must keep body text');
+  assert.equal(
+    Tools.stripExternalUrls('Quote https://x.com/karpathy/status/123 and https://example.com/blog now'),
+    'Quote https://x.com/karpathy/status/123 and now'
+  );
+
+  const trailingSpaces = Tools.auditXPost('a'.repeat(280) + '   ', { lang: 'en' });
+  assert.equal(trailingSpaces.weightedLen, 283);
+  assert.equal(trailingSpaces.chars, 283);
+  assert.equal(trailingSpaces.fold.overFold, true);
+  assert.equal(trailingSpaces.fold.visiblePart, 'a'.repeat(280));
+  assert.equal(trailingSpaces.fold.foldedPart, '   ');
+
   // Tool 3: separate entry metrics and the post-approval scenario.
   const entry = Tools.calculateXPayout({
     verifiedHome90d: 450000, dailyVerifiedHome: 6000, verifiedFollowers: 499,
@@ -285,32 +316,112 @@ test('4. Stage 2 Pure-Frontend Online Tools (tools.js): unit & edge-case tests',
   assert.equal(met.scenario.belowMinimum, true);
 });
 
-test('5. GA4 Measurement ID & conversion tracking coverage', () => {
+test('5. GA4 Measurement ID, PII query isolation on utility pages & conversion tracking coverage', () => {
   const { GA4_ID } = require('../scripts/seo-shared.js');
   assert.equal(GA4_ID, 'G-EDMQGGLN3V');
 
   const trackedPages = [
     ...ROUTES.flatMap((r) => [r.zhOut, r.enOut]),
     '404.html',
-    'account/index.html',
-    'success.html',
   ];
   for (const rel of trackedPages) {
     const html = readRel(rel);
     assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`), `${rel} missing GA4 gtag script`);
-    assert.ok(html.includes(`gtag('config','${GA4_ID}')`), `${rel} missing GA4 config call`);
+    assert.ok(html.includes(`gtag('config','${GA4_ID}',window.xpAnalyticsPage)`), `${rel} missing GA4 config call`);
   }
 
-  assert.ok(!readRel('admin/index.html').includes(GA4_ID), 'admin/index.html must exclude GA4 tracking');
+  // Sensitive utility pages must NEVER load GA4 or leak email parameters
+  for (const sensitiveRel of ['admin/index.html', 'account/index.html', 'success.html']) {
+    const html = readRel(sensitiveRel);
+    assert.ok(!html.includes(GA4_ID), `${sensitiveRel} must exclude GA4 tracking ID`);
+    assert.ok(!html.includes('googletagmanager.com/gtag/js'), `${sensitiveRel} must exclude gtag.js`);
+  }
+  assert.ok(readRel('success.html').includes("searchParams.delete(k)"), 'success.html must scrub PII query params upfront');
+  assert.ok(readRel('account/index.html').includes("searchParams.delete(k)"), 'account/index.html must scrub PII query params upfront');
+
+  const authJs = readRel('auth.js');
+  assert.ok(!authJs.includes("params.get('email')"), 'auth.js must never read email from URL query parameters');
+  assert.ok(authJs.includes('scrubUrlPii()'), 'auth.js must actively scrub PII query parameters');
+  assert.ok(authJs.includes("'checkout_intent'") && authJs.includes("'begin_checkout'"), 'auth.js must emit checkout_intent and begin_checkout');
 
   const appJs = readRel('app.js');
   for (const evt of ['cws_install_click', 'checkout_click', 'language_switch']) {
     assert.ok(appJs.includes(`'${evt}'`), `app.js missing GA4 event ${evt}`);
   }
+  assert.ok(appJs.includes('isXPilotListing'), 'app.js must match CWS URLs with or without natural slugs');
+  assert.ok(!appJs.includes('link_url:'), 'app.js must not attach raw link_url to GA4 events');
 
   const toolsJs = readRel('tools.js');
   assert.ok(toolsJs.includes("'tool_interact'"));
-  for (const tool of ['x_search_builder', 'x_post_checker', 'x_payout_calculator']) {
+  for (const tool of ['x_search_builder', 'x_post_checker', 'x_payout_calculator', 'x_vph_compare']) {
     assert.ok(toolsJs.includes(`'${tool}'`), `tools.js missing GA4 tool tracking for ${tool}`);
+  }
+  assert.ok(!toolsJs.includes('openTop.href = res.topUrl'), 'Search Builder must keep static href on outbound links so GA4 auto-click cannot scrape ?q=');
+});
+
+test('6. Tweet Hunter Jan 31, 2027 shutdown migration & Twemex distinction accuracy', () => {
+  const vsZh = readRel('vs/typefully-tweethunter/index.html');
+  const vsEn = readRel('en/vs/typefully-tweethunter/index.html');
+
+  assert.ok(vsZh.includes('2027 年 1 月 31 日') && vsZh.includes('CSV'), 'Chinese migration page must state Jan 31, 2027 deadline and CSV export');
+  assert.ok(vsEn.includes('January 31, 2027') && vsEn.includes('CSV'), 'English migration page must state Jan 31, 2027 deadline and CSV export');
+  for (const html of [vsZh, vsEn]) {
+    assert.ok(html.includes('https://intercom.help/tweethunter/en/articles/19020141-tweethunter-is-closing-what-you-need-to-know'));
+    assert.ok(!/\$49|\$99|49\s*美元|99\s*美元/.test(html), 'Outdated Tweet Hunter $49/$99 pricing must be removed');
+  }
+
+  const twZh = readRel('vs/twemex/index.html');
+  const twEn = readRel('en/vs/twemex/index.html');
+  assert.ok(twZh.includes('2027 年 1 月 31 日') && twZh.includes('Tweet Hunter X'));
+  assert.ok(twEn.includes('January 31, 2027') && twEn.includes('Tweet Hunter X'));
+});
+
+test('7. Views-per-hour two-post comparator, 7-day creator preset & Twitterbot exclusions', () => {
+  // Two-post comparator math aligned with extension src/core/radar.js (6-minute = 0.1h floor)
+  const cmp = Tools.comparePostVelocity({ views: 20000, ageHours: 10 }, { views: 5000, ageHours: 0.5 });
+  assert.equal(cmp.valid, true);
+  assert.equal(cmp.a.vph, 2000);
+  assert.equal(cmp.b.vph, 10000);
+  assert.equal(cmp.faster, 'b');
+  assert.equal(cmp.higherTotal, 'a');
+  assert.equal(cmp.ratio, 5);
+  assert.equal(cmp.rankReversal, true);
+
+  // Under 6 minutes (1m, 3m, 6m) all clamp to 0.1h -> 5,000/h for 500 views
+  for (const h of [0, 1 / 60, 0.05, 0.1]) {
+    const fresh = Tools.comparePostVelocity({ views: 500, ageHours: h }, { views: 1800, ageHours: 1 });
+    assert.equal(fresh.valid, true);
+    assert.equal(fresh.a.vph, 5000);
+    assert.equal(fresh.a.clamped, h < 0.1);
+  }
+
+  // Zero views and invalid inputs
+  const zeroCmp = Tools.comparePostVelocity({ views: 0, ageHours: 2 }, { views: 100, ageHours: 1 });
+  assert.equal(zeroCmp.valid, true);
+  assert.equal(zeroCmp.a.vph, 0);
+  assert.equal(zeroCmp.ratio, null);
+  assert.equal(Tools.comparePostVelocity({ views: -1, ageHours: 1 }, { views: 100, ageHours: 1 }).valid, false);
+  assert.equal(Tools.comparePostVelocity({ views: 100, ageHours: -0.5 }, { views: 100, ageHours: 1 }).valid, false);
+  assert.equal(Tools.comparePostVelocity({ views: NaN, ageHours: 1 }, { views: 100, ageHours: 1 }).valid, false);
+
+  // Trend finder pages embed #xp-vph-compare with 2,000 /h vs 10,000 /h defaults
+  for (const rel of ['features/x-trend-finder/index.html', 'en/features/x-trend-finder/index.html']) {
+    const html = readRel(rel);
+    assert.ok(html.includes('id="xp-vph-compare"'), `${rel} missing #xp-vph-compare`);
+    assert.ok(html.includes('2,000 /h') && html.includes('10,000 /h'), `${rel} missing default 2,000 /h & 10,000 /h comparison`);
+  }
+
+  // Search builder pages include creator_7d preset and static https://x.com/search outbound href
+  for (const rel of ['tools/x-search-builder/index.html', 'en/tools/x-search-builder/index.html']) {
+    const html = readRel(rel);
+    assert.ok(html.includes('data-sb-preset="creator_7d"'), `${rel} missing creator_7d preset`);
+    assert.ok(html.includes('id="sb-open-top" class="tool-btn" href="https://x.com/search"'), `${rel} must keep static X search href`);
+  }
+
+  // Twitterbot group in robots.txt explicitly disallows utility routes
+  const robots = readRel('robots.txt');
+  const twBlock = robots.split('User-agent: Twitterbot')[1] || '';
+  for (const dis of ['Disallow: /admin/', 'Disallow: /account/', 'Disallow: /success.html']) {
+    assert.ok(twBlock.includes(dis), `Twitterbot block missing ${dis}`);
   }
 });

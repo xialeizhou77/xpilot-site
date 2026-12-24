@@ -32,6 +32,21 @@ test('Both built homepages include a single sidebar, the vector film, navigation
   }
 });
 
+test('The labelled demo totals are the sum of the seven daily values in both languages', () => {
+  for (const lang of ['zh', 'en']) {
+    const { intro } = render(lang);
+    assert.ok(intro.includes(lang === 'zh' ? '>示例数据<' : '>Sample data<'));
+    const daily = [...intro.matchAll(/role="img" aria-label="[^"]+? · ([\d,]+) [^"]+? · \+(\d+) [^"]+"/g)];
+    assert.equal(daily.length, 7);
+    const totals = [...intro.matchAll(/class="n-total">([+\d,]+)<\/div>/g)];
+    assert.equal(totals.length, 2);
+    for (const [i, total] of totals.entries()) {
+      const sum = daily.reduce((n, row) => n + Number(row[i + 1].replaceAll(',', '')), 0);
+      assert.equal(Number(total[1].replaceAll(',', '')), sum);
+    }
+  }
+});
+
 // Start from the template's real initial state rather than preselecting a tab in the fixture.
 function sidebar(lang) {
   const { intro } = render(lang);

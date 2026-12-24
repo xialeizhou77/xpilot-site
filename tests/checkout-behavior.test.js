@@ -1,0 +1,238 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const read = rel => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const destination = 'https://pancake.waffo.ai/session/checkout';
+const user = { email: 'signed-in@example.invalid' };
+
+// A small, deterministic browser surface. Run the actual page inline scripts,
+// app, auth, and dynamic account button handlers. Never contact the network.
+class Element {
+  constructor(attrs = {}) {
+    this.listeners = {};
+    this.nodes = {};
+    this.dataset = {};
+    this.classList = { add() {}, remove() {}, toggle() {} };
+    this.innerHTML = '';
+    Object.assign(this, attrs);
+  }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  fire(type, attrs) {
+    const e = { target: this, preventDefault() { this.defaultPrevented = true; }, ...attrs };
+    for (const fn of this.listeners[type] || []) fn(e);
+    return e;
+  }
+  getElementById(id) { return this.nodes[id] || null; }
+  querySelector(key) { return this.nodes[key] || null; }
+  querySelectorAll(key) { return this.nodes[key] || []; }
+  hasAttribute(key) { return this[key] != null; }
+  closest(key) { return key === 'a[href]' && this.href ? this : null; }
+  append() {}
+  close() { this.open = false; }
+  showModal() { this.open = true; }
+}
+
+function visit(url, options = {}) {
+  const location = new URL(url, 'https://xpilot.one');
+  const file = options.file || location.pathname.slice(1) + (location.pathname.endsWith('/') ? 'index.html' : '');
+  const html = read(file);
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  const accountPage = file === 'account/index.html';
+  const publicPage = html.includes('googletagmanager.com');
+  const document = new Element({ documentElement: { lang: 'zh-CN' }, body: new Element(), referrer: options.referrer || '' });
+  if (html.includes('noindex,nofollow')) document.nodes['meta[name="robots"][content*="noindex"]'] = {};
+  const button = new Element({ dataset: { plan: 'month' }, disabled: false });
+  const tier = new Element({ dataset: { plan: 'month' } });
+  tier.href = 'https://pancake.waffo.ai/store/test/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?currency=CNY';
+  tier.origin = new URL(tier.href).origin;
+  const wallet = new Element();
+  wallet.nodes['.acc-buy'] = [button];
+  if (accountPage) document.nodes['account-root'] = wallet;
+  if (html.includes('tier-btn')) document.nodes['.tier-btn[data-plan]'] = [tier];
+  const banner = new Element();
+  if (file === 'success.html') document.nodes['order-account-banner'] = banner;
+  const guest = new Element({ href: tier.href, origin: tier.origin, 'data-guest-checkout': '1' });
+  const form = new Element();
+  const body = new Element();
+  const dialog = new Element({ open: false });
+  body.nodes = {
+    '.auth-guest a': guest, '.auth-msg': new Element(), '#auth-logout': new Element(),
+    '#auth-email': new Element({ value: user.email }), '#auth-password': new Element({ value: 'test-only' }),
+    '.auth-submit': new Element(), '#auth-modal-form': form,
+  };
+  dialog.nodes = { '.auth-body': body, '.auth-close': new Element() };
+  document.createElement = tag => tag === 'dialog' ? dialog : new Element();
+  const session = options.storage || new Map();
+  const tabs = [], requests = [], events = [];
+  const context = vm.createContext({
+    document, location, URL, URLSearchParams, clearInterval, setTimeout, addEventListener() {},
+    history: { replaceState(state, title, value) { location.href = value; } },
+    sessionStorage: {
+      getItem(key) { return session.get(key); },
+      removeItem(key) { session.delete(key); },
+      setItem(key, value) { session.set(key, value); },
+    },
+    open(url) {
+      const tab = { document: { body: {} }, location: { href: url }, close() { this.closed = true; } };
+      tabs.push(tab);
+      return options.popupBlocked ? null : tab;
+    },
+    async fetch(address, init = {}) {
+      let data = {};
+      let ok = true;
+      const route = new URL(address).pathname;
+      if (route === '/auth/me') {
+        await options.sessionReady;
+        data = { user: options.guest ? null : user };
+      }
+      if (route === '/auth/password/login') data = { user };
+      if (route === '/checkout/create') {
+        requests.push(JSON.parse(init.body));
+        ok = !options.fail;
+        data = { checkoutUrl: destination };
+      }
+      return { ok, json: async () => ({ ok, code: ok ? undefined : 'checkout_unavailable', data }) };
+    },
+  });
+  context.window = context;
+  vm.runInContext(inline[0], context);
+  if (options.beforeRedirect) return;
+  if (publicPage) {
+    vm.runInContext(inline.find(js => js.includes('gtag(')), context);
+    context.gtag = (cmd, name, params) => events.push({ name, ...params });
+  }
+  vm.runInContext(read('app.js'), context);
+  if (html.includes('/auth.js?')) vm.runInContext(read('auth.js'), context);
+  if (accountPage) vm.runInContext(read('account.js'), context);
+  function click(el, init) { document.fire('click', el.fire('click', init)); }
+  return { context, location, click, account: button, guest, form, tier, banner, dialog, tabs, requests, events,
+    names: () => events.map(e => e.name), ready: context.XPilotAuth?.ready };
+}
+
+test('Public analytics and 404 scrub inputs before scripts, retain campaign and remove private referrer path', () => {
+  for (const path of ['/', '/pricing/', '/tools/x-search-builder/', '/404.html']) {
+    const p = visit(path + '?email=probe%40example.invalid&token=probe&utm_source=reddit&utm_campaign=launch_202612&utm_term=probe&demo=voice#engine',
+      { referrer: 'https://www.reddit.com/path/probe?secret=probe' });
+    const config = p.context.dataLayer[1];
+    assert.equal(config[0], 'config');
+    assert.equal(config[2].page_referrer, 'https://www.reddit.com/');
+    assert.equal(config[2].page_location, 'https://xpilot.one' + path + '?utm_source=reddit&utm_campaign=launch_202612');
+    assert.equal(p.location.hash, '#engine');
+    assert.equal(p.location.searchParams.get('demo'), 'voice');
+    assert.doesNotMatch(p.location.href, /probe/);
+  }
+  const missing = visit('/lost/probe@example.invalid?code=probe', { file: '404.html' });
+  assert.equal(missing.context.xpAnalyticsPage.page_path, '/404.html');
+  assert.doesNotMatch(JSON.stringify(missing.context.dataLayer), /probe/);
+});
+
+test('No third-party stats, no untrusted next or recipient claims on sensitive pages', async () => {
+  for (const path of ['/account/', '/success.html', '/admin/']) {
+    const p = visit(path + '?plan=year&lang=zh&token=probe&email=probe%40example.invalid&next=//example.invalid#token=probe');
+    await p.ready;
+    assert.equal(p.location.search, '?plan=year&lang=zh');
+    assert.equal(p.location.hash, '');
+    assert.equal(p.context.gtag, undefined);
+    assert.doesNotMatch(p.banner.innerHTML, /example\.invalid|目标发码邮箱/);
+    if (path === '/success.html') assert.match(p.banner.innerHTML, /下单时的邮箱/);
+  }
+  assert.equal(visit('/account/?next=%2Fadmin%2F').location.searchParams.get('next'), '/admin/');
+});
+
+test('A slow authenticated session never sends the user to the login prompt; no duplicate checkout or popup', async () => {
+  let resolve;
+  const sessionReady = new Promise(done => { resolve = done; });
+  const p = visit('/pricing/', { sessionReady, popupBlocked: true });
+  p.click(p.tier);
+  p.click(p.tier);
+  assert.equal(p.dialog.open, false);
+  assert.equal(p.requests.length, 0);
+  resolve();
+  await tick();
+  assert.deepEqual(p.names(), ['checkout_intent', 'begin_checkout']);
+  assert.equal(p.requests.length, 1);
+  assert.equal(p.tabs.length, 1);
+  assert.equal(p.location.href, destination);
+  assert.equal(p.events[0].flow, 'signed_in');
+  assert.doesNotMatch(JSON.stringify(p.events), /example.invalid|checkoutUrl|link_url/);
+});
+
+test('Real account buttons deduplicate and carry first known attribution without GA, free text, IDs or referrer URLs', async () => {
+  const storage = new Map();
+  visit('/tools/x-search-builder/?utm_source=reddit&utm_medium=organic_social&utm_campaign=launch_202612&utm_content=demo24&q=probe', { storage });
+  visit('/pricing/?utm_source=github', { storage });
+  const p = visit('/account/', { storage });
+  await tick();
+  p.click(p.account);
+  p.click(p.account);
+  assert.equal(p.account.disabled, true);
+  await tick();
+  assert.equal(p.account.disabled, false);
+  assert.equal(p.requests.length, 1);
+  assert.equal(p.requests[0].entry, 'account');
+  assert.deepEqual(p.requests[0].attribution, { source: 'reddit', medium: 'social', campaign: 'launch_202612', landing: '/tools/x-search-builder/' });
+  assert.doesNotMatch(JSON.stringify(p.requests), /probe|demo24|client_id|example.invalid/);
+  assert.deepEqual(p.names(), []);
+});
+
+test('Canceled sign-in, guest, direct links and login continuation emit separate events exactly once', async () => {
+  const p = visit('/pricing/', { guest: true });
+  await p.ready;
+  p.click(p.tier);
+  p.dialog.fire('cancel');
+  assert.deepEqual(p.names(), ['checkout_intent', 'checkout_cancel']);
+  p.click(p.tier);
+  p.click(p.guest);
+  assert.equal(p.events.at(-1).flow, 'guest');
+  p.click(p.tier, { metaKey: true });
+  assert.equal(p.events.at(-1).flow, 'direct_link');
+  assert.equal(p.requests.length, 0);
+  p.click(p.tier);
+  p.form.fire('submit');
+  await tick();
+  assert.equal(p.requests.length, 1);
+  assert.deepEqual(p.names(), ['checkout_intent', 'checkout_cancel', 'checkout_intent', 'checkout_click',
+    'checkout_intent', 'checkout_click', 'checkout_intent', 'begin_checkout']);
+});
+
+test('A failed checkout never counts as a start, closes its popup, and permits retry', async () => {
+  const options = { fail: true };
+  const p = visit('/pricing/', options);
+  await p.ready;
+  p.click(p.tier);
+  await tick();
+  assert.deepEqual(p.names(), ['checkout_intent', 'checkout_error']);
+  assert.equal(p.tabs[0].closed, true);
+  options.fail = false;
+  p.click(p.tier);
+  await tick();
+  assert.equal(p.requests.length, 2);
+  assert.equal(p.tabs[1].location.href, destination);
+  assert.deepEqual(p.names().slice(-2), ['checkout_intent', 'begin_checkout']);
+});
+
+test('Store URL variants identify the same item without reporting full URLs or other extension IDs', () => {
+  const p = visit('/');
+  const id = 'dejfhjbmonpjnpiifeepkhhbjjaklmgn';
+  for (const item of [id, 'xpilot-official/' + id, id + 'x']) {
+    p.click(new Element({ href: 'https://chromewebstore.google.com/detail/' + item + '?utm_campaign=home&token=probe' }));
+  }
+  assert.deepEqual(p.names(), ['cws_install_click', 'cws_install_click']);
+  assert.doesNotMatch(JSON.stringify(p.events), /probe|link_url/);
+});
+
+test('An automatic locale redirect retains only the recognized source, including Gemini ahead of Google', async () => {
+  const storage = new Map();
+  visit('/', { storage, referrer: 'https://gemini.google.com/app/private-path', beforeRedirect: true });
+  assert.deepEqual([...storage.values()], ['gemini']);
+  const p = visit('/en/pricing/', { storage, referrer: 'https://xpilot.one/' });
+  await p.ready;
+  p.click(p.tier);
+  await tick();
+  assert.deepEqual(p.requests[0].attribution, { source: 'gemini', medium: 'ai', campaign: '', landing: '/en/pricing/' });
+  assert.equal(storage.size, 1);
+});

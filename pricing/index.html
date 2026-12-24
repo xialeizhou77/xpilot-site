@@ -2,11 +2,70 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/pricing/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>价格方案 · XPilot 7 天免费试用与单次买断通行证（不自动续费）</title>
-  <meta name="description" content="免费安装试用 XPilot 全部功能 7 天（免注册免绑卡）。对比免费永久保留能力与 Pro 月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）单次买断方案，内置 X Grok 免额外模型费，享 7 天无理由全额退款。">
+  <title>XPilot 价格 · 7 天免费试用与 Pro 月卡、季卡、年卡</title>
+  <meta name="description" content="XPilot Pro 免费试用 7 天，无需绑卡。月卡 ¥29.90、季卡 ¥84.50、年卡 ¥299，按所选期限一次付清，到期不自动续费。查看试用结束后保留的功能、使用额度和 7 天退款政策。">
   <link rel="canonical" href="https://xpilot.one/pricing/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/pricing/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/pricing/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="价格方案 · XPilot 7 天免费试用与单次买断通行证（不自动续费）">
-  <meta property="og:description" content="免费安装试用 XPilot 全部功能 7 天（免注册免绑卡）。对比免费永久保留能力与 Pro 月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）单次买断方案，内置 X Grok 免额外模型费，享 7 天无理由全额退款。">
+  <meta property="og:title" content="XPilot 价格 · 7 天免费试用与 Pro 月卡、季卡、年卡">
+  <meta property="og:description" content="XPilot Pro 免费试用 7 天，无需绑卡。月卡 ¥29.90、季卡 ¥84.50、年卡 ¥299，按所选期限一次付清，到期不自动续费。查看试用结束后保留的功能、使用额度和 7 天退款政策。">
   <meta property="og:url" content="https://xpilot.one/pricing/">
   <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="价格方案 · XPilot 7 天免费试用与单次买断通行证（不自动续费）">
-  <meta name="twitter:description" content="免费安装试用 XPilot 全部功能 7 天（免注册免绑卡）。对比免费永久保留能力与 Pro 月卡（¥29.90）、季卡（¥84.50）、年卡（¥299）单次买断方案，内置 X Grok 免额外模型费，享 7 天无理由全额退款。">
+  <meta name="twitter:title" content="XPilot 价格 · 7 天免费试用与 Pro 月卡、季卡、年卡">
+  <meta name="twitter:description" content="XPilot Pro 免费试用 7 天，无需绑卡。月卡 ¥29.90、季卡 ¥84.50、年卡 ¥299，按所选期限一次付清，到期不自动续费。查看试用结束后保留的功能、使用额度和 7 天退款政策。">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,24 +133,24 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。","featureList":["免蓝 V 6+1 实时热点榜与信息流每小时流速雷达（自动隐藏推广广告）","透视任意 X 博主近 7/30 天高曝光原创代表作与账号注册属地/改名核验","24 小时最多 20 个赛道关键词与话题精准监控","Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检","一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期","90 天涨粉效率归因、曝光趋势与创作者收益预估"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"价格方案","item":"https://xpilot.one/pricing/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"普通免费 X 账号（未开蓝 V）购买或试用有意义吗？","acceptedAnswer":{"@type":"Answer","text":"非常有价值。除个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V 外，XPilot 的 6+1 实时热榜、信息流流速标（去广告）、任意博主 7/30 天高曝光代表作透视、20 关键词监控、Option+P 降权体检、写作分身克隆与 X 原生批量定时排期均对免费 X 账号完整开放。"}},{"@type":"Question","name":"7 天试用到期后还能免费使用什么？","acceptedAnswer":{"@type":"Answer","text":"试用或 Pro 通行证到期后绝不自动扣费。非蓝 V 账号永久免费保留热榜前 3 条预览与 Option+P 本地 280 字数/折叠线/外链降权体检；蓝 V 账号同时保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉趋势。"}},{"@type":"Question","name":"使用 AI 写稿和排期有额外的模型 API 费用吗？","acceptedAnswer":{"@type":"Answer","text":"使用 XPilot 默认内置的 X Grok 通道（复用你当前已登录的 X 会话）完成分身拆解、批量写稿、润色与巡检拟稿，无需额外支付任何模型 API 费用！仅当你在设置中主动接入自备的第三方模型 API Key（如 OpenAI / Claude / DeepSeek），或使用自备的 Grok 图片 API Key 生成配图时，才由对应模型服务商按实际调用计费。"}},{"@type":"Question","name":"每天和每月的 AI 额度是多少？","acceptedAnswer":{"@type":"Answer","text":"试用与 Pro 均包含每天 100 次 AI 文本请求、每月 20 张 Grok 智能配图额度，按北京时间每日零点自动重置。Pro 通行证支持在最多 3 个 Chrome 浏览器配置文件间共享额度。保存草稿、本地体检与原生排期均不消耗 AI 次数。"}},{"@type":"Question","name":"买断通行证如何计费与申请退款？","acceptedAnswer":{"@type":"Answer","text":"月卡、季卡、年卡均为单次付清买断，从首次激活起按自然月计算（1 / 3 / 12 个月），到期不会自动续费。自购买之日起 7 个自然日内，发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可申请 100% 无理由全额退款（名义销售方：Waffo.com Limited）。"}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot 是一款 Chrome 插件。在 X（Twitter）上看每小时浏览量和作者的热门原创，在侧栏写稿并安排发布时间。","featureList":["查看热点榜和推文平均每小时的浏览量，隐藏推广帖","在博主主页看近 7 天原创帖，在分身写稿时看近 30 天已获取帖子中浏览量最高的 10 条","跟踪最多 20 个关键词","用 Option+P 或 Alt+P 在本地检查字数、外链和常见套话","用 AI 起草帖子，编辑并确认后加入 X 排期","查看曝光和粉丝变化，估算收益"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"价格方案","item":"https://xpilot.one/pricing/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"我用的是普通 X 账号，能试用哪些功能？","acceptedAnswer":{"@type":"Answer","text":"你可以查看热榜和博主近 7 天的热门原创，跟踪最多 20 个关键词，批量起草帖子并提交到 X 原生排期。购买 XPilot Pro 不会改变你在 X 上查看个人数据或收益的权限。"}},{"@type":"Question","name":"试用或 Pro 到期后会怎样？","acceptedAnswer":{"@type":"Answer","text":"到期不扣费。按 Option+P 或 Alt+P 仍可在本地检查草稿。普通账号可以预览热榜前 3 条，蓝 V 账号可以查看近 90 天的认证曝光进度、认证粉丝数和当天的浏览与涨粉情况。"}},{"@type":"Question","name":"除了 Pro 费用，写稿和配图还要花钱吗？","acceptedAnswer":{"@type":"Answer","text":"用内置 X Grok 写稿，XPilot 不另收模型调用费。生成配图需要你自己的 Grok 图片 API 密钥。使用自己的密钥写稿或配图，费用由对应服务商另计。"}},{"@type":"Question","name":"写稿和配图的额度怎么算？","acceptedAnswer":{"@type":"Answer","text":"试用和 Pro 每天可发起 100 次文本请求，每月最多生成 20 张配图。文本额度每天北京时间零点重置，配图额度每月 1 日重置。最多 3 个 Chrome 配置文件共享同一份 Pro 额度。保存草稿、检查字数和提交排期不消耗额度。"}},{"@type":"Question","name":"有效期从哪天算？","acceptedAnswer":{"@type":"Answer","text":"首次激活或绑定设备时开始计时。月卡、季卡和年卡分别可用 1、3 和 12 个自然月。"}},{"@type":"Question","name":"怎么申请退款？","acceptedAnswer":{"@type":"Answer","text":"购买后 7 个自然日内，把结账邮箱和 Waffo 订单号发到 xiatiantian0809@gmail.com，即可申请无理由全额退款。退款期限从购买日算起。"}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/features.js?v=176"></script>
-  <script defer src="/app.js?v=176"></script>
-  <script defer src="/auth.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/features.js?v=178"></script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/auth.js?v=178"></script>
 </head>
 <body class="pricing-page">
   <header id="site-header">
     <div class="wrap bar">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
-        <a href="/features/x-trend-finder/">热点挖掘专题</a>
-        <a href="/tools/x-search-builder/">爆款搜索器</a>
-        <a href="/tools/x-post-checker/">280字数体检</a>
+        <a href="/features/x-trend-finder/">热点指南</a>
+        <a href="/tools/x-search-builder/">高级搜索</a>
+        <a href="/tools/x-post-checker/">发帖检查</a>
         <a href="/tools/x-payout-calculator/">收益计算器</a>
-        <a href="/pricing/" aria-current="page">价格方案</a>
+        <a href="/pricing/" aria-current="page">价格</a>
         <a href="/account/">会员中心</a>
       </nav>
       <div class="lang" aria-label="切换语言">
@@ -105,32 +164,32 @@
   <main>
     <section id="pricing" class="plans wrap">
       <div class="pricing-intro">
-        <div class="kicker">XPILOT PRO · 价格方案</div>
-        <h1>先试用，再选期限。</h1>
-        <p>安装即可免费试用全部功能 7 天，无需注册或绑卡。普通 X 账号和蓝 V 均可使用。</p>
-        <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=pricing_trial_zh"><span>免费试用 · 添加至 Chrome</span> ↗</a>
+        <div class="kicker">XPilot Pro</div>
+        <h1>免费试用 7 天</h1>
+        <p>装好插件，打开 X 就能试用 Pro。无需注册 XPilot 账号，也不用绑卡。</p>
+        <a class="btn primary trial" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=pricing_trial_zh"><span>添加至 Chrome</span> ↗</a>
       </div>
       <div class="pricing-offers">
         <section aria-labelledby="rate-title" class="rates">
-          <h2 id="rate-title">Pro 通行证</h2>
-          <p class="rates-sub">按所选时长一次付清 · 绝不自动续费 · 内置 X Grok 免额外模型费 · 支持支付宝 / 微信支付 / 国际银行卡</p>
+          <h2 id="rate-title">Pro 价格</h2>
+          <p class="rates-sub">一次付清，到期不自动续费。支持支付宝、微信支付和国际银行卡。</p>
           <div class="tiers">
             <article>
-              <h3>月度通行证</h3>
+              <h3>月卡</h3>
               <div class="cost"><b>¥29.90</b></div>
-              <p class="tier-note">1 个自然月 · 最多 3 个配置共享</p>
+              <p class="tier-note">有效期 1 个自然月</p>
               <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY"><span>购买月卡</span> ↗</a>
             </article>
             <article class="tier-featured">
-              <h3>季度通行证（推荐）</h3>
+              <h3>季卡</h3>
               <div class="cost"><b>¥84.50</b></div>
-              <p class="tier-note">3 个自然月 · 折合 ¥28.1/月（省 6%）</p>
+              <p class="tier-note">有效期 3 个自然月，约 ¥28.17/月</p>
               <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY"><span>购买季卡</span> ↗</a>
             </article>
             <article>
-              <h3>年度通行证（超值）</h3>
+              <h3>年卡</h3>
               <div class="cost"><b>¥299</b></div>
-              <p class="tier-note">12 个自然月 · 折合 ¥24.9/月（省 17%）</p>
+              <p class="tier-note">有效期 12 个自然月，约 ¥24.92/月</p>
               <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY"><span>购买年卡</span> ↗</a>
             </article>
           </div>
@@ -140,33 +199,34 @@
         </div>
       </div>
       <div class="included">
-        <h2>通行证包含哪些功能？</h2>
+        <h2>Pro 包含哪些功能？</h2>
         <div class="benefits"></div>
         <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
       </div>
     </section>
 
     <section class="wrap" id="faq">
-      <h2><span>定价与计费常见问题</span></h2>
+      <h2><span>试用与付费</span></h2>
       <div>
-        <details open><summary><span>普通免费 X 账号（未开蓝 V）购买或试用有意义吗？</span></summary><p>非常有价值。除个人账号历史曝光与创作者广告收益分成受 X 官方限制需蓝 V 外，XPilot 的 6+1 实时热榜、信息流流速标（去广告）、任意博主 7/30 天高曝光代表作透视、20 关键词监控、Option+P 降权体检、写作分身克隆与 X 原生批量定时排期均对免费 X 账号完整开放。</p></details>
-        <details><summary><span>7 天试用到期后还能免费使用什么？</span></summary><p>试用或 Pro 通行证到期后绝不自动扣费。非蓝 V 账号永久免费保留热榜前 3 条预览与 Option+P 本地 280 字数/折叠线/外链降权体检；蓝 V 账号同时保留 90 天认证曝光进度、认证粉丝进度、今日实时曝光与 1 天涨粉趋势。</p></details>
-        <details><summary><span>使用 AI 写稿和排期有额外的模型 API 费用吗？</span></summary><p>使用 XPilot 默认内置的 X Grok 通道（复用你当前已登录的 X 会话）完成分身拆解、批量写稿、润色与巡检拟稿，无需额外支付任何模型 API 费用！仅当你在设置中主动接入自备的第三方模型 API Key（如 OpenAI / Claude / DeepSeek），或使用自备的 Grok 图片 API Key 生成配图时，才由对应模型服务商按实际调用计费。</p></details>
-        <details><summary><span>每天和每月的 AI 额度是多少？</span></summary><p>试用与 Pro 均包含每天 100 次 AI 文本请求、每月 20 张 Grok 智能配图额度，按北京时间每日零点自动重置。Pro 通行证支持在最多 3 个 Chrome 浏览器配置文件间共享额度。保存草稿、本地体检与原生排期均不消耗 AI 次数。</p></details>
-        <details><summary><span>买断通行证如何计费与申请退款？</span></summary><p>月卡、季卡、年卡均为单次付清买断，从首次激活起按自然月计算（1 / 3 / 12 个月），到期不会自动续费。自购买之日起 7 个自然日内，发送订单号与结账邮箱至 xiatiantian0809@gmail.com 即可申请 100% 无理由全额退款（名义销售方：Waffo.com Limited）。</p></details>
+        <details open><summary><span>我用的是普通 X 账号，能试用哪些功能？</span></summary><p>你可以查看热榜和博主近 7 天的热门原创，跟踪最多 20 个关键词，批量起草帖子并提交到 X 原生排期。购买 XPilot Pro 不会改变你在 X 上查看个人数据或收益的权限。</p></details>
+        <details><summary><span>试用或 Pro 到期后会怎样？</span></summary><p>到期不扣费。按 Option+P 或 Alt+P 仍可在本地检查草稿。普通账号可以预览热榜前 3 条，蓝 V 账号可以查看近 90 天的认证曝光进度、认证粉丝数和当天的浏览与涨粉情况。</p></details>
+        <details><summary><span>除了 Pro 费用，写稿和配图还要花钱吗？</span></summary><p>用内置 X Grok 写稿，XPilot 不另收模型调用费。生成配图需要你自己的 Grok 图片 API 密钥。使用自己的密钥写稿或配图，费用由对应服务商另计。</p></details>
+        <details><summary><span>写稿和配图的额度怎么算？</span></summary><p>试用和 Pro 每天可发起 100 次文本请求，每月最多生成 20 张配图。文本额度每天北京时间零点重置，配图额度每月 1 日重置。最多 3 个 Chrome 配置文件共享同一份 Pro 额度。保存草稿、检查字数和提交排期不消耗额度。</p></details>
+        <details><summary><span>有效期从哪天算？</span></summary><p>首次激活或绑定设备时开始计时。月卡、季卡和年卡分别可用 1、3 和 12 个自然月。</p></details>
+        <details><summary><span>怎么申请退款？</span></summary><p>购买后 7 个自然日内，把结账邮箱和 Waffo 订单号发到 xiatiantian0809@gmail.com，即可申请无理由全额退款。退款期限从购买日算起。</p></details>
       </div>
     </section>
   </main>
   <footer>
     <div class="wrap">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
-      <a href="/features/x-trend-finder/">X 热点挖掘</a>
-      <a href="/tools/x-search-builder/">爆款搜索器</a>
-      <a href="/tools/x-post-checker/">字数降权体检</a>
-      <a href="/tools/x-payout-calculator/">蓝V收益计算</a>
-      <a href="/vs/twemex/">Twemex 平替</a>
-      <a href="/vs/typefully-tweethunter/">Tweet Hunter 平替</a>
-      <a href="/pricing/">价格方案</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/x-search-builder/">高级搜索</a>
+      <a href="/tools/x-post-checker/">发帖检查</a>
+      <a href="/tools/x-payout-calculator/">收益计算器</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
       <a href="/account/">会员中心</a>
       <a href="/terms.html">服务条款</a>
       <a href="/privacy.html">隐私政策</a>

@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <script>
+  (() => {
+    try {
+      const u = new URL(location.href);
+      const allowed = {
+        lang: /^(zh|en)([-_][a-z]{2})?$/i, plan: /^(month|quarter|year)$/,
+        tab: /^(overview|orders|devices|password)$/, next: /^[/]admin[/]$/,
+      };
+      for (const k of [...u.searchParams.keys()]) {
+        if (!Object.hasOwn(allowed, k) || u.searchParams.getAll(k).length !== 1 || !allowed[k].test(u.searchParams.get(k))) u.searchParams.delete(k);
+      }
+      if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(u.hash)) u.hash = '';
+      if (u.href !== location.href) history.replaceState(history.state, '', u.href);
+    } catch {}
+  })();
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
@@ -14,12 +31,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
   <link rel="stylesheet" href="/editorial.css?v=176">
   <link rel="stylesheet" href="/account/editorial.css?v=176">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/locale.js?v=176"></script>
-  <script defer src="/app.js?v=176"></script>
-  <script defer src="/auth.js?v=176"></script>
-  <script defer src="/account.js?v=176"></script>
+  <script defer src="/locale.js?v=178"></script>
+  <script defer src="/app.js?v=178"></script>
+  <script defer src="/auth.js?v=178"></script>
+  <script defer src="/account.js?v=178"></script>
 </head>
 <body class="account-page">
   <header id="site-header"><div class="wrap bar">

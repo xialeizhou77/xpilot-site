@@ -6,13 +6,32 @@
     discount: null,
     googleClientId: '',
     googleLoaded: false,
+    sessionChecked: false,
     pendingCheckout: null,
+    checkoutBusy: false,
     otpEmail: '',
     authMode: 'login',
     draftEmail: '',
     cooldownUntil: 0,
     timer: null,
   };
+
+  function scrubUrlPii() {
+    try {
+      const u = new URL(location.href);
+      let changed = false;
+      for (const key of ['email', 'buyer_email', 'account_email', 'code', 'token']) {
+        if (u.searchParams.has(key)) {
+          u.searchParams.delete(key);
+          changed = true;
+        }
+      }
+      if (changed && typeof history?.replaceState === 'function') {
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      }
+    } catch {}
+  }
+  scrubUrlPii();
 
   const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
   const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
@@ -177,13 +196,26 @@
   document.body.append(dialog);
   const bodyEl = dialog.querySelector('.auth-body');
 
-  dialog.querySelector('.auth-close').addEventListener('click', () => {
+  function checkoutEvent(name, plan, flow, extra) {
+    const currency = lang() === 'zh' ? 'CNY' : 'USD';
+    const entry = window.xpCheckoutContext?.entry || 'other';
+    window.xpTrack?.(name, { plan, currency, entry, flow, ...extra });
+  }
+
+  function cancelPendingCheckout() {
+    if (!state.pendingCheckout) return;
+    checkoutEvent('checkout_cancel', state.pendingCheckout.plan, 'login_prompt');
     state.pendingCheckout = null;
+  }
+
+  dialog.addEventListener('cancel', cancelPendingCheckout);
+  dialog.querySelector('.auth-close').addEventListener('click', () => {
+    cancelPendingCheckout();
     dialog.close();
   });
   dialog.addEventListener('click', e => {
     if (e.target === dialog) {
-      state.pendingCheckout = null;
+      cancelPendingCheckout();
       dialog.close();
     }
   });
@@ -268,69 +300,78 @@
     el.hidden = !text;
   }
 
-  async function startCheckout(plan, fallbackHref, triggerBtn) {
-    if (!state.user) {
-      state.pendingCheckout = { plan, fallbackHref };
-      openModal();
-      return;
-    }
-    const prevHtml = triggerBtn ? triggerBtn.innerHTML : '';
-    if (triggerBtn) {
-      triggerBtn.classList.add('is-busy');
-      triggerBtn.textContent = t('正在打开收银台…', 'Opening checkout…');
-    } else {
-      setMsg(t('正在新标签页打开收银台并自动绑定你的邮箱…', 'Opening checkout in a new tab…'));
-    }
-
-    // Open blank tab synchronously inside click gesture so browsers never block it as an async popup
+  // One customer action, including a login continuation, creates at most one
+  // in-flight checkout per tab. A failed session or popup can always be retried.
+  async function startCheckout(plan, fallbackHref, triggerBtn, resuming = false) {
+    if (state.checkoutBusy || !Object.hasOwn(PLAN_NAMES, plan)) return;
+    state.checkoutBusy = true;
+    const prevHtml = triggerBtn?.innerHTML || '';
+    const previousDisabled = triggerBtn?.disabled;
     let tab = null;
     try {
-      tab = window.open('', '_blank');
-      if (tab) {
-        tab.opener = null;
-        tab.document.title = t('正在前往 XPilot 收银台…', 'Opening XPilot checkout…');
-        tab.document.body.style.cssText = 'margin:0;background:#f7faff;color:#10151c;font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;height:100vh';
-        tab.document.body.textContent = t('正在前往 XPilot 安全收银台…', 'Opening XPilot secure checkout…');
-      }
-    } catch {
-      tab = null;
-    }
-
-    try {
-      const data = await api('/checkout/create', {
-        method: 'POST',
-        body: JSON.stringify({
-          plan,
-          currency: lang() === 'zh' ? 'CNY' : 'USD',
-          lang: lang(),
-        }),
-      });
       if (triggerBtn) {
-        triggerBtn.classList.remove('is-busy');
-        triggerBtn.innerHTML = prevHtml;
-      } else if (dialog.open) {
-        dialog.close();
+        triggerBtn.classList.add('is-busy');
+        if ('disabled' in triggerBtn) triggerBtn.disabled = true;
+        triggerBtn.textContent = t('正在打开收银台…', 'Opening checkout…');
       }
-      if (tab && !tab.closed) {
-        tab.location.href = data.checkoutUrl;
-      } else {
-        window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer') || (window.location.href = data.checkoutUrl);
-      }
-    } catch (e) {
-      try { tab?.close(); } catch {}
-      if (triggerBtn) {
-        triggerBtn.classList.remove('is-busy');
-        triggerBtn.innerHTML = prevHtml;
-      }
-      if (e.code === 'unauthorized') {
-        state.user = null;
-        updateTrigger();
+      if (!state.sessionChecked) await ready;
+      if (!resuming) checkoutEvent('checkout_intent', plan, state.user ? 'signed_in' : 'login_prompt');
+      if (!state.user) {
         state.pendingCheckout = { plan, fallbackHref };
         openModal();
-        setMsg(errText('unauthorized'), true);
+        return;
+      }
+
+      // Try a single synchronous popup. With noopener a successful open can
+      // return null, so never call open() again when we must fall back.
+      if (!triggerBtn) setMsg(t('正在打开收银台…', 'Opening checkout…'));
+      try {
+        tab = window.open('', '_blank');
+        if (tab) {
+          tab.opener = null;
+          tab.document.title = t('正在前往 XPilot 收银台…', 'Opening XPilot checkout…');
+          tab.document.body.textContent = tab.document.title;
+        }
+      } catch {
+        try { tab?.close(); } catch {}
+        tab = null;
+      }
+      const currency = lang() === 'zh' ? 'CNY' : 'USD';
+      const { entry, attribution } = window.xpCheckoutContext || {};
+      const data = await api('/checkout/create', {
+        method: 'POST',
+        body: JSON.stringify({ plan, currency, lang: lang(), entry, attribution }),
+      });
+      const url = new URL(data?.checkoutUrl);
+      if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid checkout destination');
+      if (tab && !tab.closed) tab.location.href = url.href;
+      else window.location.href = url.href;
+      checkoutEvent('begin_checkout', plan, 'signed_in', { currency });
+      if (dialog.open) dialog.close();
+    } catch (e) {
+      try { tab?.close(); } catch {}
+      const reason = ['unauthorized', 'checkout_unavailable', 'discount_checkout_unconfigured', 'discount_coupon_failed']
+        .includes(e.code) ? e.code : 'unavailable';
+      checkoutEvent('checkout_error', plan, 'signed_in', { reason });
+      if (reason === 'unauthorized') {
+        state.user = null;
+        state.discount = null;
+        updateTrigger();
+        renderPricingDiscounts();
+        state.pendingCheckout = { plan, fallbackHref };
+        openModal();
       } else {
+        state.pendingCheckout = null;
         if (!dialog.open) openModal();
-        setMsg(errText(e.code), true);
+        else if (resuming) renderAccountView();
+      }
+      setMsg(errText(reason), true);
+    } finally {
+      state.checkoutBusy = false;
+      if (triggerBtn) {
+        triggerBtn.classList.remove('is-busy');
+        if ('disabled' in triggerBtn) triggerBtn.disabled = previousDisabled;
+        triggerBtn.innerHTML = prevHtml;
       }
     }
   }
@@ -345,7 +386,7 @@
     if (state.pendingCheckout) {
       const next = state.pendingCheckout;
       state.pendingCheckout = null;
-      startCheckout(next.plan, next.fallbackHref, null);
+      startCheckout(next.plan, next.fallbackHref, null, true);
       return;
     }
     renderAccountView();
@@ -415,8 +456,15 @@
       ${formHtml}
       <p class="auth-msg" hidden></p>
       ${state.googleClientId && mode !== 'reset' ? `<div class="auth-divider"><span>${escapeHtml(t('或使用 Google 一键登录', 'or continue with Google'))}</span></div><div class="auth-google" id="auth-google-slot"></div>` : ''}
-      ${pending?.fallbackHref ? `<div class="auth-guest"><a href="${escapeHtml(pending.fallbackHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('免登录直接结账 ↗', 'Continue without signing in ↗'))}</a></div>` : ''}
+      ${pending?.fallbackHref ? `<div class="auth-guest"><a href="${escapeHtml(pending.fallbackHref)}" data-guest-checkout="1" target="_blank" rel="noopener noreferrer">${escapeHtml(t('免登录直接结账 ↗', 'Continue without signing in ↗'))}</a></div>` : ''}
     `;
+
+    bodyEl.querySelector('.auth-guest a')?.addEventListener('click', () => {
+      if (!pending?.plan || state.pendingCheckout !== pending) return;
+      state.pendingCheckout = null;
+      checkoutEvent('checkout_click', pending.plan, 'guest');
+      dialog.close();
+    });
 
     bodyEl.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -547,7 +595,7 @@
       <div class="auth-user-card">
         <div>
           <div class="auth-user-email">${escapeHtml(u.email)}</div>
-          <small>${escapeHtml(u.provider === 'google' ? 'Google' : t('邮箱验证码登录', 'Email sign-in'))} · ${escapeHtml(t('付款后激活码直发此邮箱', 'Activation codes are sent here'))}</small>
+          <small>${escapeHtml(u.provider === 'google' ? 'Google' : t('邮箱验证码登录', 'Email sign-in'))} · ${escapeHtml(t('当前登录账号', 'Current account'))}</small>
         </div>
         <button type="button" class="auth-link" id="auth-logout">${escapeHtml(t('退出', 'Sign out'))}</button>
       </div>
@@ -607,8 +655,9 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  authBtn.addEventListener('click', () => {
-    state.pendingCheckout = null;
+  authBtn.addEventListener('click', async () => {
+    if (!state.sessionChecked) await ready;
+    cancelPendingCheckout();
     if (state.user) {
       location.href = '/account/?lang=' + lang();
       return;
@@ -620,29 +669,29 @@
   // Intercept tier buy buttons so logged-in users get pre-filled Waffo checkout sessions
   document.querySelectorAll('.tier-btn[data-plan]').forEach(link => {
     link.addEventListener('click', e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const plan = link.dataset.plan;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        checkoutEvent('checkout_intent', plan, 'direct_link');
+        return;
+      }
       e.preventDefault();
-      startCheckout(link.dataset.plan, link.href, link);
+      startCheckout(plan, link.href, link);
     });
   });
 
-  // Optional banner on /success.html
+  // The active session may differ from the purchaser. Only a verified order
+  // can identify a recipient or confirm payment, never a return URL or cookie.
   function updateSuccessBanner() {
     const slot = document.getElementById('order-account-banner');
-    if (!slot) return;
-    const params = new URLSearchParams(location.search);
-    const email = state.user?.email || params.get('email') || '';
-    const planKey = params.get('plan') || '';
-    const planLabel = PLAN_NAMES[planKey] ? t(PLAN_NAMES[planKey].zh, PLAN_NAMES[planKey].en) : 'XPilot Pro';
-    if (!email) {
-      slot.hidden = true;
-      return;
-    }
+    if (!slot || !state.sessionChecked) return;
+    const planKey = new URLSearchParams(location.search).get('plan');
+    const planLabel = Object.hasOwn(PLAN_NAMES, planKey) ? t(PLAN_NAMES[planKey].zh, PLAN_NAMES[planKey].en) : 'XPilot Pro';
+    const button = state.user ? t('查看当前账号的订单', 'View orders for this account') : t('登录查看订单', 'Sign in to check orders');
     slot.hidden = false;
     slot.innerHTML = `
-      <p><strong>${escapeHtml(t(`目标发码邮箱：${email}`, `Activation code destination: ${email}`))}</strong></p>
-      <p>${escapeHtml(t(`Waffo 确认 ${planLabel} 付款后，系统将自动从 noreply@xpilot.one 发送激活码到此邮箱。`, `Once Waffo confirms payment for ${planLabel}, your code will be emailed automatically from noreply@xpilot.one.`))}</p>
-      <button type="button" class="btn ghost" id="check-my-orders">${escapeHtml(t('查看我的订单状态', 'Check my orders'))}</button>
+      <p><strong>${escapeHtml(t(`已返回 ${planLabel} 订单状态页`, `Returned from ${planLabel} checkout`))}</strong></p>
+      <p>${escapeHtml(t('请使用下单时的邮箱查询订单。如果当前登录了其他账号，请先切换账号。', 'Use the email associated with your order. Switch accounts if you signed in with another email.'))}</p>
+      <button type="button" class="btn ghost" id="check-my-orders">${escapeHtml(button)}</button>
     `;
     slot.querySelector('#check-my-orders')?.addEventListener('click', openModal);
   }
@@ -663,18 +712,21 @@
   // Bootstrap session state on load & expose shared helper for /account/ and /admin/
   updateTrigger();
   updateSuccessBanner();
-  const ready = api('/auth/me', { method: 'GET' })
+  const ready = api('/auth/me', { method: 'GET', signal: globalThis.AbortSignal?.timeout?.(10000) })
     .then(data => {
       state.user = data.user || null;
       state.discount = data.discount || null;
       state.googleClientId = data.googleClientId || '';
+      state.sessionChecked = true;
       updateTrigger();
       updateSuccessBanner();
       renderPricingDiscounts();
       return { user: state.user, discount: state.discount, googleClientId: state.googleClientId };
     })
     .catch(() => {
+      state.sessionChecked = true;
       updateTrigger();
+      updateSuccessBanner();
       return { user: null, discount: null, googleClientId: '' };
     });
 
@@ -687,6 +739,7 @@
     getDiscount: () => state.discount,
     setUser(user, discount = undefined) {
       state.user = user || null;
+      state.sessionChecked = true;
       if (!user) state.discount = null;
       else if (discount !== undefined) state.discount = discount || null;
       updateTrigger();
@@ -695,8 +748,8 @@
     },
   };
 
-  // Lightweight privacy-friendly daily visit counter (skip /admin/)
-  if (!location.pathname.startsWith('/admin')) {
+  // Lightweight privacy-friendly daily visit counter (skip utility/sensitive pages)
+  if (!/^\/(?:admin|account|success\.html)(?:\/|$)/.test(location.pathname)) {
     fetch(API + '/track/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

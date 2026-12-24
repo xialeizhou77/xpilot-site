@@ -2,11 +2,70 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/vs/twemex/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>Twemex 停更替代插件推荐 · 原生适配 x.com 侧边栏查博主爆款推文 | XPilot</title>
-  <meta name="description" content="Twemex 停更在 x.com 失效用不了？对比 Twemex 与 XPilot Chrome 插件：原生嵌入 x.com 右侧栏，一键查看任意博主近 7/30 天高曝光原创代表作、信息流实时流速标、20 关键词监控与 AI 写稿排期。">
+  <title>Twemex 替代方案 · 用 XPilot 在 X 侧栏查找热门推文</title>
+  <meta name="description" content="在 X 侧栏查看博主的热门帖，如何选择 Twemex 和 XPilot？比较两个插件的时间范围、搜索方式和免费功能。">
   <link rel="canonical" href="https://xpilot.one/vs/twemex/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/twemex/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/twemex/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="Twemex 停更替代插件推荐 · 原生适配 x.com 侧边栏查博主爆款推文 | XPilot">
-  <meta property="og:description" content="Twemex 停更在 x.com 失效用不了？对比 Twemex 与 XPilot Chrome 插件：原生嵌入 x.com 右侧栏，一键查看任意博主近 7/30 天高曝光原创代表作、信息流实时流速标、20 关键词监控与 AI 写稿排期。">
+  <meta property="og:title" content="Twemex 替代方案 · 用 XPilot 在 X 侧栏查找热门推文">
+  <meta property="og:description" content="在 X 侧栏查看博主的热门帖，如何选择 Twemex 和 XPilot？比较两个插件的时间范围、搜索方式和免费功能。">
   <meta property="og:url" content="https://xpilot.one/vs/twemex/">
   <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Twemex 停更替代插件推荐 · 原生适配 x.com 侧边栏查博主爆款推文 | XPilot">
-  <meta name="twitter:description" content="Twemex 停更在 x.com 失效用不了？对比 Twemex 与 XPilot Chrome 插件：原生嵌入 x.com 右侧栏，一键查看任意博主近 7/30 天高曝光原创代表作、信息流实时流速标、20 关键词监控与 AI 写稿排期。">
+  <meta name="twitter:title" content="Twemex 替代方案 · 用 XPilot 在 X 侧栏查找热门推文">
+  <meta name="twitter:description" content="在 X 侧栏查看博主的热门帖，如何选择 Twemex 和 XPilot？比较两个插件的时间范围、搜索方式和免费功能。">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,22 +133,22 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"原生嵌入 X (Twitter) 右侧栏的热点挖掘雷达、任意博主 7 天爆款透视与 AI 内容自动运营 Chrome 插件，普通免费 X 账号与蓝 V 创作者皆可用。","featureList":["免蓝 V 6+1 实时热点榜与信息流每小时流速雷达（自动隐藏推广广告）","透视任意 X 博主近 7/30 天高曝光原创代表作与账号注册属地/改名核验","24 小时最多 20 个赛道关键词与话题精准监控","Option+P 本地 0ms 加权 280 字数、折叠线与外链降权体检","一键克隆写作分身、跨榜批量写稿并写入 X 官方原生排期","90 天涨粉效率归因、曝光趋势与创作者收益预估"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"Twemex 替代方案对比","item":"https://xpilot.one/vs/twemex/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么以前很好用的 Twemex 现在在 X 上经常加载不出来？","acceptedAnswer":{"@type":"Answer","text":"Twemex 被 Tweet Hunter 团队收购后已停止独立迭代。随着平台彻底从 twitter.com 迁移至 x.com 并多次重构前端架构，旧版 Twemex 侧边栏脚本频繁失效。XPilot 原生针对最新 x.com 架构持续维护，补齐了侧栏爆款透视与实时流速雷达。"}},{"@type":"Question","name":"我只想要像 Twemex 一样免费刷热点、看大 V 代表作和查字数，不写 AI 推文可以吗？","acceptedAnswer":{"@type":"Answer","text":"完全可以！普通免费 X 账号装上 XPilot 即可免绑卡享 7 天全功能体验（含任意博主 7/30 天代表作、信息流流速标、6+1 热榜与 20 词监控），到期后也绝不扣费，依然保留热榜前 3 条预览与 Option+P 本地发帖体检，你还可以随时免费使用本站的「X 爆款高级搜索生成器」。"}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot 是一款 Chrome 插件。在 X（Twitter）上看每小时浏览量和作者的热门原创，在侧栏写稿并安排发布时间。","featureList":["查看热点榜和推文平均每小时的浏览量，隐藏推广帖","在博主主页看近 7 天原创帖，在分身写稿时看近 30 天已获取帖子中浏览量最高的 10 条","跟踪最多 20 个关键词","用 Option+P 或 Alt+P 在本地检查字数、外链和常见套话","用 AI 起草帖子，编辑并确认后加入 X 排期","查看曝光和粉丝变化，估算收益"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"Twemex 替代方案对比","item":"https://xpilot.one/vs/twemex/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么打开 Twemex 会看到 Tweet Hunter X？主站关闭会影响它吗？","acceptedAnswer":{"@type":"Answer","text":"Twemex 在 Chrome 应用商店现名为 Tweet Hunter X（浏览器侧栏扩展）。Tweet Hunter 官方已公告自 2026 年 12 月 15 日起停止新用户订阅，并将于 2027 年 1 月 31 日关闭主站服务，但该公告未单独说明侧栏扩展的下架时间。本页仅对比侧栏功能，扩展实际可用性以商店条目与 X 页面运行现状为准。"}},{"@type":"Question","name":"我只想读帖子，必须用 AI 写稿吗？","acceptedAnswer":{"@type":"Answer","text":"看热榜和查看博主的热门原创不需要启动写稿功能。试用结束后，普通 X 账号还可以预览热榜前 3 条。"}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">
     <div class="wrap bar">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
-        <a href="/features/x-trend-finder/">热点挖掘专题</a>
-        <a href="/tools/x-search-builder/">爆款搜索器</a>
-        <a href="/tools/x-post-checker/">280字数体检</a>
+        <a href="/features/x-trend-finder/">热点指南</a>
+        <a href="/tools/x-search-builder/">高级搜索</a>
+        <a href="/tools/x-post-checker/">发帖检查</a>
         <a href="/tools/x-payout-calculator/">收益计算器</a>
-        <a href="/pricing/">价格方案</a>
+        <a href="/pricing/">价格</a>
         <a href="/account/">会员中心</a>
       </nav>
       <div class="lang" aria-label="切换语言">
@@ -105,85 +164,74 @@
       <nav class="seo-crumb" aria-label="Breadcrumb">
         <a href="/">XPilot 首页</a>
         <span>/</span>
-        <span>Twemex 停更替代方案</span>
+        <span>Twemex 替代方案</span>
       </nav>
 
       <div class="seo-hero">
         <span class="seo-kicker">工具对比 · X 侧边栏</span>
         <h1>Twemex 替代方案对比</h1>
-        <p>想在 X 侧栏直接查看博主的热门推文？对比 XPilot 和 Twemex 在 x.com 上的表现，包括近 7 天和 30 天的原创榜、每小时曝光量和关键词监控。</p>
+        <p>想看某位博主历来的热门帖，可以用 Twemex 的 Highlights。在 XPilot 中，点开「7天榜」，按浏览量查看该博主近 7 天已读取的原创帖。在分身写稿页选中该博主，可看近 30 天曝光前 10。</p>
       </div>
 
       <div tabindex="0" role="region" aria-labelledby="twemex-cmp-caption" class="cmp-table-wrap">
         <table class="cmp-table" style="--col-2: 'XPilot'; --col-3: 'Twemex'">
-          <caption id="twemex-cmp-caption">XPilot vs Twemex 核心能力逐项对比（2026 实测）</caption>
+          <caption id="twemex-cmp-caption">XPilot 与 Twemex 的侧栏功能</caption>
           <thead>
             <tr>
-              <th scope="col">对比维度</th>
+              <th scope="col">功能</th>
               <th scope="col" class="is-xp">XPilot（xpilot.one）</th>
               <th scope="col">Twemex</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">x.com 新域名与新版界面兼容性</th>
-              <td class="is-xp">持续维护更新（v1.3+），完整适配 x.com 经典版与新版界面</td>
-              <td>长期停更，在 twitter.com 切至 x.com 后频繁失效或侧栏空白</td>
+              <th scope="row">博主热门帖</th>
+              <td class="is-xp">7 天榜按浏览量排列原创帖。分身写稿页另有 30 天曝光前 10。</td>
+              <td>Highlights 展示博主历来的热门帖。</td>
             </tr>
             <tr>
-              <th scope="row">查看任意博主近期最火代表作</th>
-              <td class="is-xp">一键按真实曝光/互动提取近 7 天或 30 天原创代表作（自动剔除转推与碎回复）</td>
-              <td>依赖旧版搜索侧栏按历史总赞数粗排，常混入陈年旧帖</td>
+              <th scope="row">最近的讨论</th>
+              <td class="is-xp">在信息流查看平均每小时浏览量，在侧栏看 24 小时热榜。</td>
+              <td>Recent Hits 汇总时间线上近期的热门帖。</td>
             </tr>
             <tr>
-              <th scope="row">信息流实时热度发现（免蓝 V）</th>
-              <td class="is-xp">时间线每条帖子实时计算「每小时曝光流速」徽章 + 自动隐藏推广广告 + 中文 6+1 实时热榜</td>
-              <td>无信息流流速计算，无法识别刚发布 1 小时正在飙升的新帖</td>
+              <th scope="row">找特定内容</th>
+              <td class="is-xp">跟踪最多 20 个关键词，查看过去 24 小时的匹配结果。</td>
+              <td>在侧栏用 /user 搜当前博主，用 /me 搜自己的帖子。</td>
             </tr>
             <tr>
-              <th scope="row">账号真伪核验（属地与改名次数）</th>
-              <td class="is-xp">支持一键核验账号公开注册属地与历史改名次数</td>
-              <td>不支持</td>
+              <th scope="row">查看账号</th>
+              <td class="is-xp">查看 X 公开的账号地区和改名次数。</td>
+              <td>Our Conversations 列出你和这位博主以前的对话。</td>
             </tr>
             <tr>
-              <th scope="row">赛道关键词常驻监控</th>
-              <td class="is-xp">支持最多 20 个关键词/标签 24h 自动过滤噪音巡检</td>
-              <td>仅支持手动输入搜索指令</td>
-            </tr>
-            <tr>
-              <th scope="row">发帖前字数折叠线 &amp; 降权体检</th>
-              <td class="is-xp">任意输入框按 Option+P 离线检测 280 折叠线、外链降权与 AI 套话（永久免费保留）</td>
-              <td>不支持</td>
-            </tr>
-            <tr>
-              <th scope="row">写作分身克隆与原生定时排期</th>
-              <td class="is-xp">一键学习标杆博主文风批量写稿，直接写入 X 官方定时队列（内置 X Grok 免额外模型费）</td>
-              <td>无写稿与排期能力</td>
-            </tr>
-            <tr>
-              <th scope="row">免费试用与付费模式</th>
-              <td class="is-xp">免绑卡 7 天全功能试用 + 永久免费基础工具；Pro 仅 ¥29.9/月起单次买断（绝不自动续费）</td>
-              <td>已被收购并入高价月付 SaaS 套件（Tweet Hunter 体系）</td>
+              <th scope="row">免费功能</th>
+              <td class="is-xp">免费试用 7 天，结束后仍可检查草稿字数和外链。</td>
+              <td>原有的 Twemex 功能可免费使用。</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="kpi-sub">公开页面与公告 · 核对日期 2026-12-23 ·
+        <a class="tool-link" href="https://twemex.tweethunter.io/">Twemex (Tweet Hunter X)</a> ·
+        <a class="tool-link" href="https://intercom.help/tweethunter/en/articles/19020141-tweethunter-is-closing-what-you-need-to-know">Tweet Hunter 关停公告</a>
+      </p>
 
       <section class="seo-cta-banner">
-        <h2>30 秒替换失效的 Twemex，重新拥有丝滑的 X 侧边栏爆款雷达</h2>
-        <p>普通免费 X 账号与蓝 V 皆可用 · 免注册免绑卡免费试用 7 天全部功能</p>
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_twemex">免费试用 · 添加至 Chrome ↗</a>
+        <h2>在 X 侧栏查看博主的热门帖</h2>
+        <p>安装 XPilot，在 X 帖子旁点开「7天榜」。</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_twemex">添加到 Chrome ↗</a>
       </section>
       <section class="seo-faq-box" aria-labelledby="page-faq-title">
         <h2 id="page-faq-title">常见问题</h2>
         <div class="faq-list">
           <details open>
-            <summary><span>为什么以前很好用的 Twemex 现在在 X 上经常加载不出来？</span></summary>
-            <p>Twemex 被 Tweet Hunter 团队收购后已停止独立迭代。随着平台彻底从 twitter.com 迁移至 x.com 并多次重构前端架构，旧版 Twemex 侧边栏脚本频繁失效。XPilot 原生针对最新 x.com 架构持续维护，补齐了侧栏爆款透视与实时流速雷达。</p>
+            <summary><span>为什么打开 Twemex 会看到 Tweet Hunter X？主站关闭会影响它吗？</span></summary>
+            <p>Twemex 在 Chrome 应用商店现名为 Tweet Hunter X（浏览器侧栏扩展）。Tweet Hunter 官方已公告自 2026 年 12 月 15 日起停止新用户订阅，并将于 2027 年 1 月 31 日关闭主站服务，但该公告未单独说明侧栏扩展的下架时间。本页仅对比侧栏功能，扩展实际可用性以商店条目与 X 页面运行现状为准。</p>
           </details>
           <details>
-            <summary><span>我只想要像 Twemex 一样免费刷热点、看大 V 代表作和查字数，不写 AI 推文可以吗？</span></summary>
-            <p>完全可以！普通免费 X 账号装上 XPilot 即可免绑卡享 7 天全功能体验（含任意博主 7/30 天代表作、信息流流速标、6+1 热榜与 20 词监控），到期后也绝不扣费，依然保留热榜前 3 条预览与 Option+P 本地发帖体检，你还可以随时免费使用本站的「X 爆款高级搜索生成器」。</p>
+            <summary><span>我只想读帖子，必须用 AI 写稿吗？</span></summary>
+            <p>看热榜和查看博主的热门原创不需要启动写稿功能。试用结束后，普通 X 账号还可以预览热榜前 3 条。</p>
           </details>
         </div>
       </section>
@@ -193,26 +241,26 @@
           <a class="hub-card" href="/tools/x-search-builder/">
             <div>
               <span class="hub-tag">免费工具</span>
-              <h3>X 爆款高级搜索生成器</h3>
-              <p>可视化勾选 min_faves、时间段与去回复过滤，直跳 X 搜高赞爆款。</p>
+              <h3>X 高级搜索生成器</h3>
+              <p>按博主、日期和点赞数筛选帖子。</p>
             </div>
-            <span class="hub-go">立即查看 →</span>
+            <span class="hub-go">查看 →</span>
           </a>
           <a class="hub-card" href="/tools/x-post-checker/">
             <div>
               <span class="hub-tag">免费工具</span>
-              <h3>X 280 字数 &amp; 外链降权体检器</h3>
-              <p>实时检测 280 加权字符折叠线、t.co 链接 23 字折算与 AI 套话。</p>
+              <h3>X 推文字数与外链检查</h3>
+              <p>看看哪些内容会超出 280 个加权字符。</p>
             </div>
-            <span class="hub-go">立即查看 →</span>
+            <span class="hub-go">查看 →</span>
           </a>
           <a class="hub-card" href="/tools/x-payout-calculator/">
             <div>
               <span class="hub-tag">免费工具</span>
               <h3>X 原创内容奖励计算器</h3>
-              <p>按 90 天滚动窗口测算 50 万次申请曝光进度，另可模拟获批后的收益。</p>
+              <p>查看近 90 天的申请进度，模拟获批后的收益。</p>
             </div>
-            <span class="hub-go">立即查看 →</span>
+            <span class="hub-go">查看 →</span>
           </a>
         </div>
       </section>
@@ -221,13 +269,13 @@
   <footer>
     <div class="wrap">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
-      <a href="/features/x-trend-finder/">X 热点挖掘</a>
-      <a href="/tools/x-search-builder/">爆款搜索器</a>
-      <a href="/tools/x-post-checker/">字数降权体检</a>
-      <a href="/tools/x-payout-calculator/">蓝V收益计算</a>
-      <a href="/vs/twemex/">Twemex 平替</a>
-      <a href="/vs/typefully-tweethunter/">Tweet Hunter 平替</a>
-      <a href="/pricing/">价格方案</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/x-search-builder/">高级搜索</a>
+      <a href="/tools/x-post-checker/">发帖检查</a>
+      <a href="/tools/x-payout-calculator/">收益计算器</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
       <a href="/account/">会员中心</a>
       <a href="/terms.html">服务条款</a>
       <a href="/privacy.html">隐私政策</a>

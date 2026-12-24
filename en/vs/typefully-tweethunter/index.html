@@ -2,11 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/vs/typefully-tweethunter/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
-  <title>XPilot vs Typefully &amp; Tweet Hunter — Native X Sidebar Alternative ($4.49 vs $49/mo)</title>
-  <meta name="description" content="Compare XPilot vs Tweet Hunter ($49/mo) and Typefully ($29/mo): native X sidebar workflow, direct X native scheduling with zero third-party OAuth tokens, built-in X Grok at $0 extra API cost, and $4.49 one-time passes.">
+  <title>Tweet Hunter Shutdown Migration Guide | XPilot vs. Typefully</title>
+  <meta name="description" content="Tweet Hunter closes on January 31, 2027 and no longer accepts new sign-ups. Follow the pre-shutdown CSV and queue migration checklist, and compare XPilot with Typefully.">
   <link rel="canonical" href="https://xpilot.one/en/vs/typefully-tweethunter/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/typefully-tweethunter/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/typefully-tweethunter/">
@@ -57,16 +116,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="XPilot vs Typefully &amp; Tweet Hunter — Native X Sidebar Alternative ($4.49 vs $49/mo)">
-  <meta property="og:description" content="Compare XPilot vs Tweet Hunter ($49/mo) and Typefully ($29/mo): native X sidebar workflow, direct X native scheduling with zero third-party OAuth tokens, built-in X Grok at $0 extra API cost, and $4.49 one-time passes.">
+  <meta property="og:title" content="Tweet Hunter Shutdown Migration Guide | XPilot vs. Typefully">
+  <meta property="og:description" content="Tweet Hunter closes on January 31, 2027 and no longer accepts new sign-ups. Follow the pre-shutdown CSV and queue migration checklist, and compare XPilot with Typefully.">
   <meta property="og:url" content="https://xpilot.one/en/vs/typefully-tweethunter/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="XPilot vs Typefully &amp; Tweet Hunter — Native X Sidebar Alternative ($4.49 vs $49/mo)">
-  <meta name="twitter:description" content="Compare XPilot vs Tweet Hunter ($49/mo) and Typefully ($29/mo): native X sidebar workflow, direct X native scheduling with zero third-party OAuth tokens, built-in X Grok at $0 extra API cost, and $4.49 one-time passes.">
+  <meta name="twitter:title" content="Tweet Hunter Shutdown Migration Guide | XPilot vs. Typefully">
+  <meta name="twitter:description" content="Tweet Hunter closes on January 31, 2027 and no longer accepts new sign-ups. Follow the pre-shutdown CSV and queue migration checklist, and compare XPilot with Typefully.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -74,11 +133,11 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
-  <link rel="stylesheet" href="/site.bundle.css?v=176">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"Chrome extension embedded in the X (Twitter) sidebar for real-time viral trend velocity, any creator’s 7-day top posts, 20-keyword monitoring, Option+P pre-flight checks, AI voice cloning, and native scheduling.","featureList":["Live in-feed views-per-hour velocity radar & automatic promoted-ad hiding (no X Premium required)","Inspect any X creator’s 7-day & 30-day top original posts plus public account region & rename history (Twemex alternative)","24-hour keyword & topic monitor for up to 20 keywords with retweets filtered out","Option+P offline 280 weighted character, fold-line, link penalty, and AI cliché pre-flight checker","Creator writing voice cloning & batch native X post scheduling using built-in X Grok or BYOK","90-day follower conversion attribution & creator earnings analytics"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"XPilot vs Typefully & Tweet Hunter","item":"https://xpilot.one/en/vs/typefully-tweethunter/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When should I choose XPilot vs Typefully or Tweet Hunter?","acceptedAnswer":{"@type":"Answer","text":"Choose XPilot if X (Twitter) is your primary growth channel and you want real-time feed velocity discovery, creator 7-day top-post inspection, 20-keyword outreach, voice-cloned batch drafting, and native X scheduling right inside x.com for ~$3.74/mo instead of $49/mo. Choose Typefully if your top priority is cross-posting identical drafts simultaneously to LinkedIn, Bluesky, Threads, and Mastodon from a standalone mobile/web editor."}},{"@type":"Question","name":"Why does scheduling into X’s native scheduler matter?","acceptedAnswer":{"@type":"Answer","text":"First, you never hand third-party OAuth write tokens to an external SaaS server. Second, your queued posts live directly inside X’s official scheduled queue (x.com/compose/post/unsent/scheduled), so they publish reliably from X’s own servers with native post reach even when your browser is closed."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=178">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.","featureList":["Browse trends, see average views per hour and hide promoted posts","See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice","Follow up to 20 keywords","Check draft length, links and common clichés locally with Option+P or Alt+P","Review AI drafts before scheduling them on X","Track impressions and follower changes and estimate earnings"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Tweet Hunter Migration & Typefully","item":"https://xpilot.one/en/vs/typefully-tweethunter/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What should I back up before Tweet Hunter closes on January 31, 2027?","acceptedAnswer":{"@type":"Answer","text":"Export your drafts, published posts, saved posts and lists as CSV from Tweet Hunter before January 31, 2027. Copy your scheduled queue separately because posts scheduled after January 31 will not publish. Double-check dates, time zones and media attachments when rebuilding your queue so nothing is double-posted."}},{"@type":"Question","name":"Can XPilot automatically import my Tweet Hunter data or replace every feature?","acceptedAnswer":{"@type":"Answer","text":"No. XPilot does not offer one-click CSV import, CRM contact migration or automated direct messages. Choose XPilot if you work solo inside X and want in-feed views per hour, 7-day creator rankings and a 30-day top 10 in the writing workspace, AI drafting and native X scheduling. Choose Typefully if you need team review workflows or cross-posting to LinkedIn, Threads, Bluesky and Mastodon."}},{"@type":"Question","name":"Where can I verify posts scheduled with XPilot?","acceptedAnswer":{"@type":"Answer","text":"After you confirm a post in XPilot, open X’s native Scheduled Posts list in the composer to verify the text, media and timestamp. If a post does not appear yet, check the submission status before retrying."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V');}</script>
-  <script defer src="/app.js?v=176"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=178"></script>
 </head>
 <body class="seo-page">
   <header id="site-header">
@@ -105,88 +164,106 @@
       <nav class="seo-crumb" aria-label="Breadcrumb">
         <a href="/en/">XPilot Home</a>
         <span>/</span>
-        <span>vs Typefully & Tweet Hunter</span>
+        <span>Tweet Hunter Migration & Typefully</span>
       </nav>
 
       <div class="seo-hero">
-        <span class="seo-kicker">Compare tools · Writing &amp; scheduling</span>
-        <h1>XPilot vs. Tweet Hunter and Typefully</h1>
-        <p>Compare prices, research tools and scheduling options. XPilot works in the X sidebar and sends posts to X’s own scheduler with a one-time pass.</p>
+        <span class="seo-kicker">Migration guide &amp; comparison · Writing &amp; scheduling</span>
+        <h1>Tweet Hunter Migration Guide: XPilot vs. Typefully</h1>
+        <p>With Tweet Hunter shutting down on January 31, 2027, solo creators can move X topic research and native scheduling into the XPilot sidebar, while teams that need shared review or multi-platform publishing fit Typefully.</p>
       </div>
+
+      <section class="tool-output-box migration-box" aria-labelledby="th-migration-heading">
+        <span class="tool-output-lbl" id="th-migration-heading">Shutdown migration notice · Checked Dec 23, 2026</span>
+        <p>Tweet Hunter closes on <strong>January 31, 2027</strong>. Export drafts, published posts, saved posts and lists as CSV before the deadline. Copy your scheduled posts separately. Check dates, time zones and attachments before rebuilding your queue. Try XPilot for research and drafting inside X, or Typefully for team review and cross-platform publishing.</p>
+        <ul class="migration-list">
+          <li><strong>Key dates</strong>: Closed to new sign-ups since December 15, 2026; automated DMs stop on December 31, 2026; full service shuts down on January 31, 2027.</li>
+          <li><strong>What XPilot does not replace</strong>: XPilot does not offer one-click CSV import, CRM contact migration or automated DMs. It focuses on in-feed views per hour, 7-day creator rankings and a 30-day top 10 in the writing workspace, drafting and native X scheduling.</li>
+        </ul>
+      </section>
 
       <div tabindex="0" role="region" aria-labelledby="saas-cmp-caption" class="cmp-table-wrap">
         <table class="cmp-table" style="--col-2: 'XPilot'; --col-3: 'Tweet Hunter'; --col-4: 'Typefully'">
-          <caption id="saas-cmp-caption">XPilot vs Tweet Hunter vs Typefully Side-by-Side Comparison</caption>
+          <caption id="saas-cmp-caption">Service status, migration boundaries and workflow comparison</caption>
           <thead>
             <tr>
               <th scope="col">Dimension</th>
               <th scope="col" class="is-xp">XPilot</th>
-              <th scope="col">Tweet Hunter</th>
+              <th scope="col">Tweet Hunter (Closing)</th>
               <th scope="col">Typefully</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Real Monthly &amp; Annual Cost</th>
-              <td class="is-xp">7-day no-card trial; $4.49/mo one-time or $44.90/year ($3.74/mo)</td>
-              <td>$49–$99/mo ($588–$1,188/year with AI writing tier)</td>
-              <td>$12.50–$29/mo ($150–$348/year)</td>
+              <th scope="row">Service &amp; billing status</th>
+              <td class="is-xp">Active. 7-day free trial (no card). One-time Pro passes ($4.49/mo, $12.49/quarter, $44.90/yr) never auto-renew.</td>
+              <td>Closed to new customers since Dec 15, 2026; Auto DM stops Dec 31, 2026; shuts down Jan 31, 2027.</td>
+              <td>Active. Free plan and recurring paid subscriptions (see Typefully pricing).</td>
             </tr>
             <tr>
-              <th scope="row">Billing &amp; Auto-Renewal</th>
-              <td class="is-xp">One-time pass — never auto-renews, 7-day full refund guarantee</td>
-              <td>Recurring credit-card subscription</td>
-              <td>Recurring credit-card subscription</td>
+              <th scope="row">Where you write</th>
+              <td class="is-xp">Inside the X right sidebar in Chrome</td>
+              <td>Standalone web dashboard (until Jan 31, 2027)</td>
+              <td>A shared web editor for individuals and teams</td>
             </tr>
             <tr>
-              <th scope="row">Workflow &amp; Account Security</th>
-              <td class="is-xp">Lives natively inside x.com right sidebar &amp; queues into X’s official native scheduler — zero third-party OAuth app tokens</td>
-              <td>External web dashboard requiring third-party OAuth write access</td>
-              <td>External web app requiring third-party OAuth write access</td>
+              <th scope="row">Topic research</th>
+              <td class="is-xp">Compare average views per hour, 24h trending boards and 7-day creator rankings, plus a 30-day top 10 in the writing workspace.</td>
+              <td>Search a historical viral post library (export saved posts to CSV before shutdown).</td>
+              <td>Save ideas as drafts and collaborate on threads with teammates.</td>
             </tr>
             <tr>
-              <th scope="row">AI Models &amp; Extra API Fees</th>
-              <td class="is-xp">Built-in X Grok at $0 extra API cost + optional BYOK (OpenAI, Claude, Gemini, DeepSeek)</td>
-              <td>AI features locked behind higher $99/mo tier</td>
-              <td>Tier-limited built-in AI rewrites</td>
+              <th scope="row">AI writing</th>
+              <td class="is-xp">Draft or revise with built-in X Grok ($0 extra model fee) or connect your own API key.</td>
+              <td>Thread hooks and post rewrites (available to existing users until Jan 31, 2027).</td>
+              <td>Rewrite or expand drafts inside the Typefully editor.</td>
             </tr>
             <tr>
-              <th scope="row">Live Trend &amp; Creator Discovery</th>
-              <td class="is-xp">In-feed hourly velocity badges (ad-free) + any creator’s 7/30-day top original posts</td>
-              <td>Static historical viral tweet library</td>
-              <td>Minimal trend discovery; focused on drafting</td>
+              <th scope="row">Scheduling &amp; migration</th>
+              <td class="is-xp">No automatic CSV import; review and add posts directly into X’s native scheduled queue.</td>
+              <td>Posts scheduled after Jan 31, 2027 will not publish; copy your scheduled queue manually.</td>
+              <td>Rebuild and schedule queues across platforms on a shared calendar.</td>
             </tr>
             <tr>
-              <th scope="row">20-Keyword &amp; Comment Outreach</th>
-              <td class="is-xp">24h 20-keyword patrol + unanswered comment inbox with batch reply drafts</td>
-              <td>CRM &amp; auto-plug suites</td>
-              <td>Basic reply tracking</td>
+              <th scope="row">DMs &amp; outreach</th>
+              <td class="is-xp">No Auto DM or CRM import; track up to 20 keywords and review reply drafts manually before sending.</td>
+              <td>Lead lists and Auto DM (Auto DM ends Dec 31, 2026).</td>
+              <td>Inline draft comments and teammate review mentions.</td>
             </tr>
             <tr>
-              <th scope="row">Multi-Platform Cross-Posting</th>
-              <td class="is-xp">Purpose-built 100% for X (Twitter) native mechanics &amp; payout growth</td>
-              <td>X-focused (LinkedIn requires separate Taplio subscription)</td>
-              <td>Strong cross-posting to LinkedIn, Bluesky, Threads &amp; Mastodon</td>
+              <th scope="row">Supported platforms</th>
+              <td class="is-xp">X (Twitter) only</td>
+              <td>X</td>
+              <td>X, LinkedIn, Threads, Bluesky and Mastodon</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="kpi-sub">Official notice &amp; plan details · checked 2026-12-23 ·
+        <a class="tool-link" href="https://intercom.help/tweethunter/en/articles/19020141-tweethunter-is-closing-what-you-need-to-know">Tweet Hunter closing announcement</a> ·
+        <a class="tool-link" href="/en/pricing/">XPilot pricing &amp; limits</a> ·
+        <a class="tool-link" href="https://typefully.com/pricing">Typefully</a>
+      </p>
 
       <section class="seo-cta-banner">
-        <h2>Test XPilot Side-by-Side Free for 7 Days — Zero Credit Card Required</h2>
-        <p>Activates instantly on x.com · Never auto-charges · One-time passes shared across up to 3 Chrome profiles.</p>
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_typefully_tweethunter">Free Trial · Add to Chrome ↗</a>
+        <h2>Research and draft right inside X</h2>
+        <p>Try XPilot Pro free for 7 days without a card, and add confirmed drafts directly to X’s native schedule.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=vs_typefully_tweethunter">Add to Chrome ↗</a>
       </section>
       <section class="seo-faq-box" aria-labelledby="page-faq-title">
         <h2 id="page-faq-title">Frequently Asked Questions</h2>
         <div class="faq-list">
           <details open>
-            <summary><span>When should I choose XPilot vs Typefully or Tweet Hunter?</span></summary>
-            <p>Choose XPilot if X (Twitter) is your primary growth channel and you want real-time feed velocity discovery, creator 7-day top-post inspection, 20-keyword outreach, voice-cloned batch drafting, and native X scheduling right inside x.com for ~$3.74/mo instead of $49/mo. Choose Typefully if your top priority is cross-posting identical drafts simultaneously to LinkedIn, Bluesky, Threads, and Mastodon from a standalone mobile/web editor.</p>
+            <summary><span>What should I back up before Tweet Hunter closes on January 31, 2027?</span></summary>
+            <p>Export your drafts, published posts, saved posts and lists as CSV from Tweet Hunter before January 31, 2027. Copy your scheduled queue separately because posts scheduled after January 31 will not publish. Double-check dates, time zones and media attachments when rebuilding your queue so nothing is double-posted.</p>
           </details>
           <details>
-            <summary><span>Why does scheduling into X’s native scheduler matter?</span></summary>
-            <p>First, you never hand third-party OAuth write tokens to an external SaaS server. Second, your queued posts live directly inside X’s official scheduled queue (x.com/compose/post/unsent/scheduled), so they publish reliably from X’s own servers with native post reach even when your browser is closed.</p>
+            <summary><span>Can XPilot automatically import my Tweet Hunter data or replace every feature?</span></summary>
+            <p>No. XPilot does not offer one-click CSV import, CRM contact migration or automated direct messages. Choose XPilot if you work solo inside X and want in-feed views per hour, 7-day creator rankings and a 30-day top 10 in the writing workspace, AI drafting and native X scheduling. Choose Typefully if you need team review workflows or cross-posting to LinkedIn, Threads, Bluesky and Mastodon.</p>
+          </details>
+          <details>
+            <summary><span>Where can I verify posts scheduled with XPilot?</span></summary>
+            <p>After you confirm a post in XPilot, open X’s native Scheduled Posts list in the composer to verify the text, media and timestamp. If a post does not appear yet, check the submission status before retrying.</p>
           </details>
         </div>
       </section>
@@ -195,27 +272,27 @@
         <div class="seo-hub-grid">
           <a class="hub-card" href="/en/tools/x-search-builder/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Viral Advanced Search Builder</h3>
-              <p>Visually combine min_faves, date windows, handles, and reply filters on X.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X advanced search builder</h3>
+              <p>Filter posts by author, date and likes.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-post-checker/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X 280 Weighted Char &amp; Link Checker</h3>
-              <p>Check X’s 280 weighted limit, &quot;Show more&quot; cutoff, link penalties &amp; AI clichés.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X post checker</h3>
+              <p>Check links and see what fits in 280 weighted characters.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
           <a class="hub-card" href="/en/tools/x-payout-calculator/">
             <div>
-              <span class="hub-tag">Free Tool</span>
-              <h3>X Original Content Rewards Calculator</h3>
-              <p>Track the rolling 500,000 verified Home Timeline impression target, excluding replies.</p>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Original Content Rewards calculator</h3>
+              <p>Check your 90-day progress and estimate earnings after approval.</p>
             </div>
-            <span class="hub-go">Explore →</span>
+            <span class="hub-go">Open →</span>
           </a>
         </div>
       </section>
@@ -228,8 +305,8 @@
       <a href="/en/tools/x-search-builder/">Search Builder</a>
       <a href="/en/tools/x-post-checker/">Post Checker</a>
       <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
-      <a href="/en/vs/twemex/">Twemex Alternative</a>
-      <a href="/en/vs/typefully-tweethunter/">vs Tweet Hunter</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
       <a href="/en/pricing/">Pricing</a>
       <a href="/account/">Account</a>
       <a href="/en/terms.html">Terms</a>

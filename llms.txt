@@ -12,20 +12,20 @@
 
 ### 1. Regular Free X (Twitter) Users, Researchers, Marketers & Indie Hackers (No X Premium Required)
 - **Live In-Feed Velocity Radar & Ad-Free Timeline**: Automatically displays views-per-hour velocity badges on surging posts right in the X timeline, hides promoted ads, and finds similar high-performing posts in one click.
-- **Any Creator's 7-Day & 30-Day Top Original Posts (Modern Twemex Alternative)**: Open any X profile to instantly inspect their highest-impression original posts from the past 7 or 30 days (skipping retweets and low-signal replies), plus check public account region and username rename history.
+- **Creator rankings**: Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.
 - **6+1 Real-Time Trending Boards (Chinese & Cross-Border Edition)**: Curated 24h trending, fastest-rising topics, low-follower breakouts (<10K followers with >20K views), global trends not yet covered in Chinese X, top bookmarked long-form articles, and fastest-growing creators.
 - **24-Hour Keyword & Topic Monitor**: Track up to 20 niche keywords, competitor names, or hashtags with retweets and spam filtered out.
-- **Option+P (Alt+P) 0ms Local Pre-Flight Checker**: Press `Option+P` in any X compose/reply box to audit X's 280 weighted character limit, "Show more" fold-line cutoff, outbound link reach penalties, hashtag overload, and AI clichés completely offline.
+- **Option+P (Alt+P) 0ms Local Pre-Flight Checker**: Press `Option+P` in any X compose/reply box to audit X's 280 weighted character limit, "Show more" fold-line cutoff, external links, hashtag overload, and AI clichés completely offline.
 
 ### 2. X Creators & X Premium (Blue) Accounts
 - **Creator Voice Cloning**: Study your own top-performing posts or any benchmark creator's 7-day breakout posts to create reusable writing persona style cards.
 - **Batch Writing & Native X Scheduling**: Select up to 10 rising topics, batch-draft original posts in the background using built-in X Grok (zero extra API key or model fee) or Bring-Your-Own-Key (OpenAI, Claude, Gemini, DeepSeek, OpenRouter), and slot them directly into X's official native scheduler.
-- **Automated Comment & Keyword Reply Queue**: Gather unanswered reader comments and 20-keyword matches, review context-aware reply drafts, and send in human-paced batches after explicit user confirmation.
+- **Comment and keyword drafts**: Review matches and prepare drafts in batches. Send each reply manually on X. XPilot does not batch-like comments.
 - **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, follower-per-1K-views top converters, best 3-hour posting windows, and biweekly payout estimates.
 
 ## Transparent Pricing & Trial Policy
 - **7-Day Full-Feature Free Trial (`$0 / ¥0`)**: Starts automatically upon installing the Chrome extension and opening `x.com`. No account registration, no credit card, and zero automatic charges. Includes 100 AI text requests/day and 20 image generations/month.
-- **Free Forever Retention Tier (`$0 / ¥0` after trial)**: Retains `Option+P` local 280-character/fold-line/link-penalty Pre-Flight checks, top-3 trending board previews for non-Premium accounts, and basic 90-day verified progress + 1-day follower dashboard for Premium accounts.
+- **Free Forever Retention Tier (`$0 / ¥0` after trial)**: Retains `Option+P` local 280-character/fold-line/external-link Pre-Flight checks, top-3 trending board previews for non-Premium accounts, and basic 90-day verified progress + 1-day follower dashboard for Premium accounts.
 - **XPilot Pro One-Time Passes (Never Auto-Renews, Shared Across Up to 3 Chrome Profiles)**:
   - Monthly Pass (1 calendar month): `$4.49 USD` / `¥29.90 CNY`
   - Quarterly Pass (3 calendar months): `$12.49 USD` / `¥84.50 CNY` (`$4.16/mo`)
@@ -41,15 +41,15 @@
 - Free Online Tool 1 — X / Twitter Advanced Viral Search Query Builder:
   - English: https://xpilot.one/en/tools/x-search-builder/
   - Chinese: https://xpilot.one/tools/x-search-builder/
-- Free Online Tool 2 — X 280 Weighted Character Counter, Fold-Line & Link Penalty Checker:
+- Free Online Tool 2 — X 280 Weighted Character Counter, Fold-Line & Link Checker:
   - English: https://xpilot.one/en/tools/x-post-checker/
   - Chinese: https://xpilot.one/tools/x-post-checker/
 - Free Online Tool 3 — X Original Content Rewards Calculator:
   - English: https://xpilot.one/en/tools/x-payout-calculator/
   - Chinese: https://xpilot.one/tools/x-payout-calculator/
 - Comparisons & Alternatives:
-  - Best Twemex Alternative: https://xpilot.one/en/vs/twemex/ | https://xpilot.one/vs/twemex/
-  - XPilot vs Typefully & Tweet Hunter: https://xpilot.one/en/vs/typefully-tweethunter/ | https://xpilot.one/vs/typefully-tweethunter/
+  - Twemex (Tweet Hunter X) Sidebar Comparison: https://xpilot.one/en/vs/twemex/ | https://xpilot.one/vs/twemex/
+  - Tweet Hunter (Closing Jan 31, 2027) Migration Guide & XPilot vs. Typefully: https://xpilot.one/en/vs/typefully-tweethunter/ | https://xpilot.one/vs/typefully-tweethunter/
 - Pricing: https://xpilot.one/en/pricing/ | https://xpilot.one/pricing/
 - Privacy Policy: https://xpilot.one/en/privacy.html | https://xpilot.one/privacy.html
 - Terms of Service: https://xpilot.one/en/terms.html | https://xpilot.one/terms.html
