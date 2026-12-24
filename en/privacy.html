@@ -65,7 +65,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fbfaf5">
   <title>Privacy Policy | XPilot</title>
-  <meta name="description" content="Privacy Policy for the XPilot Chrome extension and xpilot.one website: local-first storage, zero credential collection, and Chrome Web Store Limited Use compliance.">
+  <meta name="description" content="How XPilot uses your X session, stores analytics and drafts, and shares data with membership and AI services. Learn how to manage or remove your data.">
   <link rel="canonical" href="https://xpilot.one/en/privacy.html">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/privacy.html">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/privacy.html">
@@ -117,7 +117,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:title" content="Privacy Policy | XPilot">
-  <meta property="og:description" content="Privacy Policy for the XPilot Chrome extension and xpilot.one website: local-first storage, zero credential collection, and Chrome Web Store Limited Use compliance.">
+  <meta property="og:description" content="How XPilot uses your X session, stores analytics and drafts, and shares data with membership and AI services. Learn how to manage or remove your data.">
   <meta property="og:url" content="https://xpilot.one/en/privacy.html">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
@@ -125,7 +125,7 @@
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy Policy | XPilot">
-  <meta name="twitter:description" content="Privacy Policy for the XPilot Chrome extension and xpilot.one website: local-first storage, zero credential collection, and Chrome Web Store Limited Use compliance.">
+  <meta name="twitter:description" content="How XPilot uses your X session, stores analytics and drafts, and shares data with membership and AI services. Learn how to manage or remove your data.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
@@ -164,7 +164,7 @@
       <strong>On this page</strong>
       <a href="#section-1"><span>01</span>Local-First Principle</a>
       <a href="#section-2"><span>02</span>Data Processed Locally on Your Device</a>
-      <a href="#section-3"><span>03</span>Optional Off-Device Network Requests</a>
+      <a href="#section-3"><span>03</span>When Data Goes to Other Services</a>
       <a href="#section-4"><span>04</span>Payment Processing</a>
       <a href="#section-5"><span>05</span>Chrome Web Store Limited Use Compliance</a>
       <a href="#section-6"><span>06</span>Data Retention and Deletion</a>
@@ -172,25 +172,28 @@
     </nav>
     <article class="prose">
       <h1>Privacy Policy</h1>
-      <p class="prose-meta">Last updated: December 23, 2026 | Applies to XPilot Chrome Extension and xpilot.one</p>
+      <p class="prose-meta">Last updated: December 24, 2026 | Applies to XPilot Chrome Extension and xpilot.one</p>
 
       <h2 id="section-1">1. Local-First Principle</h2>
-      <p>XPilot is engineered as a local-first Chrome extension. We do not run third-party advertising trackers, and we never collect, read, or transmit your X password or session cookies to our servers.</p>
+      <p>XPilot processes creator data locally by default. On X pages, the extension uses your signed-in session and reads account identifiers and the <code>ct0</code> cookie to validate requests to X. It does not ask for your X password or forward X session cookies to XPilot servers or third parties.</p>
 
       <h2 id="section-2">2. Data Processed Locally on Your Device</h2>
       <ul>
         <li>Trial dates and local trial usage counters are stored in your Chrome profile. Clearing creator data inside the extension preserves trial and membership records.</li>
-        <li>X metrics and public post metadata visible in your active browser session (impressions, verified impressions, follower deltas, engagement metrics, and payout summaries) are stored locally in your browser via <code>chrome.storage.local</code>.</li>
-        <li>User preferences, saved benchmark creator handles, writing voice style cards, reply blacklists, drafts, and analysis history stay locally on your device.</li>
-        <li><code>Option+P</code> Pre-Flight draft scoring, the free web tools on xpilot.one, and local growth telemetry run 100% offline in your browser with zero content uploads.</li>
+        <li>XPilot reads posts, comments, schedules, impressions, follower changes and engagement from X pages and related network responses. Where available, it reads creator payout amounts and dates. Metrics are cached locally by account.</li>
+        <li>Your browser stores preferences, saved creator lists, style cards, blocklists, drafts, analysis history and any API keys you configure.</li>
+        <li><code>Option+P</code> character checks and website tools run locally. Opening a search on X sends the query to X.</li>
       </ul>
 
-      <h2 id="section-3">3. Optional Off-Device Network Requests</h2>
+      <h2 id="section-3">3. When Data Goes to Other Services</h2>
       <ul>
         <li><strong>Public Trend Rankings</strong>: Public ranking lists from <code>xbangdan.com</code> are fetched strictly with <code>credentials: 'omit'</code> — no cookies, X account details, keywords, or drafts are sent.</li>
         <li><strong>Chrome Cross-Device Sync</strong>: Only when you explicitly click Backup to Chrome, your watchlists, style cards, and blacklists are synced via your own signed-in Google Chrome Sync storage.</li>
-        <li><strong>AI Requests</strong>: When you run AI writing, voice analysis, polishing, reply drafting, or image generation, prompts and relevant context are sent directly to your selected provider (built-in X Grok or your configured BYOK endpoint).</li>
-        <li><strong>Membership &amp; Quota Verification</strong>: Trial/Pro status and quota checks send random device credentials and quota events to <code>api.xpilot.one</code> without requiring your draft text.</li>
+        <li><strong>Actions on X</strong>: Keyword searches and schedule checks may open temporary X tabs. XPilot submits schedules to X after you confirm. You send replies and like posts individually on X.</li>
+        <li><strong>AI services</strong>: Writing, analysis, editing, reply drafts and image generation can send prompts and relevant posts, comments, metrics or drafts to Grok on X or your chosen provider. Your configured API key authenticates requests to its provider. For Grok credit checks, XPilot uses a Grok-specific token issued by X to request your balance from grok.com.</li>
+        <li><strong>Automatic scans</strong>: When enabled, scans may periodically search X and send matches to the selected AI service for drafting without a separate click per match. Turn them off in patrol settings.</li>
+        <li><strong>Membership and quotas</strong>: XPilot syncs membership status with <code>api.xpilot.one</code> and caches the returned account email and display name. Device linking uses a random credential. Manual activation also sends your activation code. Usage checks send request IDs, types and outcomes without draft text.</li>
+        <li><strong>Email alerts</strong>: If you enable an alert for a post and a sync detects its target has been reached, the membership service receives the post ID, target and event ID. Resend processes the order email address and message for delivery. Clear the target to stop future alerts.</li>
         <li><strong>Optional Local CLI Bridge</strong>: Only when you explicitly enable the bridge and run the local server on your computer, snapshots are sent strictly to <code>127.0.0.1</code> or <code>localhost</code> on your own machine.</li>
         <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks and checkout steps. Account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
       </ul>
@@ -200,10 +203,10 @@
       <p>The current tab temporarily remembers the first recognized source, medium, preset campaign code and landing page category. For signed-in purchases, those categories and the checkout entry are passed to Waffo in order metadata. XPilot uses them to group confirmed and reversed orders. Attribution fields exclude GA client IDs, full URLs, email addresses and search terms. Unmatched orders are reported separately.</p>
 
       <h2 id="section-5">5. Chrome Web Store Limited Use Compliance</h2>
-      <p>We strictly comply with the Chrome Web Store User Data Policy, including the Limited Use requirements: we never sell, rent, or transfer user data to third parties for advertising, data brokering, or creditworthiness evaluation.</p>
+      <p>We do not sell or rent user data or use it for ad targeting, data brokering or credit decisions. We share only the data needed for the services described above.</p>
 
       <h2 id="section-6">6. Data Retention and Deletion</h2>
-      <p>You can clear local extension data anytime in XPilot Settings or unbind devices in your Account page. To request deletion of server-side membership records, contact <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>.</p>
+      <p>Clear cached data or remove provider keys in extension settings. Unlink devices on your account page. These actions do not delete order or alert records on the server. To request deletion, contact <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>.</p>
 
       <h2 id="section-7">7. Contact</h2>
       <p>Questions about this Privacy Policy may be sent to <a href="mailto:xiatiantian0809@gmail.com">xiatiantian0809@gmail.com</a>.</p>

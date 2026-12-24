@@ -15,3 +15,17 @@ test('Public instructions separate creator windows and require individual action
   assert.match(read('en/privacy.html'), /order metadata/);
   assert.match(read('admin.js'),/purchasesByChannel/);
 });
+
+test('Privacy pages explain X session use, local data and opt-in flows without blanket claims', () => {
+  for (const file of ['privacy.html','en/privacy.html']) {
+    const page = read(file);
+    assert.doesNotMatch(page, /零密码|零.*Cookie 收集|绝不收集、读取|zero credential collection|never collect, read|100% offline|100% 在浏览器离线/i);
+    for (const topic of ['ct0', 'grok.com', 'api.xpilot.one', 'Resend', 'API Key']) {
+      assert.ok(page.toLowerCase().includes(topic.toLowerCase()), file+' missing '+topic);
+    }
+    assert.match(page, /发放金额和日期|payout amounts and dates/);
+    assert.match(page, /无需逐条点击|without a separate click per match/);
+    assert.match(page, /逐条操作|individually on X/);
+    assert.match(page, /不向 XPilot 服务器或第三方转发 X 会话 Cookie|or forward X session cookies to XPilot servers or third parties/);
+  }
+});
