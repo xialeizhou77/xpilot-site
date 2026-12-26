@@ -106,8 +106,12 @@ function hero(lang) {
   const install = `<a class="n-button n-install" href="${esc(cwsUrl('home_hero_'+lang))}">${icon('chrome')}${t('添加到 Chrome','Add to Chrome')}</a>`;
   const brand = `<a class="n-brand" href="${home}">${logo}XPilot</a>`;
   return {
-    header:`<header id="site-header"><div class="bar">
-      ${brand}
+    header:`<header id="site-header" class="xb-fused-header"><div class="bar">
+      <div class="xb-brand-pair">
+        ${brand}
+        <span class="xb-brand-sep" aria-hidden="true"></span>
+        <h1 id="xb-headline" class="xb-brand-title">${t('X 实时热榜与全自动运营','Live X Trends & Autopilot')}</h1>
+      </div>
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
         <a href="#boards">${t('实时榜单','Live boards')}</a>
         <a href="#articles-gallery">${t('热门文章','Top articles')}</a>

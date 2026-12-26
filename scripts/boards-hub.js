@@ -181,22 +181,19 @@ function renderBoardsHub(lang) {
     : '';
 
   return `
-    <section class="xb-top" aria-labelledby="xb-headline">
-      <div class="xb-wrap">
-        <div class="xb-banner">
-          <img class="xb-banner-bg" src="/assets/hero-banner.jpg?v=alpine2" width="1344" height="320" alt="${t('XPilot X 全自动运营横幅背景', 'XPilot X growth banner artwork')}" fetchpriority="high" aria-hidden="true">
-          <div class="xb-banner-left">
-            <img class="xb-banner-icon" src="/assets/icon.png?v=alpine1" width="52" height="52" alt="XPilot" fetchpriority="high">
-            <div class="xb-banner-copy">
-              <h1 id="xb-headline">${t('XPilot · X 实时热榜与全自动运营', 'XPilot · Live X Trends & Autopilot')}</h1>
-              <p>${t('7 大爆款榜 · 大V小铃铛抢评 · AI 分身写稿排期 · 免费试用 7 天', '7 Live Boards · VIP Bell Alerts · AI Drafting & Scheduling · 7-Day Free Trial')}</p>
-            </div>
-          </div>
-          <div class="xb-banner-actions">
-            <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
-            <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
-          </div>
+    <section class="xb-banner" aria-labelledby="xb-headline">
+      <img class="xb-banner-bg" src="/assets/hero-banner.jpg?v=alpine2" width="1344" height="320" alt="${t('XPilot X 全自动运营横幅背景', 'XPilot X growth banner artwork')}" fetchpriority="high" aria-hidden="true">
+      <div class="xb-wrap xb-banner-inner">
+        <p class="xb-banner-sub">${t('7 大爆款榜 · 大V小铃铛抢评 · AI 分身写稿排期 · 免费试用 7 天', '7 Live Boards · VIP Bell Alerts · AI Drafting & Scheduling · 7-Day Free Trial')}</p>
+        <div class="xb-banner-actions">
+          <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
+          <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
         </div>
+      </div>
+    </section>
+
+    <div class="xb-rail-band">
+      <div class="xb-wrap">
         <nav class="xb-rail" aria-label="${t('免费工具与插件快捷入口', 'Quick access to free tools and boards')}">
           <a class="xb-rail-link" href="${pfx}/tools/x-payout-calculator/">${ico('payout')}${t('500K 之路', '500K Calculator')}</a>
           <a class="xb-rail-link" href="${pfx}/tools/ai-watermark-cleaner/">${ico('clean')}${t('去除 AI 水印', 'AI Watermark Cleaner')}</a>
@@ -209,7 +206,7 @@ function renderBoardsHub(lang) {
           <a class="xb-rail-link" href="${pfx}/tools/">${ico('grid')}${t('全部插件与工具 (38) →', 'All 38 Tools →')}</a>
         </nav>
       </div>
-    </section>
+    </div>
 
     <section id="boards" class="xb-hub" data-cws-url="${installFoot}" aria-label="${t('XPilot 7 大实时榜单', 'XPilot Live X Boards')}">
       <div class="xb-wrap">
