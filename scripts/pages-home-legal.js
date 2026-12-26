@@ -94,17 +94,19 @@ function renderHomePage(lang) {
       S.softwareApplicationNode(lang),
       S.faqNode(faqs),
     ],
-    version: `${S.ASSET_VER}.1`,
-    scripts: ['/app.js', '/auth.js', '/nova.js', '/film.js', '/player.js'],
-    styles: ['/nova.css', '/home-more.css'],
+    version: `${S.ASSET_VER}.2`,
+    scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
+    styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
 
   const nova = require('./nova')(lang);
+  const { renderBoardsHub } = require('./boards-hub');
   const more = require('./home-more');
   return `${head}
 <body class="nova">
   ${nova.header}
   <main>
+    ${renderBoardsHub(lang)}
     ${nova.intro}
     ${more(lang,faqs)}
   </main>

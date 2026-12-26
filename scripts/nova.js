@@ -109,20 +109,22 @@ function hero(lang) {
     header:`<header id="site-header"><div class="bar">
       ${brand}
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
+        <a href="#boards">${t('实时榜单','Live boards')}</a>
+        <a href="#breakouts">${t('低粉爆款','Breakouts')}</a>
         <a href="#engine">${t('演示','Demo')}</a>
         <a href="#tools-hub">${t('免费工具','Free tools')}</a>
         <a href="#pricing">${t('价格','Pricing')}</a>
         <a href="#faq">${t('常见问题','FAQ')}</a>
       </nav>
       <a class="lang-link n-language" href="${t('/en/','/')}" hreflang="${t('en','zh-CN')}">${icon('globe')}${t('EN','中文')}</a>
-      <a class="btn" href="${esc(cwsUrl('home_nav_'+lang))}">${t('免费试用','Try free')}${icon('arrow')}</a>
+      <a class="btn xb-nav-cta" href="${esc(cwsUrl('home_nav_'+lang))}">${t('免费装插件','Install free')}${icon('arrow')}</a>
       <button type="button" id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t('菜单','Menu')}">${icon('menu')}</button>
     </div></header>`,
     intro:`<section class="n-hero" aria-labelledby="nova-headline">
       <div class="n-lead">
-        <h1 id="nova-headline">${t('刷 X 时，<br>哪条值得点开？','What’s worth<br>reading on X?')}</h1>
-        <p>${t('XPilot 在推文旁标出平均每小时的浏览量。点一下「7天榜」，还能看到这位作者过去一周最受欢迎的原创帖。','XPilot shows each post’s average views per hour. Click “7d top” to see the author’s most viewed posts from the past week.')}</p>
-        <div class="n-actions">${install}<button id="play-all" type="button" class="n-button"><span>${icon('play')}</span>${t('看 48 秒演示','Watch demo · 48s')}</button></div>
+        <h2 id="nova-headline">${t('装上 XPilot，<br>在 X 里直接看榜与运营','Bring XPilot<br>straight into X')}</h2>
+        <p>${t('除了在官网免费看全套榜单，装上 Chrome 插件后，推文旁直接标出每小时浏览量、作者近 7 天爆款榜，还能自动盯大V小铃铛、用分身写稿并排期。','Install the Chrome extension to see views per hour next to every post, inspect any creator’s 7-day top posts, catch VIP Bell alerts and schedule AI drafts natively.')}</p>
+        <div class="n-actions">${install}<a href="#engine" class="n-button"><span>${icon('play')}</span>${t('查看 48 秒演示','See 48s tour')}</a></div>
         <small>${t('普通 X 账号就能用。免费试 7 天，无需绑卡。','Works with a free X account. Try it for 7 days, no card needed.')}</small>
       </div>
       ${product(t)}
