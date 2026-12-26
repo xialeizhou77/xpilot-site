@@ -6,12 +6,12 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与账号限流检测'
-    : 'XPilot (xpilot.one) — Live X Trends, Top Articles & Shadowban Check';
+    ? 'XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件'
+    : 'XPilot (xpilot.one) — Live X Trends, Top Articles & AI Copilot';
 
   const description = isZh
-    ? '浏览 X（Twitter）7 大实时热榜和热门文章，查询公开账号的搜索可见性与回复限流情况。安装 XPilot Chrome 插件，订阅博主动态，用 AI 写稿排期，免费试用 7 天。'
-    : 'Browse seven live X boards and top articles. Check public accounts for search and reply restrictions. Try XPilot for Chrome free for 7 days.';
+    ? '浏览 X（Twitter）7 大实时热榜、30 篇高收藏热门文章与精选工具导航。安装 XPilot Chrome 插件，看每小时流速、订阅博主动态、AI 写稿排期，免费试用 7 天。'
+    : 'Browse seven live X viral boards, 30 featured X Articles and curated creator tools on xpilot.one. Try XPilot for Chrome free for 7 days.';
 
   const faqs = isZh
     ? [
@@ -596,7 +596,7 @@ function render404Page() {
         <a href="/">中文首页</a>
         <a href="/en/">English Home</a>
         <a href="/features/x-trend-finder/">热点挖掘</a>
-        <a href="/tools/#visibility">限流检测</a>
+        <a href="/tools/">工具导航</a>
         <a href="/pricing/">价格方案</a>
       </nav>
       <div class="lang" aria-label="Language switcher">

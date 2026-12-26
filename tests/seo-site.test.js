@@ -69,8 +69,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   const homeZh = readRel('index.html');
   const homeEn = readRel('en/index.html');
 
-  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与账号限流检测</title>'));
-  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — Live X Trends, Top Articles &amp; Shadowban Check</title>'));
+  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件</title>'));
+  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — Live X Trends, Top Articles &amp; AI Copilot</title>'));
   // Lean HTML payload & Core Web Vitals preconnect/preload
   assert.ok(Buffer.byteLength(homeZh) < 130 * 1024, `index.html bloated to ${Buffer.byteLength(homeZh)} bytes`);
   assert.ok(homeZh.includes('<link rel="preconnect" href="https://api.xpilot.one" crossorigin>'));
