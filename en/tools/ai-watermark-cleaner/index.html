@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/ai-watermark-cleaner/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfaf5">
+  <title>Free AI Watermark Cleaner — Remove Zero-Width &amp; Hidden Characters | XPilot</title>
+  <meta name="description" content="Detect and strip hidden zero-width characters, narrow non-breaking spaces, soft hyphens and AI formatting watermarks locally in your browser.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/ai-watermark-cleaner/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/ai-watermark-cleaner/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/ai-watermark-cleaner/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/ai-watermark-cleaner/">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
+  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
+  const current = language(document.documentElement.lang);
+  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
+  if (target === current) return;
+  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Free AI Watermark Cleaner — Remove Zero-Width &amp; Hidden Characters | XPilot">
+  <meta property="og:description" content="Detect and strip hidden zero-width characters, narrow non-breaking spaces, soft hyphens and AI formatting watermarks locally in your browser.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/ai-watermark-cleaner/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free AI Watermark Cleaner — Remove Zero-Width &amp; Hidden Characters | XPilot">
+  <meta name="twitter:description" content="Detect and strip hidden zero-width characters, narrow non-breaking spaces, soft hyphens and AI formatting watermarks locally in your browser.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
+  <link rel="stylesheet" href="/site.bundle.css?v=179">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"AI Watermark Cleaner","url":"https://xpilot.one/en/tools/ai-watermark-cleaner/","inLanguage":"en","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"Detect and strip hidden zero-width characters, narrow non-breaking spaces, soft hyphens and AI formatting watermarks locally in your browser."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"AI Watermark Cleaner","item":"https://xpilot.one/en/tools/ai-watermark-cleaner/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are invisible AI text watermarks?","acceptedAnswer":{"@type":"Answer","text":"Some AI chats and rich-text editors insert invisible Unicode characters such as zero-width spaces (U+200B), narrow non-breaking spaces (U+202F) or soft hyphens (U+00AD). Cleaning them avoids formatting glitches and inflated character counts."}},{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Cleaning runs 100% locally in your browser and works offline."}}]}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=179.3"></script>
+  <script defer src="/tools-extra.js?v=179.3"></script>
+</head>
+<body>
+  <header id="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/tools/">All Tools</a>
+        <a href="/en/features/x-trend-finder/">Trend Finder</a>
+        <a href="/en/tools/x-search-builder/">Search Builder</a>
+        <a href="/en/tools/x-post-checker/">Post Checker</a>
+        <a href="/en/tools/x-payout-calculator/">Payout Calc</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/account/">Account</a>
+      </nav>
+      <div class="lang" aria-label="Language switcher">
+        <a class="lang-link" href="/tools/ai-watermark-cleaner/" hreflang="zh-CN">中文</a>
+        <a class="lang-link is-active" href="/en/tools/ai-watermark-cleaner/" hreflang="en" aria-current="page">EN</a>
+      </div>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=wm_nav_en">Free Trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <div class="seo-breadcrumb"><a href="/en/">Home</a><span>/</span><a href="/en/tools/">Tools</a><span>/</span><span>AI Watermark Cleaner</span></div>
+
+      <section class="seo-hero">
+        <h1>Remove Hidden AI Text Watermarks</h1>
+        <p class="seo-lead">Paste any draft to strip zero-width spaces, narrow non-breaking spaces, soft hyphens and hidden formatting characters locally.</p>
+      </section>
+
+      <section id="wm-cleaner-root" class="tool-workbench" aria-label="Watermark cleaner workspace">
+        <div class="wm-stats">
+          <div><span id="wm-stat-total">0</span><small>Total cleaned</small></div>
+          <div><span id="wm-stat-zw">0</span><small>Zero-width / soft hyphen</small></div>
+          <div><span id="wm-stat-space">0</span><small>Narrow / NBSP spaces</small></div>
+          <div><span id="wm-stat-extra">0</span><small>Punctuation normalized</small></div>
+        </div>
+        <div class="wm-opts">
+          <label><input id="wm-opt-quotes" type="checkbox"> Convert curly quotes to straight quotes</label>
+          <label><input id="wm-opt-dash" type="checkbox"> Normalize em-dashes (—) to hyphens</label>
+          <div class="wm-btns">
+            <button id="wm-sample" type="button" class="btn-sec">Load sample</button>
+            <button id="wm-clear" type="button" class="btn-sec">Clear</button>
+          </div>
+        </div>
+        <div class="wm-panes">
+          <div>
+            <label for="wm-input" class="wm-lbl">Original text</label>
+            <textarea id="wm-input" class="wm-ta" rows="9" placeholder="Paste text copied from an AI chat or editor…"></textarea>
+          </div>
+          <div>
+            <div class="wm-lbl-row">
+              <label for="wm-output" class="wm-lbl">Cleaned text (ready for X)</label>
+              <button id="wm-copy" type="button" class="btn primary">Copy clean text</button>
+            </div>
+            <textarea id="wm-output" class="wm-ta" rows="9" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+            <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>What are invisible AI text watermarks?</span></summary>
+            <p>Some AI chats and rich-text editors insert invisible Unicode characters such as zero-width spaces (U+200B), narrow non-breaking spaces (U+202F) or soft hyphens (U+00AD). Cleaning them avoids formatting glitches and inflated character counts.</p>
+          </details>
+          <details>
+            <summary><span>Is my text uploaded anywhere?</span></summary>
+            <p>No. Cleaning runs 100% locally in your browser and works offline.</p>
+          </details>
+        </div>
+      </section>
+            <section class="seo-cta-banner">
+        <h2>Try XPilot on X</h2>
+        <p>Install the extension and open X to start your free 7-day trial. No card required.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=wm_cta_en">Add to Chrome ↗</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/x-search-builder/">Search Builder</a>
+      <a href="/en/tools/x-post-checker/">Post Checker</a>
+      <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
+      <a href="/en/tools/ai-watermark-cleaner/">AI Watermark Cleaner</a>
+      <a href="/en/tools/x-bio-studio/">X Bio Studio</a>
+      <a href="/en/tools/x-topic-cards/">Topic Cards</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

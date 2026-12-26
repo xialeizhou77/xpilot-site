@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/tools/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfaf5">
+  <title>X（推特）免费工具箱与精选插件导航 · 6 款在线工具 + 38 款生态插件 | XPilot</title>
+  <meta name="description" content="免费使用 6 款浏览器本地 X 运营工具（500K 收益计算器、发帖检查、去除 AI 水印、个人简介画布、选题灵感卡、高级搜索），并一站浏览 38 款精选 X 插件与工具。">
+  <link rel="canonical" href="https://xpilot.one/tools/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
+  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
+  const current = language(document.documentElement.lang);
+  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
+  if (target === current) return;
+  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="X（推特）免费工具箱与精选插件导航 · 6 款在线工具 + 38 款生态插件 | XPilot">
+  <meta property="og:description" content="免费使用 6 款浏览器本地 X 运营工具（500K 收益计算器、发帖检查、去除 AI 水印、个人简介画布、选题灵感卡、高级搜索），并一站浏览 38 款精选 X 插件与工具。">
+  <meta property="og:url" content="https://xpilot.one/tools/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X（推特）免费工具箱与精选插件导航 · 6 款在线工具 + 38 款生态插件 | XPilot">
+  <meta name="twitter:description" content="免费使用 6 款浏览器本地 X 运营工具（500K 收益计算器、发帖检查、去除 AI 水印、个人简介画布、选题灵感卡、高级搜索），并一站浏览 38 款精选 X 插件与工具。">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
+  <link rel="stylesheet" href="/site.bundle.css?v=179">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"免费工具与插件导航","item":"https://xpilot.one/tools/"}]}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=179.3"></script>
+  <script defer src="/tools-extra.js?v=179.3"></script>
+</head>
+<body>
+  <header id="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/tools/" aria-current="page">免费工具箱</a>
+        <a href="/features/x-trend-finder/">热点指南</a>
+        <a href="/tools/x-search-builder/">高级搜索</a>
+        <a href="/tools/x-post-checker/">发帖检查</a>
+        <a href="/tools/x-payout-calculator/">收益计算器</a>
+        <a href="/pricing/">价格</a>
+        <a href="/account/">会员中心</a>
+      </nav>
+      <div class="lang" aria-label="切换语言">
+        <a class="lang-link is-active" href="/tools/" hreflang="zh-CN" aria-current="page">中文</a>
+        <a class="lang-link" href="/en/tools/" hreflang="en">EN</a>
+      </div>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_nav_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <div class="seo-breadcrumb"><a href="/">首页</a><span>/</span><span>免费工具与插件导航</span></div>
+
+      <section class="seo-hero">
+        <h1>X 免费工具箱与精选插件导航</h1>
+        <p class="seo-lead">6 款免登录、纯本地运行的在线运营工具直接免费用；下方同步整理 38 款主流 X 浏览器插件、写作发布与数据分析工具。</p>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="builtin-tools-h">
+        <h2 id="builtin-tools-h">6 款免费在线工具（打开即用）</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/tools/x-payout-calculator/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>500K 收益计算器</h3>
+              <p>核对近 90 天认证曝光进度，模拟蓝 V 创作者收益。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+          <a class="hub-card" href="/tools/x-post-checker/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>发帖前检查</h3>
+              <p>检测 280 加权字数、折叠线、外链与常见 AI 套话。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+          <a class="hub-card" href="/tools/ai-watermark-cleaner/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>去除 AI 水印</h3>
+              <p>一键清除 ChatGPT / Claude 复制文本里的零宽字符与不可见水印。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+          <a class="hub-card" href="/tools/x-bio-studio/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>个人简介画布</h3>
+              <p>所见即所得预览 X 个人主页、160 字计数与人设 Bio 模板。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+          <a class="hub-card" href="/tools/x-topic-cards/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>选题灵感卡</h3>
+              <p>按赛道与钩子类型一键抽取高互动选题卡与开篇提纲。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+          <a class="hub-card" href="/tools/x-search-builder/">
+            <div>
+              <span class="hub-tag">免费在线工具</span>
+              <h3>X 高级搜索生成器</h3>
+              <p>按博主、日期、语言和最低点赞数快速生成搜索指令。</p>
+            </div>
+            <span class="hub-go">立即使用 →</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="tools-dir-root" class="seo-content-sec" aria-labelledby="dir-heading">
+        <div class="td-head">
+          <h2 id="dir-heading">精选 X 插件与运营工具目录 (<span id="tools-dir-count">38</span>)</h2>
+          <input id="tools-dir-search" class="td-search" type="search" placeholder="搜索插件或功能关键词…" aria-label="搜索工具目录">
+        </div>
+        <div class="td-cats" role="group" aria-label="按分类筛选">
+          <button type="button" class="td-cat" data-dir-cat="all" aria-pressed="true">全部</button><button type="button" class="td-cat" data-dir-cat="extension" aria-pressed="false">浏览器插件</button><button type="button" class="td-cat" data-dir-cat="writing" aria-pressed="false">写作发布</button><button type="button" class="td-cat" data-dir-cat="analytics" aria-pressed="false">数据分析</button><button type="button" class="td-cat" data-dir-cat="design" aria-pressed="false">设计配图</button><button type="button" class="td-cat" data-dir-cat="reading" aria-pressed="false">阅读效率</button>
+        </div>
+        <div class="td-grid">
+          <a class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot（本站官方插件） XPilot (Official Extension) X 原生右侧栏全自动运营副驾：7 大实时榜单、推文每小时流速、博主 7 天榜、大V小铃铛抢评、多语言关键词巡检与 AI 分身排期。免绑卡试用 7 天。 浏览器插件" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XPilot（本站官方插件）</strong>
+              <span class="td-cat-lbl">官方主力 · 7天免费试用</span>
+            </div>
+            <p>X 原生右侧栏全自动运营副驾：7 大实时榜单、推文每小时流速、博主 7 天榜、大V小铃铛抢评、多语言关键词巡检与 AI 分身排期。免绑卡试用 7 天。</p>
+            <span class="td-go">前往 Chrome 商店免费安装 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor X Viral Monitor X 爆款监测插件，按小时查看帖子曝光增速。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Viral Monitor</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>X 爆款监测插件，按小时查看帖子曝光增速。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 取关追踪 Mutual Follow Tracker 找出取消互关的账号，区分取关与账号受限。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>互关检测助手 · 取关追踪</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>找出取消互关的账号，区分取关与账号受限。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X/Twitter 助手 BlueV X Assistant 发现爆文，用 AI 辅助回复、改写和发布长帖。 浏览器插件" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>BlueV X/Twitter 助手</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>发现爆文，用 AI 辅助回复、改写和发布长帖。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 标记与导出 Non-Follower Marker &amp; CSV Export 在关注列表标记未回关账号，支持导出 CSV。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>互关检测助手 · 标记与导出</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>在关注列表标记未回关账号，支持导出 CSV。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="蓝 V 大神 XGuru XGuru Analytics 估算创作者收益，查看蓝 V 曝光占比和热门帖子。 数据分析" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>蓝 V 大神 XGuru</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>估算创作者收益，查看蓝 V 曝光占比和热门帖子。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="影子封禁检测 Shadowban Checker 检查账号搜索和回复是否可见，第三方结果仅供参考。 数据分析" href="https://hisubway.online/shadowban/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>影子封禁检测</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>检查账号搜索和回复是否可见，第三方结果仅供参考。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="XCircle 互动头像圈 XCircle Interaction Circle 以自己的头像为中心，生成常互动好友的头像圈。 设计配图" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XCircle 互动头像圈</strong>
+              <span class="td-cat-lbl">设计配图</span>
+            </div>
+            <p>以自己的头像为中心，生成常互动好友的头像圈。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App Thread Reader App 把一串连续帖子整理成长文，方便阅读和分享。 阅读效率" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Thread Reader App</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>把一串连续帖子整理成长文，方便阅读和分享。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="X 帖子截图工具 X Post Screenshot 粘贴帖子链接，调整背景和比例，导出高清配图。 设计配图" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X 帖子截图工具</strong>
+              <span class="td-cat-lbl">设计配图</span>
+            </div>
+            <p>粘贴帖子链接，调整背景和比例，导出高清配图。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter Tweet Hunter 查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。 写作发布" href="/vs/typefully-tweethunter/">
+            <div class="td-card-top">
+              <strong>Tweet Hunter</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Dewey 书签管理 Dewey Bookmarks 按标签整理 X 书签，搜索和导出收藏的内容。 阅读效率" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Dewey 书签管理</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>按标签整理 X 书签，搜索和导出收藏的内容。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="XCircle 浏览器插件 XCircle Browser Extension 在 X 页面直接生成互动圈和查看互动关系。 浏览器插件" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XCircle 浏览器插件</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>在 X 页面直接生成互动圈和查看互动关系。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit 创作者工具箱 TwKit Creator Toolkit 查看中文区账号、帖子和话题榜单。 数据分析" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>TwKit 创作者工具箱</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>查看中文区账号、帖子和话题榜单。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury Hypefury 建立选题库，安排帖子和长帖的发布时间。 写作发布" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Hypefury</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>建立选题库，安排帖子和长帖的发布时间。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic 头像拼图 X Mosaic Avatar Grid 将互动好友的头像按互动排名排成一张拼图。 设计配图" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Mosaic 头像拼图</strong>
+              <span class="td-cat-lbl">设计配图</span>
+            </div>
+            <p>将互动好友的头像按互动排名排成一张拼图。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap 关系图谱 Mootmap 输入公开用户名，按互动频率绘制社交关系图。 数据分析" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Mootmap 关系图谱</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>输入公开用户名，按互动频率绘制社交关系图。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X 宝典助手 X Baodian Assistant 记录互关与疑似取关，查看帖子流速和 500K 进度。 浏览器插件" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X 宝典助手</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>记录互关与疑似取关，查看帖子流速和 500K 进度。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="取关检测大王 Unfollow Inspector 首次扫描建立互关名单，支持白名单与 CSV 导出。 浏览器插件" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>取关检测大王</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>首次扫描建立互关名单，支持白名单与 CSV 导出。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Sort 热帖排序 X Sort Top Posts 按点赞数找出博主的热门帖子。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Sort 热帖排序</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>按点赞数找出博主的热门帖子。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV BeyondV 追踪 X 互关与取关变化，回看刷过的热帖。 浏览器插件" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>BeyondV</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>追踪 X 互关与取关变化，回看刷过的热帖。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 全球热搜 Trends24 分地区回看过去 24 小时的 X 热门话题趋势。 数据分析" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Trends24 全球热搜</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>分地区回看过去 24 小时的 X 热门话题趋势。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker X Follow Tracker 对比两次粉丝名单，查看新增粉丝与疑似取关账号。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Follow Tracker</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>对比两次粉丝名单，查看新增粉丝与疑似取关账号。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="闪电导入 Lightning Lightning Markdown Import 把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。 写作发布" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>闪电导入 Lightning</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X 互关检测助手 · 历史对比 X Mutual History Diff 对比历次扫描，查找掉粉和蓝 V 变化并加备注。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X 互关检测助手 · 历史对比</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>对比历次扫描，查找掉粉和蓝 V 变化并加备注。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="X History 浏览记录 X History 记录读过和互动过的帖子，按关键词找回漏存内容。 阅读效率" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X History 浏览记录</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>记录读过和互动过的帖子，按关键词找回漏存内容。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Savory 书签整理 Savory Bookmarks 给 X 书签分组、加笔记和提醒，按语义检索收藏。 阅读效率" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Savory 书签整理</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>给 X 书签分组、加笔记和提醒，按语义检索收藏。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean 回复过滤 KeepXClean 按关键词和域名折叠广告和重复回复，净化评论区。 浏览器插件" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>KeepXClean 回复过滤</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>按关键词和域名折叠广告和重复回复，净化评论区。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest 媒体保存 Media Harvest 保存 X 帖子中的图片和视频，支持自定义文件名。 浏览器插件" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Media Harvest 媒体保存</strong>
+              <span class="td-cat-lbl">浏览器插件</span>
+            </div>
+            <p>保存 X 帖子中的图片和视频，支持自定义文件名。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="X Publish 官方嵌入 X Publish 粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。 写作发布" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Publish 官方嵌入</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter Control Panel for Twitter 管理时间线，隐藏干扰内容与多余界面元素。 阅读效率" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Control Panel for Twitter</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>管理时间线，隐藏干扰内容与多余界面元素。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X Minimal Theme for X 精简 X 界面，自定义侧栏与时间线宽度。 阅读效率" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Minimal Theme for X</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>精简 X 界面，自定义侧栏与时间线宽度。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout Old Twitter Layout 把 X 切换回经典 Twitter 桌面布局。 阅读效率" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Old Twitter Layout</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>把 X 切换回经典 Twitter 桌面布局。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Typefully Typefully 编辑长帖、团队协作写作与定时发布。 写作发布" href="/vs/typefully-tweethunter/">
+            <div class="td-card-top">
+              <strong>Typefully</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>编辑长帖、团队协作写作与定时发布。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Buffer Buffer 规划发布日历，统一管理多社交平台排期。 写作发布" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Buffer</strong>
+              <span class="td-cat-lbl">写作发布</span>
+            </div>
+            <p>规划发布日历，统一管理多社交平台排期。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica 受众分析 Fedica 分析社交受众画像与内容表现，辅助复盘。 数据分析" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Fedica 受众分析</strong>
+              <span class="td-cat-lbl">数据分析</span>
+            </div>
+            <p>分析社交受众画像与内容表现，辅助复盘。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="Canva 可画 Canva 制作帖子配图、长文封面与社交媒体视觉素材。 设计配图" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Canva 可画</strong>
+              <span class="td-cat-lbl">设计配图</span>
+            </div>
+            <p>制作帖子配图、长文封面与社交媒体视觉素材。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="X Pro (原 TweetDeck) X Pro 官方多列视图，集中查看时间线、列表与实时搜索。 阅读效率" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Pro (原 TweetDeck)</strong>
+              <span class="td-cat-lbl">阅读效率</span>
+            </div>
+            <p>官方多列视图，集中查看时间线、列表与实时搜索。</p>
+            <span class="td-go">查看入口 ↗</span>
+          </a>
+        </div>
+      </section>
+
+            <section class="seo-cta-banner">
+        <h2>在 X 上试用 XPilot</h2>
+        <p>装好插件后打开 X，免费试用 7 天。无需绑卡，到期不扣费。</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_cta_zh">添加到 Chrome ↗</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/tools/">免费工具与插件导航</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/x-search-builder/">高级搜索</a>
+      <a href="/tools/x-post-checker/">发帖检查</a>
+      <a href="/tools/x-payout-calculator/">收益计算器</a>
+      <a href="/tools/ai-watermark-cleaner/">去除 AI 水印</a>
+      <a href="/tools/x-bio-studio/">个人简介画布</a>
+      <a href="/tools/x-topic-cards/">选题灵感卡</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
+      <a href="/account/">会员中心</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/refund.html">退款政策</a>
+      <a href="mailto:xiatiantian0809@gmail.com">联系支持 ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

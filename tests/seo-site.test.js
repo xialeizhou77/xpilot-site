@@ -170,7 +170,7 @@ test('3. Asset integrity, zero CLS dimensions, zero dead anchors, UTM attributio
     const anchors = Array.from(html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g), (m) => m[1]);
     for (const href of anchors) {
       if (href.startsWith('mailto:')) continue;
-      if (href.startsWith('https://chromewebstore.google.com/')) {
+      if (href.startsWith('https://chromewebstore.google.com/') && href.includes('dejfhjbmonpjnpiifeepkhhbjjaklmgn')) {
         assert.match(href, /dejfhjbmonpjnpiifeepkhhbjjaklmgn\?utm_source=xpilot\.one&(?:amp;)?utm_medium=seo&(?:amp;)?utm_campaign=[A-Za-z0-9_-]+/, `${rel} CWS link missing UTM: ${href}`);
         continue;
       }

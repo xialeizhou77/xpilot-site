@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fbfaf5">
+  <title>Free X (Twitter) Creator Tools &amp; Extension Directory | XPilot</title>
+  <meta name="description" content="Use 6 free browser-local X tools (Payout Calculator, Post Checker, AI Watermark Cleaner, Bio Studio, Topic Cards, Search Builder) plus a curated directory of 38 X extensions.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
+  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
+  const current = language(document.documentElement.lang);
+  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
+  if (target === current) return;
+  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Free X (Twitter) Creator Tools &amp; Extension Directory | XPilot">
+  <meta property="og:description" content="Use 6 free browser-local X tools (Payout Calculator, Post Checker, AI Watermark Cleaner, Bio Studio, Topic Cards, Search Builder) plus a curated directory of 38 X extensions.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free X (Twitter) Creator Tools &amp; Extension Directory | XPilot">
+  <meta name="twitter:description" content="Use 6 free browser-local X tools (Payout Calculator, Post Checker, AI Watermark Cleaner, Bio Studio, Topic Cards, Search Builder) plus a curated directory of 38 X extensions.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
+  <link rel="stylesheet" href="/site.bundle.css?v=179">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Tools & Directory","item":"https://xpilot.one/en/tools/"}]}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/app.js?v=179.3"></script>
+  <script defer src="/tools-extra.js?v=179.3"></script>
+</head>
+<body>
+  <header id="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/tools/" aria-current="page">All Tools</a>
+        <a href="/en/features/x-trend-finder/">Trend Finder</a>
+        <a href="/en/tools/x-search-builder/">Search Builder</a>
+        <a href="/en/tools/x-post-checker/">Post Checker</a>
+        <a href="/en/tools/x-payout-calculator/">Payout Calc</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/account/">Account</a>
+      </nav>
+      <div class="lang" aria-label="Language switcher">
+        <a class="lang-link" href="/tools/" hreflang="zh-CN">中文</a>
+        <a class="lang-link is-active" href="/en/tools/" hreflang="en" aria-current="page">EN</a>
+      </div>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_nav_en">Free Trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <div class="seo-breadcrumb"><a href="/en/">Home</a><span>/</span><span>Tools & Directory</span></div>
+
+      <section class="seo-hero">
+        <h1>Free X Tools & Curated Extension Directory</h1>
+        <p class="seo-lead">Six free browser-local creator tools you can use right now without signing in, plus a categorized directory of 38 X extensions and utilities.</p>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="builtin-tools-h">
+        <h2 id="builtin-tools-h">6 Free Online Tools</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/en/tools/x-payout-calculator/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>500K Payout Calculator</h3>
+              <p>Track 90-day verified impression progress and simulate creator payouts.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-post-checker/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>Post Checker</h3>
+              <p>Audit 280 weighted chars, fold line, external links and AI clichés.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/ai-watermark-cleaner/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>AI Watermark Cleaner</h3>
+              <p>Strip zero-width characters, narrow spaces and hidden AI watermarks.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-bio-studio/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Bio Studio</h3>
+              <p>Live X profile preview with 160-char counter and proven bio templates.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-topic-cards/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>Topic Inspiration Cards</h3>
+              <p>Draw high-engagement X post angles, hooks and outlines by niche.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-search-builder/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>X Search Builder</h3>
+              <p>Build exact X advanced search queries by author, date and likes.</p>
+            </div>
+            <span class="hub-go">Open tool →</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="tools-dir-root" class="seo-content-sec" aria-labelledby="dir-heading">
+        <div class="td-head">
+          <h2 id="dir-heading">Curated X Extensions & Utilities (<span id="tools-dir-count">38</span>)</h2>
+          <input id="tools-dir-search" class="td-search" type="search" placeholder="Search tools or capabilities…" aria-label="Search directory">
+        </div>
+        <div class="td-cats" role="group" aria-label="Filter by category">
+          <button type="button" class="td-cat" data-dir-cat="all" aria-pressed="true">All</button><button type="button" class="td-cat" data-dir-cat="extension" aria-pressed="false">Extensions</button><button type="button" class="td-cat" data-dir-cat="writing" aria-pressed="false">Writing &amp; Scheduling</button><button type="button" class="td-cat" data-dir-cat="analytics" aria-pressed="false">Analytics</button><button type="button" class="td-cat" data-dir-cat="design" aria-pressed="false">Design &amp; Visuals</button><button type="button" class="td-cat" data-dir-cat="reading" aria-pressed="false">Reading &amp; Focus</button>
+        </div>
+        <div class="td-grid">
+          <a class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot (Official Extension) All-in-One X sidebar copilot: 7 live boards, views/hour badges, 7-day creator top posts, VIP Bell alerts, multi-language keyword patrol &amp; AI scheduling. 7-day free trial. Extensions" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XPilot (Official Extension)</strong>
+              <span class="td-cat-lbl">Official · 7-day free trial</span>
+            </div>
+            <p>All-in-One X sidebar copilot: 7 live boards, views/hour badges, 7-day creator top posts, VIP Bell alerts, multi-language keyword patrol &amp; AI scheduling. 7-day free trial.</p>
+            <span class="td-go">Install on Chrome Web Store ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor Track viral posts on X and view hourly impression velocity. Extensions" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Viral Monitor</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Track viral posts on X and view hourly impression velocity.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="Mutual Follow Tracker Detect unfollowed accounts and distinguish unfollows from restricted profiles. Extensions" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Mutual Follow Tracker</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Detect unfollowed accounts and distinguish unfollows from restricted profiles.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X Assistant Spot viral posts and assist replies, rewrites and long posts with AI. Extensions" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>BlueV X Assistant</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Spot viral posts and assist replies, rewrites and long posts with AI.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="Non-Follower Marker &amp; CSV Export Mark non-mutual follows directly in your list and export to CSV. Extensions" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Non-Follower Marker &amp; CSV Export</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Mark non-mutual follows directly in your list and export to CSV.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="XGuru Analytics Estimate creator payouts, verified view share and top posts. Analytics" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XGuru Analytics</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Estimate creator payouts, verified view share and top posts.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Shadowban Checker Check whether search and reply visibility look restricted. Analytics" href="https://hisubway.online/shadowban/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Shadowban Checker</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Check whether search and reply visibility look restricted.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="XCircle Interaction Circle Generate a visual circle of your most interacted X friends. Design &amp; Visuals" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XCircle Interaction Circle</strong>
+              <span class="td-cat-lbl">Design &amp; Visuals</span>
+            </div>
+            <p>Generate a visual circle of your most interacted X friends.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App Unroll X threads into clean, shareable long-form articles. Reading &amp; Focus" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Thread Reader App</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Unroll X threads into clean, shareable long-form articles.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="X Post Screenshot Turn any public X post URL into a styled high-res image card. Design &amp; Visuals" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Post Screenshot</strong>
+              <span class="td-cat-lbl">Design &amp; Visuals</span>
+            </div>
+            <p>Turn any public X post URL into a styled high-res image card.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter Topic research, AI drafting and scheduling for X. Writing &amp; Scheduling" href="/en/vs/typefully-tweethunter/">
+            <div class="td-card-top">
+              <strong>Tweet Hunter</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Topic research, AI drafting and scheduling for X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Dewey Bookmarks Tag, search and export your saved X bookmarks. Reading &amp; Focus" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Dewey Bookmarks</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Tag, search and export your saved X bookmarks.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="XCircle Browser Extension Create interaction circles directly inside X. Extensions" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>XCircle Browser Extension</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Create interaction circles directly inside X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit Creator Toolkit Browse creator, post and topic rankings for X. Analytics" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>TwKit Creator Toolkit</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Browse creator, post and topic rankings for X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury Queue ideas, threads and automated follow-up posts. Writing &amp; Scheduling" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Hypefury</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Queue ideas, threads and automated follow-up posts.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic Avatar Grid Build a mosaic grid of your top interacting accounts. Design &amp; Visuals" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Mosaic Avatar Grid</strong>
+              <span class="td-cat-lbl">Design &amp; Visuals</span>
+            </div>
+            <p>Build a mosaic grid of your top interacting accounts.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap Visualize public interaction frequency as a social graph. Analytics" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Mootmap</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Visualize public interaction frequency as a social graph.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Baodian Assistant Track mutuals, post velocity and 500K progress. Extensions" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Baodian Assistant</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Track mutuals, post velocity and 500K progress.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="Unfollow Inspector Compare follower snapshots with whitelist and CSV export. Extensions" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Unfollow Inspector</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Compare follower snapshots with whitelist and CSV export.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Sort Top Posts Sort any creator profile by top likes. Extensions" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Sort Top Posts</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Sort any creator profile by top likes.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV Track follow changes and revisit viral posts you scrolled past. Extensions" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>BeyondV</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Track follow changes and revisit viral posts you scrolled past.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 Track hourly X trending topics across countries over 24 hours. Analytics" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Trends24</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Track hourly X trending topics across countries over 24 hours.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker Diff follower lists to spot new followers and unfollows. Extensions" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Follow Tracker</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Diff follower lists to spot new followers and unfollows.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Lightning Markdown Import Paste formatted Markdown straight into the X Articles editor. Writing &amp; Scheduling" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Lightning Markdown Import</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Paste formatted Markdown straight into the X Articles editor.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Mutual History Diff Compare historical follower scans and annotate accounts. Extensions" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Mutual History Diff</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Compare historical follower scans and annotate accounts.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="X History Search posts you already read or liked on X. Reading &amp; Focus" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X History</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Search posts you already read or liked on X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Savory Bookmarks Organize X bookmarks with folders, notes and semantic search. Reading &amp; Focus" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Savory Bookmarks</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Organize X bookmarks with folders, notes and semantic search.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean Collapse spam replies and ads by keyword or domain. Extensions" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>KeepXClean</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Collapse spam replies and ads by keyword or domain.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest Save authorized images and videos from X posts with custom names. Extensions" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Media Harvest</strong>
+              <span class="td-cat-lbl">Extensions</span>
+            </div>
+            <p>Save authorized images and videos from X posts with custom names.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="X Publish Official X embed code generator for blogs and articles. Writing &amp; Scheduling" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Publish</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Official X embed code generator for blogs and articles.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter Customize your X timeline and hide algorithmic distractions. Reading &amp; Focus" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Control Panel for Twitter</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Customize your X timeline and hide algorithmic distractions.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X Clean, distraction-free theme and column layout for X. Reading &amp; Focus" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Minimal Theme for X</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Clean, distraction-free theme and column layout for X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout Restore the classic desktop Twitter interface. Reading &amp; Focus" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Old Twitter Layout</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Restore the classic desktop Twitter interface.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Typefully Draft threads, collaborate and schedule posts on X. Writing &amp; Scheduling" href="/en/vs/typefully-tweethunter/">
+            <div class="td-card-top">
+              <strong>Typefully</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Draft threads, collaborate and schedule posts on X.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="writing" data-hay="Buffer Plan and schedule content across X and other social channels. Writing &amp; Scheduling" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Buffer</strong>
+              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
+            </div>
+            <p>Plan and schedule content across X and other social channels.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica Audience analytics and content performance breakdowns. Analytics" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Fedica</strong>
+              <span class="td-cat-lbl">Analytics</span>
+            </div>
+            <p>Audience analytics and content performance breakdowns.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="design" data-hay="Canva Design post graphics, X Article covers and profile banners. Design &amp; Visuals" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>Canva</strong>
+              <span class="td-cat-lbl">Design &amp; Visuals</span>
+            </div>
+            <p>Design post graphics, X Article covers and profile banners.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+          <a class="td-card" data-tool-card data-cat="reading" data-hay="X Pro Official multi-column workspace for feeds, lists and live search. Reading &amp; Focus" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
+            <div class="td-card-top">
+              <strong>X Pro</strong>
+              <span class="td-cat-lbl">Reading &amp; Focus</span>
+            </div>
+            <p>Official multi-column workspace for feeds, lists and live search.</p>
+            <span class="td-go">Visit ↗</span>
+          </a>
+        </div>
+      </section>
+
+            <section class="seo-cta-banner">
+        <h2>Try XPilot on X</h2>
+        <p>Install the extension and open X to start your free 7-day trial. No card required.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_cta_en">Add to Chrome ↗</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/x-search-builder/">Search Builder</a>
+      <a href="/en/tools/x-post-checker/">Post Checker</a>
+      <a href="/en/tools/x-payout-calculator/">Payout Calculator</a>
+      <a href="/en/tools/ai-watermark-cleaner/">AI Watermark Cleaner</a>
+      <a href="/en/tools/x-bio-studio/">X Bio Studio</a>
+      <a href="/en/tools/x-topic-cards/">Topic Cards</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

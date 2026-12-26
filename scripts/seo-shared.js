@@ -315,6 +315,7 @@ function renderHeader({ lang, basePath, campaign }) {
 
   const navItems = isZh
     ? [
+      [`${pfx}/tools/`, '免费工具箱'],
       [`${pfx}/features/x-trend-finder/`, '热点指南'],
       [`${pfx}/tools/x-search-builder/`, '高级搜索'],
       [`${pfx}/tools/x-post-checker/`, '发帖检查'],
@@ -323,6 +324,7 @@ function renderHeader({ lang, basePath, campaign }) {
       ['/account/', '会员中心'],
     ]
     : [
+      [`${pfx}/tools/`, 'All Tools'],
       [`${pfx}/features/x-trend-finder/`, 'Trend Finder'],
       [`${pfx}/tools/x-search-builder/`, 'Search Builder'],
       [`${pfx}/tools/x-post-checker/`, 'Post Checker'],
@@ -354,10 +356,14 @@ function renderFooter(lang) {
   return `  <footer>
     <div class="wrap">
       <a class="brand" href="${homeHref}">${logo}XPilot</a>
+      <a href="${pfx}/tools/">${isZh ? '免费工具与插件导航' : 'Tools & Directory'}</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
       <a href="${pfx}/tools/x-search-builder/">${isZh ? '高级搜索' : 'Search Builder'}</a>
       <a href="${pfx}/tools/x-post-checker/">${isZh ? '发帖检查' : 'Post Checker'}</a>
       <a href="${pfx}/tools/x-payout-calculator/">${isZh ? '收益计算器' : 'Payout Calculator'}</a>
+      <a href="${pfx}/tools/ai-watermark-cleaner/">${isZh ? '去除 AI 水印' : 'AI Watermark Cleaner'}</a>
+      <a href="${pfx}/tools/x-bio-studio/">${isZh ? '个人简介画布' : 'X Bio Studio'}</a>
+      <a href="${pfx}/tools/x-topic-cards/">${isZh ? '选题灵感卡' : 'Topic Cards'}</a>
       <a href="${pfx}/vs/twemex/">${isZh ? '对比 Twemex' : 'vs. Twemex'}</a>
       <a href="${pfx}/vs/typefully-tweethunter/">${isZh ? '对比 Tweet Hunter' : 'vs. Tweet Hunter'}</a>
       <a href="${pfx}/pricing/">${isZh ? '价格' : 'Pricing'}</a>

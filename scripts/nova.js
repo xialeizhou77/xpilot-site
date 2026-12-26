@@ -110,9 +110,9 @@ function hero(lang) {
       ${brand}
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
         <a href="#boards">${t('实时榜单','Live boards')}</a>
-        <a href="#breakouts">${t('低粉爆款','Breakouts')}</a>
+        <a href="#articles-gallery">${t('热门文章','Top articles')}</a>
+        <a href="${t('/tools/','/en/tools/')}">${t('免费工具','Free tools')}</a>
         <a href="#engine">${t('演示','Demo')}</a>
-        <a href="#tools-hub">${t('免费工具','Free tools')}</a>
         <a href="#pricing">${t('价格','Pricing')}</a>
         <a href="#faq">${t('常见问题','FAQ')}</a>
       </nav>

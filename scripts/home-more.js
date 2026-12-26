@@ -88,11 +88,15 @@ function renderWalkthrough(zh) {
 
 function renderResources(zh, base) {
   const tools = [
+    ['payout', '/tools/x-payout-calculator/', '500K 收益计算器', '500K payout calculator', '估算分成收入，查看 90 天认证曝光进度', 'Estimate payouts and track 90-day eligibility'],
+    ['post', '/tools/x-post-checker/', '发帖前检查', 'Post checker', '粘贴草稿，预览前 280 个加权字符与外链', 'Preview 280 weighted chars and external links'],
     ['search', '/tools/x-search-builder/', 'X 高级搜索生成器', 'X search builder', '按互动量、日期和语言筛选帖子', 'Find posts by engagement, date and language'],
-    ['post', '/tools/x-post-checker/', '发帖检查', 'Post checker', '粘贴草稿，预览前 280 个加权字符', 'Preview the first 280 weighted characters'],
-    ['payout', '/tools/x-payout-calculator/', 'X 收益计算器', 'X payout calculator', '估算分成收入，查看离门槛还有多远', 'Estimate payouts and track eligibility'],
+    ['post', '/tools/ai-watermark-cleaner/', '去除 AI 水印', 'AI watermark cleaner', '一键清除零宽字符、窄空格与隐藏排版水印', 'Strip invisible zero-width chars & hidden watermarks'],
+    ['creator', '/tools/x-bio-studio/', '个人简介画布', 'X bio studio', '所见即所得预览主页 Bio、160 字计数与模板', 'Preview your X profile card, 160-char bio & templates'],
+    ['finder', '/tools/x-topic-cards/', '选题灵感卡', 'Topic inspiration cards', '按赛道与钩子角度一键抽取高互动选题提纲', 'Draw proven post hooks and outlines by niche'],
   ];
   const guides = [
+    ['search', '/tools/', 'X 精选插件与运营工具导航（38 款）', 'Curated X extensions & tools directory (38)', '一站筛选浏览器插件、写作发布、数据分析与配图工具', 'Browse extensions, writing, analytics & design tools'],
     ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read views per hour and find an author’s top posts'],
     ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator insights in the X sidebar'],
     ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移与 Typefully', 'Tweet Hunter Migration & Typefully', '2027-01-31 关停前备份清单，对比 XPilot 与 Typefully', 'Pre-shutdown backup checklist and Typefully comparison'],
