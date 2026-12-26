@@ -183,23 +183,18 @@ function renderBoardsHub(lang) {
   return `
     <section class="xb-top" aria-labelledby="xb-headline">
       <div class="xb-wrap">
-        <div class="xb-masthead">
-          <div class="xb-mast-copy">
-            <h1 id="xb-headline">${t('X 实时爆款榜与全自动运营插件', 'Live X Viral Boards & AI Growth Extension')}</h1>
-            <p>${t('免登直刷 7 张实时爆款榜、27 篇高收藏热门长文与 6 款免费工具；装上 XPilot Chrome 插件，在 X 侧栏直接盯大V小铃铛、看流速、分身写稿排期。', 'Browse all 7 live X rankings, 27 top bookmarked articles and 6 free creator tools here without signing in. Install XPilot for Chrome to bring VIP bells, velocity badges and AI scheduling inside X.')}</p>
+        <div class="xb-banner">
+          <img class="xb-banner-bg" src="/assets/hero-banner.jpg?v=alpine2" width="1344" height="320" alt="${t('XPilot X 全自动运营横幅背景', 'XPilot X growth banner artwork')}" fetchpriority="high" aria-hidden="true">
+          <div class="xb-banner-left">
+            <img class="xb-banner-icon" src="/assets/icon.png?v=alpine1" width="52" height="52" alt="XPilot" fetchpriority="high">
+            <div class="xb-banner-copy">
+              <h1 id="xb-headline">${t('XPilot · X 实时热榜与全自动运营', 'XPilot · Live X Trends & Autopilot')}</h1>
+              <p>${t('7 大爆款榜 · 大V小铃铛抢评 · AI 分身写稿排期 · 免费试用 7 天', '7 Live Boards · VIP Bell Alerts · AI Drafting & Scheduling · 7-Day Free Trial')}</p>
+            </div>
           </div>
-          <div class="xb-ext-spot" aria-label="${t('XPilot Chrome 插件入口', 'XPilot Chrome Extension')}">
-            <div class="xb-ext-id">
-              <img class="xb-ext-icon" src="/assets/icon.png?v=alpine1" width="42" height="42" alt="XPilot" fetchpriority="high">
-              <div class="xb-ext-meta">
-                <strong>${t('XPilot Chrome 插件', 'XPilot for Chrome')}</strong>
-                <span>${t('普通 X 账号可用 · 免费试用 7 天免绑卡', 'Works on free X · 7-day free trial, no card')}</span>
-              </div>
-            </div>
-            <div class="xb-ext-btns">
-              <a class="xb-btn-primary" href="${installHero}">${ico('chrome')}${t('添加到 Chrome', 'Add to Chrome')}</a>
-              <button id="play-all" type="button" class="xb-btn-ghost">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
-            </div>
+          <div class="xb-banner-actions">
+            <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
+            <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
           </div>
         </div>
         <nav class="xb-rail" aria-label="${t('免费工具与插件快捷入口', 'Quick access to free tools and boards')}">
