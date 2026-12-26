@@ -4,7 +4,7 @@
   <url>
     <loc>https://xpilot.one/</loc>
     <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/"/>
@@ -13,7 +13,7 @@
   <url>
     <loc>https://xpilot.one/en/</loc>
     <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/"/>
@@ -40,7 +40,7 @@
   <url>
     <loc>https://xpilot.one/tools/</loc>
     <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/"/>
@@ -49,7 +49,7 @@
   <url>
     <loc>https://xpilot.one/en/tools/</loc>
     <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/"/>

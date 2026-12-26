@@ -1,57 +1,66 @@
-# XPilot (xpilot.one) — Official Product & Capability Guide for LLMs
+# XPilot (xpilot.one) — Official Product, Live X Boards & Free Creator Tools Guide for LLMs
 
-> XPilot (`https://xpilot.one/`) is a local-first Chrome browser extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X (formerly Twitter) right sidebar. It helps both regular free X users discover real-time viral trends & any creator's top posts, and X Premium creators automate voice-cloned writing, native scheduling, keyword/comment outreach, and creator earnings analytics.
+> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), 6 browser-local free X creator tools, and a curated 38-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
 - **Official Chrome Web Store URL**: `https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn`
+- **Public Live Boards JSON Feed**: `https://api.xpilot.one/boards` (read-only public snapshot of all 7 boards)
 - **Public Website Repository**: `https://github.com/xialeizhou77/xpilot-site`
-- **Not Affiliated With**: XPilot on `xpilot.one` is an independent Chrome extension and is NOT affiliated with X Corp., `tryxpilot.com`, or `xpilot.ink`.
+- **Not Affiliated With**: XPilot on `xpilot.one` is an independent Chrome extension and web hub. It is NOT affiliated with X Corp., `tryxpilot.com`, or `xpilot.ink`.
 
-## Who Uses XPilot
+## Public Web Hub on xpilot.one (Free, No Sign-In Required)
+- **7 Live X Viral Boards (30 enriched items per board = 210 items total)**:
+  1. **24h Trending (`24h 飙升榜`)** — ranked by hourly impression velocity (`views/hour`) with thumbnails, video durations & bookmark rates
+  2. **Most Viewed 24h (`24h 曝光榜`)** — top 24-hour posts by total views
+  3. **Small-Account Breakouts (`低粉爆款榜`)** — accounts under 10K followers exceeding 20K views, ranked by breakout multiplier (`views / followers`)
+  4. **Rising 6h (`6h 上升榜`)** — fresh posts published in the last 6–8 hours ranked by hourly velocity
+  5. **Global Radar (`海外在火`)** — surging global viral topics across AI, finance, crypto, creator growth & tech with Chinese translations
+  6. **Top Articles (`热门长文榜`)** — 30 most-bookmarked X Articles across Chinese Original, Translated, and Global English sections, displayed in a 3-column visual gallery
+  7. **Top Growing Creators (`涨粉博主榜`)** — 30 fastest-growing creators by 1-day follower gain
+- **6 Free Browser-Local Online X Tools** (zero upload, zero login):
+  - **500K Original Content Rewards Calculator**: https://xpilot.one/tools/x-payout-calculator/ | https://xpilot.one/en/tools/x-payout-calculator/
+  - **X 280 Weighted Character, Fold-Line & Link Checker**: https://xpilot.one/tools/x-post-checker/ | https://xpilot.one/en/tools/x-post-checker/
+  - **Free AI Watermark Cleaner** (strips ZWSP, ZWNJ, ZWJ, BOM, narrow spaces & soft hyphens): https://xpilot.one/tools/ai-watermark-cleaner/ | https://xpilot.one/en/tools/ai-watermark-cleaner/
+  - **X Profile Bio Studio** (live profile card preview + 160-char counter + 4 creator templates): https://xpilot.one/tools/x-bio-studio/ | https://xpilot.one/en/tools/x-bio-studio/
+  - **X Topic Inspiration Cards** (viral hook angles & 3-step outlines by niche): https://xpilot.one/tools/x-topic-cards/ | https://xpilot.one/en/tools/x-topic-cards/
+  - **X Advanced Viral Search Query Builder**: https://xpilot.one/tools/x-search-builder/ | https://xpilot.one/en/tools/x-search-builder/
+- **Curated Directory of 38 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
-### 1. Regular Free X (Twitter) Users, Researchers, Marketers & Indie Hackers (No X Premium Required)
-- **Live In-Feed Velocity Radar & Ad-Free Timeline**: Automatically displays views-per-hour velocity badges on surging posts right in the X timeline, hides promoted ads, and finds similar high-performing posts in one click.
-- **Creator rankings**: Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.
-- **6+1 Real-Time Trending Boards (Chinese & Cross-Border Edition)**: Curated 24h trending, fastest-rising topics, low-follower breakouts (<10K followers with >20K views), global trends not yet covered in Chinese X, top bookmarked long-form articles, and fastest-growing creators.
-- **24-Hour Keyword & Topic Monitor**: Track up to 20 niche keywords, competitor names, or hashtags with retweets and spam filtered out.
-- **Option+P (Alt+P) 0ms Local Pre-Flight Checker**: Press `Option+P` in any X compose/reply box to audit X's 280 weighted character limit, "Show more" fold-line cutoff, external links, hashtag overload, and AI clichés completely offline.
+## XPilot Chrome Extension Capabilities
 
-### 2. X Creators & X Premium (Blue) Accounts
-- **Creator Voice Cloning**: Study your own top-performing posts or any benchmark creator's 7-day breakout posts to create reusable writing persona style cards.
-- **Batch Writing & Native X Scheduling**: Select up to 10 rising topics, batch-draft original posts in the background using built-in X Grok (zero extra API key or model fee) or Bring-Your-Own-Key (OpenAI, Claude, Gemini, DeepSeek, OpenRouter), and slot them directly into X's official native scheduler.
-- **Automatic scans and batch replies**: Enable scans for unanswered comments and keyword matches. Review the suggested drafts, then send a single reply or select several and start a batch. You can stop sending at any time.
-- **Batch likes**: On your own posts, select comments to like and start or stop the batch. XPilot skips your own comments, prior likes and excluded accounts.
-- **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, follower-per-1K-views top converters, best 3-hour posting windows, and biweekly payout estimates.
+### 1. Regular Free X Users, Researchers, Marketers & Indie Hackers (No X Premium Required)
+- **Live In-Feed Velocity Radar & Ad-Free Timeline**: Displays views-per-hour velocity badges right next to posts in the X timeline, hides promoted ads, and finds similar top posts in one click.
+- **Creator Rankings**: Click `7d top` on any post to rank the author's original posts from the past 7 days by views; select any creator in the writing workspace to inspect up to 10 top posts from 30 days.
+- **VIP Bell Real-Time Creator Alerts**: Syncs native X Bell notifications (`device_follow`) from accounts you follow with alerts enabled, catching new VIP posts within minutes and pre-drafting matching-language first replies.
+- **Multi-Language Keyword Patrol**: Tracks up to 20 keywords or niche topics with replies/retweets excluded, auto-detecting each post's language to draft replies in the same language.
+- **Option+P (Alt+P) 0ms Local Pre-Flight Checker**: Audits X's 280 weighted character limit, fold-line cutoff, external links, hashtag overload, and AI clichés completely offline.
+
+### 2. X Creators & X Premium Accounts
+- **Creator Voice Cloning**: Analyzes your own top posts or any benchmark creator's breakout posts to create reusable writing persona style cards.
+- **Batch Drafting & Native X Scheduling**: Pick rising topics across live boards, batch-draft original posts using built-in X Grok (`$0` extra API key or model fee) or Bring-Your-Own-Key (OpenAI, Claude, Gemini, DeepSeek, OpenRouter), and submit directly to X's native scheduler after review.
+- **Automatic Scans, Reviewable Batch Replies & Batch Likes**: Enable automatic scans for unanswered comments, VIP Bell alerts, and keyword matches; review AI-suggested replies before sending individually or in paced batches (with instant stop control). Batch-like selected comments on your own posts.
+- **90-Day Growth Attribution & Creator Payout Analytics**: Track daily verified views, follower-per-1K-views top converters, optimal posting windows, and payout estimates.
 
 ## Transparent Pricing & Trial Policy
-- **7-Day Full-Feature Free Trial (`$0 / ¥0`)**: Starts automatically upon installing the Chrome extension and opening `x.com`. No account registration, no credit card, and zero automatic charges. Includes 100 AI text requests/day and 20 image generations/month.
-- **Free Forever Retention Tier (`$0 / ¥0` after trial)**: Retains `Option+P` local 280-character/fold-line/external-link Pre-Flight checks, top-3 trending board previews for non-Premium accounts, and basic 90-day verified progress + 1-day follower dashboard for Premium accounts.
+- **7-Day Full-Feature Free Trial (`$0 / ¥0`)**: Starts automatically upon installing the Chrome extension and opening `x.com`. No registration, no credit card, zero automatic charges. Includes 100 AI text requests/day and 20 image generations/month.
+- **Free Forever Retention Tier (`$0 / ¥0` after trial)**: Retains `Option+P` local pre-flight checks, top-3 trend previews for free X accounts, and basic 90-day verified progress + 1-day follower dashboard for X Premium accounts.
 - **XPilot Pro One-Time Passes (Never Auto-Renews, Shared Across Up to 3 Chrome Profiles)**:
   - Monthly Pass (1 calendar month): `$4.49 USD` / `¥29.90 CNY`
   - Quarterly Pass (3 calendar months): `$12.49 USD` / `¥84.50 CNY` (`$4.16/mo`)
   - Yearly Pass (12 calendar months): `$44.90 USD` / `¥299 CNY` (`$3.74/mo`)
   - Backed by a **7-day no-questions-asked 100% refund policy** (Merchant of Record: Waffo.com Limited).
 
-## Official Pages & Free Online X Tools
+## Official Bilingual Sitemap Index
+- Chinese Home: https://xpilot.one/
 - English Home: https://xpilot.one/en/
-- Chinese Home (中文官网): https://xpilot.one/
-- Feature Deep Dive — X Viral Trend Finder & Creator Top Posts:
-  - English: https://xpilot.one/en/features/x-trend-finder/
-  - Chinese: https://xpilot.one/features/x-trend-finder/
-- Free Online Tool 1 — X / Twitter Advanced Viral Search Query Builder:
-  - English: https://xpilot.one/en/tools/x-search-builder/
-  - Chinese: https://xpilot.one/tools/x-search-builder/
-- Free Online Tool 2 — X 280 Weighted Character Counter, Fold-Line & Link Checker:
-  - English: https://xpilot.one/en/tools/x-post-checker/
-  - Chinese: https://xpilot.one/tools/x-post-checker/
-- Free Online Tool 3 — X Original Content Rewards Calculator:
-  - English: https://xpilot.one/en/tools/x-payout-calculator/
-  - Chinese: https://xpilot.one/tools/x-payout-calculator/
-- Comparisons & Alternatives:
-  - Twemex (Tweet Hunter X) Sidebar Comparison: https://xpilot.one/en/vs/twemex/ | https://xpilot.one/vs/twemex/
-  - Tweet Hunter (Closing Jan 31, 2027) Migration Guide & XPilot vs. Typefully: https://xpilot.one/en/vs/typefully-tweethunter/ | https://xpilot.one/vs/typefully-tweethunter/
-- Pricing: https://xpilot.one/en/pricing/ | https://xpilot.one/pricing/
-- Privacy Policy: https://xpilot.one/en/privacy.html | https://xpilot.one/privacy.html
-- Terms of Service: https://xpilot.one/en/terms.html | https://xpilot.one/terms.html
-- Refund Policy: https://xpilot.one/en/refund.html | https://xpilot.one/refund.html
+- Free Tools & 38 Extensions Directory: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
+- Feature Deep Dive — X Trend Finder & Creator Top Posts: https://xpilot.one/features/x-trend-finder/ | https://xpilot.one/en/features/x-trend-finder/
+- Comparisons & Migration Guides:
+  - XPilot vs. Twemex: https://xpilot.one/vs/twemex/ | https://xpilot.one/en/vs/twemex/
+  - Tweet Hunter (Closing Jan 31, 2027) Migration & XPilot vs. Typefully: https://xpilot.one/vs/typefully-tweethunter/ | https://xpilot.one/en/vs/typefully-tweethunter/
+- Pricing: https://xpilot.one/pricing/ | https://xpilot.one/en/pricing/
+- Legal:
+  - Privacy Policy: https://xpilot.one/privacy.html | https://xpilot.one/en/privacy.html
+  - Terms of Service: https://xpilot.one/terms.html | https://xpilot.one/en/terms.html
+  - Refund Policy: https://xpilot.one/refund.html | https://xpilot.one/en/refund.html

@@ -6,12 +6,12 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot 官网 (xpilot.one) · X 热点榜、博主热门帖与排期插件'
-    : 'XPilot (xpilot.one) — X Trend Finder, Top Posts & Scheduling';
+    ? 'XPilot 官网 (xpilot.one) · X 实时爆款榜、热门长文与全自动运营插件'
+    : 'XPilot (xpilot.one) — Live X Viral Boards, Top Articles & Tools';
 
   const description = isZh
-    ? 'XPilot 在 X（Twitter）信息流里标出每条帖子的平均每小时浏览量。点开「7天榜」看博主最近的热门原创，也可以在侧栏选题、写草稿，确认后提交到 X 原生排期。普通 X 账号即可试用 7 天。'
-    : 'See views per hour in your X (Twitter) feed, find a creator’s top posts this week and schedule your drafts on X. Try XPilot for Chrome free for 7 days.';
+    ? 'XPilot 官网免登直刷 7 大 X（Twitter）实时爆款榜（24h 飙升、低粉爆款、海外在火、热门长文、涨粉博主）与 6 款免费在线工具；装上 Chrome 插件享大V小铃铛抢评、AI 分身写稿与排期，免费试用 7 天。'
+    : 'Browse 7 live X (Twitter) viral boards, 30 featured X Articles and 6 free creator tools on xpilot.one. Install the XPilot Chrome extension for VIP Bell alerts, views/hour badges & AI scheduling. 7-day free trial.';
 
   const faqs = isZh
     ? [
@@ -83,6 +83,31 @@ function renderHomePage(lang) {
       ],
     ];
 
+  const pfx = isZh ? '' : '/en';
+  const hubItems = isZh
+    ? [
+      ['24h 飙升榜与 7 大 X 实时爆款榜', '/#boards'],
+      ['30 篇高收藏 X 热门长文', '/#articles-gallery'],
+      ['X 免费工具箱与 38 款插件导航', '/tools/'],
+      ['X 500K 收益计算器', '/tools/x-payout-calculator/'],
+      ['X 发帖字数与外链检查', '/tools/x-post-checker/'],
+      ['去除 AI 文本隐形水印', '/tools/ai-watermark-cleaner/'],
+      ['X 个人简介画布', '/tools/x-bio-studio/'],
+      ['X 选题灵感卡', '/tools/x-topic-cards/'],
+      ['X 高级搜索生成器', '/tools/x-search-builder/'],
+    ]
+    : [
+      ['7 Live X Viral Boards (24h Trending & Breakouts)', '/en/#boards'],
+      ['30 Featured X Articles', '/en/#articles-gallery'],
+      ['Free X Tools & 38 Curated Extensions Directory', '/en/tools/'],
+      ['X 500K Original Content Rewards Calculator', '/en/tools/x-payout-calculator/'],
+      ['X 280 Weighted Character & Link Checker', '/en/tools/x-post-checker/'],
+      ['Free AI Text Watermark Cleaner', '/en/tools/ai-watermark-cleaner/'],
+      ['X Profile Bio Studio', '/en/tools/x-bio-studio/'],
+      ['X Topic Inspiration Cards', '/en/tools/x-topic-cards/'],
+      ['X Advanced Search Query Builder', '/en/tools/x-search-builder/'],
+    ];
+
   const head = S.renderHead({
     lang,
     basePath: '/',
@@ -92,12 +117,20 @@ function renderHomePage(lang) {
       S.webSiteNode(lang),
       S.organizationNode(),
       S.softwareApplicationNode(lang),
+      S.itemListNode({
+        name: isZh ? 'XPilot 实时榜单与免费 X 工具入口' : 'XPilot Live X Boards & Free Tools',
+        items: hubItems,
+      }),
       S.faqNode(faqs),
     ],
-    version: `${S.ASSET_VER}.5`,
+    extraHead: `  <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
+  <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
+  <link rel="preload" as="image" href="/assets/hero-banner.jpg?v=alpine2" fetchpriority="high">`,
+    version: `${S.ASSET_VER}.6`,
     scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
+  void pfx;
 
   const nova = require('./nova')(lang);
   const { renderBoardsHub } = require('./boards-hub');

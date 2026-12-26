@@ -77,11 +77,23 @@ function renderToolsDirectoryPage(lang) {
   const pair = S.routePair(basePath);
 
   const title = isZh
-    ? 'X（推特）免费工具箱与精选插件导航 · 6 款在线工具 + 38 款生态插件 | XPilot'
-    : 'Free X (Twitter) Creator Tools & Extension Directory | XPilot';
+    ? 'X 免费工具箱与 38 款插件导航 · 6 款在线工具即开即用 | XPilot'
+    : 'Free X (Twitter) Tools & 38 Curated Extensions | XPilot';
   const description = isZh
     ? '免费使用 6 款浏览器本地 X 运营工具（500K 收益计算器、发帖检查、去除 AI 水印、个人简介画布、选题灵感卡、高级搜索），并一站浏览 38 款精选 X 插件与工具。'
     : 'Use 6 free browser-local X tools (Payout Calculator, Post Checker, AI Watermark Cleaner, Bio Studio, Topic Cards, Search Builder) plus a curated directory of 38 X extensions.';
+
+  const dirFaqs = isZh
+    ? [
+      ['这 6 款 X 在线运营工具收费吗？需要登录 X 账号吗？', '全部永久免费且无需登录 X 或 XPilot 账号。6 款工具全部在你的浏览器本地纯前端运行，不会上传你的草稿、简介或查询数据。'],
+      ['官网工具和 XPilot Chrome 插件有什么区别？', '官网提供免登直刷的 7 大实时榜单、30 篇热门长文和 6 款独立工具；装上 XPilot Chrome 插件后，这些能力会直接嵌进 x.com 右侧栏，额外支持信息流每小时流速标注、博主 7 天榜、大V小铃铛抢评、多语种关键词巡检和 AI 分身一键排期。'],
+      ['普通非蓝 V 的 X 账号能用这些工具和插件吗？', '可以。官网所有榜单和工具对所有用户开放；XPilot 插件也支持普通 X 账号免绑卡试用 7 天全功能，到期不自动扣费。'],
+    ]
+    : [
+      ['Are the 6 online X tools free and private?', 'Yes. All six tools are completely free, require no sign-in, and run 100% locally in your browser without uploading your drafts or profile text.'],
+      ['How do the web tools compare with the XPilot Chrome extension?', 'xpilot.one lets you browse 7 live boards, 30 featured articles and 6 standalone web tools with zero setup. Installing the XPilot Chrome extension brings velocity badges, 7-day creator top posts, VIP Bell reply alerts and native AI scheduling directly inside x.com.'],
+      ['Can I use XPilot with a free non-Premium X account?', 'Yes. All web tools and boards are free for everyone, and the Chrome extension includes a 7-day no-card trial for both free and Premium X accounts.'],
+    ];
 
   const builtinTools = isZh
     ? [
@@ -112,14 +124,30 @@ function renderToolsDirectoryPage(lang) {
     basePath,
     title,
     description,
-    version: `${S.ASSET_VER}.3`,
+    version: `${S.ASSET_VER}.6`,
     scripts: ['/app.js', '/tools-extra.js'],
     jsonLdGraph: [
       S.organizationNode(),
+      {
+        '@type': 'CollectionPage',
+        name: title,
+        url: isZh ? pair.zhUrl : pair.enUrl,
+        inLanguage: isZh ? 'zh-CN' : 'en',
+        description,
+        isPartOf: { '@id': `${S.SITE_ORIGIN}/#website` },
+      },
+      S.itemListNode({
+        name: isZh ? 'XPilot 6 款免费在线 X 工具与官方插件' : '6 Free Online X Tools & XPilot Extension',
+        items: [
+          ...builtinTools.map(([href, h3]) => [h3, `${pfx}${href}`]),
+          [isZh ? 'XPilot Chrome 扩展（官方主力）' : 'XPilot Chrome Extension', S.CWS_BASE],
+        ],
+      }),
       S.breadcrumbNode([
         [isZh ? '首页' : 'Home', isZh ? '/' : '/en/'],
         [isZh ? '免费工具与插件导航' : 'Tools & Directory', isZh ? pair.zhPath : pair.enPath],
       ]),
+      S.faqNode(dirFaqs),
     ],
   });
 
@@ -178,6 +206,7 @@ ${S.renderHeader({ lang, basePath, campaign: `tools_dir_nav_${lang}` })}
         </div>
       </section>
 
+      ${S.renderFaqBox(lang, dirFaqs)}
       ${S.renderCtaBanner(lang, `tools_dir_cta_${lang}`)}
     </div>
   </main>
@@ -194,7 +223,7 @@ function renderWatermarkCleanerPage(lang) {
   const pair = S.routePair(basePath);
   const title = isZh
     ? '去除 AI 水印工具 · 一键清除零宽字符与隐藏空格 | XPilot'
-    : 'Free AI Watermark Cleaner — Remove Zero-Width & Hidden Characters | XPilot';
+    : 'Free AI Watermark Cleaner — Strip Hidden Unicode | XPilot';
   const description = isZh
     ? '免费在浏览器本地检测并清除 ChatGPT、Claude、Gemini 复制文案中的零宽字符（ZWSP/ZWNJ/ZWJ/BOM）、窄空格、软连字符和隐藏排版水印。'
     : 'Detect and strip hidden zero-width characters, narrow non-breaking spaces, soft hyphens and AI formatting watermarks locally in your browser.';
@@ -287,17 +316,29 @@ function renderBioStudioPage(lang) {
   const pair = S.routePair(basePath);
   const title = isZh
     ? 'X 个人简介画布 · 主页 Bio 实时预览与 160 字计数 | XPilot'
-    : 'X Profile Bio Studio — Live Preview & 160-Char Counter | XPilot';
+    : 'X Bio Studio — Live Profile Preview & 160 Counter | XPilot';
   const description = isZh
     ? '免费在线编辑与预览你的 X（Twitter）个人主页：支持 160 字实时计数、头像与头图配色模拟、4 套高转化创作者 Bio 模板一键套用。'
     : 'Preview your X (Twitter) profile card live with a 160-character bio counter, custom avatar & banner colors, and creator bio templates.';
+
+  const faqs = isZh
+    ? [
+      ['X（Twitter）个人简介最多能写多少个字？', 'X 个人简介（Bio）硬上限为 160 个字符（中英文与换行符均计入）。本画布实时显示剩余字数，避免粘贴到 X 后被截断。'],
+      ['高转化的 X 创作者简介怎么写更容易涨粉？', '推荐三行结构：第一行写清你的身份和细分方向，第二行放代表作品、成果或官网链接建立信任，第三行写明关注你每天能获得什么价值。'],
+      ['本地试换的头像或填写的简介会被保存上传吗？', '不会。本工具 100% 在本地浏览器运行，选中的本地头像仅在当前页面通过内存预览，不会上传到任何服务器。'],
+    ]
+    : [
+      ['What is the X (Twitter) bio character limit?', 'X limits profile bios to 160 characters including spaces, emojis and line breaks. X Bio Studio counts in real time so your bio never gets truncated.'],
+      ['What makes a high-converting X creator bio?', 'A clear 3-line structure works best: line 1 states who you are and your niche, line 2 shows proof or your flagship link, and line 3 tells visitors why to follow you.'],
+      ['Is my preview avatar or bio text uploaded anywhere?', 'No. Everything runs locally in your browser—local avatar previews never leave your device.'],
+    ];
 
   const head = S.renderHead({
     lang,
     basePath,
     title,
     description,
-    version: `${S.ASSET_VER}.3`,
+    version: `${S.ASSET_VER}.6`,
     scripts: ['/app.js', '/tools-extra.js'],
     jsonLdGraph: [
       S.organizationNode(),
@@ -307,6 +348,7 @@ function renderBioStudioPage(lang) {
         [isZh ? '免费工具' : 'Tools', `${pfx}/tools/`],
         [isZh ? '个人简介画布' : 'X Bio Studio', isZh ? pair.zhPath : pair.enPath],
       ]),
+      S.faqNode(faqs),
     ],
   });
 
@@ -378,6 +420,7 @@ ${S.renderHeader({ lang, basePath, campaign: `bio_nav_${lang}` })}
         </div>
       </section>
 
+      ${S.renderFaqBox(lang, faqs)}
       ${S.renderCtaBanner(lang, `bio_cta_${lang}`)}
     </div>
   </main>
@@ -394,17 +437,29 @@ function renderTopicCardsPage(lang) {
   const pair = S.routePair(basePath);
   const title = isZh
     ? 'X 选题灵感卡 · 高互动钩子句式与内容提纲生成器 | XPilot'
-    : 'X Topic Inspiration Cards — Viral Hooks & Post Outlines | XPilot';
+    : 'X Topic Cards — Viral Post Hooks & Outlines | XPilot';
   const description = isZh
     ? '不知道今天发什么？按赛道与爆款结构一键抽取 X 选题灵感卡，直接获取高互动开篇钩子与 3 步写作提纲。'
     : 'Never stare at a blank composer. Draw X topic cards by niche and hook angle with ready-to-use openers and 3-step outlines.';
+
+  const faqs = isZh
+    ? [
+      ['为什么开篇钩子（Hook）决定 X 推文的初始曝光？', 'X 信息流会在前 280 加权字符（约 140 个中文字）处折叠正文并显示「显示更多」。具备反差、数据或明确收益的前两行能显著拉高停留时长、展开点击率与收藏率。'],
+      ['怎么把选题卡和实时热点结合起来写爆款？', '先去 XPilot 官网首页刷 24h 飙升榜、低粉爆款榜或海外在火榜挑一个真实热点，再套用本页抽取的实操复盘 / 反常识 / 数据拆解提纲，10 分钟即可写出高互动原创帖。'],
+      ['装上 XPilot 插件能自动帮我基于热榜起草吗？', '可以。XPilot Chrome 插件支持跨榜勾选热帖并按你克隆的博主写作风格批量写稿，编辑确认后直接提交到 X 原生排期。'],
+    ]
+    : [
+      ['Why does the opening hook matter so much on X?', 'X folds longer posts after 280 weighted characters. A sharp opener with concrete proof, contrast or curiosity drives higher dwell time, expand clicks and bookmarks.'],
+      ['How should I combine topic cards with live X trends?', 'Pick a fast-rising topic from the 7 live boards on the XPilot homepage, then map it onto a Case Study, Contrarian or Data Teardown outline drawn here to draft an original take in minutes.'],
+      ['Can XPilot draft posts directly from trending boards?', 'Yes. The XPilot Chrome extension lets you select posts across live boards, generate drafts in your cloned writing style, and schedule them natively on X after review.'],
+    ];
 
   const head = S.renderHead({
     lang,
     basePath,
     title,
     description,
-    version: `${S.ASSET_VER}.3`,
+    version: `${S.ASSET_VER}.6`,
     scripts: ['/app.js', '/tools-extra.js'],
     jsonLdGraph: [
       S.organizationNode(),
@@ -414,6 +469,7 @@ function renderTopicCardsPage(lang) {
         [isZh ? '免费工具' : 'Tools', `${pfx}/tools/`],
         [isZh ? '选题灵感卡' : 'Topic Cards', isZh ? pair.zhPath : pair.enPath],
       ]),
+      S.faqNode(faqs),
     ],
   });
 
@@ -457,6 +513,7 @@ ${S.renderHeader({ lang, basePath, campaign: `tc_nav_${lang}` })}
         <div id="tc-grid" class="tc-grid"></div>
       </section>
 
+      ${S.renderFaqBox(lang, faqs)}
       ${S.renderCtaBanner(lang, `tc_cta_${lang}`)}
     </div>
   </main>

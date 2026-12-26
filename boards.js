@@ -269,7 +269,7 @@
     for (const tab of tabs) {
       const key = tab.dataset.board;
       const countEl = tab.querySelector('.xb-tab-count');
-      const len = (state.data.lists[key] || []).length;
+      const len = Number(state.data.counts?.[key]) || (state.data.lists[key] || []).length;
       if (countEl && len > 0) countEl.textContent = String(len);
     }
   }

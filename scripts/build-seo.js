@@ -34,9 +34,9 @@ function buildCssBundle() {
 }
 
 const ROUTES = [
-  { basePath: '/', zhOut: 'index.html', enOut: 'en/index.html', priority: '1.0', changefreq: 'weekly', render: HomeLegal.renderHomePage },
+  { basePath: '/', zhOut: 'index.html', enOut: 'en/index.html', priority: '1.0', changefreq: 'daily', render: HomeLegal.renderHomePage },
   { basePath: '/features/x-trend-finder/', zhOut: 'features/x-trend-finder/index.html', enOut: 'en/features/x-trend-finder/index.html', priority: '0.9', changefreq: 'weekly', render: ToolsVs.renderTrendFinderPage },
-  { basePath: '/tools/', zhOut: 'tools/index.html', enOut: 'en/tools/index.html', priority: '0.92', changefreq: 'weekly', render: ToolsExtra.renderToolsDirectoryPage },
+  { basePath: '/tools/', zhOut: 'tools/index.html', enOut: 'en/tools/index.html', priority: '0.92', changefreq: 'daily', render: ToolsExtra.renderToolsDirectoryPage },
   { basePath: '/tools/x-search-builder/', zhOut: 'tools/x-search-builder/index.html', enOut: 'en/tools/x-search-builder/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderSearchBuilderPage },
   { basePath: '/tools/x-post-checker/', zhOut: 'tools/x-post-checker/index.html', enOut: 'en/tools/x-post-checker/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderPostCheckerPage },
   { basePath: '/tools/x-payout-calculator/', zhOut: 'tools/x-payout-calculator/index.html', enOut: 'en/tools/x-payout-calculator/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderPayoutCalculatorPage },

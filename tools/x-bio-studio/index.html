@@ -70,6 +70,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-bio-studio/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-bio-studio/">
   <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-bio-studio/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
   <script>// Inlined in the public <head> before paint. Utility pages defer this until
 // their language controls exist, ahead of app.js and auth.js.
 (() => {
@@ -134,11 +135,11 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
   <link rel="stylesheet" href="/site.bundle.css?v=179">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X 个人简介画布","url":"https://xpilot.one/tools/x-bio-studio/","inLanguage":"zh-CN","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"免费在线编辑与预览你的 X（Twitter）个人主页：支持 160 字实时计数、头像与头图配色模拟、4 套高转化创作者 Bio 模板一键套用。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"免费工具","item":"https://xpilot.one/tools/"},{"@type":"ListItem","position":3,"name":"个人简介画布","item":"https://xpilot.one/tools/x-bio-studio/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"X 个人简介画布","url":"https://xpilot.one/tools/x-bio-studio/","inLanguage":"zh-CN","applicationCategory":"UtilityApplication","operatingSystem":"Any (Web Browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"},"description":"免费在线编辑与预览你的 X（Twitter）个人主页：支持 160 字实时计数、头像与头图配色模拟、4 套高转化创作者 Bio 模板一键套用。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"免费工具","item":"https://xpilot.one/tools/"},{"@type":"ListItem","position":3,"name":"个人简介画布","item":"https://xpilot.one/tools/x-bio-studio/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"X（Twitter）个人简介最多能写多少个字？","acceptedAnswer":{"@type":"Answer","text":"X 个人简介（Bio）硬上限为 160 个字符（中英文与换行符均计入）。本画布实时显示剩余字数，避免粘贴到 X 后被截断。"}},{"@type":"Question","name":"高转化的 X 创作者简介怎么写更容易涨粉？","acceptedAnswer":{"@type":"Answer","text":"推荐三行结构：第一行写清你的身份和细分方向，第二行放代表作品、成果或官网链接建立信任，第三行写明关注你每天能获得什么价值。"}},{"@type":"Question","name":"本地试换的头像或填写的简介会被保存上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。本工具 100% 在本地浏览器运行，选中的本地头像仅在当前页面通过内存预览，不会上传到任何服务器。"}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=179.3"></script>
-  <script defer src="/tools-extra.js?v=179.3"></script>
+  <script defer src="/app.js?v=179.6"></script>
+  <script defer src="/tools-extra.js?v=179.6"></script>
 </head>
 <body>
   <header id="site-header">
@@ -228,6 +229,23 @@
         </div>
       </section>
 
+            <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">常见问题</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>X（Twitter）个人简介最多能写多少个字？</span></summary>
+            <p>X 个人简介（Bio）硬上限为 160 个字符（中英文与换行符均计入）。本画布实时显示剩余字数，避免粘贴到 X 后被截断。</p>
+          </details>
+          <details>
+            <summary><span>高转化的 X 创作者简介怎么写更容易涨粉？</span></summary>
+            <p>推荐三行结构：第一行写清你的身份和细分方向，第二行放代表作品、成果或官网链接建立信任，第三行写明关注你每天能获得什么价值。</p>
+          </details>
+          <details>
+            <summary><span>本地试换的头像或填写的简介会被保存上传吗？</span></summary>
+            <p>不会。本工具 100% 在本地浏览器运行，选中的本地头像仅在当前页面通过内存预览，不会上传到任何服务器。</p>
+          </details>
+        </div>
+      </section>
             <section class="seo-cta-banner">
         <h2>在 X 上试用 XPilot</h2>
         <p>装好插件后打开 X，免费试用 7 天。无需绑卡，到期不扣费。</p>

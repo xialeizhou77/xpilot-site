@@ -91,9 +91,9 @@ function renderBoardsHub(lang) {
     return `<button type="button" class="xb-tab" role="tab" id="xb-tab-${key}" data-board="${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' focusgroupstart' : ''}><span>${esc(label)}</span>${count ? `<span class="xb-tab-count">${count}</span>` : ''}</button>`;
   }).join('');
 
-  // SSR Chinese table rows with clean thumbnail placeholders (boards.js immediately mounts real X thumbnails)
+  // SSR top 12 Chinese rows (fast HTML parse + rich indexable content; boards.js hydrates full 30 immediately)
   const initialSpeedRows = zh
-    ? (lists.speed || []).map((row, idx) => {
+    ? (lists.speed || []).slice(0, 12).map((row, idx) => {
       const rank = idx + 1;
       return `<tr>
         <th scope="row" class="xb-rank${rank <= 3 ? ' is-top' : ''}">${rank}</th>
@@ -175,9 +175,17 @@ function renderBoardsHub(lang) {
     }).join('');
   };
 
-  // Safe JSON seed ONLY on Chinese edition so English static HTML keeps 0 CJK chars.
+  // Lightweight SSR seed ONLY on Chinese edition (top 6 per board + full counts) to keep index.html lean (~85KB)
+  // while boards.js hydrates all 210 live rows from api.xpilot.one/boards or /data/boards.json immediately.
+  const slimSeed = zh ? {
+    at: data.at,
+    updatedAt: data.updatedAt,
+    source: data.source,
+    counts: data.counts || Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, (v || []).length])),
+    lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, (v || []).slice(0, k === 'creators' ? 9 : 6)])),
+  } : null;
   const seedScript = zh
-    ? `<script id="xb-seed-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+    ? `<script id="xb-seed-data" type="application/json">${JSON.stringify(slimSeed).replace(/</g, '\\u003c')}</script>`
     : '';
 
   return `

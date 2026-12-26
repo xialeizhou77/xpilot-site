@@ -37,7 +37,7 @@
   function readSource() {
     const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
     const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh'];
-    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|features[/]x-trend-finder[/]|tools[/]x-(search-builder|post-checker|payout-calculator)[/]|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
+    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|features[/]x-trend-finder[/]|tools[/](?:(?:x-(?:search-builder|post-checker|payout-calculator|bio-studio|topic-cards)|ai-watermark-cleaner)[/])?|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
     const storeKey = 'xp_entry_v1';
     let prior;
     try {

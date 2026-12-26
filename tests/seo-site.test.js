@@ -45,6 +45,11 @@ test('1. Crawler infrastructure: robots.txt, sitemap.xml, llms.txt, favicon.ico,
   const llms = readRel('llms.txt');
   assert.ok(llms.includes('dejfhjbmonpjnpiifeepkhhbjjaklmgn'));
   assert.ok(llms.includes('tryxpilot.com'));
+  assert.ok(llms.includes('https://api.xpilot.one/boards'));
+  assert.ok(llms.includes('https://xpilot.one/tools/'));
+  assert.ok(llms.includes('https://xpilot.one/en/tools/ai-watermark-cleaner/'));
+  assert.ok(llms.includes('https://xpilot.one/en/tools/x-bio-studio/'));
+  assert.ok(llms.includes('https://xpilot.one/en/tools/x-topic-cards/'));
   assert.ok(llms.includes('https://xpilot.one/en/tools/x-search-builder/'));
   assert.ok(llms.includes('https://xpilot.one/tools/x-post-checker/'));
 
@@ -68,8 +73,33 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   const homeZh = readRel('index.html');
   const homeEn = readRel('en/index.html');
 
-  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 热点榜、博主热门帖与排期插件</title>'));
-  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — X Trend Finder, Top Posts &amp; Scheduling</title>'));
+  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 实时爆款榜、热门长文与全自动运营插件</title>'));
+  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — Live X Viral Boards, Top Articles &amp; Tools</title>'));
+  // Lean HTML payload & Core Web Vitals preconnect/preload
+  assert.ok(Buffer.byteLength(homeZh) < 130 * 1024, `index.html bloated to ${Buffer.byteLength(homeZh)} bytes`);
+  assert.ok(homeZh.includes('<link rel="preconnect" href="https://api.xpilot.one" crossorigin>'));
+  assert.ok(homeZh.includes('<link rel="preconnect" href="https://pbs.twimg.com" crossorigin>'));
+  assert.ok(homeZh.includes('<link rel="preload" as="image" href="/assets/hero-banner.jpg?v=alpine2" fetchpriority="high">'));
+  assert.ok(homeZh.includes('<link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt"'));
+  assert.ok(homeZh.includes('"@type":"ItemList"'));
+  assert.ok(homeEn.includes('"@type":"ItemList"'));
+
+  // All new tool pages carry rich FAQPage & CollectionPage structured data and concise EN titles
+  for (const pfx of ['', 'en/']) {
+    const dir = readRel(pfx + 'tools/index.html');
+    assert.ok(dir.includes('"@type":"CollectionPage"'), `${pfx}tools/ missing CollectionPage JSON-LD`);
+    assert.ok(dir.includes('"@type":"ItemList"'), `${pfx}tools/ missing ItemList JSON-LD`);
+    assert.ok(dir.includes('"@type":"FAQPage"'), `${pfx}tools/ missing FAQPage JSON-LD`);
+    for (const slug of ['ai-watermark-cleaner', 'x-bio-studio', 'x-topic-cards']) {
+      const html = readRel(`${pfx}tools/${slug}/index.html`);
+      assert.ok(html.includes('"@type":"FAQPage"'), `${pfx}tools/${slug}/ missing FAQPage JSON-LD`);
+    }
+  }
+  for (const r of ROUTES) {
+    const enHtml = readRel(r.enOut);
+    const t = (enHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/&amp;/g, '&').trim();
+    assert.ok(t.length <= 68, `${r.enOut} title too long (${t.length} chars): ${t}`);
+  }
 
   // The bilingual homepage now renders one self-contained SVG film instead of fetching recordings.
   for (const html of [homeZh, homeEn]) {

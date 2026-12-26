@@ -99,26 +99,28 @@ function softwareApplicationNode(lang) {
     screenshot: shareImage(lang),
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     description: isZh
-      ? 'XPilot 是一款 Chrome 插件。在 X（Twitter）上看每小时浏览量和作者的热门原创，在侧栏写稿并安排发布时间。'
-      : 'XPilot is a Chrome extension for X (Twitter). See views per hour, find a creator’s top posts and schedule drafts from the sidebar.',
+      ? 'XPilot 是一款 X（Twitter）全自动运营 Chrome 插件，官网 xpilot.one 同时提供 7 大实时爆款榜、30 篇热门长文与 6 款免费工具；装上插件即可在 X 侧栏看每小时流速、大V小铃铛抢评与 AI 分身排期。'
+      : 'XPilot is an all-in-one Chrome extension for X (Twitter) paired with live viral boards, top X Articles and free tools on xpilot.one. See views/hour, catch VIP Bell alerts and schedule AI drafts inside X.',
     featureList: isZh
       ? [
-        '查看热点榜和推文平均每小时的浏览量，隐藏推广帖',
-        '在博主主页看近 7 天原创帖，在分身写稿时看近 30 天已获取帖子中浏览量最高的 10 条',
-        '跟踪最多 20 个关键词，自动巡检评论和匹配的帖子，审阅后批量回复',
-        '勾选自己帖子下的评论批量点赞',
-        '用 Option+P 或 Alt+P 在本地检查字数、外链和常见套话',
-        '用 AI 起草帖子，编辑并确认后加入 X 排期',
-        '查看曝光和粉丝变化，估算收益',
+        '官网免登录直刷 7 大实时爆款榜（24h 飙升、24h 曝光、低粉爆款、6h 上升、海外在火、热门长文、涨粉博主）',
+        '信息流实时标注推文每小时浏览量，一键隐藏推广帖与广告',
+        '在任意博主主页查看近 7 天原创爆款，在分身写稿时提取近 30 天前 10 代表作',
+        '大V小铃铛动态实时捕获与多语种关键词巡检，AI 按原帖语种拟稿审阅后批量回复',
+        '勾选自己帖子下的评论批量点赞，支持随时停止',
+        '按 Option+P 或 Alt+P 在本地 0ms 检查 280 加权字数、折叠线、外链与 AI 套话',
+        '克隆任意博主写作风格批量写稿，确认后一键提交 X 原生排期',
+        '90 天蓝 V 认证曝光进度、涨粉归因与创作者收益估算看板',
       ]
       : [
-        'Browse trends, see average views per hour and hide promoted posts',
-        'See seven days of original posts on a profile and up to ten top posts from 30 days of available data when drafting with a voice',
-        'Monitor up to 20 keywords, scan comments automatically and review drafts before sending batch replies',
-        'Select comments on your own posts for batch likes',
-        'Check draft length, links and common clichés locally with Option+P or Alt+P',
-        'Review AI drafts before scheduling them on X',
-        'Track impressions and follower changes and estimate earnings',
+        'Browse 7 live X boards (24h trending, views, breakouts, 6h rising, global radar, top articles, growing creators)',
+        'Display live views-per-hour velocity badges in your X feed and hide promoted ads',
+        'Inspect any creator’s 7-day original top posts and up to 10 top posts from 30 days when drafting with a voice',
+        'Real-time VIP Bell creator alerts and multi-language keyword patrol with reviewable batch replies',
+        'Batch-like selected comments on your own posts with instant stop control',
+        'Check 280 weighted characters, fold-line cutoff, links and AI clichés locally with Option+P or Alt+P',
+        'Clone creator writing styles, batch-draft posts with built-in X Grok and schedule natively on X',
+        'Track 90-day verified impression progress, follower attribution and creator payout estimates',
       ],
     offers: isZh
       ? [
@@ -160,6 +162,21 @@ function breadcrumbNode(crumbs) {
       position: idx + 1,
       name,
       item: url.startsWith('http') ? url : SITE_ORIGIN + url,
+    })),
+  };
+}
+
+function itemListNode({ name, items }) {
+  if (!Array.isArray(items) || !items.length) return null;
+  return {
+    '@type': 'ItemList',
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map(([itemName, url], idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: itemName,
+      url: url.startsWith('http') ? url : SITE_ORIGIN + url,
     })),
   };
 }
@@ -233,6 +250,7 @@ function renderHead({
   noindex = false,
   jsonLdGraph = [],
   styles = [],
+  extraHead = '',
   version = ASSET_VER,
   scripts = ['/app.js'],
 }) {
@@ -253,6 +271,7 @@ function renderHead({
   <link rel="alternate" hreflang="zh-CN" href="${esc(pair.zhUrl)}">
   <link rel="alternate" hreflang="en" href="${esc(pair.enUrl)}">
   <link rel="alternate" hreflang="x-default" href="${esc(pair.enUrl)}">
+  <link rel="alternate" type="text/plain" href="${SITE_ORIGIN}/llms.txt" title="XPilot LLMs Guide">
   <script>${localeScript}</script>\n`;
 
   const robotsHtml = noindex ? '  <meta name="robots" content="noindex,nofollow">\n' : '';
@@ -302,7 +321,7 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
-${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${ldScript}${ga4Tags}
+${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${extraHead ? extraHead + '\n' : ''}${ldScript}${ga4Tags}
 ${scriptTags}
 </head>`;
 }
@@ -383,12 +402,16 @@ function renderHubCards(lang) {
   const tool = t('免费工具', 'Free tool');
   const comparison = t('工具对比', 'Comparison');
   const cards = [
-    [tool, '', pfx + '/tools/x-search-builder/', t('X 高级搜索', 'X search builder'), t('按作者、日期、语言和点赞数查找帖子。', 'Filter posts by author, date, language and likes.'), t('设置条件 →', 'Build a search →')],
-    [tool, '', pfx + '/tools/x-post-checker/', t('发帖检查', 'Post checker'), t('粘贴草稿，检查字数和链接。', 'Paste a draft to check length and links.'), t('检查草稿 →', 'Check a draft →')],
-    [tool, '', pfx + '/tools/x-payout-calculator/', t('X 收益计算器', 'X payout calculator'), t('查看近 90 天的曝光进度，估算获批后的收益。', 'Check your 90-day progress and estimate earnings after approval.'), t('打开计算器 →', 'Open calculator →')],
-    [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding trends on X'), t('用每小时浏览量和作者的热门帖找选题。', 'Find ideas using views per hour and a creator’s top posts.'), t('阅读指南 →', 'Read guide →')],
-    [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('看两款工具怎么查找作者的热门帖。', 'See how each tool finds a creator’s top posts.'), t('查看对比 →', 'Compare tools →')],
-    [comparison, 'vs', pfx + '/vs/typefully-tweethunter/', t('Tweet Hunter 迁移与 Typefully 对比', 'Tweet Hunter Migration & Typefully'), t('查看 2027-01-31 停服前备份清单与选型对比。', 'Pre-shutdown backup checklist and Typefully comparison.'), t('查看指南 →', 'Read guide →')],
+    [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 免费工具箱与 38 款插件导航', 'Free X Tools & 38 Extensions'), t('一站直达 6 款浏览器本地免费工具，外加 38 款精选 X 浏览器插件与效率工具。', 'Open all 6 free browser-local X tools plus a curated directory of 38 extensions.'), t('浏览全部 38 款 →', 'Browse all 38 →')],
+    [tool, '', pfx + '/tools/x-payout-calculator/', t('X 500K 收益计算器', 'X 500K Payout Calculator'), t('查看近 90 天认证曝光进度，估算蓝 V 创作者收益。', 'Check your 90-day verified impression progress and estimate payouts.'), t('打开计算器 →', 'Open calculator →')],
+    [tool, '', pfx + '/tools/x-post-checker/', t('X 发帖前检查', 'X Post Checker'), t('检测 280 加权字数、折叠位置、外链与常见 AI 套话。', 'Audit 280 weighted chars, fold-line cutoff, links and AI clichés.'), t('检查草稿 →', 'Check a draft →')],
+    [tool, '', pfx + '/tools/ai-watermark-cleaner/', t('去除 AI 文本水印', 'AI Watermark Cleaner'), t('一键清除 ChatGPT / Claude 复制文案中的零宽字符与隐藏空格。', 'Strip hidden zero-width characters and narrow spaces locally.'), t('一键净化 →', 'Clean text →')],
+    [tool, '', pfx + '/tools/x-bio-studio/', t('X 个人简介画布', 'X Profile Bio Studio'), t('实时预览头像、头图与 160 字 Bio 排版，内置 4 套高转化模板。', 'Live X profile card preview with 160-char counter and creator templates.'), t('编辑简介 →', 'Design bio →')],
+    [tool, '', pfx + '/tools/x-topic-cards/', t('X 选题灵感卡', 'X Topic Cards'), t('按赛道与反常识/复盘角度随机抽卡，直接拿到开篇钩子与提纲。', 'Draw proven post hooks and 3-step outlines by niche and angle.'), t('抽一张选题卡 →', 'Draw cards →')],
+    [tool, '', pfx + '/tools/x-search-builder/', t('X 高级搜索生成器', 'X Search Builder'), t('按作者、日期、语言和最低点赞数一键拼出 X 精准搜索指令。', 'Filter posts by author, date, language and minimum likes.'), t('设置条件 →', 'Build a search →')],
+    [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding Trends on X'), t('用每小时浏览量、低粉破圈倍数与博主 7 天榜挖早期爆款。', 'Spot early viral posts with views/hour velocity and 7-day creator top lists.'), t('阅读指南 →', 'Read guide →')],
+    [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('对比两款 X 侧边栏插件如何查找博主代表作与实时热帖。', 'Compare how each X sidebar extension finds top posts and live trends.'), t('查看对比 →', 'Compare tools →')],
+    [comparison, 'vs', pfx + '/vs/typefully-tweethunter/', t('Tweet Hunter 迁移与 Typefully 对比', 'Tweet Hunter Migration & Typefully'), t('查看 2027-01-31 停服前备份清单与按需买断平替对比。', 'Pre-shutdown backup checklist and one-time pass comparison.'), t('查看指南 →', 'Read guide →')],
   ];
 
   return cards
@@ -449,6 +472,7 @@ module.exports = {
   softwareApplicationNode,
   faqNode,
   breadcrumbNode,
+  itemListNode,
   renderHead,
   renderHeader,
   renderFooter,
