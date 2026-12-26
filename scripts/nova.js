@@ -109,7 +109,7 @@ function hero(lang) {
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
         <a href="#boards">${t('实时热榜','Live boards')}</a>
         <a href="#articles-gallery">${t('热门文章','Top articles')}</a>
-        <a href="#visibility">${t('限流检测','Shadowban')}</a>
+        <a href="${t('/tools/#visibility','/en/tools/#visibility')}">${t('限流检测','Shadowban')}</a>
         <a href="${t('/tools/','/en/tools/')}">${t('工具导航','Tools')}</a>
         <a href="#engine">${t('插件演示','Demo')}</a>
         <a href="#pricing">${t('价格','Pricing')}</a>

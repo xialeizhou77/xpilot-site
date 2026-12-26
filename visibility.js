@@ -189,7 +189,7 @@
   const focusCheck = () => requestAnimationFrame(() => {
     if (location.hash === '#visibility') field.focus({ preventScroll:true });
   });
-  document.querySelectorAll('a[href="#visibility"]').forEach(link => link.addEventListener('click', focusCheck));
+  document.querySelectorAll('a[href$="#visibility"]').forEach(link => link.addEventListener('click', focusCheck));
   window.addEventListener('hashchange', focusCheck);
   window.addEventListener('pageshow', () => {
     if (document.activeElement === document.body) focusCheck();

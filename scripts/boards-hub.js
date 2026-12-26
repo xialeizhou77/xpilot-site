@@ -4,7 +4,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { esc, cwsUrl, logo } = require('./seo-shared');
 
-const renderVisibility = require('./visibility');
 const { pageSize } = require('../boards');
 const DATA_PATH = path.join(__dirname, '../data/boards.json');
 
@@ -192,7 +191,6 @@ function renderBoardsHub(lang) {
 
     <section class="xb-hub" aria-labelledby="xb-hub-title">
       <div class="xb-wrap xb-grid">
-        ${renderVisibility(lang)}
         <div id="boards" class="xb-main-card">
           <div class="xb-toolbar">
             <div class="xb-toolbar-meta">

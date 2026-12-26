@@ -1,6 +1,7 @@
 'use strict';
 
 const S = require('./seo-shared');
+const renderVisibility = require('./visibility');
 
 // Complete curated X ecosystem directory (XPilot pinned #1 + all 37 tools from xbaodian.top/tools/)
 const DIRECTORY_TOOLS = [
@@ -21,7 +22,7 @@ const DIRECTORY_TOOLS = [
   { cat: 'extension', nameZh: 'BlueV X/Twitter 助手', nameEn: 'BlueV X Assistant', descZh: '发现爆文，用 AI 辅助回复、改写和发布长帖。', descEn: 'Spot viral posts and assist replies, rewrites and long posts with AI.', url: 'https://chromewebstore.google.com/search/BlueV%20Twitter' },
   { cat: 'extension', nameZh: '互关检测助手 · 标记与导出', nameEn: 'Non-Follower Marker & CSV Export', descZh: '在关注列表标记未回关账号，支持导出 CSV。', descEn: 'Mark non-mutual follows directly in your list and export to CSV.', url: 'https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv' },
   { cat: 'analytics', nameZh: '蓝 V 大神 XGuru', nameEn: 'XGuru Analytics', descZh: '估算创作者收益，查看蓝 V 曝光占比和热门帖子。', descEn: 'Estimate creator payouts, verified view share and top posts.', url: 'https://chromewebstore.google.com/search/XGuru' },
-  { cat: 'analytics', nameZh: 'XPilot 账号限流检测', nameEn: 'XPilot visibility check', descZh: '输入用户名，自动核对公开主页、帖子直链与原帖下的回复。', descEn: 'Check a profile, post links and replies in public conversations.', url: '/#visibility', internal: true },
+  { cat: 'analytics', nameZh: 'XPilot 账号限流检测', nameEn: 'XPilot visibility check', descZh: '输入用户名，自动核对公开主页、帖子直链与原帖下的回复。', descEn: 'Check a profile, post links and replies in public conversations.', url: '/tools/#visibility', internal: true },
   { cat: 'design', nameZh: 'XCircle 互动头像圈', nameEn: 'XCircle Interaction Circle', descZh: '以自己的头像为中心，生成常互动好友的头像圈。', descEn: 'Generate a visual circle of your most interacted X friends.', url: 'https://xcircle.io/' },
   { cat: 'reading', nameZh: 'Thread Reader App', nameEn: 'Thread Reader App', descZh: '把一串连续帖子整理成长文，方便阅读和分享。', descEn: 'Unroll X threads into clean, shareable long-form articles.', url: 'https://threadreaderapp.com/' },
   { cat: 'design', nameZh: 'X 帖子截图工具', nameEn: 'X Post Screenshot', descZh: '粘贴帖子链接，调整背景和比例，导出高清配图。', descEn: 'Turn any public X post URL into a styled high-res image card.', url: 'https://poet.so/' },
@@ -65,8 +66,8 @@ function renderToolsDirectoryPage(lang) {
   const heading = isZh ? 'X 插件与工具目录' : 'X tools and extensions';
   const checkLabel = isZh ? '账号限流检测' : 'Check account visibility';
   const description = isZh
-    ? '按分类和关键词查找 X 浏览器插件、写作发布、数据分析、设计与阅读工具，也可前往 XPilot 首页检查账号可见性。'
-    : 'Find X extensions and tools for publishing, analytics, design and reading. Check your account visibility on the XPilot homepage.';
+    ? '在本页免费检测 X 账号可见性与回复限流，按分类和关键词查找 38 款 X 浏览器插件、写作发布、数据分析、设计与阅读工具。'
+    : 'Check your X account visibility right here and browse 38 curated X extensions and tools for publishing, analytics, design and reading.';
 
   const dirFaqs = isZh
     ? [
@@ -92,8 +93,8 @@ function renderToolsDirectoryPage(lang) {
     basePath,
     title,
     description,
-    version: `${S.ASSET_VER}.6`,
-    scripts: ['/app.js', '/tools-extra.js'],
+    version: S.ASSET_VER,
+    scripts: ['/app.js', '/tools-extra.js', '/visibility-core.js', '/visibility.js'],
     jsonLdGraph: [
       S.organizationNode(),
       {
@@ -123,18 +124,14 @@ ${S.renderHeader({ lang, basePath, campaign: `tools_dir_nav_${lang}` })}
     <div class="wrap">
       <div class="seo-breadcrumb"><a href="${pfx}/">${isZh ? '首页' : 'Home'}</a><span>/</span><span>${heading}</span></div>
 
-      <section class="seo-hero td-intro">
-        <div>
-          <h1>${heading}</h1>
-          <p class="seo-lead">${isZh ? '按用途筛选插件，或输入名称和功能关键词。' : 'Browse by category or search for a name or feature.'}</p>
-        </div>
-        <a class="btn primary" href="${pfx}/#visibility">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.3"/>
-          </svg>
-          ${checkLabel} →
-        </a>
+      <section class="seo-hero">
+        <h1>${heading}</h1>
+        <p class="seo-lead">${isZh ? '免费检测 X 账号公开可见性，或按用途与关键词筛选 38 款精选插件与效率工具。' : 'Check public X account visibility below, or browse 38 curated extensions and tools by category and keyword.'}</p>
       </section>
+
+      <div class="td-visibility-wrap">
+        ${renderVisibility(lang)}
+      </div>
 
       <section id="tools-dir-root" class="seo-content-sec" aria-labelledby="dir-heading">
         <div class="td-head">

@@ -115,9 +115,9 @@ test('Direct links and a like-sorted view never substitute for search or X defau
 });
 
 test('Both built pages use ID-only checks without Chrome messaging, forms for evidence or third-party reports', () => {
-  for (const file of ['index.html','en/index.html','privacy.html','en/privacy.html','visibility.js','visibility-core.js','llms.txt']) {
+  for (const file of ['tools/index.html','en/tools/index.html','index.html','en/index.html','privacy.html','en/privacy.html','visibility.js','visibility-core.js','llms.txt']) {
     const text = fs.readFileSync(path.join(__dirname,'..',file),'utf8');
     assert.doesNotMatch(text,/shadowban\s*radar|parseReport|RAPIDAPI_KEY|XPILOT_VISIBILITY_SCAN|xv-dialog|xv-guide|xv-independent|guidedEvidence|chrome\.runtime|手动核对|Browser scans need/i);
-    if (file.endsWith('index.html')) assert.ok(text.indexOf('/visibility-core.js?') > 0 && text.indexOf('/visibility-core.js?') < text.indexOf('/visibility.js?'));
+    if (file.endsWith('tools/index.html')) assert.ok(text.indexOf('/visibility-core.js?') > 0 && text.indexOf('/visibility-core.js?') < text.indexOf('/visibility.js?'));
   }
 });

@@ -86,13 +86,13 @@ function renderHomePage(lang) {
   const hubItems = isZh
     ? [
       ['7 大 X 实时热榜', '/#boards'],
-      ['X 账号限流检测', '/#visibility'],
+      ['X 账号限流检测', '/tools/#visibility'],
       ['30 篇高收藏 X 热门长文', '/#articles-gallery'],
       ['38 款 X 工具与插件导航', '/tools/'],
     ]
     : [
       ['7 live X boards', '/en/#boards'],
-      ['X shadowban check', '/en/#visibility'],
+      ['X shadowban check', '/en/tools/#visibility'],
       ['30 featured X articles', '/en/#articles-gallery'],
       ['38 X tools and extensions', '/en/tools/'],
     ];
@@ -116,7 +116,7 @@ function renderHomePage(lang) {
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">`,
     version: S.ASSET_VER,
-    scripts: ['/app.js', '/auth.js', '/boards.js', '/visibility-core.js', '/visibility.js', '/nova.js', '/film.js', '/player.js'],
+    scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
 
@@ -596,7 +596,7 @@ function render404Page() {
         <a href="/">中文首页</a>
         <a href="/en/">English Home</a>
         <a href="/features/x-trend-finder/">热点挖掘</a>
-        <a href="/#visibility">限流检测</a>
+        <a href="/tools/#visibility">限流检测</a>
         <a href="/pricing/">价格方案</a>
       </nav>
       <div class="lang" aria-label="Language switcher">

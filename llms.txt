@@ -18,7 +18,7 @@
   5. **Global Radar (`海外在火`)** — surging global viral topics across AI, finance, crypto, creator growth & tech with Chinese translations
   6. **Top Articles (`热门长文榜`)** — 30 most-bookmarked X Articles across Chinese Original, Translated, and Global English sections, displayed in a 3-column visual gallery
   7. **Top Growing Creators (`涨粉博主榜`)** — 30 fastest-growing creators by 1-day follower gain
-- **X account visibility check** https://xpilot.one/#visibility | https://xpilot.one/en/#visibility
+- **X account visibility check** https://xpilot.one/tools/#visibility | https://xpilot.one/en/tools/#visibility
   - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.
 - **Curated Directory of 38 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 

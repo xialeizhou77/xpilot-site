@@ -20,7 +20,7 @@ function preview(lang) {
     .replace('<a class="btn xb-nav-cta"', '<a id="auth-trigger" href="/account/?lang='+lang+'">'+login+'</a><a class="btn xb-nav-cta"')
     .replace(/<script id="xb-seed-data"[^>]*>[^<]*<\/script>/, '')
     .replace(/href="https:\/\/pancake\.waffo\.ai\/[^"]+"/g, 'href="'+(lang === 'zh' ? '/pricing/' : '/en/pricing/')+'"')
-    .replace(/href="\/(?:en\/)?#visibility"/g, 'href="#visibility"')
+    .replace(/href="\/(?:en\/)?#visibility"/g, 'href="/tools/#visibility"')
     .replace(/href="\/(?:en\/)?"/g, 'href="#top"')
     .replace(/href="\//g, 'target="_blank" rel="noopener" href="'+site+'/')
     .replace(/src="(\/assets\/[^"]+\.(?:png|jpg))"/g, (_, asset) => 'src="'+data(asset, asset.endsWith('.jpg') ? 'image/jpeg' : 'image/png')+'"');
@@ -53,8 +53,6 @@ document.querySelector('.n-language').addEventListener('click',event=>{
 </script>
 <script>${read('app.js')}</script>
 <script>${read('boards.js')}</script>
-<script>${read('visibility-core.js')}</script>
-<script>${read('visibility.js')}</script>
 <script>${read('nova.js')}</script>
 <script>${read('film.js')}</script>
 <script>${read('player.js').replace('/assets/xpilot-score.m4a', data('assets/xpilot-score.m4a', 'audio/mp4'))}</script>

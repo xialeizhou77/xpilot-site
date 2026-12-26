@@ -71,8 +71,10 @@ test('Featured articles, filters, the tools directory and localized visibility c
     assert.ok(dir.includes('is-featured'));
     assert.ok((dir.match(/data-tool-card/g) || []).length >= 38);
 
-    const visibilityUrl = `/${pfx}#visibility`;
-    assert.ok(home.includes('id="visibility"'), `${lang} homepage missing the visibility check`);
+    const visibilityUrl = `/${pfx}tools/#visibility`;
+    assert.ok(!home.includes('id="visibility"'), `${lang} homepage must not mount the visibility check`);
+    assert.ok(home.includes(`href="${visibilityUrl}"`), `${lang} homepage missing link to ${visibilityUrl}`);
+    assert.ok(dir.includes('id="visibility"'), `${lang} directory missing the visibility check`);
     assert.ok(dir.includes(`href="${visibilityUrl}"`), `${lang} directory missing ${visibilityUrl}`);
   }
 });

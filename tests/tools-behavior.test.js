@@ -19,12 +19,13 @@ class Control {
   fire(type = 'click') { this.listeners[type](); }
 }
 
-test('both directories link to the visibility check and filter tools by category and keyword', () => {
+test('both directories mount the visibility check and filter tools by category and keyword', () => {
   const source = fs.readFileSync(require.resolve('../tools-extra.js'), 'utf8');
   for (const lang of ['zh', 'en']) {
     const html = renderToolsDirectoryPage(lang);
-    const intro = html.match(/<section class="seo-hero td-intro">([\s\S]+?)<\/section>/)[1];
-    assert.ok(intro.includes('href="' + (lang === 'en' ? '/en' : '') + '/#visibility"'));
+    assert.ok(html.includes('id="visibility"'));
+    assert.ok(html.includes('src="/visibility-core.js?'));
+    assert.ok(html.includes('src="/visibility.js?'));
     const categories = Array.from(html.matchAll(/data-dir-cat="([^"]+)"/g), ([, dirCat]) => new Control({ dirCat }));
     const cards = Array.from(html.matchAll(/data-tool-card data-cat="([^"]+)" data-hay="([^"]+)"/g),
       ([, cat, hay]) => new Control({ cat, hay }));
