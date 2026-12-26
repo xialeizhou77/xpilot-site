@@ -68,8 +68,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   const homeZh = readRel('index.html');
   const homeEn = readRel('en/index.html');
 
-  assert.ok(homeZh.includes('<title>XPilot · X（推特）热点榜、博主热门帖与排期 Chrome 插件</title>'));
-  assert.ok(homeEn.includes('<title>XPilot — X (Twitter) Trend Finder, Top Posts &amp; Scheduling for Chrome</title>'));
+  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 热点榜、博主热门帖与排期插件</title>'));
+  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — X Trend Finder, Top Posts &amp; Scheduling</title>'));
 
   // The bilingual homepage now renders one self-contained SVG film instead of fetching recordings.
   for (const html of [homeZh, homeEn]) {

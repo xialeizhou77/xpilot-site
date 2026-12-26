@@ -6,8 +6,8 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot · X（推特）热点榜、博主热门帖与排期 Chrome 插件'
-    : 'XPilot — X (Twitter) Trend Finder, Top Posts & Scheduling for Chrome';
+    ? 'XPilot 官网 (xpilot.one) · X 热点榜、博主热门帖与排期插件'
+    : 'XPilot (xpilot.one) — X Trend Finder, Top Posts & Scheduling';
 
   const description = isZh
     ? 'XPilot 在 X（Twitter）信息流里标出每条帖子的平均每小时浏览量。点开「7天榜」看博主最近的热门原创，也可以在侧栏选题、写草稿，确认后提交到 X 原生排期。普通 X 账号即可试用 7 天。'
