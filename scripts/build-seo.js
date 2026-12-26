@@ -4,7 +4,7 @@
 /*
  * XPilot Bilingual Static SEO Site Builder:
  * 1. Bundles local CSS (editorial.css + seo-tools.css) into /site.bundle.css (0 external Google Fonts);
- * 2. Generates 11 pure static Chinese pages at /... (<html lang="zh-CN">) and 11 pure static English pages at /en/... (<html lang="en">);
+ * 2. Generates a static Chinese page and its English counterpart for each route;
  * 3. Generates branded /404.html;
  * 4. Generates multi-language /sitemap.xml with bidirectional xhtml:link hreflang (zh-CN, en, x-default -> /en/...).
  */
@@ -37,12 +37,6 @@ const ROUTES = [
   { basePath: '/', zhOut: 'index.html', enOut: 'en/index.html', priority: '1.0', changefreq: 'daily', render: HomeLegal.renderHomePage },
   { basePath: '/features/x-trend-finder/', zhOut: 'features/x-trend-finder/index.html', enOut: 'en/features/x-trend-finder/index.html', priority: '0.9', changefreq: 'weekly', render: ToolsVs.renderTrendFinderPage },
   { basePath: '/tools/', zhOut: 'tools/index.html', enOut: 'en/tools/index.html', priority: '0.92', changefreq: 'daily', render: ToolsExtra.renderToolsDirectoryPage },
-  { basePath: '/tools/x-search-builder/', zhOut: 'tools/x-search-builder/index.html', enOut: 'en/tools/x-search-builder/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderSearchBuilderPage },
-  { basePath: '/tools/x-post-checker/', zhOut: 'tools/x-post-checker/index.html', enOut: 'en/tools/x-post-checker/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderPostCheckerPage },
-  { basePath: '/tools/x-payout-calculator/', zhOut: 'tools/x-payout-calculator/index.html', enOut: 'en/tools/x-payout-calculator/index.html', priority: '0.9', changefreq: 'monthly', render: ToolsVs.renderPayoutCalculatorPage },
-  { basePath: '/tools/ai-watermark-cleaner/', zhOut: 'tools/ai-watermark-cleaner/index.html', enOut: 'en/tools/ai-watermark-cleaner/index.html', priority: '0.88', changefreq: 'monthly', render: ToolsExtra.renderWatermarkCleanerPage },
-  { basePath: '/tools/x-bio-studio/', zhOut: 'tools/x-bio-studio/index.html', enOut: 'en/tools/x-bio-studio/index.html', priority: '0.88', changefreq: 'monthly', render: ToolsExtra.renderBioStudioPage },
-  { basePath: '/tools/x-topic-cards/', zhOut: 'tools/x-topic-cards/index.html', enOut: 'en/tools/x-topic-cards/index.html', priority: '0.88', changefreq: 'monthly', render: ToolsExtra.renderTopicCardsPage },
   { basePath: '/vs/twemex/', zhOut: 'vs/twemex/index.html', enOut: 'en/vs/twemex/index.html', priority: '0.85', changefreq: 'monthly', render: ToolsVs.renderVsTwemexPage },
   { basePath: '/vs/typefully-tweethunter/', zhOut: 'vs/typefully-tweethunter/index.html', enOut: 'en/vs/typefully-tweethunter/index.html', priority: '0.85', changefreq: 'monthly', render: ToolsVs.renderVsTypefullyTweetHunterPage },
   { basePath: '/pricing/', zhOut: 'pricing/index.html', enOut: 'en/pricing/index.html', priority: '0.85', changefreq: 'weekly', render: HomeLegal.renderPricingPage },

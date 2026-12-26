@@ -6,7 +6,7 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '179';
+const ASSET_VER = '182';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 const LAST_MOD = '2026-12-26';
@@ -35,7 +35,7 @@ function esc(s) {
 }
 
 function routePair(basePath) {
-  // basePath examples: '/', '/pricing/', '/privacy.html', '/tools/x-search-builder/'
+  // basePath examples: '/', '/pricing/', '/privacy.html', '/tools/'
   const zhPath = basePath;
   const enPath = basePath === '/' ? '/en/' : '/en' + basePath;
   return {
@@ -99,8 +99,8 @@ function softwareApplicationNode(lang) {
     screenshot: shareImage(lang),
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     description: isZh
-      ? 'XPilot 是一款 X（Twitter）全自动运营 Chrome 插件，官网 xpilot.one 同时提供 7 大实时爆款榜、30 篇热门长文与 6 款免费工具；装上插件即可在 X 侧栏看每小时流速、大V小铃铛抢评与 AI 分身排期。'
-      : 'XPilot is an all-in-one Chrome extension for X (Twitter) paired with live viral boards, top X Articles and free tools on xpilot.one. See views/hour, catch VIP Bell alerts and schedule AI drafts inside X.',
+      ? 'XPilot 是一款 X（Twitter）全自动运营 Chrome 插件，官网 xpilot.one 同时提供 7 大实时爆款榜、30 篇热门长文与账号限流检测；装上插件即可在 X 侧栏看每小时流速、大V小铃铛抢评与 AI 分身排期。'
+      : 'XPilot is an all-in-one Chrome extension for X (Twitter) paired with live viral boards, top X Articles and an account visibility check on xpilot.one. See views/hour, catch VIP Bell alerts and schedule AI drafts inside X.',
     featureList: isZh
       ? [
         '官网免登录直刷 7 大实时爆款榜（24h 飙升、24h 曝光、低粉爆款、6h 上升、海外在火、热门长文、涨粉博主）',
@@ -296,7 +296,7 @@ function renderHead({
   <script>(${cleanPublicLocation.toString()})(${JSON.stringify(publicPath)});</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#fbfaf5">
+  <meta name="theme-color" content="#ffffff">
 ${robotsHtml}  <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
 ${hreflangHtml}  <meta property="og:type" content="website">
@@ -315,11 +315,11 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${ogImage}">
   <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
-  <link rel="icon" href="/favicon.ico?v=alpine1" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=alpine1">
-  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=alpine1">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=alpine1">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=alpine1">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
 ${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${extraHead ? extraHead + '\n' : ''}${ldScript}${ga4Tags}
 ${scriptTags}
@@ -334,20 +334,18 @@ function renderHeader({ lang, basePath, campaign }) {
 
   const navItems = isZh
     ? [
-      [`${pfx}/tools/`, '免费工具箱'],
+      [`${pfx}/#boards`, '实时热榜'],
+      [`${pfx}/#visibility`, '限流检测'],
+      [`${pfx}/tools/`, '工具导航'],
       [`${pfx}/features/x-trend-finder/`, '热点指南'],
-      [`${pfx}/tools/x-search-builder/`, '高级搜索'],
-      [`${pfx}/tools/x-post-checker/`, '发帖检查'],
-      [`${pfx}/tools/x-payout-calculator/`, '收益计算器'],
       [`${pfx}/pricing/`, '价格'],
       ['/account/', '会员中心'],
     ]
     : [
-      [`${pfx}/tools/`, 'All Tools'],
-      [`${pfx}/features/x-trend-finder/`, 'Trend Finder'],
-      [`${pfx}/tools/x-search-builder/`, 'Search Builder'],
-      [`${pfx}/tools/x-post-checker/`, 'Post Checker'],
-      [`${pfx}/tools/x-payout-calculator/`, 'Payout Calc'],
+      [`${pfx}/#boards`, 'Live boards'],
+      [`${pfx}/#visibility`, 'Shadowban check'],
+      [`${pfx}/tools/`, 'Directory'],
+      [`${pfx}/features/x-trend-finder/`, 'Trend finder'],
       [`${pfx}/pricing/`, 'Pricing'],
       ['/account/', 'Account'],
     ];
@@ -375,14 +373,10 @@ function renderFooter(lang) {
   return `  <footer>
     <div class="wrap">
       <a class="brand" href="${homeHref}">${logo}XPilot</a>
-      <a href="${pfx}/tools/">${isZh ? '免费工具与插件导航' : 'Tools & Directory'}</a>
+      <a href="${pfx}/tools/">${isZh ? '工具与插件导航' : 'Tools & Directory'}</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
-      <a href="${pfx}/tools/x-search-builder/">${isZh ? '高级搜索' : 'Search Builder'}</a>
-      <a href="${pfx}/tools/x-post-checker/">${isZh ? '发帖检查' : 'Post Checker'}</a>
-      <a href="${pfx}/tools/x-payout-calculator/">${isZh ? '收益计算器' : 'Payout Calculator'}</a>
-      <a href="${pfx}/tools/ai-watermark-cleaner/">${isZh ? '去除 AI 水印' : 'AI Watermark Cleaner'}</a>
-      <a href="${pfx}/tools/x-bio-studio/">${isZh ? '个人简介画布' : 'X Bio Studio'}</a>
-      <a href="${pfx}/tools/x-topic-cards/">${isZh ? '选题灵感卡' : 'Topic Cards'}</a>
+      <a href="${pfx}/#visibility">${isZh ? '账号限流检测' : 'Shadowban check'}</a>
+      <a href="${pfx}/#faq">${isZh ? '常见问题' : 'FAQ'}</a>
       <a href="${pfx}/vs/twemex/">${isZh ? '对比 Twemex' : 'vs. Twemex'}</a>
       <a href="${pfx}/vs/typefully-tweethunter/">${isZh ? '对比 Tweet Hunter' : 'vs. Tweet Hunter'}</a>
       <a href="${pfx}/pricing/">${isZh ? '价格' : 'Pricing'}</a>
@@ -402,13 +396,8 @@ function renderHubCards(lang) {
   const tool = t('免费工具', 'Free tool');
   const comparison = t('工具对比', 'Comparison');
   const cards = [
-    [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 免费工具箱与 38 款插件导航', 'Free X Tools & 38 Extensions'), t('一站直达 6 款浏览器本地免费工具，外加 38 款精选 X 浏览器插件与效率工具。', 'Open all 6 free browser-local X tools plus a curated directory of 38 extensions.'), t('浏览全部 38 款 →', 'Browse all 38 →')],
-    [tool, '', pfx + '/tools/x-payout-calculator/', t('X 500K 收益计算器', 'X 500K Payout Calculator'), t('查看近 90 天认证曝光进度，估算蓝 V 创作者收益。', 'Check your 90-day verified impression progress and estimate payouts.'), t('打开计算器 →', 'Open calculator →')],
-    [tool, '', pfx + '/tools/x-post-checker/', t('X 发帖前检查', 'X Post Checker'), t('检测 280 加权字数、折叠位置、外链与常见 AI 套话。', 'Audit 280 weighted chars, fold-line cutoff, links and AI clichés.'), t('检查草稿 →', 'Check a draft →')],
-    [tool, '', pfx + '/tools/ai-watermark-cleaner/', t('去除 AI 文本水印', 'AI Watermark Cleaner'), t('一键清除 ChatGPT / Claude 复制文案中的零宽字符与隐藏空格。', 'Strip hidden zero-width characters and narrow spaces locally.'), t('一键净化 →', 'Clean text →')],
-    [tool, '', pfx + '/tools/x-bio-studio/', t('X 个人简介画布', 'X Profile Bio Studio'), t('实时预览头像、头图与 160 字 Bio 排版，内置 4 套高转化模板。', 'Live X profile card preview with 160-char counter and creator templates.'), t('编辑简介 →', 'Design bio →')],
-    [tool, '', pfx + '/tools/x-topic-cards/', t('X 选题灵感卡', 'X Topic Cards'), t('按赛道与反常识/复盘角度随机抽卡，直接拿到开篇钩子与提纲。', 'Draw proven post hooks and 3-step outlines by niche and angle.'), t('抽一张选题卡 →', 'Draw cards →')],
-    [tool, '', pfx + '/tools/x-search-builder/', t('X 高级搜索生成器', 'X Search Builder'), t('按作者、日期、语言和最低点赞数一键拼出 X 精准搜索指令。', 'Filter posts by author, date, language and minimum likes.'), t('设置条件 →', 'Build a search →')],
+    [tool, '', pfx + '/#visibility', t('X 账号限流检测', 'X shadowban check'), t('输入公开账号，查看搜索和回复的可见性。', 'Check how a public X account appears in search and replies.'), t('检测账号 →', 'Check an account →')],
+    [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 工具与插件导航', 'X tools & extensions'), t('浏览 38 款 X 浏览器插件与效率工具。', 'Browse 38 extensions and utilities for X.'), t('浏览全部 →', 'Browse all →')],
     [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding Trends on X'), t('用每小时浏览量、低粉破圈倍数与博主 7 天榜挖早期爆款。', 'Spot early viral posts with views/hour velocity and 7-day creator top lists.'), t('阅读指南 →', 'Read guide →')],
     [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('对比两款 X 侧边栏插件如何查找博主代表作与实时热帖。', 'Compare how each X sidebar extension finds top posts and live trends.'), t('查看对比 →', 'Compare tools →')],
     [comparison, 'vs', pfx + '/vs/typefully-tweethunter/', t('Tweet Hunter 迁移与 Typefully 对比', 'Tweet Hunter Migration & Typefully'), t('查看 2027-01-31 停服前备份清单与按需买断平替对比。', 'Pre-shutdown backup checklist and one-time pass comparison.'), t('查看指南 →', 'Read guide →')],

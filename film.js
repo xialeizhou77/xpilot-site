@@ -6,10 +6,9 @@
 })((() => {
   'use strict';
   const cuts = [0,8,16,24,32,40,48];
-  const paper='#F3F0E5', sheet='#FFFEF7', ink='#24251E', muted='#58594D', rule='#C8C6B6';
-  const olive='#516229', sage='#E7ECD8', brick='#AD462A', ochre='#E6B748', wash='#FAE6AD';
+  const paper='#EFF6FF', sheet='#FFFFFF', ink='#101D34', muted='#465B78', rule='#CAD9EF';
+  const olive='#1766ED', sage='#DFEDFF', brick='#D45220', ochre='#7BB4FF', wash='#D1E6FF';
   const sans='Helvetica Neue,Arial,PingFang SC,Sarasa UI SC,Microsoft YaHei,sans-serif';
-  const serif='Georgia,Songti SC,STSong,Noto Serif CJK SC,SimSun,serif';
   const arr=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
   const fmt=n=>Math.round(n*100)/100;
   const clamp=x=>Math.min(1,Math.max(x,0));
@@ -25,12 +24,12 @@
   const text=(x,y,str,sz=30,color=ink,weight=500,anchor='start',space=0,style='')=>`<text x="${fmt(x)}" y="${fmt(y)}" font-size="${sz}" fill="${color}" font-weight="${weight}" text-anchor="${anchor}" letter-spacing="${space}" ${style}>${String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
   const center=(x,y,s,size,col,w)=>text(x,y,s,size,col,w,'middle');
   const end=(x,y,s,size,col,w)=>text(x,y,s,size,col,w,'end');
-  const display=(x,y,str,sz,color,weight,anchor='start',italic=false)=>text(x,y,str,sz,color,weight,anchor,-1.8,`font-family="${serif}" font-style="${italic?'italic':'normal'}"`);
+  const display=(x,y,str,sz,color,weight,anchor='start',italic=false)=>text(x,y,str,sz,color,weight,anchor,-1.8,`font-family="${sans}" font-style="${italic?'italic':'normal'}"`);
   const line=(x1,y1,x2,y2,c=rule,w=1.6)=>path(`M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}`,'none',c,w);
   const mark=(x,y,size,fill=ink)=>group(x,y,size/100,path('M-48 -38H-19L42 42H14Z M-47 42L-16 6L-6 19L-26 42ZM1 -14L16 -31L6 -35L48 -45L38 -4L31 -17L12 0Z',fill));
   const check=(x,y,r,c=olive)=>group(x,y,r/16,dot(0,0,16,c)+path('M-8 0L-2 6L8 -6','none',sheet,3.4));
   const button=(cx,y,width,label,fill=ink,fs=27)=>rect(cx-width/2,y-32,width,64,13,fill)+center(cx,y+9,label,fs,sheet,600);
-  const panel=(x,y,w,h,r=14)=>rect(x,y,w,h,r,sheet,'#696A57',1.9);
+  const panel=(x,y,w,h,r=14)=>rect(x,y,w,h,r,sheet,'#819FC6',1.9);
   const trace=(d,color,sw,length,q)=>q<=0?'':path(d,'none',color,sw,`stroke-dasharray="${length}" stroke-dashoffset="${fmt(length*(1-clamp(q)))}"`);
   const cursor=(x,y,t,tap)=>group(x,y,1-.17*Math.exp(-((t-tap)**2)/.009),
     path('M0 0L9 52L22 39L37 62L47 56L33 33L51 28Z',ink,sheet,3),-8);
@@ -116,7 +115,7 @@
       const launch=smooth(p,.48,.78);
       const post=panel(-365,-247,730,507)+
         avatar(-277,-171,40)+text(-213,-174,'Mika Chen',31,ink,650)+text(-213,-136,'@mikabuilds',24,muted,450)+
-        text(-308,-58,tr('第一位客户从哪来？','Who was your first customer?'),35,ink,550)+
+        text(-308,-58,tr('第一位客户从哪来？','Who was your first customer?'),zh?35:25,ink,550)+
         group(0,38,1,chart)+text(-302,218,tr('每小时浏览量','Views per hour'),26,muted)+end(305,218,tag,23,muted);
       scene=title(tr('这条推文','How fast is'),tr('涨得快吗？','this post rising?'),tr('帖子旁边的 /h 表示发布以来','The /h label shows'),tr('平均每小时有多少次浏览。','average views per hour.'))+
         stage(post+
@@ -152,8 +151,8 @@
       const rows=arr(3,i=>{
         const q=pop(t,.72+i*.53,1.15+i*.53);
         return group(0,-114+i*104,1,
-          rect(-314,-42,628,86,9,q?sage:sheet,q?'#AFB89B':rule,1.6)+
-          rect(-282,-15,30,30,6,sheet,'#717557',2)+group(-267,0,q,check(0,0,21))+
+          rect(-314,-42,628,86,9,q?sage:sheet,q?'#8DBDFF':rule,1.6)+
+          rect(-282,-15,30,30,6,sheet,'#6680A0',2)+group(-267,0,q,check(0,0,21))+
           text(-222,11,topics[i],29,ink,550)+end(283,10,'+'+[401,112,46][i]+tr(' 帖',' posts'),26,olive,600));
       });
       const press=Math.exp(-((t-2.69)**2)/.009);
@@ -204,7 +203,7 @@
       // A plan view, like a printed compass, with a solid acetate sweep.
       const scope=dot(0,0,250,sheet,ink,2.7)+
         group(0,0,1,path('M0 0L114 -221A249 249 0 0 1 249 0Z',sage)+line(0,0,247,0,olive,4),angle)+
-        arr(3,i=>dot(0,0,65*i+64,'none','#ABAE96',1.4))+
+        arr(3,i=>dot(0,0,65*i+64,'none','#A8C2E6',1.4))+
         arr(24,i=>group(0,0,1,line(0,i%6?226:206,0,241,i%6?rule:ink,i%6?2:4),i*15))+
         mark(0,0,54)+arr(4,i=>{const [x,y]=[[-83,127],[125,59],[-130,-70],[74,-114]][i];
           return group(x,y,pop(t,.25+i*.3,.65+i*.3),dot(0,0,i===3?13:9,i===3?brick:olive,sheet,2))})+

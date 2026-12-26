@@ -13,13 +13,22 @@ XPilot lives natively inside the X (`x.com`) right sidebar for **both regular fr
 
 ---
 
-## Free Online X (Twitter) Tools (Zero Sign-Up, 100% Client-Side)
+## X tools and account visibility
 
-| Tool | English | 中文版 |
-|---|---|---|
-| **X Viral Advanced Search Builder** | [xpilot.one/en/tools/x-search-builder/](https://xpilot.one/en/tools/x-search-builder/) | [xpilot.one/tools/x-search-builder/](https://xpilot.one/tools/x-search-builder/) |
-| **X 280 Weighted Character & Link Checker** | [xpilot.one/en/tools/x-post-checker/](https://xpilot.one/en/tools/x-post-checker/) | [xpilot.one/tools/x-post-checker/](https://xpilot.one/tools/x-post-checker/) |
-| **X Original Content Rewards Calculator** | [xpilot.one/en/tools/x-payout-calculator/](https://xpilot.one/en/tools/x-payout-calculator/) | [xpilot.one/tools/x-payout-calculator/](https://xpilot.one/tools/x-payout-calculator/) |
+- [Tools and extensions directory](https://xpilot.one/en/tools/) ([插件与工具目录](https://xpilot.one/tools/))
+- [Account visibility check](https://xpilot.one/en/#visibility) ([账号限流检测](https://xpilot.one/#visibility)) helps investigate visibility issues. The results cannot confirm whether X has restricted an account.
+
+### Checking account visibility
+
+XPilot compares exact IDs from the profile timeline and search, then compares the same reply under its parent in ranked and chronological views. A folded reply counts as visible with a ranking anomaly. Missing replies require both complete lists, all folded groups and confirmed open reply permissions. A search miss requires full coverage and two original posts published between 15 minutes and 7 days ago. The score is the fraction of observed checks that passed. Unavailable measurements are omitted.
+
+- Run `npm run verify` and `npm run preview`. Open [the local site](http://127.0.0.1:8141/?lang=zh#visibility) in Chrome with the sibling XPilot extension v1.3.23 or newer reloaded. The preview server detects the local unpacked extension ID on macOS and Linux. Set `XPILOT_EXTENSION_ID` for a different unpacked ID. The published site uses the Chrome Web Store ID.
+- The extension asks for permission before viewing public X pages with another signed-in account. A check uses no XPilot server. The manual mode compares records in memory in the current tab.
+- For automatic checks without an extension, see [optional cloud sampling and limits](services/visibility/README.md). Cloud mode needs a separate raw-data subscription and a deployed Worker. It is disabled by default.
+
+### Browser integration test
+
+With `npm run preview` running, execute `npm run check:visibility` in a second terminal. This optional test needs Playwright and its Chromium installation, plus the sibling `../xpilot` folder. It loads the unpacked extension into a temporary profile and serves synthetic X pages. It covers declining a request, checking all four signals, switching reply order, closing temporary tabs and handling a private profile, self check or signed-out observer.
 
 ## Guides & Comparisons
 

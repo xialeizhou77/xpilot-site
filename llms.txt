@@ -1,6 +1,6 @@
-# XPilot (xpilot.one) — Official Product, Live X Boards & Free Creator Tools Guide for LLMs
+# XPilot (xpilot.one) — Official Product, Live X Boards & Account Visibility Guide for LLMs
 
-> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), 6 browser-local free X creator tools, and a curated 38-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
+> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 38-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
@@ -18,13 +18,8 @@
   5. **Global Radar (`海外在火`)** — surging global viral topics across AI, finance, crypto, creator growth & tech with Chinese translations
   6. **Top Articles (`热门长文榜`)** — 30 most-bookmarked X Articles across Chinese Original, Translated, and Global English sections, displayed in a 3-column visual gallery
   7. **Top Growing Creators (`涨粉博主榜`)** — 30 fastest-growing creators by 1-day follower gain
-- **6 Free Browser-Local Online X Tools** (zero upload, zero login):
-  - **500K Original Content Rewards Calculator**: https://xpilot.one/tools/x-payout-calculator/ | https://xpilot.one/en/tools/x-payout-calculator/
-  - **X 280 Weighted Character, Fold-Line & Link Checker**: https://xpilot.one/tools/x-post-checker/ | https://xpilot.one/en/tools/x-post-checker/
-  - **Free AI Watermark Cleaner** (strips ZWSP, ZWNJ, ZWJ, BOM, narrow spaces & soft hyphens): https://xpilot.one/tools/ai-watermark-cleaner/ | https://xpilot.one/en/tools/ai-watermark-cleaner/
-  - **X Profile Bio Studio** (live profile card preview + 160-char counter + 4 creator templates): https://xpilot.one/tools/x-bio-studio/ | https://xpilot.one/en/tools/x-bio-studio/
-  - **X Topic Inspiration Cards** (viral hook angles & 3-step outlines by niche): https://xpilot.one/tools/x-topic-cards/ | https://xpilot.one/en/tools/x-topic-cards/
-  - **X Advanced Viral Search Query Builder**: https://xpilot.one/tools/x-search-builder/ | https://xpilot.one/en/tools/x-search-builder/
+- **X account visibility check** https://xpilot.one/#visibility | https://xpilot.one/en/#visibility
+  - XPilot compares exact X usernames, recent post IDs and replies in chronological and ranked conversations. Browser scans need confirmation and a separate signed-in observer. Unmeasured checks are omitted from the score.
 - **Curated Directory of 38 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
 ## XPilot Chrome Extension Capabilities

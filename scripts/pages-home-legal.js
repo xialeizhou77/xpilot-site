@@ -6,12 +6,12 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot 官网 (xpilot.one) · X 实时爆款榜、热门长文与全自动运营插件'
-    : 'XPilot (xpilot.one) — Live X Viral Boards, Top Articles & Tools';
+    ? 'XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与账号限流检测'
+    : 'XPilot (xpilot.one) — Live X Trends, Top Articles & Shadowban Check';
 
   const description = isZh
-    ? 'XPilot 官网免登直刷 7 大 X（Twitter）实时爆款榜（24h 飙升、低粉爆款、海外在火、热门长文、涨粉博主）与 6 款免费在线工具；装上 Chrome 插件享大V小铃铛抢评、AI 分身写稿与排期，免费试用 7 天。'
-    : 'Browse 7 live X (Twitter) viral boards, 30 featured X Articles and 6 free creator tools on xpilot.one. Install the XPilot Chrome extension for VIP Bell alerts, views/hour badges & AI scheduling. 7-day free trial.';
+    ? '浏览 X（Twitter）7 大实时热榜和热门文章，查询公开账号的搜索可见性与回复限流情况。安装 XPilot Chrome 插件，订阅博主动态，用 AI 写稿排期，免费试用 7 天。'
+    : 'Browse seven live X boards and top articles. Check public accounts for search and reply restrictions. Try XPilot for Chrome free for 7 days.';
 
   const faqs = isZh
     ? [
@@ -83,29 +83,18 @@ function renderHomePage(lang) {
       ],
     ];
 
-  const pfx = isZh ? '' : '/en';
   const hubItems = isZh
     ? [
-      ['24h 飙升榜与 7 大 X 实时爆款榜', '/#boards'],
+      ['7 大 X 实时热榜', '/#boards'],
+      ['X 账号限流检测', '/#visibility'],
       ['30 篇高收藏 X 热门长文', '/#articles-gallery'],
-      ['X 免费工具箱与 38 款插件导航', '/tools/'],
-      ['X 500K 收益计算器', '/tools/x-payout-calculator/'],
-      ['X 发帖字数与外链检查', '/tools/x-post-checker/'],
-      ['去除 AI 文本隐形水印', '/tools/ai-watermark-cleaner/'],
-      ['X 个人简介画布', '/tools/x-bio-studio/'],
-      ['X 选题灵感卡', '/tools/x-topic-cards/'],
-      ['X 高级搜索生成器', '/tools/x-search-builder/'],
+      ['38 款 X 工具与插件导航', '/tools/'],
     ]
     : [
-      ['7 Live X Viral Boards (24h Trending & Breakouts)', '/en/#boards'],
-      ['30 Featured X Articles', '/en/#articles-gallery'],
-      ['Free X Tools & 38 Curated Extensions Directory', '/en/tools/'],
-      ['X 500K Original Content Rewards Calculator', '/en/tools/x-payout-calculator/'],
-      ['X 280 Weighted Character & Link Checker', '/en/tools/x-post-checker/'],
-      ['Free AI Text Watermark Cleaner', '/en/tools/ai-watermark-cleaner/'],
-      ['X Profile Bio Studio', '/en/tools/x-bio-studio/'],
-      ['X Topic Inspiration Cards', '/en/tools/x-topic-cards/'],
-      ['X Advanced Search Query Builder', '/en/tools/x-search-builder/'],
+      ['7 live X boards', '/en/#boards'],
+      ['X shadowban check', '/en/#visibility'],
+      ['30 featured X articles', '/en/#articles-gallery'],
+      ['38 X tools and extensions', '/en/tools/'],
     ];
 
   const head = S.renderHead({
@@ -118,19 +107,18 @@ function renderHomePage(lang) {
       S.organizationNode(),
       S.softwareApplicationNode(lang),
       S.itemListNode({
-        name: isZh ? 'XPilot 实时榜单与免费 X 工具入口' : 'XPilot Live X Boards & Free Tools',
+        name: isZh ? 'XPilot 实时榜单与账号限流检测' : 'XPilot Live X Boards & Shadowban Check',
         items: hubItems,
       }),
       S.faqNode(faqs),
     ],
     extraHead: `  <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
-  <link rel="preload" as="image" href="/assets/hero-banner.jpg?v=alpine2" fetchpriority="high">`,
-    version: `${S.ASSET_VER}.7`,
-    scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
+  <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">`,
+    version: S.ASSET_VER,
+    scripts: ['/app.js', '/auth.js', '/boards.js', '/visibility-core.js', '/visibility.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
-  void pfx;
 
   const nova = require('./nova')(lang);
   const { renderBoardsHub } = require('./boards-hub');
@@ -317,7 +305,7 @@ function renderPrivacyPage(lang) {
         <li>7 天试用期限与试用额度计数保存在当前 Chrome 配置文件中；通过插件清空本地创作缓存时会保留试用与会员绑定记录。</li>
         <li>扩展读取 X 页面及相关网络响应中的帖子、评论、排期、曝光、涨粉和互动数据。若账号能查看创作者收益，扩展还会读取发放金额和日期。统计记录按账号缓存在本机。</li>
         <li>偏好设置、博主名单、分身风格卡、免回复名单、草稿、分析记录和自配的 API Key 保存在浏览器中。</li>
-        <li><code>Option+P</code> 字数检查与官网工具在本机计算。点击「在 X 打开」时，搜索条件会随请求发送给 X。</li>
+        <li><code>Option+P</code> 字数检查在本机完成。官网可见性检测按来源区分。扩展模式需单独确认，使用当前登录的另一 X 账号查看公开页面，把目标帖子的编号、时间和可见性记录交回本页。手动核对在本页计算。启用云端检测时，公开用户名会发给 XPilot 检测服务及 X 数据提供方，检测样本会短暂缓存。</li>
       </ul>
 
       <h2>3. 数据何时发往其他服务</h2>
@@ -357,7 +345,7 @@ function renderPrivacyPage(lang) {
         <li>Trial dates and local trial usage counters are stored in your Chrome profile. Clearing creator data inside the extension preserves trial and membership records.</li>
         <li>XPilot reads posts, comments, schedules, impressions, follower changes and engagement from X pages and related network responses. Where available, it reads creator payout amounts and dates. Metrics are cached locally by account.</li>
         <li>Your browser stores preferences, saved creator lists, style cards, blocklists, drafts, analysis history and any API keys you configure.</li>
-        <li><code>Option+P</code> character checks and website tools run locally. Opening a search on X sends the query to X.</li>
+        <li><code>Option+P</code> character checks run locally. Browser checks require confirmation and use a different signed-in X account to view public pages. The extension returns target post IDs, timestamps and visibility observations to this page. Manual checks run on this page. When cloud checks are enabled, XPilot and its X data provider receive the public handle and XPilot briefly caches the samples.</li>
       </ul>
 
       <h2>3. When Data Goes to Other Services</h2>
@@ -594,7 +582,7 @@ function render404Page() {
     lang: 'zh',
     basePath: '/',
     title: '404 页面未找到 · Page Not Found | XPilot',
-    description: '你访问的页面不存在或已移动。返回 XPilot 首页或直接使用免费在线 X 运营工具。',
+    description: '你访问的页面不存在或已移动。返回 XPilot 首页，查看实时热榜或查询账号可见性。',
     noindex: true,
     scripts: ['/app.js'],
   });
@@ -608,7 +596,7 @@ function render404Page() {
         <a href="/">中文首页</a>
         <a href="/en/">English Home</a>
         <a href="/features/x-trend-finder/">热点挖掘</a>
-        <a href="/tools/x-search-builder/">免费工具</a>
+        <a href="/#visibility">限流检测</a>
         <a href="/pricing/">价格方案</a>
       </nav>
       <div class="lang" aria-label="Language switcher">
@@ -625,7 +613,7 @@ function render404Page() {
       <div class="missing-page">
         <div class="kicker">XPILOT &nbsp; / &nbsp; 404</div>
         <h1>页面未找到<span lang="en">Page not found</span></h1>
-        <p>你可以返回首页，或继续使用下方的免费工具。</p>
+        <p>你可以返回首页，也可以从下方查看限流检测和热点指南。</p>
         <div class="missing-actions">
           <a class="btn primary" href="/">返回中文首页 →</a>
           <a class="btn ghost" href="/en/">Go to English Home →</a>

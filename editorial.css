@@ -1,4 +1,4 @@
-/* Common stock, type and navigation for the public site and signed-in pages. */
+/* Shared layout. The public bundle also loads the palette in seo-tools.css. */
 :root {
   color-scheme:light;
   --paper:#fbfaf5; --sheet:#fffef9; --ink:#24251e; --muted:#67685f;
@@ -40,9 +40,9 @@ small {color:var(--muted);font-size:13px}
 .seo-page .btn,.pricing-page .btn {border-radius:9px}
 .btn:hover {background:var(--olive)}
 .btn.primary {background:var(--olive)}
-.btn.primary:hover {background:#39481c}
-.btn.ghost {border-color:#cdcec0;color:var(--ink);background:transparent}
-.btn.ghost:hover {border-color:var(--olive);background:var(--wash);color:#404f20}
+.btn.primary:hover {background:var(--accent-hover,#39481c)}
+.btn.ghost {border-color:var(--field-line,#cdcec0);color:var(--ink);background:transparent}
+.btn.ghost:hover {border-color:var(--olive);background:var(--wash);color:var(--olive)}
 #site-header {position:sticky;top:0;z-index:15;background:var(--paper)}
 #site-header.is-scrolled {box-shadow:0 1px var(--rule)}
 .bar,.brand,#nav,.lang {display:flex;align-items:center}
@@ -106,11 +106,11 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 /* Shared authentication, checkout, discounts and account feedback. */
 .account-loading {padding:60px 0;text-align:center;font-size:15px;color:var(--muted)}
 .auth-dialog {margin:auto;padding:12px;width:min(100%,470px);max-height:100dvh;background:transparent;border:0;color:var(--ink)}
-.auth-dialog::backdrop {background:#24251e66;backdrop-filter:blur(5px)}
+.auth-dialog::backdrop {background:#101d3466;backdrop-filter:blur(5px)}
 .auth-card {position:relative;background:var(--sheet);border:1px solid var(--rule);border-radius:18px;padding:clamp(22px,5vw,36px);overflow:auto;max-height:calc(100dvh - 40px)}
 .auth-close {position:absolute;right:13px;top:13px;width:34px;height:34px;border-radius:50%;font-size:23px;line-height:1;color:var(--muted)}
 .auth-close:hover,.auth-eye:hover {background:var(--wash);color:var(--ink)}
-.auth-card h2,.acc-login-card h2 {margin-top:12px;font:400 clamp(29px,3vw,36px)/1.2 var(--book);letter-spacing:-.035em}
+.auth-card h2,.acc-login-card h2 {margin-top:12px;font:650 clamp(25px,3vw,30px)/1.2 var(--book);letter-spacing:-.035em}
 .auth-sub,.acc-login-sub {margin-top:9px;font-size:14px;line-height:1.6}
 .auth-tabs {display:grid;grid-template-columns:repeat(2,1fr);margin-top:18px;border-bottom:1px solid var(--rule)}
 .auth-tab {margin-bottom:-1px;min-height:42px;color:var(--muted);font-size:15px;border-bottom:2px solid transparent}
@@ -119,13 +119,13 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 .auth-form {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:18px}
 .auth-label {font-size:13px;font-weight:500}
 .auth-form :not(:first-child).auth-label {margin-top:4px}
-.auth-input {min-width:0;width:100%;min-height:45px;padding:0 13px;border-radius:8px;background:var(--sheet);color:var(--ink);border:1px solid #cdcec0;font-size:16px}
-.auth-input::placeholder {color:#85857a;font-size:14px}
-.auth-input:focus {border-color:var(--olive);outline:2px solid #d5ddad;outline-offset:1px}
+.auth-input {min-width:0;width:100%;min-height:45px;padding:0 13px;border-radius:8px;background:var(--sheet);color:var(--ink);border:1px solid var(--field-line,#cdcec0);font-size:16px}
+.auth-input::placeholder {color:var(--muted);font-size:14px}
+.auth-input:focus {border-color:var(--olive);outline:2px solid var(--focus-ring,#d5ddad);outline-offset:1px}
 .auth-pwd-wrap {position:relative;display:flex;align-items:center}
 .auth-pwd-wrap .auth-input {padding-right:44px}
 .auth-eye {position:absolute;right:5px;width:34px;height:34px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
-.auth-submit {width:100%;min-height:46px;margin-top:12px}
+.auth-submit {width:100%;min-height:46px;margin-top:12px;border-radius:9px}
 .auth-code-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .auth-send-btn {padding:0 12px;white-space:nowrap;font-size:13px}
 .auth-footer-links {display:grid;justify-items:center;margin-top:14px;gap:4px}
@@ -145,11 +145,11 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 }
 .auth-empty {text-align:center}
 .auth-empty .btn {margin-top:10px}
-.auth-badge,.cost-badge {display:inline-flex;padding:3px 9px;white-space:nowrap;vertical-align:middle;font:550 12px/1.45 var(--sans);letter-spacing:0;border-radius:20px;background:#eeede6;color:#55564d}
+.auth-badge,.cost-badge {display:inline-flex;padding:3px 9px;white-space:nowrap;vertical-align:middle;font:550 12px/1.45 var(--sans);letter-spacing:0;border-radius:20px;background:var(--paper);color:var(--muted)}
 .is-ok,.cost-disc,.auth-toast {color:var(--olive)}
 .is-bad {color:#a33c2d}
 .is-warn {color:#924916}
-.auth-badge.is-ok,.cost-badge {color:#455522;background:#e7edd0}
+.auth-badge.is-ok,.cost-badge {color:var(--olive);background:var(--wash)}
 .auth-badge.is-warn {background:#f8e9cb}
 .auth-badge.is-bad {background:#f8e5d9}
 .disc-banner,.auth-toast,.cost-disc-wrap {display:flex;align-items:center;gap:10px}
@@ -159,41 +159,43 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 
 /* The pass selector keeps checkout links and dynamic discounts together. */
 .plans {
-  padding-block:clamp(45px,7vw,95px);display:grid;grid-template-columns: .95fr 1.15fr;
-  gap: clamp(48px,7vw,90px);align-items:center;
+  padding-block:clamp(36px,4.5vw,68px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);
+  gap:clamp(40px,5vw,68px);align-items:center;
 }
-.pricing-intro h1,.prose h1,.missing-page h1 {font-size:clamp(44px,5.1vw,68px);letter-spacing:-.045em}
-.pricing-intro h1 {margin:18px 0 20px;max-width:11ch;line-height:1.07}
-.pricing-intro h1:lang(zh) {line-height:1.22;max-width:6em}
-.pricing-intro p {font-size:18px;max-width:26em;color:#525449}
-.trial {margin-top:28px;min-height:51px;font-size:16px;padding:0 24px}
-.pricing-offers {min-width:0}
-.pricing-offers h2 {font-size:clamp(29px,3vw,38px)}
-.rates-sub {font-size:15px;margin:12px 0 24px}
+.pricing-intro h1,.prose h1,.missing-page h1 {font-size:clamp(34px,3.7vw,52px);font-weight:730;letter-spacing:-.035em}
+.pricing-intro h1 {margin:10px 0 16px;line-height:1.18}
+.pricing-intro h1:lang(zh) {line-height:1.22;letter-spacing:-.018em}
+.pricing-intro p {font-size:17px;max-width:26em;color:var(--text-note)}
+.trial {margin-top:24px;min-height:46px;font-size:15px;padding:0 20px}
+.pricing-offers {min-width:0;padding:clamp(20px,2.5vw,36px);background:var(--sheet);border:1px solid var(--rule);border-radius:18px;box-shadow:var(--shadow)}
+.pricing-page h2 {font-size:clamp(24px,2.3vw,32px);font-weight:700;letter-spacing:-.02em}
+.pricing-offers h2 {font-size:26px}
+.rates-sub {font-size:15px;margin:10px 0 20px;color:var(--text-note)}
 .pricing-page .tiers {border-top:1px solid var(--rule)}
 .pricing-page .tiers article {
-  display:grid;grid-template-columns:1.1fr 1fr auto;align-items:center;
-  border-bottom:1px solid var(--rule);gap:5px 10px;padding-block:22px;
+  display:grid;grid-template-columns:minmax(72px,.9fr) minmax(0,1fr) auto;align-items:center;
+  border-bottom:1px solid var(--rule);gap:4px 10px;padding-block:16px;
 }
-.pricing-page .tiers h3 {font:500 16px/1.5 var(--sans);letter-spacing:-.01em}
-.pricing-page .cost {font:400 clamp(24px,2.45vw,33px)/1.1 var(--book);letter-spacing:-.035em}
-.pricing-page .cost b {font-weight:400}
+.pricing-page .tiers h3 {font:600 16px/1.5 var(--sans);letter-spacing:-.01em}
+.pricing-page .cost {font:650 clamp(21px,2vw,26px)/1.25 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pricing-page .cost b {font-weight:inherit}
+.pricing-page .disc-banner {flex-wrap:wrap}
 .pricing-page .cost-disc-wrap {flex-wrap:wrap;gap:4px}
 .tier-note {grid-column:1/3;font-size:13px;line-height:1.5}
 .pricing-page .tier-btn {grid-area:1/3/3/4;font-size:14px;padding-inline:14px;min-height:40px}
-.fine {font-size:13px;color:var(--muted);margin-top:18px}
-.included,.pricing-page #faq {grid-column:1/-1;border-top:1px solid var(--rule);padding-top:clamp(42px,5vw,68px)}
+.fine {font-size:13px;color:var(--olive);margin-top:18px}
+.included,.pricing-page #faq {grid-column:1/-1;border-top:1px solid var(--rule);padding-top:clamp(32px,4vw,56px)}
 .included h2 {margin-bottom:24px}
-.benefits {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.benefits button {display:flex;align-items:center;gap:11px;padding:16px 8px;text-align:left;color:#46483d;font-size:15px;border-radius:8px}
-.benefits button:hover,.benefits [aria-expanded=true] {background:var(--wash);color:var(--olive)}
+.benefits {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.benefits button {display:flex;align-items:center;gap:11px;padding:15px;text-align:left;color:var(--ink);font-size:15px;font-weight:500;border-radius:12px;background:var(--sheet);border:1px solid var(--rule)}
+.benefits button:hover,.benefits [aria-expanded=true] {background:var(--wash);color:var(--olive);border-color:#c6dcfc}
 .benefits i {display:grid;place-content:center;flex:none;width:20px;height:20px;border:1px solid var(--olive);border-radius:100%;color:var(--olive);font-style:normal}
 .benefits i::before {content:"+"}
 .benefits [aria-expanded=true] i::before {content:"−"}
-.benefit-detail {grid-column:1/-1;padding:18px 22px;background:var(--wash);border-radius:8px;color:#414631}
+.benefit-detail {grid-column:1/-1;padding:18px 22px;background:var(--wash);border-radius:10px;color:var(--text-note)}
 .pricing-page #faq {display:grid;grid-template-columns:1fr 1.85fr;gap:36px;padding-bottom:84px}
 .pricing-page details {border-bottom:1px solid var(--rule)}
-.pricing-page summary {display:flex;justify-content:space-between;align-items:center;gap:25px;padding:22px 0;list-style:none;font-size:18px}
+.pricing-page summary {display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;list-style:none;font-size:18px;font-weight:550}
 .pricing-page summary::-webkit-details-marker {display:none}
 .pricing-page summary::after {content:"+";color:var(--olive);font-size:22px;line-height:1}
 .pricing-page details[open] summary::after {content:"−"}
@@ -207,15 +209,15 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 .prose-index {display:grid;gap:16px;position:sticky;top:110px;max-height:calc(100svh - 136px);overflow:auto;font-size:14px;color:var(--muted)}
 .prose-index strong {color:var(--olive);font-weight:600;border-bottom:1px solid var(--rule);padding-bottom:14px}
 .prose-index a {display:grid;grid-template-columns:30px 1fr;align-items:baseline}
-.prose-index span {color:var(--olive);font:400 15px var(--book)}
+.prose-index span {color:var(--olive);font:600 14px var(--sans)}
 .prose-index a:hover {color:var(--olive);text-decoration:underline;text-underline-offset:4px}
 .prose {min-width:0;overflow-wrap:anywhere}
 .prose .prose-meta {margin-block:18px 38px;padding-bottom:30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--muted)}
-.prose h2 {margin:40px 0 14px;font-size:clamp(25px,2.3vw,32px);line-height:1.35;letter-spacing:-.022em}
-.prose :is(p,li) {margin-top:13px;font-size:17px;color:#48493f;line-height:1.85}
+.prose h2 {margin:40px 0 14px;font-size:clamp(23px,2.1vw,30px);font-weight:680;line-height:1.35;letter-spacing:-.022em}
+.prose :is(p,li) {margin-top:13px;font-size:16px;color:var(--text-note,#48493f);line-height:1.85}
 .prose :is(ul,ol) {padding-left:1.35em}
 .prose li::marker {color:var(--olive)}
-.prose code {font-size:.88em;background:#efefe4;padding:.1em .3em}
+.prose code {font-size:.88em;background:var(--wash);padding:.1em .3em}
 .prose a:not(.btn) {color:var(--olive);text-decoration:underline;text-underline-offset:4px}
 .table-wrap {margin:22px 0;overflow:auto}
 .spec-table {width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
@@ -240,12 +242,13 @@ footer .brand {grid-row:span 3;color:var(--ink)}
   background:#ecd8c0 var(--engraving) 85% top/cover no-repeat;
 }
 .missing-page {margin-bottom:48px}
+.missing-page::after {background:var(--wash) url("/assets/hero-flight.jpg") 84% center/cover no-repeat;border-radius:18px}
 .missing-page h1 {margin:20px 0}
-.missing-page h1 span {display:block;font-style:italic;color:var(--olive)}
+.missing-page h1 span {display:block;color:var(--olive)}
 .missing-actions {margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:1020px) {
-  .plans {grid-template-columns:1fr;gap:54px;max-width:760px}
-  .pricing-intro h1,.pricing-intro h1:lang(zh),.pricing-intro p {max-width:none}
+  .plans {grid-template-columns:minmax(0,1fr);gap:32px;max-width:760px}
+  .pricing-intro p {max-width:none}
   .benefits {grid-template-columns:repeat(3,minmax(0,1fr))}
   .pricing-page #faq {grid-template-columns:1fr;max-width:760px}
 }
@@ -258,12 +261,14 @@ footer .brand {grid-row:span 3;color:var(--ink)}
   .missing-page {padding-top:220px;margin-bottom:0}
 }
 @media(max-width:620px) {
-  .pricing-page .tiers article {grid-template-columns:1fr auto}
-  .pricing-page .tier-btn {grid-column:2;font-size:13px;padding-inline:12px}
+  .pricing-page .tiers article {grid-template-columns:minmax(0,1fr) auto}
+  .pricing-offers {padding:18px}
+  .pricing-intro p {font-size:16px}
+  .pricing-page .tier-btn {grid-column:2;font-size:13px;padding-inline:10px;gap:5px}
   .pricing-page .tier-note {grid-column:1/-1}
-  .benefits {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
-  .benefits button {font-size:14px;padding-inline:3px;gap:7px}
-  .pricing-intro h1 {font-size:clamp(35px,9vw,48px)}
+  .benefits {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .benefits button {font-size:14px;padding:12px 8px;gap:7px;overflow-wrap:anywhere}
+  .pricing-intro h1 {font-size:clamp(31px,8.5vw,40px)}
   .prose :is(p,li) {font-size:16px}
   .pricing-page summary {font-size:16px}
 }

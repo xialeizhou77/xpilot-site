@@ -128,7 +128,7 @@ function visit(url, options = {}) {
 }
 
 test('Public analytics and 404 scrub inputs before scripts, retain campaign and remove private referrer path', () => {
-  for (const path of ['/', '/pricing/', '/tools/x-search-builder/', '/404.html']) {
+  for (const path of ['/', '/pricing/', '/tools/', '/404.html']) {
     const p = visit(path + '?email=probe%40example.invalid&token=probe&utm_source=reddit&utm_campaign=launch_202612&utm_term=probe&demo=voice#engine',
       { referrer: 'https://www.reddit.com/path/probe?secret=probe' });
     const config = p.context.dataLayer[1];
@@ -177,7 +177,7 @@ test('A slow authenticated session never sends the user to the login prompt; no 
 
 test('Real account buttons deduplicate and carry first known attribution without GA, free text, IDs or referrer URLs', async () => {
   const storage = new Map();
-  visit('/tools/x-search-builder/?utm_source=reddit&utm_medium=organic_social&utm_campaign=launch_202612&utm_content=demo24&q=probe', { storage });
+  visit('/tools/?utm_source=reddit&utm_medium=organic_social&utm_campaign=launch_202612&utm_content=demo24&q=probe', { storage });
   visit('/pricing/?utm_source=github', { storage });
   const p = visit('/account/', { storage });
   await tick();
@@ -188,7 +188,7 @@ test('Real account buttons deduplicate and carry first known attribution without
   assert.equal(p.account.disabled, false);
   assert.equal(p.requests.length, 1);
   assert.equal(p.requests[0].entry, 'account');
-  assert.deepEqual(p.requests[0].attribution, { source: 'reddit', medium: 'social', campaign: 'launch_202612', landing: '/tools/x-search-builder/' });
+  assert.deepEqual(p.requests[0].attribution, { source: 'reddit', medium: 'social', campaign: 'launch_202612', landing: '/tools/' });
   assert.doesNotMatch(JSON.stringify(p.requests), /probe|demo24|client_id|example.invalid/);
   assert.deepEqual(p.names(), []);
 });

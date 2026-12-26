@@ -5,9 +5,6 @@ const { esc, cwsUrl, waffoUrl } = require('./seo-shared');
 const symbols = {
   arrow: 'M5 19 19 5M6 5h13v13',
   zoom: 'M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5',
-  search: 'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5',
-  post: 'M4 6h16M4 11h10M4 16h6m4 1 2.5 2.5L22 14',
-  payout: 'M4 4v16h17M8 16v-5m5 5V6m5 10V9',
   finder: 'M3 17l6-6 4 4 8-9m-7 0h7v7',
   creator: 'M5 20v-1a7 5 0 0 1 14 0v1M16 7.5a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z',
   compare: 'M3 7h17l-4-4m5 14H4l4 4',
@@ -18,34 +15,35 @@ function icon(name) {
 }
 
 function renderWalkthrough(zh) {
-  const title = zh ? '在 X 里怎么用' : 'Using XPilot on X';
+  const title = zh ? 'XPilot 使用演示' : 'XPilot product tour';
   const chapters = zh ? [
-    ['每小时浏览量', '在信息流里看帖子发布以来的平均每小时浏览量。'],
-    ['作者热门帖', '查看作者过去一周的热门原创和写法。'],
-    ['写草稿', '选好话题，用写作分身起草帖子。'],
-    ['排期', '核对每篇草稿的发布时间，确认后加入 X 排期。'],
-    ['互动巡检', '自动巡检评论和关键词匹配的帖子，审阅草稿后可单条或批量回复。'],
-    ['粉丝变化', '比较每天的曝光和净涨粉。'],
+    ['每小时浏览量', '看一条推文的浏览量涨得有多快'],
+    ['作者热门帖', '找出作者过去一周最受欢迎的原创'],
+    ['写草稿', '挑选话题，用写作分身起草帖子'],
+    ['排期', '核对发布时间，确认后加入 X 排期'],
+    ['互动巡检', '自动巡检评论，审阅后单条或批量回复'],
+    ['粉丝变化', '比较每天的曝光和净涨粉'],
   ] : [
-    ['Views per hour', 'See average views per hour in your feed.'],
-    ['Top posts', 'Read an author’s most viewed posts from the past week.'],
-    ['Drafts', 'Choose topics and a writing style, then edit each draft.'],
-    ['Schedule', 'Check the time for each post before scheduling on X.'],
-    ['Replies', 'Scan comments and keyword matches automatically. Review drafts and send individual or batch replies.'],
-    ['Followers', 'Compare daily views and follower changes.'],
+    ['Views per hour', 'Spot fast-growing posts in your feed'],
+    ['Top posts', 'Find a creator’s top posts this week'],
+    ['Drafts', 'Pick topics and draft in your own style'],
+    ['Schedule', 'Review the timing before scheduling'],
+    ['Replies', 'Review drafts and send batch replies'],
+    ['Followers', 'Compare daily views and new followers'],
   ];
   const play = zh ? '播放' : 'Play';
   const expand = zh ? '放大播放' : 'Enlarge player';
   const labels = chapters.map(([name, description], i) => `
               <button type="button" data-chapter="${i}" aria-pressed="${i === 0}" aria-controls="xm-screen" aria-description="${esc(description)}">
-                <span class="xm-index" aria-hidden="true">0${i + 1}</span>${esc(name)}
+                <span class="xm-index" aria-hidden="true">0:${String(i * 8).padStart(2, '0')}</span>
+                <span>${esc(name)}<small aria-hidden="true">${esc(description)}</small></span>
               </button>`).join('');
 
   return `
     <section id="engine" class="xm-section xm-walk" aria-labelledby="xm-tour-title">
       <div class="xm-film-title">
         <h2 id="xm-tour-title">${title}</h2>
-        <span>${zh ? '产品演示' : 'Product tour'}<time datetime="PT48S">00:48</time></span>
+        <span>${zh ? '6 个章节' : '6 chapters'}<time datetime="PT48S">00:48</time></span>
       </div>
       <div class="xm-slot">
         <span class="xm-anchor" id="autopilot" aria-hidden="true"></span>
@@ -87,19 +85,10 @@ function renderWalkthrough(zh) {
 }
 
 function renderResources(zh, base) {
-  const tools = [
-    ['payout', '/tools/x-payout-calculator/', '500K 收益计算器', '500K payout calculator', '估算分成收入，查看 90 天认证曝光进度', 'Estimate payouts and track 90-day eligibility'],
-    ['post', '/tools/x-post-checker/', '发帖前检查', 'Post checker', '粘贴草稿，预览前 280 个加权字符与外链', 'Preview 280 weighted chars and external links'],
-    ['search', '/tools/x-search-builder/', 'X 高级搜索生成器', 'X search builder', '按互动量、日期和语言筛选帖子', 'Find posts by engagement, date and language'],
-    ['post', '/tools/ai-watermark-cleaner/', '去除 AI 水印', 'AI watermark cleaner', '一键清除零宽字符、窄空格与隐藏排版水印', 'Strip invisible zero-width chars & hidden watermarks'],
-    ['creator', '/tools/x-bio-studio/', '个人简介画布', 'X bio studio', '所见即所得预览主页 Bio、160 字计数与模板', 'Preview your X profile card, 160-char bio & templates'],
-    ['finder', '/tools/x-topic-cards/', '选题灵感卡', 'Topic inspiration cards', '按赛道与钩子角度一键抽取高互动选题提纲', 'Draw proven post hooks and outlines by niche'],
-  ];
   const guides = [
-    ['search', '/tools/', 'X 精选插件与运营工具导航（38 款）', 'Curated X extensions & tools directory (38)', '一站筛选浏览器插件、写作发布、数据分析与配图工具', 'Browse extensions, writing, analytics & design tools'],
-    ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read views per hour and find an author’s top posts'],
-    ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator insights in the X sidebar'],
-    ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移与 Typefully', 'Tweet Hunter Migration & Typefully', '2027-01-31 关停前备份清单，对比 XPilot 与 Typefully', 'Pre-shutdown backup checklist and Typefully comparison'],
+    ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read hourly views and creator rankings'],
+    ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator analytics on X'],
+    ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移指南', 'Migrating from Tweet Hunter', '数据备份清单，XPilot 与 Typefully 对比', 'Backups and a Typefully comparison'],
   ];
   const list = links => links.map(([key, path, title, englishTitle, desc, englishDesc]) => `
           <a class="xm-link" href="${base}${path}">
@@ -108,15 +97,12 @@ function renderResources(zh, base) {
             ${icon('arrow')}
           </a>`).join('');
   return `
-    <section id="tools-hub" class="xm-section xm-resources" aria-label="${zh ? '免费工具与指南' : 'Free tools and guides'}">
-      <div>
-        <h2 id="xm-tools-title">${zh ? '免费工具' : 'Free tools'}</h2>
-        ${list(tools)}
+    <section id="tools-hub" class="xm-section xm-resources" aria-label="${zh ? '指南与对比' : 'Guides and comparisons'}">
+      <div class="xm-resources-head">
+        <h2 id="xm-tools-title">${zh ? '指南与对比' : 'Guides and comparisons'}</h2>
+        <a href="${base}/tools/">${zh ? '全部 38 款工具与插件' : 'All 38 tools & extensions'}${icon('arrow')}</a>
       </div>
-      <div>
-        <h2>${zh ? '指南与对比' : 'Guides and comparisons'}</h2>
-        ${list(guides)}
-      </div>
+      <div class="xm-links">${list(guides)}</div>
     </section>`;
 }
 

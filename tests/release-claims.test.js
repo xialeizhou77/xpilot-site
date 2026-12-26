@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = p => fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 test('Public instructions separate creator windows and keep checkout attribution', () => {
-  for (const file of ['tools/x-search-builder/index.html','features/x-trend-finder/index.html','vs/twemex/index.html']) {
+  for (const file of ['features/x-trend-finder/index.html','vs/twemex/index.html']) {
     assert.match(read(file), /30 天曝光前 10/);
     assert.match(read('en/'+file), /30.day top 10|10 top posts from the last 30 days/i);
   }

@@ -4,6 +4,8 @@
   "private": true,
   "description": "XPilot official bilingual static website & free online X tools (https://xpilot.one/)",
   "scripts": {
+    "check:visibility": "node scripts/check-visibility-browser.js",
+    "preview": "node scripts/preview-site.js",
     "build": "node scripts/build-seo.js",
     "test": "node --test tests/*.test.js",
     "verify": "npm run build && npm test"

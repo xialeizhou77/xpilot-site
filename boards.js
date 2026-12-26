@@ -1,5 +1,14 @@
 'use strict';
 (() => {
+  const pageSize = 10;
+  const initialFilters = { page: 1, query: '', mediaFilter: 'all', sortBy: 'default' };
+
+  // Share page size with the static renderer and expose ranking logic to node:test.
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { pageSize, initialFilters, boardRows, pageRange };
+    return;
+  }
+
   const hub = document.getElementById('boards');
   if (!hub) return;
 
@@ -96,7 +105,7 @@
   function fmtMetric(key, raw) {
     const num = parseCount(raw);
     if (key === 'speed' || key === 'rising') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? '/时' : '/h');
-    if (key === 'creators') return '+' + (Number.isFinite(num) ? Math.round(num).toLocaleString('en-US') : String(raw).replace(/^\+/, '')) + (isZh ? ' 粉' : '');
+    if (key === 'creators') return '+' + (Number.isFinite(num) ? Math.round(num).toLocaleString('en-US') : String(raw).replace(/^\+/, ''));
     if (key === 'articles') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? ' 收藏' : ' saves');
     return Number.isFinite(num) ? fmtCompact(num) : String(raw || '');
   }
@@ -178,13 +187,6 @@
     return node;
   }
 
-  function mediaLabel(type) {
-    if (type === 'video') return isZh ? '视频' : 'Video';
-    if (type === 'photo') return isZh ? '图片' : 'Photo';
-    if (type === 'article') return isZh ? '长文' : 'Article';
-    return isZh ? '文字' : 'Text';
-  }
-
   function buildThumb(row, key) {
     const isCreator = key === 'creators';
     const wrap = el('span', 'xb-thumb' + (isCreator ? ' is-avatar' : ''));
@@ -207,17 +209,17 @@
       wrap.appendChild(el('span', 'xb-thumb-ph', fallbackText));
     }
     if (!isCreator && row.mediaType === 'video') {
-      wrap.appendChild(el('span', 'xb-thumb-play', '▶'));
+      wrap.appendChild(el('span', 'xb-thumb-play', row.duration || ''));
     }
     return wrap;
   }
 
-  function buildMeterCell(text, pct, isHot, label) {
+  function buildMeterCell(text, pct, label) {
     const td = el('td', 'is-num');
     td.dataset.label = label;
     const box = el('div', 'xb-bar-metric');
-    box.appendChild(el('span', isHot ? 'xb-metric-hot' : 'xb-metric-strong', text));
-    const meter = el('span', 'xb-meter' + (isHot ? ' is-hot' : ''));
+    box.appendChild(el('span', '', text));
+    const meter = el('span', 'xb-meter');
     const fill = document.createElement('i');
     fill.style.width = `${Math.max(8, Math.min(100, Math.round(pct)))}%`;
     meter.appendChild(fill);
@@ -228,9 +230,7 @@
 
   const state = {
     active: 'speed',
-    query: '',
-    mediaFilter: 'all',
-    sortBy: 'default',
+    ...initialFilters,
     artRegion: 'all',
     artQuery: '',
     artExpanded: false,
@@ -264,25 +264,120 @@
   const artCount = document.getElementById('xb-art-count');
   const artMoreBtn = document.getElementById('xb-art-more');
 
-  function updateTabCounts() {
-    if (!state.data?.lists) return;
-    for (const tab of tabs) {
-      const key = tab.dataset.board;
-      const countEl = tab.querySelector('.xb-tab-count');
-      const len = Number(state.data.counts?.[key]) || (state.data.lists[key] || []).length;
-      if (countEl && len > 0) countEl.textContent = String(len);
+  const panel = document.getElementById('xb-panel');
+  const pages = document.getElementById('xb-pages');
+  const filterMenu = document.getElementById('xb-filter-menu');
+  const filterCount = document.getElementById('xb-filter-count');
+
+  function updateFilters() {
+    const list = state.data?.lists?.[state.active] || [];
+    filterMenu.hidden = state.active === 'creators';
+    mediaBtns[0].parentElement.hidden = state.active === 'articles';
+    mediaBtns.forEach(btn => {
+      const type = btn.dataset.mediaFilter;
+      btn.setAttribute('aria-pressed', String(type === state.mediaFilter));
+      btn.hidden = type !== 'all' && !list.some(row => (row.mediaType || 'text') === type);
+    });
+    sortBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.sortBy === state.sortBy)));
+    const count = Number(state.mediaFilter !== 'all') + Number(state.sortBy !== 'default');
+    filterCount.hidden = !count;
+    filterCount.textContent = String(count);
+  }
+
+  function changeFilters({ mediaFilter = 'all', sortBy = 'default' } = {}) {
+    state.mediaFilter = mediaFilter;
+    state.sortBy = sortBy;
+    state.page = 1;
+    renderMainTable();
+  }
+
+  function closeFilters() {
+    filterMenu.open = false;
+    filterMenu.querySelector('summary').focus({ preventScroll:true });
+  }
+
+  document.getElementById('xb-reset').addEventListener('click', () => changeFilters());
+  document.getElementById('xb-done').addEventListener('click', closeFilters);
+  document.addEventListener('click', e => {
+    if (!filterMenu.contains(e.target)) filterMenu.open = false;
+  });
+  filterMenu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeFilters();
+  });
+  filterMenu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !filterMenu.contains(e.relatedTarget)) filterMenu.open = false;
+  });
+
+  function pageRange(total, requested) {
+    const last = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(last, Math.max(1, requested));
+    const start = (page - 1) * pageSize;
+    return { page, last, start, end: Math.min(total, start + pageSize) };
+  }
+
+  function paginate(rows) {
+    const total = rows.length;
+    const { page, last, start, end } = pageRange(total, state.page);
+    state.page = page;
+    pages.parentElement.hidden = last === 1;
+    if (last === 1) return rows;
+    document.getElementById('xb-range').textContent = isZh
+      ? `第 ${start + 1}–${end} 条，共 ${total} 条`
+      : `${start + 1}–${end} of ${total}`;
+    pages.textContent = '';
+    const addPage = (page, label, name) => {
+      const button = el('button', '', label);
+      button.type = 'button';
+      button.disabled = page < 1 || page > last;
+      button.setAttribute('aria-label', name);
+      if (page === state.page) button.setAttribute('aria-current', 'page');
+      button.addEventListener('click', () => {
+        state.page = page;
+        renderMainTable();
+        panel.focus({ preventScroll:true });
+        hub.scrollIntoView({ block:'start' });
+      });
+      pages.appendChild(button);
+    };
+    addPage(state.page - 1, '‹', isZh ? '上一页' : 'Previous page');
+    for (let n = 1; n <= last; n++) {
+      addPage(n, String(n), isZh ? `第 ${n} 页` : `Page ${n}`);
     }
+    addPage(state.page + 1, '›', isZh ? '下一页' : 'Next page');
+    return rows.slice(start, end);
+  }
+
+  function boardRows({ data, active, query, mediaFilter, sortBy }) {
+    let rows = (data?.lists?.[active] || []).slice();
+    const q = query.trim().toLowerCase();
+    if (q) {
+      rows = rows.filter(r => `${r.title || ''} ${r.author || ''} ${r.handle || ''}`.toLowerCase().includes(q));
+    }
+    if (mediaFilter !== 'all' && active !== 'creators') {
+      rows = rows.filter(r => (r.mediaType || 'text') === mediaFilter);
+    }
+    if (sortBy === 'views') {
+      rows.sort((a, b) => (rowViewsNum(b) || 0) - (rowViewsNum(a) || 0));
+    } else if (sortBy === 'ratio') {
+      rows.sort((a, b) => rowRatioNum(b) - rowRatioNum(a));
+    } else if (sortBy === 'bookmark') {
+      rows.sort((a, b) => rowBookmarkRateNum(b) - rowBookmarkRateNum(a));
+    }
+    return rows;
   }
 
   function renderMainTable() {
     if (!tableHead || !tableBody) return;
     const key = state.active;
     const meta = BOARD_META[key] || BOARD_META.speed;
+    panel.setAttribute('aria-labelledby', 'xb-tab-' + key);
+    updateFilters();
     if (titleEl) titleEl.textContent = isZh ? meta.zhTitle : meta.enTitle;
     if (noteEl) noteEl.textContent = isZh ? meta.zhNote : meta.enNote;
     if (stampEl && state.data?.at) stampEl.textContent = formatStamp(state.data.at);
 
     const isSmall = key === 'small';
+    tableHead.parentElement.classList.toggle('is-small', isSmall);
     const isRichMetrics = key === 'speed' || key === 'views' || key === 'rising' || key === 'overseas';
     const isVelocityPrimary = key === 'speed' || key === 'rising';
     tableHead.textContent = '';
@@ -290,17 +385,17 @@
     const cols = isSmall
       ? [
         [isZh ? '排名' : '#', ''],
-        [isZh ? '原帖与作者' : 'Post & creator', ''],
+        [isZh ? '推文内容' : 'Post & creator', ''],
         [isZh ? '粉丝' : 'Followers', 'is-num'],
         [isZh ? '曝光' : 'Views', 'is-num'],
-        [isZh ? '曝光倍数 ↓' : 'Ratio ↓', 'is-num'],
-        [isZh ? '曝光增速 / 时' : 'Views / h', 'is-num'],
+        [isZh ? '曝光倍数' : 'Ratio', 'is-num'],
+        [isZh ? '每小时曝光' : 'Views / h', 'is-num'],
         [isZh ? '收藏率' : 'Save rate', 'is-num'],
       ]
       : isRichMetrics
         ? [
           [isZh ? '排名' : '#', ''],
-          [isZh ? '原帖与作者' : 'Post & creator', ''],
+          [isZh ? '推文内容' : 'Post & creator', ''],
           [isZh ? meta.zhCol : meta.enCol, 'is-num'],
           [isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h'), 'is-num'],
           [isZh ? '收藏率' : 'Save rate', 'is-num'],
@@ -312,35 +407,41 @@
           [isZh ? '操作' : 'Action', 'is-num'],
         ];
 
-    for (const [label, cls] of cols) {
+    const sortColumn = {
+      default: isSmall ? -1 : 2,
+      views: isSmall || isVelocityPrimary ? 3 : isRichMetrics ? 2 : -1,
+      ratio: isSmall ? 4 : -1,
+      bookmark: isSmall ? 6 : isRichMetrics ? 4 : -1,
+    }[state.sortBy];
+    cols.forEach(([label, cls], index) => {
       const th = el('th', cls, label);
       th.scope = 'col';
+      if (index === sortColumn) th.setAttribute('aria-sort', 'descending');
       trHead.appendChild(th);
-    }
+    });
     tableHead.appendChild(trHead);
 
-    let rows = (state.data?.lists?.[key] || []).slice();
-    const q = state.query.trim().toLowerCase();
-    if (q) {
-      rows = rows.filter(r => `${r.title || ''} ${r.author || ''} ${r.handle || ''}`.toLowerCase().includes(q));
-    }
-    if (state.mediaFilter !== 'all' && key !== 'creators') {
-      rows = rows.filter(r => (r.mediaType || 'text') === state.mediaFilter);
-    }
-    if (state.sortBy === 'views') {
-      rows.sort((a, b) => (rowViewsNum(b) || 0) - (rowViewsNum(a) || 0));
-    } else if (state.sortBy === 'ratio') {
-      rows.sort((a, b) => rowRatioNum(b) - rowRatioNum(a));
-    } else if (state.sortBy === 'bookmark') {
-      rows.sort((a, b) => rowBookmarkRateNum(b) - rowBookmarkRateNum(a));
-    }
-
+    const rows = boardRows(state);
     tableBody.textContent = '';
+    const visibleRows = paginate(rows);
     if (!rows.length) {
       const tr = document.createElement('tr');
-      const td = el('td', 'xb-empty', (q || state.mediaFilter !== 'all')
-        ? (isZh ? '当前筛选条件暂无匹配条目，切回「全部」试试。' : 'No matching items. Reset filters to view all.')
-        : (isZh ? '正在同步实时榜单数据…' : 'Loading live X board rankings…'));
+      const filtered = state.query.trim() || state.mediaFilter !== 'all';
+      const td = el('td', 'xb-empty', filtered
+        ? (isZh ? '没有符合条件的内容。' : 'No matching posts.')
+        : state.data
+          ? (isZh ? '暂无上榜内容。' : 'No posts on this board yet.')
+          : (isZh ? '正在同步实时榜单数据…' : 'Loading live X board rankings…'));
+      if (filtered) {
+        const clear = el('button', '', isZh ? '清除筛选' : 'Clear filters');
+        clear.type = 'button';
+        clear.addEventListener('click', () => {
+          state.query = searchInput.value = '';
+          changeFilters();
+          searchInput.focus();
+        });
+        td.appendChild(clear);
+      }
       td.colSpan = cols.length;
       tr.appendChild(td);
       tableBody.appendChild(tr);
@@ -349,10 +450,13 @@
 
     const maxPrimary = Math.max(1, ...rows.map(r => isSmall ? rowRatioNum(r) : (parseCount(r.metric) || 0)));
 
-    rows.forEach((row, idx) => {
+    visibleRows.forEach((row, idx) => {
       const tr = document.createElement('tr');
-      const rank = idx + 1;
-      const thRank = el('th', 'xb-rank' + (rank <= 3 ? ' is-top' : ''), String(rank));
+      const rank = (state.page - 1) * pageSize + idx + 1;
+      const thRank = el('th', 'xb-rank');
+      const badge = el('span', '', String(rank));
+      badge.dataset.rank = rank;
+      thRank.appendChild(badge);
       thRank.scope = 'row';
       tr.appendChild(thRank);
 
@@ -368,9 +472,15 @@
       info.appendChild(a);
 
       const sub = el('div', 'xb-post-sub');
-      if (key !== 'creators' && row.mediaType) {
-        const mCls = row.mediaType === 'video' ? ' is-video' : row.mediaType === 'photo' ? ' is-photo' : '';
-        sub.appendChild(el('span', 'xb-media-tag' + mCls, mediaLabel(row.mediaType) + (row.duration ? ` ${row.duration}` : '')));
+      const avatar = safeTwimg(row.avatar);
+      if (key !== 'creators' && row.thumb && avatar) {
+        const img = el('img', 'xb-byline-av');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => img.remove();
+        img.src = avatar;
+        sub.appendChild(img);
       }
       const who = row.handle || row.author || '';
       if (who) sub.appendChild(el('span', '', who));
@@ -392,11 +502,11 @@
         tdViews.dataset.label = isZh ? '曝光' : 'Views';
 
         const ratio = rowRatioNum(row);
-        const tdRatio = buildMeterCell(fmtRatio(ratio), (ratio / maxPrimary) * 100, rank <= 3, isZh ? '曝光倍数' : 'Ratio');
+        const tdRatio = buildMeterCell(fmtRatio(ratio), (ratio / maxPrimary) * 100, isZh ? '曝光倍数' : 'Ratio');
 
         const vph = Number(row.viewsPerHour) || 0;
         const tdVph = el('td', 'is-num', vph > 0 ? '+' + fmtCompact(vph) : '—');
-        tdVph.dataset.label = isZh ? '曝光增速 / 时' : 'Views / h';
+        tdVph.dataset.label = isZh ? '每小时曝光' : 'Views / h';
 
         const tdBr = el('td', 'is-num', row.bookmarkRate || '—');
         tdBr.dataset.label = isZh ? '收藏率' : 'Save rate';
@@ -404,10 +514,10 @@
         tr.append(tdFol, tdViews, tdRatio, tdVph, tdBr);
       } else if (isRichMetrics) {
         const valNum = parseCount(row.metric) || 0;
-        const tdPrimary = buildMeterCell(fmtMetric(key, row.metric), (valNum / maxPrimary) * 100, rank <= 3, isZh ? meta.zhCol : meta.enCol);
+        const tdPrimary = buildMeterCell(valNum ? fmtCompact(valNum) : '—', (valNum / maxPrimary) * 100, isZh ? meta.zhCol : meta.enCol);
         const secVal = isVelocityPrimary
           ? (Number(row.views) > 0 ? fmtCompact(row.views) : '—')
-          : (Number(row.viewsPerHour) > 0 ? '+' + fmtCompact(row.viewsPerHour) + (isZh ? '/时' : '/h') : '—');
+          : (Number(row.viewsPerHour) > 0 ? '+' + fmtCompact(row.viewsPerHour) : '—');
         const tdSec = el('td', 'is-num', secVal);
         tdSec.dataset.label = isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h');
 
@@ -416,7 +526,8 @@
         tr.append(tdPrimary, tdSec, tdBr);
       } else {
         const valNum = parseCount(row.metric) || 0;
-        const tdPrimary = buildMeterCell(fmtMetric(key, row.metric), (valNum / maxPrimary) * 100, rank <= 3, isZh ? meta.zhCol : meta.enCol);
+        const display = key === 'articles' && valNum ? fmtCompact(valNum) : fmtMetric(key, row.metric);
+        const tdPrimary = buildMeterCell(display, (valNum / maxPrimary) * 100, isZh ? meta.zhCol : meta.enCol);
         const tdAct = el('td', 'is-num');
         const link = el('a', 'xb-row-act', key === 'creators'
           ? (isZh ? '主页 ↗' : 'Profile ↗')
@@ -444,7 +555,9 @@
       a.href = safeXUrl(row.url);
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.appendChild(el('span', 'xb-creator-rank' + (idx < 3 ? ' is-top' : ''), String(idx + 1)));
+      const rank = el('span', 'xb-creator-rank', String(idx + 1));
+      rank.dataset.rank = idx + 1;
+      a.appendChild(rank);
 
       const av = el('span', 'xb-creator-av');
       const avUrl = safeTwimg(row.avatar);
@@ -519,9 +632,9 @@
           cover.appendChild(ph);
         }
 
-        const rCls = rank === 1 ? ' is-r1' : rank === 2 ? ' is-r2' : rank === 3 ? ' is-r3' : '';
-        cover.appendChild(el('span', 'xb-art-rank' + rCls, String(rank)));
-        cover.appendChild(el('span', 'xb-art-badge', row.duration ? `▶ ${row.duration}` : fmtMetric('articles', row.metric)));
+        const badge = el('span', 'xb-art-rank', String(rank));
+        badge.dataset.rank = rank;
+        cover.appendChild(badge);
 
         const body = el('div', 'xb-art-body');
         body.appendChild(el('h3', '', row.title));
@@ -575,7 +688,7 @@
     if (!state.data?.lists) return;
     const map = [
       ['xb-mini-small', 'small', 4],
-      ['xb-mini-rising', 'rising', 5],
+      ['xb-mini-rising', 'rising', 4],
       ['xb-mini-overseas', 'overseas', 4],
     ];
     for (const [id, key, limit] of map) {
@@ -597,7 +710,7 @@
         if (key === 'small' && row.followers) subParts.push((isZh ? '粉丝 ' : '') + fmtCompact(parseCount(row.followers)) + (isZh ? '' : ' followers'));
         if (subParts.length) left.appendChild(el('span', 'xb-mini-meta', subParts.join(' · ')));
         const valText = key === 'small' ? fmtRatio(rowRatioNum(row)) : fmtMetric(key, row.metric);
-        const val = el('span', 'xb-mini-val' + (key === 'small' ? ' is-hot' : ''), valText);
+        const val = el('span', 'xb-mini-val', valText);
         a.append(left, val);
         li.appendChild(a);
         ul.appendChild(li);
@@ -605,16 +718,37 @@
     }
   }
 
-  function selectBoard(key, { focusTab = false, scrollToHub = false } = {}) {
+  // Reveal overflow controls only on the side with more tabs.
+  const tabList = hub.querySelector('.xb-tablist');
+  const prev = document.getElementById('xb-prev');
+  const next = document.getElementById('xb-next');
+  function syncTabEdges() {
+    prev.hidden = tabList.scrollLeft <= 1;
+    next.hidden = tabList.scrollLeft + tabList.clientWidth >= tabList.scrollWidth - 1;
+  }
+  function scrollTabs(direction) {
+    const distance = Math.max(100, tabList.clientWidth - 100);
+    tabList.scrollBy({ left:direction * distance, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  prev.addEventListener('click', () => scrollTabs(-1));
+  next.addEventListener('click', () => scrollTabs(1));
+  tabList.addEventListener('scroll', syncTabEdges, { passive:true });
+  window.addEventListener('resize', syncTabEdges);
+  syncTabEdges();
+
+  function selectBoard(key, { scrollToHub = false } = {}) {
     if (!Object.hasOwn(BOARD_META, key)) return;
+    if (key !== state.active || scrollToHub) {
+      Object.assign(state, initialFilters);
+      searchInput.value = '';
+    }
     state.active = key;
     tabs.forEach((tab) => {
       const active = tab.dataset.board === key;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
-      tab.toggleAttribute('focusgroupstart', active);
       if (active) {
-        if (focusTab) tab.focus();
+        if (scrollToHub) tab.focus({ preventScroll:true });
         if (typeof tab.scrollIntoView === 'function') {
           try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' }); }
           catch { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -627,44 +761,48 @@
     }
   }
 
-  tabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => selectBoard(tab.dataset.board));
-    tab.addEventListener('keydown', (e) => {
-      let next = -1;
-      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = tabs.length - 1;
-      if (next >= 0) {
+  function bindTabs(group, select) {
+    group.forEach((tab, idx) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', e => {
+        const keys = {
+          ArrowRight: (idx + 1) % group.length,
+          ArrowLeft: (idx + group.length - 1) % group.length,
+          Home: 0,
+          End: group.length - 1,
+        };
+        if (!Object.hasOwn(keys, e.key)) return;
         e.preventDefault();
-        selectBoard(tabs[next].dataset.board, { focusTab: true });
-      }
+        const next = group[keys[e.key]];
+        next.focus();
+        select(next);
+      });
     });
-  });
+  }
+
+  bindTabs(tabs, tab => selectBoard(tab.dataset.board));
 
   mediaBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.mediaFilter = btn.dataset.mediaFilter || 'all';
-      mediaBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      renderMainTable();
+      changeFilters({ mediaFilter:btn.dataset.mediaFilter, sortBy:state.sortBy });
     });
   });
 
   sortBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.sortBy = btn.dataset.sortBy || 'default';
-      sortBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      renderMainTable();
+      changeFilters({ mediaFilter:state.mediaFilter, sortBy:btn.dataset.sortBy });
     });
   });
 
-  artTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      state.artRegion = tab.dataset.artRegion || 'all';
-      state.artExpanded = false;
-      artTabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-      renderArticlesGallery();
+  bindTabs(artTabs, tab => {
+    state.artRegion = tab.dataset.artRegion;
+    state.artExpanded = false;
+    artTabs.forEach(t => {
+      t.setAttribute('aria-selected', String(t === tab));
+      t.tabIndex = t === tab ? 0 : -1;
     });
+    artGrid.setAttribute('aria-labelledby', tab.id);
+    renderArticlesGallery();
   });
   if (artSearch) {
     artSearch.addEventListener('input', () => {
@@ -676,6 +814,7 @@
     artMoreBtn.addEventListener('click', () => {
       state.artExpanded = !state.artExpanded;
       renderArticlesGallery();
+      if (!state.artExpanded) document.getElementById('articles-gallery').scrollIntoView({ block: 'start' });
     });
   }
 
@@ -692,6 +831,7 @@
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       state.query = searchInput.value;
+      state.page = 1;
       renderMainTable();
     });
   }
@@ -716,13 +856,21 @@
           if (json && json.lists) payload = json;
         }
       }
-      if (payload && payload.lists) {
-        state.data = payload;
-        updateTabCounts();
-        renderMainTable();
-        renderCreatorsRail();
-        renderArticlesGallery();
-        renderMiniBoards();
+      if (!payload) throw new Error('No board data');
+      state.data = payload;
+      stampEl.classList.remove('is-offline');
+      renderMainTable();
+      renderCreatorsRail();
+      renderArticlesGallery();
+      renderMiniBoards();
+    } catch {
+      stampEl.classList.add('is-offline');
+      stampEl.textContent = state.data?.at ? formatStamp(state.data.at) : (isZh ? '刷新失败' : 'Sync failed');
+      if (!state.data) {
+        const message = isZh ? '榜单加载失败，请刷新重试。' : 'Could not load boards. Please try refreshing.';
+        hub.querySelectorAll('.xb-empty').forEach(node => { node.textContent = message; });
+        document.querySelectorAll('.xb-articles .xb-empty,.xb-overview .xb-empty').forEach(node => { node.textContent = message; });
+        artMoreBtn.hidden = true;
       }
     } finally {
       state.loading = false;
@@ -733,11 +881,27 @@
   if (refreshBtn) refreshBtn.addEventListener('click', () => { fetchLiveBoards(); });
 
   if (state.data) {
-    updateTabCounts();
     renderMainTable();
     renderCreatorsRail();
     renderArticlesGallery();
     renderMiniBoards();
   }
-  fetchLiveBoards();
+  // Local previews embed a full snapshot. Avoid a network request until refresh.
+  if (!state.data || location.protocol !== 'file:') fetchLiveBoards();
+
+  // Keep the sticky navigation aligned with the section in view.
+  const sections = [...document.querySelectorAll('#nav a[href^="#"]')].map(link =>
+    [link, document.querySelector(link.hash)]).filter(([,section]) => section && section.id !== 'visibility');
+  let activeSection;
+  function updateLocation() {
+    const current = sections.filter(([,section]) => section.getBoundingClientRect().top <= 130).at(-1) || sections[0];
+    if (current === activeSection) return;
+    activeSection = current;
+    for (const item of sections) {
+      if (item === current) item[0].setAttribute('aria-current', 'location');
+      else item[0].removeAttribute('aria-current');
+    }
+  }
+  updateLocation();
+  window.addEventListener('scroll', updateLocation, { passive:true });
 })();

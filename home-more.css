@@ -1,48 +1,31 @@
-/* Warm paper, ink and rules. Scope these styles to the public homepages. */
+/* Home-only tour, resources, plans and answers. */
 .nova .xm-section {
-  --xm-paper: #fbfaf5;
-  --xm-tint: #f1efe4;
-  --xm-ink: #24251e;
-  --xm-body: #515249;
-  --xm-note: #696a5e;
-  --xm-olive: #516229;
-  --xm-line: #dfded3;
-  width: min(1160px, calc(100% - clamp(40px, 10vw, 128px)));
-  margin-inline: auto;
-  padding-block: clamp(52px, 7vw, 96px);
-  color: var(--xm-ink);
-  font-family: var(--sans, sans-serif);
-  text-align: left;
+  width:var(--page);
+  margin-inline:auto;
+  padding-block:clamp(38px,4.2vw,58px);
+  color:var(--ink);
+  font-family:var(--sans);
 }
-.nova .xm-section + .xm-section { border-top: 1px solid var(--xm-line); }
-.nova .xm-section [hidden] { display: none !important; }
-.nova .xm-section > * { min-width: 0; }
+.nova .xm-section + .xm-section { border-top:1px solid var(--rule); }
+.nova .xm-section [hidden] { display:none !important; }
+.nova .xm-section > * { min-width:0; }
 .nova .xm-section h2, .nova .xm-passes > h3 {
-  margin: 0;
-  font-family: var(--book, Georgia, serif);
-  font-weight: 400;
-  font-size: clamp(32px, 3.7vw, 48px);
-  letter-spacing: -.048em;
-  line-height: 1.1;
-  color: var(--xm-ink);
-  text-wrap: balance;
+  margin:0;
+  font:700 clamp(24px,2.3vw,32px)/1.3 var(--sans);
+  letter-spacing:-.025em;
+  color:var(--ink);
+  text-wrap:balance;
 }
-.nova .xm-section h2:lang(zh) { letter-spacing: -.018em; line-height: 1.3; }
-.nova .xm-section p {
-  margin: 0;
-  color: var(--xm-body);
-  font-size: 16px;
-  line-height: 1.7;
-}
-.nova .xm-section .xm-note { color: var(--xm-note); font-size: 14px; }
-.nova .xm-section button { font-family: inherit; }
+.nova .xm-section h2:lang(zh) { letter-spacing:-.01em; }
+.nova .xm-section p { margin:0; color:#465976; font-size:16px; line-height:1.7; }
+.nova .xm-section .xm-note { color:var(--muted); font-size:14px; }
+.nova .xm-section button { font-family:inherit; }
 .nova .xm-section :is(a, button, summary, input):focus-visible {
-  outline: 2px solid var(--xm-olive);
-  outline-offset: 3px;
+  outline:2px solid var(--blue);
+  outline-offset:3px;
 }
 
 /* The same figure moves between the article and the enlarged player. */
-.nova .xm-walk { padding-top: clamp(24px, 3vw, 46px); }
 .nova .xm-film-title {
   display: flex;
   align-items: baseline;
@@ -54,31 +37,31 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  color: var(--xm-note);
+  color: var(--muted);
   font-size: 14px;
 }
 .nova .xm-film-title time {
   margin-left: 14px;
   padding-left: 14px;
-  border-left: 1px solid #c6c5b9;
+  border-left: 1px solid #ccd8eb;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 .nova .xm-slot { position: relative; }
 .nova .xm-anchor { position: absolute; inset: 0 auto auto 0; }
-.nova .xm-player { width: 100%; color: var(--xm-ink); font-variant-numeric: tabular-nums; }
+.nova .xm-player { width: 100%; color: var(--ink); font-variant-numeric: tabular-nums; }
 .nova .xm-cinema {
   overflow: hidden;
-  background: var(--xm-tint);
-  border: 1px solid var(--xm-line);
-  border-radius: 10px;
+  background: var(--wash);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
 }
 .nova #xm-screen {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   contain: size;
-  background: var(--xm-tint);
+  background: var(--wash);
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -91,8 +74,8 @@
   align-items: center;
   gap: clamp(6px, 1.5vw, 17px);
   padding: 6px clamp(8px, 1.6vw, 24px);
-  background: var(--xm-paper);
-  border-top: 1px solid var(--xm-line);
+  background: white;
+  border-top: 1px solid var(--rule);
   font-size: 13px;
   line-height: 1;
 }
@@ -104,19 +87,19 @@
   padding: 0;
   border: none;
   border-radius: 6px;
-  color: var(--xm-ink);
+  color: var(--ink);
   background: transparent;
 }
-.nova .xm-controls button:hover { color: var(--xm-olive); background: var(--xm-tint); }
+.nova .xm-controls button:hover { color: var(--blue); background: var(--wash); }
 .nova .xm-controls .xm-sound { margin-right: -6px; }
-.nova .xm-controls .xm-sound[aria-pressed="true"] { color: var(--xm-olive); }
+.nova .xm-controls .xm-sound[aria-pressed="true"] { color: var(--blue); }
 .nova .xm-sound[aria-pressed="true"] .xm-mute,
 .nova .xm-sound[aria-pressed="false"] .xm-waves,
 .nova .xm-player[data-playing="true"] .xm-start,
 .nova .xm-player:not([data-playing="true"]) .xm-stop,
 .nova .xm-slot .xm-expand svg:last-child,
 .nova .xm-reel .xm-expand svg:first-child { display: none; }
-.nova .xm-duration { color: var(--xm-body); }
+.nova .xm-duration { color: #465976; }
 .nova .xm-seek {
   min-width: 0;
   flex: 1;
@@ -127,7 +110,7 @@
   background: transparent;
   touch-action: none;
   cursor: pointer;
-  accent-color: var(--xm-olive);
+  accent-color: var(--blue);
   color-scheme: light;
 }
 .nova .xm-chapters {
@@ -145,16 +128,17 @@
   font-size: clamp(14px, 1.28vw, 16px);
   line-height: 1.4;
   background: transparent;
-  color: var(--xm-note);
+  color: var(--muted);
   border: 0;
   border-radius: 0;
-  border-bottom: 1px solid var(--xm-line);
+  border-bottom: 1px solid var(--rule);
 }
-.nova .xm-index { font: italic 1.05em var(--book, Georgia, serif); }
-.nova .xm-chapters button:is([aria-pressed="true"], :hover) { color: var(--xm-olive); }
+.nova .xm-index { font-size: .85em; font-weight: 500; }
+.nova .xm-chapters small { display:none; }
+.nova .xm-chapters button:is([aria-pressed="true"], :hover) { color: var(--blue); }
 .nova .xm-chapters button[aria-pressed="true"] {
-  border-color: var(--xm-olive);
-  box-shadow: inset 0 -1px var(--xm-olive);
+  border-color: var(--blue);
+  box-shadow: inset 0 -1px var(--blue);
   font-weight: 600;
 }
 .nova #reel.xm-reel {
@@ -164,16 +148,65 @@
   margin: auto;
   border: none;
   border-radius: 12px;
-  color: var(--xm-ink);
-  background: var(--xm-paper);
+  color: var(--ink);
+  background: white;
   box-shadow: none;
 }
-.nova #reel.xm-reel::backdrop { background: rgb(46 47 37 / 63%); backdrop-filter: none; }
+.nova #reel.xm-reel::backdrop { background: rgb(16 29 52 / 65%); backdrop-filter: blur(6px); }
 .nova .xm-reel .xm-cinema { border: 0; border-radius: 0; }
 .nova .xm-reel .xm-chapters { margin: 0 12px 8px; }
 .nova .xm-reel .xm-chapters button { font-size: 14px; }
 .nova .xm-reel .xm-chapters button:focus-visible { outline-offset: -4px; }
 
+/* In-page chapter list. Enlarged playback keeps compact horizontal controls. */
+@media (min-width: 960px) {
+  .nova .xm-slot .xm-player {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(300px,26vw,352px);
+    gap:20px;
+  }
+  .nova .xm-slot .xm-chapters {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(6,1fr);
+    gap:0;
+    margin:0;
+    padding:6px;
+    background:white;
+    border:1px solid var(--rule);
+    border-radius:14px;
+  }
+  .nova .xm-slot .xm-chapters button {
+    justify-content:flex-start;
+    align-items:center;
+    gap:14px;
+    padding:6px 14px;
+    border:0;
+    border-radius:9px;
+    color:var(--ink);
+    text-align:left;
+    font-size:15px;
+    font-weight:600;
+    box-shadow:none;
+  }
+  .nova .xm-slot .xm-chapters button:is([aria-pressed="true"], :hover) {
+    background:var(--wash);
+    color:var(--blue);
+  }
+  .nova .xm-slot .xm-index { display:block; color:var(--muted); }
+  .nova .xm-slot [aria-pressed="true"] .xm-index { color:inherit; }
+  .nova .xm-slot .xm-chapters small {
+    display:block;
+    color:var(--muted);
+    margin-top:4px;
+    font-size:13px;
+    line-height:1.45;
+    font-weight:400;
+  }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .nova .xm-slot .xm-chapters button { gap:9px; padding-inline:8px; }
+  .nova .xm-slot .xm-chapters small { font-size:12px; }
+}
 @media (max-width: 1010px), (max-height: 675px) {
   .nova .xm-chapters button { gap: 6px; font-size: 14px; }
   .nova .xm-index { display: none; }
@@ -181,7 +214,7 @@
 @media (max-width: 760px) {
   .nova .xm-chapters { grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 8px; gap: 2px 9px; }
   .nova .xm-chapters button { min-height: 44px; padding: 10px 0; }
-  .nova .xm-chapters button[aria-pressed="true"] { color: var(--xm-olive); }
+  .nova .xm-chapters button[aria-pressed="true"] { color: var(--blue); }
   .nova .xm-controls { font-size: 12px; padding: 2px 6px; gap: 8px; }
   .nova .xm-controls button { flex-basis: 36px; }
   .nova #reel.xm-reel { width: 98vw; border-radius: 12px; }
@@ -194,6 +227,7 @@
 @media (max-width: 450px) {
   .nova .xm-reel .xm-chapters button:lang(en), .nova .xm-chapters button:lang(en) { font-size: 13px; }
   .nova .xm-controls { gap: 5px; padding-inline: 3px; }
+  .nova .xm-controls .xm-sound { margin-right:0; }
 }
 @media (orientation: landscape) and (max-height: 545px) {
   .nova #reel.xm-reel { width: 98vw; }
@@ -215,50 +249,77 @@
 }
 
 
-/* Two short indices, each arranged in reading order. */
-.nova .xm-resources {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(54px, 8vw, 112px);
+/* A directory grid with the guides in the same reading order on small screens. */
+.nova .xm-resources-head {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
 }
-.nova .xm-resources h2 { font-size: clamp(29px, 3.1vw, 39px); margin-bottom: 24px; }
+.nova .xm-resources-head a, .nova .xm-help a {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+  color:var(--blue);
+}
+.nova .xm-resources-head svg, .nova .xm-help svg { width:16px; }
+.nova .xm-resources-head a:hover, .nova .xm-help a:hover { text-decoration:underline; text-underline-offset:4px; }
+.nova .xm-resources > h2 { margin-top:clamp(28px,3vw,40px); }
+.nova .xm-links {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:20px;
+}
 .nova .xm-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 20px;
-  padding: 20px 0;
-  border-top: 1px solid var(--xm-line);
-  color: var(--xm-ink);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -.014em;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:14px;
+  padding:20px;
+  border:1px solid var(--rule);
+  border-radius:13px;
+  background:white;
+  color:var(--ink);
+  font-size:16px;
+  font-weight:600;
+  line-height:1.4;
 }
 .nova .xm-link small {
-  display: block;
-  margin-top: 5px;
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--xm-note);
-  letter-spacing: 0;
+  display:block;
+  margin-top:5px;
+  font-weight:400;
+  font-size:13px;
+  color:var(--muted);
+  text-wrap:pretty;
 }
-.nova .xm-link svg:first-child { width: 24px; height: 24px; color: var(--xm-olive); stroke-width: 1.5; }
-.nova .xm-link svg:last-child { width: 17px; color: var(--xm-note); }
-.nova .xm-link:hover, .nova .xm-link:hover svg:last-child { color: var(--xm-olive); }
-@media (prefers-reduced-motion: no-preference) {
-  .nova .xm-link svg:last-child { transition: transform .2s; }
-  .nova .xm-link:hover svg:last-child { transform: translate(2px, -2px); }
+.nova .xm-link svg:first-child {
+  box-sizing:content-box;
+  width:22px;
+  height:22px;
+  padding:10px;
+  border-radius:11px;
+  color:var(--blue);
+  background:var(--wash);
+}
+.nova .xm-link svg:last-child { width:16px; color:#8094b0; }
+.nova .xm-link:hover, .nova .xm-link:hover svg:last-child { color:var(--blue); border-color:#b3d0ff; }
+@media (prefers-reduced-motion:no-preference) {
+  .nova .xm-link, .nova .xm-link svg:last-child { transition:transform .18s,color .18s,border-color .18s; }
+  .nova .xm-link:hover svg:last-child { transform:translate(2px,-2px); }
 }
 
 /* The price rows remain .rates > .tiers > article for the signed-in offer. */
 .nova .xm-split, .nova #faq.xm-split {
   display: grid;
-  grid-template-columns: 34% minmax(0, 1fr);
-  gap: 10%;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 7%;
   align-items: start;
 }
-.nova .xm-offer > p { margin-top: 20px; }
+.nova #pricing.xm-split { align-items:center; }
+.nova .xm-offer > p { margin-top: 18px; }
 .nova .xm-install, .nova .xm-passes .tier-btn {
   display: inline-flex;
   align-items: center;
@@ -272,20 +333,25 @@
   margin-top: 25px;
   padding: 14px 21px;
   border-radius: 9px;
-  color: var(--xm-paper);
-  background: var(--xm-ink);
+  color: white;
+  background: var(--blue);
 }
-.nova .xm-install:hover { background: var(--xm-olive); }
+.nova .xm-install:hover { background:#0b52ce; }
 .nova .xm-install svg, .nova .xm-passes .tier-btn svg { width: 15px; height: 15px; }
-.nova .xm-passes { border: 0; margin: 0; padding: 0; }
-.nova .xm-passes > h3 { font-size: clamp(30px, 3vw, 36px); letter-spacing: -.04em; }
+.nova .xm-passes {
+  padding:clamp(20px,2.5vw,34px);
+  border:1px solid var(--rule);
+  background:white;
+  border-radius:16px;
+}
+.nova .xm-passes > h3 { font-size: 24px; }
 .nova .xm-passes > p { margin-top: 14px; }
 .nova .xm-passes .tiers {
   display: block;
-  margin: 24px 0;
+  margin: 20px 0;
   padding: 0;
   border: 0;
-  border-top: 1px solid var(--xm-line);
+  border-top: 1px solid var(--rule);
   border-radius: 0;
   background: none;
 }
@@ -294,121 +360,131 @@
   grid-template-columns: minmax(85px, .7fr) minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 14px 0;
+  padding: 12px 0;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--xm-line);
+  border-bottom: 1px solid var(--rule);
   border-radius: 0;
   box-shadow: none;
 }
 .nova .xm-passes .tiers h3 {
-  font-family: var(--sans, sans-serif);
+  font-family: var(--sans);
   font-size: 17px;
   font-weight: 500;
-  color: var(--xm-ink);
+  color: var(--ink);
   letter-spacing: 0;
 }
 .nova .xm-passes .cost {
   margin: 0;
-  color: var(--xm-ink);
-  font: clamp(24px, 2.3vw, 30px)/1.3 var(--book, Georgia, serif);
+  color: var(--ink);
+  font: 650 clamp(21px, 2vw, 26px)/1.3 var(--sans);
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -.03em;
 }
-.nova .xm-passes .cost b { font-weight: 400; }
+.nova .xm-passes .cost b { font-weight: inherit; }
 .nova .xm-passes .tier-btn {
-  min-height: 44px;
-  padding: 6px 0 6px 12px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 8px;
   margin: 0;
-  color: var(--xm-olive);
-  background: transparent;
+  color: var(--blue);
+  background: var(--wash);
   border: 0;
 }
-.nova .xm-passes .tier-btn:hover { text-decoration: underline; text-underline-offset: 5px; }
+.nova .xm-passes .tier-btn:hover { color:white; background:var(--blue); }
 .nova .xm-passes .cost.has-discount { align-items: start; }
 .nova .xm-passes .disc-banner {
   margin: 14px 0 0;
-  background: var(--xm-tint);
+  flex-wrap:wrap;
+  background: var(--wash);
   border: 0;
   border-radius: 6px;
-  color: var(--xm-body);
+  color: #465976;
   overflow-wrap: anywhere;
 }
-.nova .xm-passes .cost.has-discount b { color: var(--xm-note); font-size: 15px; }
-.nova .xm-passes .cost-disc-wrap { justify-content: start; }
-.nova .xm-passes .cost-disc { color: var(--xm-olive); font: inherit; }
+.nova .xm-passes .cost.has-discount b { color: var(--muted); font-size: 15px; }
+.nova .xm-passes .cost-disc-wrap { justify-content:start; flex-wrap:wrap; gap:4px 8px; }
+.nova .xm-passes .cost-disc { color: var(--blue); font: inherit; }
 .nova .xm-passes .cost-badge {
   border: none;
   border-radius: 4px;
-  background: #e5ead5;
-  color: #42511f;
-  font: 550 12px/1.5 var(--sans, sans-serif);
+  background: #e3efff;
+  color: #1356c9;
+  font: 550 12px/1.5 var(--sans);
 }
 .nova .xm-policies { display: flex; flex-wrap: wrap; gap: 12px 25px; margin-top: 20px; font-size: 14px; }
-.nova .xm-policies a { color: var(--xm-olive); text-decoration: underline; text-decoration-color: #b7bda2; text-underline-offset: 4px; }
+.nova .xm-policies a { color: var(--blue); text-decoration: underline; text-decoration-color: #adc8f8; text-underline-offset: 4px; }
 .nova .xm-policies a:hover { text-decoration-color: currentColor; }
 
 /* Open questions remain readable without client-side scripts. */
-.nova .xm-help a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  padding-block: 6px;
-  font-size: 15px;
-  color: var(--xm-olive);
-}
-.nova .xm-help a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.nova .xm-help svg { width: 16px; }
-.nova .xm-answers details { border-bottom: 1px solid var(--xm-line); }
+.nova .xm-help a { margin-top:14px; padding-block:6px; }
+.nova .xm-answers details { border-bottom: 1px solid var(--rule); }
 .nova .xm-answers summary {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  padding: 23px 0;
-  color: var(--xm-ink);
-  font-size: clamp(17px, 1.6vw, 19px);
+  padding: 18px 0;
+  align-items:center;
+  list-style:none;
+  color: var(--ink);
+  font-size: clamp(16px, 1.35vw, 18px);
   line-height: 1.5;
-  font-weight: 450;
+  font-weight: 550;
   letter-spacing: -.012em;
 }
-.nova .xm-answers details:first-child summary { padding-top: 8px; }
+.nova .xm-answers details:first-child summary { padding-top: 6px; }
+.nova .xm-answers summary::-webkit-details-marker { display:none; }
 .nova .xm-answers summary::after {
   content: "+";
   flex: none;
-  color: var(--xm-olive);
+  color: var(--blue);
   font-size: 22px;
   font-weight: 400;
   line-height: 1.25;
 }
 .nova .xm-answers details[open] summary::after { content: "−"; }
-.nova .xm-answers summary:hover, .nova .xm-answers details[open] summary { color: var(--xm-olive); }
+.nova .xm-answers summary:hover, .nova .xm-answers details[open] summary { color: var(--blue); }
 .nova .xm-answers p { margin: -5px 32px 24px 0; line-height: 1.8; overflow-wrap: anywhere; }
 
-@media (max-width: 1000px) {
-  .nova .xm-resources { column-gap: 5%; }
-  .nova .xm-split, .nova #faq.xm-split { grid-template-columns: 36% minmax(0,1fr); column-gap: 7%; }
-  .nova .xm-link { gap: 16px; font-size: 17px; }
+@media (max-width: 1130px) {
+  .nova .xm-link { padding:16px; gap:10px; }
+  .nova .xm-link svg:first-child { padding:8px; width:20px; height:20px; }
+  .nova .xm-split, .nova #faq.xm-split { grid-template-columns:36% minmax(0,1fr); column-gap:5%; }
+}
+@media (max-width: 950px) {
+  .nova .xm-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .nova .xm-link { font-size:15px; }
+  .nova .xm-section p { font-size:15px; }
 }
 @media (max-width: 760px) {
-  .nova .xm-split, .nova #faq.xm-split, .nova .xm-resources { grid-template-columns: minmax(0,1fr); gap: 42px; }
-  .nova .xm-film-title span { font-size: 12px; }
-  .nova .xm-film-title time { margin-left: 8px; padding-left: 8px; }
-  .nova #faq.xm-split { gap: 24px; }
-  .nova .xm-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; justify-content: space-between; }
-  .nova .xm-help a { margin-top: 0; }
-  .nova .xm-link { padding: 19px 0; }
-  .nova .xm-resources h2 { margin-bottom: 20px; }
-  .nova .xm-answers summary { padding: 18px 0; }
+  .nova .xm-split, .nova #faq.xm-split { grid-template-columns:minmax(0,1fr); gap:26px; }
+  .nova .xm-film-title span { font-size:13px; }
+  .nova .xm-film-title time { margin-left:8px; padding-left:8px; }
+  .nova #faq.xm-split { gap:18px; }
+  .nova .xm-help { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; justify-content:space-between; }
+  .nova .xm-help a { margin-top:0; }
+  .nova .xm-answers summary { padding:16px 0; }
+}
+@media (max-width: 650px) {
+  .nova .xm-links { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:16px; }
+  .nova .xm-link { gap:12px; }
 }
 @media (max-width: 520px) {
-  .nova .xm-walk { padding-top: clamp(24px, 3vw, 46px); }
-.nova .xm-film-title { display: block; }
-  .nova .xm-film-title span { margin-top: 10px; }
-  .nova .xm-cinema { border-radius: 9px; }
-  .nova .xm-passes .tiers article { grid-template-columns: minmax(72px, .7fr) minmax(0, 1fr) auto; }
-  .nova .xm-passes .tier-btn { gap: 6px; padding-left: 2px; }
-  .nova .xm-section p { font-size: 15px; }
-  .nova .xm-section .xm-note { font-size: 13px; }
-  .nova .xm-answers p { margin-right: 0; }
+  .nova .xm-cinema { border-radius:10px; }
+  .nova .xm-passes { padding:17px; }
+  .nova .xm-passes .tiers article { grid-template-columns:minmax(66px, .72fr) minmax(0, 1fr) auto; gap:6px; }
+  .nova .xm-passes .tiers h3 { font-size:15px; }
+  .nova .xm-passes .tier-btn { gap:4px; padding-inline:10px; font-size:14px; }
+  .nova .xm-policies { gap:10px 14px; font-size:13px; }
+  .nova .xm-section .xm-note { font-size:13px; }
+  .nova .xm-answers p { margin-right:0; }
+}
+@media (max-width: 375px) {
+  .nova .xm-link { gap:10px; padding:14px; }
+  .nova .xm-passes .cost { font-size:19px; }
+  .nova .xm-passes .tier-btn { padding-inline:8px; }
+  .nova .xm-film-title { gap:8px; }
+  .nova .xm-film-title h2 { font-size:clamp(19px,6vw,22px); }
+  .nova .xm-film-title span { font-size:12px; }
+  .nova .xm-chapters button:lang(en), .nova .xm-reel .xm-chapters button:lang(en) { font-size:12px; }
 }

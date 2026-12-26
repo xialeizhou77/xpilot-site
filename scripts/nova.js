@@ -43,10 +43,16 @@ function chart(t) {
     <div class="n-total">${daily.reduce((sum,v)=>sum+v,0).toLocaleString('en-US')}</div>
     <div class="n-curve">
       <svg viewBox="0 0 352 146" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 12H352 M0 56H352 M0 100H352 M0 145H352" stroke="#d7d8c9" stroke-dasharray="3,4" stroke-width="1"/>
-        <path d="${plot}V146H0Z" fill="#e8edd6" opacity=".8"/>
-        <path class="n-ink" d="${plot}" stroke="#586d2d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" pathLength="1"/>
-        <circle cx="352" cy="11" r="5.2" fill="#586d2d" stroke="#fffef8" stroke-width="2"/>
+        <defs>
+          <linearGradient id="n-growth-fill" x2="0" y2="1">
+            <stop stop-color="currentColor" stop-opacity=".24"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity=".015"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 12H352 M0 56H352 M0 100H352 M0 145H352" stroke="#dbe5f4" stroke-dasharray="3,4" stroke-width="1"/>
+        <path d="${plot}V146H0Z" fill="url(#n-growth-fill)"/>
+        <path class="n-ink" d="${plot}" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" pathLength="1"/>
+        <circle cx="352" cy="11" r="5.2" fill="currentColor" stroke="#fff" stroke-width="2"/>
       </svg>
       <div class="n-probes">${readable.map((label,i)=>`<span tabindex="0" role="img" aria-label="${label}" style="--x:${i/6*100}%;--y:${marks[i][1]/146*100}%"><b>${dates[i]}<br>${daily[i].toLocaleString('en-US')} ${t('次曝光','views')}<br>+${gained[i]} ${t('粉丝','followers')}</b></span>`).join('')}</div>
     </div>
@@ -80,8 +86,6 @@ function product(t) {
     <div class="n-planner">${['16:10','19:15','22:20'].map((time,i)=>`<div><time>${time}</time><p>${topics[i][2]}</p></div>`).join('')}</div>
     <small class="n-native">${icon('check')}${t('确认后加入 X 原生排期','Review before scheduling on X')}</small>`;
   return `<div class="n-stage" id="hero-deck" role="group" aria-label="${t('XPilot 侧栏体验，数据为示例','XPilot sidebar preview with sample data')}">
-      <div class="n-map" aria-hidden="true">${contours()}</div>
-      <img class="n-print" width="1122" height="1402" aria-hidden="true" alt="${t('山峰与日出','Sunrise over a mountain ridge')}" fetchpriority="high" src="/assets/field-notes.jpg">
       <div class="n-sheet">
         <div class="n-appbar"><span>${logo}XPilot</span><span>${t('示例数据','Sample data')}</span></div>
         <div class="n-tabs" role="tablist" aria-label="${t('选择侧栏功能','Explore the sidebar')}">
@@ -92,13 +96,6 @@ function product(t) {
     </div>`;
 }
 
-// Thin contour lines on the strip of chart paper behind the foreground window.
-function contours(){
-  return `<svg viewBox="0 0 260 410" preserveAspectRatio="xMinYMid slice" fill="none" stroke="currentColor" stroke-width=".9">${Array.from({length:31},(_,i)=>
-    `<path d="M-10 ${40+i*11}C${106-i*2} ${-80+i*17} ${-54+i*4} ${-70+i*23} 200 ${-90+i*19}S310 120 320 0"/>`
-  ).join('')}</svg>`;
-}
-
 function hero(lang) {
   const zh = lang === 'zh';
   const t = (a,b) => zh ? a : b;
@@ -106,28 +103,30 @@ function hero(lang) {
   const install = `<a class="n-button n-install" href="${esc(cwsUrl('home_hero_'+lang))}">${icon('chrome')}${t('添加到 Chrome','Add to Chrome')}</a>`;
   const brand = `<a class="n-brand" href="${home}">${logo}XPilot</a>`;
   return {
-    header:`<header id="site-header" class="xb-fused-header"><div class="bar">
-      <div class="xb-brand-pair">
-        ${brand}
-        <span class="xb-brand-sep" aria-hidden="true"></span>
-        <h1 id="xb-headline" class="xb-brand-title">${t('X 实时热榜与全自动运营','Live X Trends & Autopilot')}</h1>
-      </div>
+    header:`<header id="site-header"><div class="bar">
+      ${brand}
+      <h1 id="xb-headline">${t('X 实时热榜与 AI 运营助手', 'Live X trends & AI publishing')}</h1>
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
-        <a href="#boards">${t('实时榜单','Live boards')}</a>
+        <a href="#boards">${t('实时热榜','Live boards')}</a>
         <a href="#articles-gallery">${t('热门文章','Top articles')}</a>
-        <a href="${t('/tools/','/en/tools/')}">${t('免费工具','Free tools')}</a>
-        <a href="#engine">${t('演示','Demo')}</a>
+        <a href="#visibility">${t('限流检测','Shadowban')}</a>
+        <a href="${t('/tools/','/en/tools/')}">${t('工具导航','Tools')}</a>
+        <a href="#engine">${t('插件演示','Demo')}</a>
         <a href="#pricing">${t('价格','Pricing')}</a>
         <a href="#faq">${t('常见问题','FAQ')}</a>
       </nav>
       <a class="lang-link n-language" href="${t('/en/','/')}" hreflang="${t('en','zh-CN')}">${icon('globe')}${t('EN','中文')}</a>
-      <a class="btn xb-nav-cta" href="${esc(cwsUrl('home_nav_'+lang))}">${t('免费装插件','Install free')}${icon('arrow')}</a>
+      <a class="btn xb-nav-cta" href="${esc(cwsUrl('home_nav_'+lang))}">${t('免费安装','Install free')}${icon('arrow')}</a>
       <button type="button" id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t('菜单','Menu')}">${icon('menu')}</button>
     </div></header>`,
     intro:`<section class="n-hero" aria-labelledby="nova-headline">
       <div class="n-lead">
-        <h2 id="nova-headline">${t('装上 XPilot，<br>在 X 里直接看榜与运营','Bring XPilot<br>straight into X')}</h2>
-        <p>${t('除了在官网免费看全套榜单，装上 Chrome 插件后，推文旁直接标出每小时浏览量、作者近 7 天爆款榜，还能自动盯大V小铃铛、用分身写稿并排期。','Install the Chrome extension to see views per hour next to every post, inspect any creator’s 7-day top posts, catch VIP Bell alerts and schedule AI drafts natively.')}</p>
+        <h2 id="nova-headline">${t('把热榜装进 X 侧栏','Bring these boards into X')}</h2>
+        <ul class="n-benefits">
+          <li>${icon('trend')}${t('看每小时浏览量和作者近 7 天的热门帖。','See views per hour in your feed and each creator’s top posts from the past week.')}</li>
+          <li>${icon('clock')}${t('订阅博主动态，新帖发布时收到提醒。','Get alerts when a creator you track publishes a post.')}</li>
+          <li>${icon('pen')}${t('选好话题，让 AI 写稿，确认后再排期。','Pick topics, draft posts with AI and review them before scheduling on X.')}</li>
+        </ul>
         <div class="n-actions">${install}<a href="#engine" class="n-button"><span>${icon('play')}</span>${t('查看 48 秒演示','See 48s tour')}</a></div>
         <small>${t('普通 X 账号就能用。免费试 7 天，无需绑卡。','Works with a free X account. Try it for 7 days, no card needed.')}</small>
       </div>
