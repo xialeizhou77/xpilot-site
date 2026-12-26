@@ -200,22 +200,6 @@ function renderBoardsHub(lang) {
       </div>
     </section>
 
-    <div class="xb-rail-band">
-      <div class="xb-wrap">
-        <nav class="xb-rail" aria-label="${t('免费工具与插件快捷入口', 'Quick access to free tools and boards')}">
-          <a class="xb-rail-link" href="${pfx}/tools/x-payout-calculator/">${ico('payout')}${t('500K 之路', '500K Calculator')}</a>
-          <a class="xb-rail-link" href="${pfx}/tools/ai-watermark-cleaner/">${ico('clean')}${t('去除 AI 水印', 'AI Watermark Cleaner')}</a>
-          <a class="xb-rail-link" href="#boards" data-jump-board="speed">${ico('trend')}${t('爆款雷达', 'Viral Radar')}</a>
-          <a class="xb-rail-link" href="${pfx}/tools/x-bio-studio/">${ico('users')}${t('个人简介画布', 'X Bio Studio')}</a>
-          <a class="xb-rail-link" href="${pfx}/tools/x-post-checker/">${ico('check')}${t('发帖前检查', 'Post Checker')}</a>
-          <a class="xb-rail-link" href="${pfx}/tools/x-topic-cards/">${ico('card')}${t('选题灵感卡', 'Topic Cards')}</a>
-          <a class="xb-rail-link" href="${pfx}/tools/x-search-builder/">${ico('search')}${t('高级搜索', 'Search Builder')}</a>
-          <span class="xb-rail-sep" aria-hidden="true"></span>
-          <a class="xb-rail-link" href="${pfx}/tools/">${ico('grid')}${t('全部插件与工具 (38) →', 'All 38 Tools →')}</a>
-        </nav>
-      </div>
-    </div>
-
     <section id="boards" class="xb-hub" data-cws-url="${installFoot}" aria-label="${t('XPilot 7 大实时榜单', 'XPilot Live X Boards')}">
       <div class="xb-wrap">
         <div class="xb-grid">

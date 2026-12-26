@@ -126,7 +126,7 @@ function renderHomePage(lang) {
     extraHead: `  <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-banner.jpg?v=alpine2" fetchpriority="high">`,
-    version: `${S.ASSET_VER}.6`,
+    version: `${S.ASSET_VER}.7`,
     scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
