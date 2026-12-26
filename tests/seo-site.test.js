@@ -112,6 +112,15 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
         assert.equal(parsed['@context'], 'https://schema.org');
         assert.ok(Array.isArray(parsed['@graph']) && parsed['@graph'].length >= 2);
         assert.ok(!rawJson.includes('github.com/xialeizhou77/xpilot"'), 'must not include private repo 404 URL in sameAs');
+        const websiteNode = parsed['@graph'].find((n) => n['@type'] === 'WebSite');
+        if (r.basePath === '/') {
+          assert.ok(websiteNode, 'home page must declare WebSite schema for Google Site Name');
+          assert.equal(websiteNode.url, 'https://xpilot.one/');
+          assert.equal(websiteNode.name, 'XPilot');
+          assert.ok(Array.isArray(websiteNode.alternateName) && websiteNode.alternateName.includes('xpilot.one'));
+        } else {
+          assert.equal(websiteNode, undefined, `non-home route ${r.basePath} must not duplicate WebSite schema`);
+        }
       }
     }
 

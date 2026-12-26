@@ -89,6 +89,7 @@ function renderHomePage(lang) {
     title,
     description,
     jsonLdGraph: [
+      S.webSiteNode(lang),
       S.organizationNode(),
       S.softwareApplicationNode(lang),
       S.faqNode(faqs),

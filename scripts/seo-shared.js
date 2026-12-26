@@ -9,7 +9,7 @@ const GA4_ID = 'G-EDMQGGLN3V';
 const ASSET_VER = '179';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
-const LAST_MOD = '2026-12-25';
+const LAST_MOD = '2026-12-26';
 
 const WAFFO_PRODUCTS = {
   month: 'PROD_3JnJV7jCsgu0lqmbT9KGLU',
@@ -51,6 +51,7 @@ function organizationNode() {
     '@type': 'Organization',
     '@id': `${SITE_ORIGIN}/#organization`,
     name: 'XPilot',
+    alternateName: 'xpilot.one',
     url: `${SITE_ORIGIN}/`,
     logo: {
       '@type': 'ImageObject',
@@ -67,6 +68,19 @@ function organizationNode() {
       CWS_BASE,
       'https://github.com/xialeizhou77/xpilot-site',
     ],
+  };
+}
+
+function webSiteNode(lang) {
+  const isZh = lang === 'zh';
+  return {
+    '@type': 'WebSite',
+    '@id': `${SITE_ORIGIN}/#website`,
+    url: `${SITE_ORIGIN}/`,
+    name: 'XPilot',
+    alternateName: ['xpilot.one', 'XPilot One'],
+    inLanguage: isZh ? ['zh-CN', 'en'] : ['en', 'zh-CN'],
+    publisher: { '@id': `${SITE_ORIGIN}/#organization` },
   };
 }
 
@@ -425,6 +439,7 @@ module.exports = {
   esc,
   routePair,
   organizationNode,
+  webSiteNode,
   softwareApplicationNode,
   faqNode,
   breadcrumbNode,
