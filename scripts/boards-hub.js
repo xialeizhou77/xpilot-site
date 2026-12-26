@@ -160,7 +160,7 @@ function renderBoardsHub(lang) {
       const val = key === 'small'
         ? (breakoutRatio(row) || `${row.metric} 曝光`)
         : key === 'rising'
-          ? `+${row.metric} 帖`
+          ? `${row.metric}/时`
           : `${row.metric} 曝光`;
       const meta = [row.handle || row.author, key === 'small' && row.followers ? `粉丝 ${row.followers}` : ''].filter(Boolean).join(' · ');
       return `<li>
@@ -337,7 +337,7 @@ function renderBoardsHub(lang) {
               <h3>${t('6h 上升最快', 'Rising in 6 Hours')}</h3>
               <button type="button" class="xb-side-more" data-jump-board="rising">${t('完整榜 →', 'Full board →')}</button>
             </div>
-            <p class="xb-mini-sub">${t('近 6 小时讨论度骤增的话题与热帖', 'Topics surging in new posts over 6 hours')}</p>
+            <p class="xb-mini-sub">${t('近 6–8 小时新帖 · 按每小时曝光增速排序', 'Fresh posts (last 6–8h) ranked by views/hour')}</p>
             <ol id="xb-mini-rising" class="xb-mini-list">${miniListHtml('rising', 5)}</ol>
           </article>
 

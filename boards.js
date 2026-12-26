@@ -35,10 +35,10 @@
     rising: {
       zhTitle: '6h 上升最快',
       enTitle: 'Rising 6h',
-      zhNote: '近 6 小时 · 按新增讨论帖数排序',
-      enNote: 'Last 6h · New posts discussing topic',
-      zhCol: '6h 新增帖',
-      enCol: 'New posts',
+      zhNote: '近 6–8 小时新帖 · 按每小时曝光增速排序',
+      enNote: 'Fresh posts (last 6–8h) · Ranked by views per hour',
+      zhCol: '每小时曝光',
+      enCol: 'Views / hr',
     },
     overseas: {
       zhTitle: '海外在火',
@@ -95,8 +95,7 @@
 
   function fmtMetric(key, raw) {
     const num = parseCount(raw);
-    if (key === 'speed') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? '/时' : '/h');
-    if (key === 'rising') return '+' + (Number.isFinite(num) ? Math.round(num).toLocaleString('en-US') : String(raw).replace(/^\+/, '')) + (isZh ? ' 帖' : ' posts');
+    if (key === 'speed' || key === 'rising') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? '/时' : '/h');
     if (key === 'creators') return '+' + (Number.isFinite(num) ? Math.round(num).toLocaleString('en-US') : String(raw).replace(/^\+/, '')) + (isZh ? ' 粉' : '');
     if (key === 'articles') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? ' 收藏' : ' saves');
     return Number.isFinite(num) ? fmtCompact(num) : String(raw || '');
@@ -284,7 +283,8 @@
     if (stampEl && state.data?.at) stampEl.textContent = formatStamp(state.data.at);
 
     const isSmall = key === 'small';
-    const isSpeedOrViews = key === 'speed' || key === 'views';
+    const isRichMetrics = key === 'speed' || key === 'views' || key === 'rising' || key === 'overseas';
+    const isVelocityPrimary = key === 'speed' || key === 'rising';
     tableHead.textContent = '';
     const trHead = document.createElement('tr');
     const cols = isSmall
@@ -297,12 +297,12 @@
         [isZh ? '曝光增速 / 时' : 'Views / h', 'is-num'],
         [isZh ? '收藏率' : 'Save rate', 'is-num'],
       ]
-      : isSpeedOrViews
+      : isRichMetrics
         ? [
           [isZh ? '排名' : '#', ''],
           [isZh ? '原帖与作者' : 'Post & creator', ''],
           [isZh ? meta.zhCol : meta.enCol, 'is-num'],
-          [isZh ? (key === 'speed' ? '总曝光' : '增速 / 时') : (key === 'speed' ? 'Total views' : 'Views / h'), 'is-num'],
+          [isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h'), 'is-num'],
           [isZh ? '收藏率' : 'Save rate', 'is-num'],
         ]
         : [
@@ -402,14 +402,14 @@
         tdBr.dataset.label = isZh ? '收藏率' : 'Save rate';
 
         tr.append(tdFol, tdViews, tdRatio, tdVph, tdBr);
-      } else if (isSpeedOrViews) {
+      } else if (isRichMetrics) {
         const valNum = parseCount(row.metric) || 0;
         const tdPrimary = buildMeterCell(fmtMetric(key, row.metric), (valNum / maxPrimary) * 100, rank <= 3, isZh ? meta.zhCol : meta.enCol);
-        const secVal = key === 'speed'
+        const secVal = isVelocityPrimary
           ? (Number(row.views) > 0 ? fmtCompact(row.views) : '—')
           : (Number(row.viewsPerHour) > 0 ? '+' + fmtCompact(row.viewsPerHour) + (isZh ? '/时' : '/h') : '—');
         const tdSec = el('td', 'is-num', secVal);
-        tdSec.dataset.label = isZh ? (key === 'speed' ? '总曝光' : '增速 / 时') : (key === 'speed' ? 'Total views' : 'Views / h');
+        tdSec.dataset.label = isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h');
 
         const tdBr = el('td', 'is-num', row.bookmarkRate || '—');
         tdBr.dataset.label = isZh ? '收藏率' : 'Save rate';

@@ -94,7 +94,7 @@ function renderHomePage(lang) {
       S.softwareApplicationNode(lang),
       S.faqNode(faqs),
     ],
-    version: `${S.ASSET_VER}.4`,
+    version: `${S.ASSET_VER}.5`,
     scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
