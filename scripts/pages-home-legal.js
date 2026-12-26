@@ -305,7 +305,7 @@ function renderPrivacyPage(lang) {
         <li>7 天试用期限与试用额度计数保存在当前 Chrome 配置文件中；通过插件清空本地创作缓存时会保留试用与会员绑定记录。</li>
         <li>扩展读取 X 页面及相关网络响应中的帖子、评论、排期、曝光、涨粉和互动数据。若账号能查看创作者收益，扩展还会读取发放金额和日期。统计记录按账号缓存在本机。</li>
         <li>偏好设置、博主名单、分身风格卡、免回复名单、草稿、分析记录和自配的 API Key 保存在浏览器中。</li>
-        <li><code>Option+P</code> 字数检查在本机完成。官网可见性检测按来源区分。扩展模式需单独确认，使用当前登录的另一 X 账号查看公开页面，把目标帖子的编号、时间和可见性记录交回本页。手动核对在本页计算。启用云端检测时，公开用户名会发给 XPilot 检测服务及 X 数据提供方，检测样本会短暂缓存。</li>
+        <li><code>Option+P</code> 字数检查在本机完成。提交可见性检测时，官网只把目标用户名发送到 XPilot 检测服务。服务通过 FxEmbed 查询公开资料、帖子和回复。检测无需登录 X，也不读取 X 登录信息。为避免重复查询，服务缓存用户名、帖子编号、时间和核对结果 10 分钟，并使用分时段散列的 IP 进行限流。</li>
       </ul>
 
       <h2>3. 数据何时发往其他服务</h2>
@@ -345,7 +345,7 @@ function renderPrivacyPage(lang) {
         <li>Trial dates and local trial usage counters are stored in your Chrome profile. Clearing creator data inside the extension preserves trial and membership records.</li>
         <li>XPilot reads posts, comments, schedules, impressions, follower changes and engagement from X pages and related network responses. Where available, it reads creator payout amounts and dates. Metrics are cached locally by account.</li>
         <li>Your browser stores preferences, saved creator lists, style cards, blocklists, drafts, analysis history and any API keys you configure.</li>
-        <li><code>Option+P</code> character checks run locally. Browser checks require confirmation and use a different signed-in X account to view public pages. The extension returns target post IDs, timestamps and visibility observations to this page. Manual checks run on this page. When cloud checks are enabled, XPilot and its X data provider receive the public handle and XPilot briefly caches the samples.</li>
+        <li><code>Option+P</code> character checks run locally. When you submit a visibility check, the website sends only the target handle to the XPilot checking service. It uses FxEmbed to retrieve public profiles, posts and replies. No X login or session data is needed. We cache handles, post IDs, timestamps and observations for 10 minutes and use time-bucketed IP hashes for rate limiting.</li>
       </ul>
 
       <h2>3. When Data Goes to Other Services</h2>

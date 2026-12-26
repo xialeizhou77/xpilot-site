@@ -20,15 +20,13 @@ XPilot lives natively inside the X (`x.com`) right sidebar for **both regular fr
 
 ### Checking account visibility
 
-XPilot compares exact IDs from the profile timeline and search, then compares the same reply under its parent in ranked and chronological views. A folded reply counts as visible with a ranking anomaly. Missing replies require both complete lists, all folded groups and confirmed open reply permissions. A search miss requires full coverage and two original posts published between 15 minutes and 7 days ago. The score is the fraction of observed checks that passed. Unavailable measurements are omitted.
+The homepage accepts a public X username or profile link. The browser sends only the normalized username to the [XPilot visibility service](services/visibility/README.md). No Chrome extension, X session or manual evidence is needed. The service looks for matching author, post and parent IDs in public data. A reply permalink alone cannot establish visibility under the parent. Search, autocomplete and X's default reply ranking are currently unavailable.
 
-- Run `npm run verify` and `npm run preview`. Open [the local site](http://127.0.0.1:8141/?lang=zh#visibility) in Chrome with the sibling XPilot extension v1.3.23 or newer reloaded. The preview server detects the local unpacked extension ID on macOS and Linux. Set `XPILOT_EXTENSION_ID` for a different unpacked ID. The published site uses the Chrome Web Store ID.
-- The extension asks for permission before viewing public X pages with another signed-in account. A check uses no XPilot server. The manual mode compares records in memory in the current tab.
-- For automatic checks without an extension, see [optional cloud sampling and limits](services/visibility/README.md). Cloud mode needs a separate raw-data subscription and a deployed Worker. It is disabled by default.
+Run `npm run verify` and `npm run preview` to view [the local site](http://127.0.0.1:8141/?lang=zh#visibility). Submitting the preview form queries the production service.
 
 ### Browser integration test
 
-With `npm run preview` running, execute `npm run check:visibility` in a second terminal. This optional test needs Playwright and its Chromium installation, plus the sibling `../xpilot` folder. It loads the unpacked extension into a temporary profile and serves synthetic X pages. It covers declining a request, checking all four signals, switching reply order, closing temporary tabs and handling a private profile, self check or signed-out observer.
+Run `npm run check:visibility` with Playwright available to Node and Chrome installed. The test disables extensions and mocks all network responses. It checks both languages on mobile and desktop, including invalid handles, rate limiting, retry, privacy and result links.
 
 ## Guides & Comparisons
 

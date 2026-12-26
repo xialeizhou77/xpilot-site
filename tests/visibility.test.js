@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseHandle, evaluate, guidedEvidence } = require('../visibility-core');
+const { parseHandle, evaluate } = require('../visibility-core');
 const now = Date.UTC(2026,11,26,15);
 const minute = 60000;
 const snowflake = time => String((BigInt(time) - 1288834974657n) << 22n);
@@ -99,37 +99,25 @@ test('Scoring excludes unknowns and counts multiple replies only once per check'
   assert.equal(separate.score,50);
 });
 
-test('Manual observations use the same ID comparison and reject mismatched authors and future or stale links', () => {
-  const link = (id, name=user) => 'https://x.com/' + name + '/status/' + id + '?s=20';
-  const values = {independent:true,suggestion:'yes',posts:[link(first.id),link(second.id)].join('\n'),matches:link(first.id),
-    reply:link(id),parent:link(parentId,'other'),normal:'folded',latest:'shown',unrestricted:true};
-  const report = run(guidedEvidence(user,values,now));
-  assert.equal(report.score,75);
-  assert.equal(report.checks[1].found,1);
-  assert.equal(report.checks[3].reason,'folded');
-  for (const changes of [{independent:false},{reply:''},{parent:link(parentId)},{parent:link(first.id,'other')},
-    {posts:link(first.id,'different')},{posts:link(post(-1).id)},{posts:link(post(11000).id)},{matches:'https://invalid.example'}]) {
-    assert.throws(() => guidedEvidence(user,{...values,...changes},now));
-  }
+test('Direct links and a like-sorted view never substitute for search or X default rank', () => {
+  const data = {profileConfirmed:true,posts:[first,second],postConfirmed:[first.id,first.id,id],
+    replies:[{...sample(null,{ ...absent,complete:false },null),likes:null,direct:true}]};
+  const partial=run(data);
+  assert.deepEqual(partial.directPosts,[first.id]);
+  assert.deepEqual(partial.directReplies,[id]);
+  assert.equal(partial.matched,0);
+  assert.equal(partial.score,null);
+  data.replies[0].likes=shown;
+  const found=run(data);
+  assert.equal(found.matched,1);
+  assert.equal(found.full,false);
+  assert.deepEqual(statuses(found),['unknown','unknown','clear','unknown']);
 });
 
-test('Public builds use our local engine with cloud acquisition off unless explicitly enabled', () => {
-  const render = require('../scripts/visibility');
-  const old = process.env.XPILOT_VISIBILITY_API;
-  try {
-    delete process.env.XPILOT_VISIBILITY_API;
-    assert.doesNotMatch(render('zh'), /data-cloud/);
-    process.env.XPILOT_VISIBILITY_API = 'https://elsewhere.invalid/check';
-    assert.doesNotMatch(render('en'), /data-cloud/);
-    process.env.XPILOT_VISIBILITY_API = 'https://visibility.xpilot.one/check';
-    assert.match(render('zh'), /data-cloud="true"/);
-  } finally {
-    if (old == null) delete process.env.XPILOT_VISIBILITY_API;
-    else process.env.XPILOT_VISIBILITY_API = old;
-  }
+test('Both built pages use ID-only checks without Chrome messaging, forms for evidence or third-party reports', () => {
   for (const file of ['index.html','en/index.html','privacy.html','en/privacy.html','visibility.js','visibility-core.js','llms.txt']) {
     const text = fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-    assert.doesNotMatch(text,/shadowban\s*radar|parseReport|RAPIDAPI_KEY/i);
+    assert.doesNotMatch(text,/shadowban\s*radar|parseReport|RAPIDAPI_KEY|XPILOT_VISIBILITY_SCAN|xv-dialog|xv-guide|xv-independent|guidedEvidence|chrome\.runtime|手动核对|Browser scans need/i);
     if (file.endsWith('index.html')) assert.ok(text.indexOf('/visibility-core.js?') > 0 && text.indexOf('/visibility-core.js?') < text.indexOf('/visibility.js?'));
   }
 });

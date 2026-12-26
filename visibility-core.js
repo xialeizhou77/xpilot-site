@@ -66,7 +66,7 @@
     const visible = state => state === 'shown' || state === 'folded';
     const uncertain = unrestricted === true ? 'threadIncomplete' : 'replyRules';
     // A directly observed reply cannot be missing. A single absent page proves nothing.
-    const seen = visible(normal) || visible(recent);
+    const seen = visible(normal) || visible(recent) || inspect(sample.likes, id) === 'shown';
     const hidden = seen ? asCheck('clear', 'replySeen', ref)
       : unrestricted === true && normal === 'absent' && recent === 'absent'
         ? asCheck('limited', 'replyMissing', ref) : unknown(uncertain);
@@ -109,45 +109,23 @@
     const completed = checks.filter(c => c.state !== 'unknown').length;
     const limited = checks.filter(c => c.state === 'limited').length;
     const score = completed ? Math.round(100 * (completed - limited) / completed) : null;
-    return { handle, at, checks, completed, limited, score, blocked };
+    const base = { handle, at, checks, completed, limited, score, blocked };
+    if (blocked) return base;
+    const posts = new Set((Array.isArray(evidence.posts) ? evidence.posts : [])
+      .filter(item => validId(item?.id) && Number.isFinite(item.createdAt) && item.createdAt <= at && item.createdAt >= at - WINDOW)
+      .map(item => item.id));
+    const directPosts = [...new Set((idList(evidence.postConfirmed) ? evidence.postConfirmed : []).filter(id => posts.has(id)))];
+    const samples = [...new Map((Array.isArray(evidence.replies) ? evidence.replies : [])
+      .filter(r => validId(r?.id) && validId(r.parentId) && r.id !== r.parentId).map(r => [r.id,r])).values()];
+    const directReplies = samples.filter(r => r.direct === true).map(r => r.id);
+    const conversations = samples.filter(r => ['likes','recency','relevance'].some(k => idList(r[k]?.ids)));
+    const matched = conversations.filter(r => inspectReply(r)[0].state === 'clear');
+    return { ...base, profileConfirmed:evidence.profileConfirmed === true, posts:posts.size,
+      directPosts, directReplies, replies:samples.length, conversations:conversations.length,
+      matched:matched.length, parentId:(matched[0] || conversations[0])?.parentId,
+      full:completed === 4, publicSource:evidence.source === 'fxembed' || evidence.profileConfirmed === true };
+
   }
 
-  // In guided mode links are parsed on-device. Snowflake timestamps rule out
-  // fresh/unindexed, stale and future samples without requesting post content.
-  function postLink(input) {
-    const m = input.trim().match(/^https?:\/\/(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/([a-z0-9_]{1,15})\/status\/(\d{15,20})\/?(?:[?#]\S*)?$/i);
-    if (!m || !validId(m[2])) throw new Error('badLink');
-    return { author:m[1].toLowerCase(), id:m[2], createdAt:Number(BigInt(m[2]) >> 22n) + 1288834974657 };
-  }
-
-  function guidedEvidence(handle, values, at) {
-    if (!values.independent) throw new Error('observerRequired');
-    const owned = raw => {
-      const post = postLink(raw);
-      if (post.author !== handle) throw new Error('wrongAuthor');
-      if (post.createdAt > at || post.createdAt < at - WINDOW) throw new Error('oldPost');
-      return post;
-    };
-    const list = raw => raw?.trim() ? raw.trim().split(/\s+/).map(owned) : [];
-    const posts = list(values.posts);
-    const ids = list(values.matches).map(p => p.id);
-    const suggestions = values.suggestion === 'yes' ? [handle] : values.suggestion === 'no' ? [] : null;
-    const search = ids.length || values.exhausted ? { ids, complete:!!values.exhausted } : null;
-    let replies = null;
-    if (values.reply || values.parent || values.normal || values.latest) {
-      if (!values.reply || !values.parent) throw new Error('needPair');
-      const reply = owned(values.reply), parent = postLink(values.parent);
-      if (parent.author === handle || BigInt(parent.id) >= BigInt(reply.id)) throw new Error('wrongParent');
-      const view = state => ['shown','folded','absent'].includes(state) ? {
-        ids:state === 'shown' ? [reply.id] : [], foldedIds:state === 'folded' ? [reply.id] : [],
-        complete:state === 'absent', foldedComplete:state === 'absent',
-      } : null;
-      replies = [{ id:reply.id, parentId:parent.id, unrestricted:values.unrestricted === true,
-        relevance:view(values.normal), recency:view(values.latest) }];
-    }
-    if (!suggestions && !posts.length && !replies) throw new Error('needSample');
-    return { handle, profile:'public', suggestions, posts:posts.length ? posts : null, search, replies };
-  }
-
-  return { parseHandle, evaluate, guidedEvidence };
+  return { parseHandle, evaluate };
 });

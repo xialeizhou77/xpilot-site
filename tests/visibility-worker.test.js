@@ -20,7 +20,7 @@ async function fixture(t, options = {}) {
   t.after(() => db.close());
   db.exec(readFileSync(require.resolve('../services/visibility/schema.sql'), 'utf8'));
   const env = {
-    RAPIDAPI_KEY: key, DAILY_REQUEST_LIMIT: '100', IP_CHECK_LIMIT: '5',
+    SOURCE: 'rapidapi', RAPIDAPI_KEY: key, DAILY_REQUEST_LIMIT: '100', IP_CHECK_LIMIT: '5',
     DB: {
       prepare(sql) {
         const stmt = db.prepare(sql);
@@ -51,7 +51,9 @@ async function fixture(t, options = {}) {
   const make = () => createWorker({
     now: () => time,
     ...options,
-    upstream: async (url, init) => {
+    upstream: async (href, init) => {
+      assert.equal(typeof href, 'string');
+      const url = new URL(href);
       calls.push({ url, init });
       if (options.upstream) return options.upstream(url, init);
       return success({ id: '123', username: url.searchParams.get('username'), protected: true });
@@ -124,7 +126,7 @@ test('Real source adapter uses a fixed host and server-only key, charges once pe
   assert.deepEqual(await res.json(), { ok: true, at: t0, evidence: { ...publicProfile('example'), profile: 'protected' } });
   assert.equal(calls[0].url.href, 'https://' + host + '/x/user/info?username=example');
   assert.deepEqual(calls[0].init.headers, { 'x-rapidapi-key': key, 'x-rapidapi-host': host });
-  assert.equal(calls[0].init.redirect, 'error');
+  assert.equal(calls[0].init.redirect, 'manual');
   assert.equal((await (await run('gone')).json()).evidence.profile, 'missing');
   await expectError(run('busy'), 429, 'rate');
   await expectError(run('denied'), 502, 'unavailable');
@@ -233,4 +235,54 @@ test('Per-check cap, fixed paths and deadline bound work even if a collector mis
   assert.equal(slow.calls[0].init.signal.aborted, true);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(slow.db.prepare('SELECT COUNT(*) AS n FROM visibility_cache').get().n, 0);
+});
+
+test('Public handle checks send no key, cookies or visitor data and cache only verified IDs', async t => {
+  const author = {id:'4455', screen_name:'Example', protected:false, email:'nope'};
+  const id='2136621727430123817';
+  const post = {id, author, replying_to:null, text:'test private',created_timestamp:Math.floor(t0/1000)-3600};
+  const { run, env, calls } = await fixture(t, { upstream: async url => {
+    if (url.pathname === '/2/profile/example') return Response.json({code:200, user:author});
+    if (url.pathname === '/2/profile/id:4455/statuses') return Response.json({code:200, results:[post]});
+    if (url.pathname === '/2/status/'+id) return Response.json({code:200, status:post});
+    return new Response(null,{status:404});
+  }});
+  env.SOURCE='fxembed';
+  delete env.RAPIDAPI_KEY;
+  const res = await (await run('ExAmPlE',{headers:{cookie:'user',authorization:'secret'}})).json();
+  assert.equal(res.ok,true);
+  assert.deepEqual(res.evidence.postConfirmed,[id]);
+  assert.equal(res.evidence.profileConfirmed,true);
+  assert.equal(res.evidence.source,'fxembed');
+  assert.doesNotMatch(JSON.stringify(res),/4455|nope|private|secret/);
+  assert.deepEqual(await (await run('example')).json(),res);
+  assert.equal(calls.length,3);
+  for (const {url,init} of calls) {
+    assert.equal(url.origin,'https://api.fxtwitter.com');
+    assert.deepEqual(init.headers,{Accept:'application/json','User-Agent':'XPilot/1.0 (+https://xpilot.one/)'});
+  }
+  await expectError(run('no_data'),502,'unavailable');
+});
+
+test('Changing source names cannot enable a paid provider implicitly', async t => {
+  const {run,env,calls}=await fixture(t);
+  for(const source of [undefined,'','fx','rapid']) {
+    env.SOURCE=source;
+    await expectError(run(),503,'unconfigured');
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Workers uses the supported manual mode and never follows an upstream redirect', async t => {
+  const {run,env,calls}=await fixture(t,{upstream:async (_, init)=>{
+    if(init.redirect !== 'manual') throw TypeError('unsupported redirect mode');
+    return Response.redirect('https://example.invalid/elsewhere',302);
+  }});
+  env.SOURCE='fxembed';
+  await expectError(run('example'),502,'unavailable');
+  assert.ok(calls.length>0);
+  for (const {url,init} of calls) {
+    assert.equal(url.origin,'https://api.fxtwitter.com');
+    assert.equal(init.redirect,'manual');
+  }
 });

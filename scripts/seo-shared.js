@@ -6,7 +6,7 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '183';
+const ASSET_VER = '184';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 const LAST_MOD = '2026-12-26';
@@ -396,7 +396,7 @@ function renderHubCards(lang) {
   const tool = t('免费工具', 'Free tool');
   const comparison = t('工具对比', 'Comparison');
   const cards = [
-    [tool, '', pfx + '/#visibility', t('X 账号限流检测', 'X shadowban check'), t('输入公开账号，查看搜索和回复的可见性。', 'Check how a public X account appears in search and replies.'), t('检测账号 →', 'Check an account →')],
+    [tool, '', pfx + '/#visibility', t('X 账号限流检测', 'X shadowban check'), t('输入用户名，核对公开帖子和回复。', 'Check public posts and replies with a username.'), t('检测账号 →', 'Check an account →')],
     [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 工具与插件导航', 'X tools & extensions'), t('浏览 38 款 X 浏览器插件与效率工具。', 'Browse 38 extensions and utilities for X.'), t('浏览全部 →', 'Browse all →')],
     [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding Trends on X'), t('用每小时浏览量、低粉破圈倍数与博主 7 天榜挖早期爆款。', 'Spot early viral posts with views/hour velocity and 7-day creator top lists.'), t('阅读指南 →', 'Read guide →')],
     [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('对比两款 X 侧边栏插件如何查找博主代表作与实时热帖。', 'Compare how each X sidebar extension finds top posts and live trends.'), t('查看对比 →', 'Compare tools →')],

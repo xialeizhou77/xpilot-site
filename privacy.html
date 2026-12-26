@@ -134,11 +134,11 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=183">
+  <link rel="stylesheet" href="/site.bundle.css?v=184">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"隐私政策","item":"https://xpilot.one/privacy.html"}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=183"></script>
+  <script defer src="/app.js?v=184"></script>
 </head>
 <body class="legal">
   <header id="site-header">
@@ -183,7 +183,7 @@
         <li>7 天试用期限与试用额度计数保存在当前 Chrome 配置文件中；通过插件清空本地创作缓存时会保留试用与会员绑定记录。</li>
         <li>扩展读取 X 页面及相关网络响应中的帖子、评论、排期、曝光、涨粉和互动数据。若账号能查看创作者收益，扩展还会读取发放金额和日期。统计记录按账号缓存在本机。</li>
         <li>偏好设置、博主名单、分身风格卡、免回复名单、草稿、分析记录和自配的 API Key 保存在浏览器中。</li>
-        <li><code>Option+P</code> 字数检查在本机完成。官网可见性检测按来源区分。扩展模式需单独确认，使用当前登录的另一 X 账号查看公开页面，把目标帖子的编号、时间和可见性记录交回本页。手动核对在本页计算。启用云端检测时，公开用户名会发给 XPilot 检测服务及 X 数据提供方，检测样本会短暂缓存。</li>
+        <li><code>Option+P</code> 字数检查在本机完成。提交可见性检测时，官网只把目标用户名发送到 XPilot 检测服务。服务通过 FxEmbed 查询公开资料、帖子和回复。检测无需登录 X，也不读取 X 登录信息。为避免重复查询，服务缓存用户名、帖子编号、时间和核对结果 10 分钟，并使用分时段散列的 IP 进行限流。</li>
       </ul>
 
       <h2 id="section-3">3. 数据何时发往其他服务</h2>

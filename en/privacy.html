@@ -134,11 +134,11 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=183">
+  <link rel="stylesheet" href="/site.bundle.css?v=184">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Privacy Policy","item":"https://xpilot.one/en/privacy.html"}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=183"></script>
+  <script defer src="/app.js?v=184"></script>
 </head>
 <body class="legal">
   <header id="site-header">
@@ -183,7 +183,7 @@
         <li>Trial dates and local trial usage counters are stored in your Chrome profile. Clearing creator data inside the extension preserves trial and membership records.</li>
         <li>XPilot reads posts, comments, schedules, impressions, follower changes and engagement from X pages and related network responses. Where available, it reads creator payout amounts and dates. Metrics are cached locally by account.</li>
         <li>Your browser stores preferences, saved creator lists, style cards, blocklists, drafts, analysis history and any API keys you configure.</li>
-        <li><code>Option+P</code> character checks run locally. Browser checks require confirmation and use a different signed-in X account to view public pages. The extension returns target post IDs, timestamps and visibility observations to this page. Manual checks run on this page. When cloud checks are enabled, XPilot and its X data provider receive the public handle and XPilot briefly caches the samples.</li>
+        <li><code>Option+P</code> character checks run locally. When you submit a visibility check, the website sends only the target handle to the XPilot checking service. It uses FxEmbed to retrieve public profiles, posts and replies. No X login or session data is needed. We cache handles, post IDs, timestamps and observations for 10 minutes and use time-bucketed IP hashes for rate limiting.</li>
       </ul>
 
       <h2 id="section-3">3. When Data Goes to Other Services</h2>

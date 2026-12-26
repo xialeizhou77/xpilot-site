@@ -6,9 +6,9 @@ preview_urls = false
 routes = [{ pattern = "visibility.xpilot.one", custom_domain = true }]
 
 [vars]
-# Explicitly opt in to upstream requests after checking the provider's plan.
-DAILY_REQUEST_LIMIT = "0"
-IP_CHECK_LIMIT = "5"
+SOURCE = "fxembed"
+DAILY_REQUEST_LIMIT = "4000"
+IP_CHECK_LIMIT = "12"
 
 [[d1_databases]]
 binding = "DB"

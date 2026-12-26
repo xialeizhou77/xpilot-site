@@ -1,4 +1,5 @@
 import { collect as getEvidence } from './source.mjs';
+import { collectPublic } from './public-source.mjs';
 
 const origins = new Set(['https://xpilot.one', 'http://127.0.0.1:8141']);
 const host = 'x-twitter-scraper-api2.p.rapidapi.com';
@@ -63,7 +64,7 @@ async function acquire(db, handle, owner, now) {
 }
 
 // Never persist third-party profiles, post text or unrelated identifiers.
-function trimEvidence(raw, handle) {
+function trimEvidence(raw, handle, isPublic) {
   if (raw?.handle !== handle || !['public', 'protected', 'missing', 'unknown'].includes(raw.profile)) throw Error();
   const isId = id => typeof id === 'string' && /^[1-9]\d{0,24}$/.test(id);
   const posts = Array.isArray(raw.posts) ? raw.posts.filter(p => isId(p?.id))
@@ -86,9 +87,16 @@ function trimEvidence(raw, handle) {
       id: r.id, parentId: r.parentId,
       unrestricted: typeof r.unrestricted === 'boolean' ? r.unrestricted : null,
       relevance: context(r.relevance, r.id), recency: context(r.recency, r.id),
+      ...(isPublic ? { likes: context(r.likes,r.id), direct: r.direct === true } : {}),
     })) : null;
   const suggestions = Array.isArray(raw.suggestions) ? (raw.suggestions.includes(handle) ? [handle] : []) : null;
-  return { handle, profile: raw.profile, suggestions, posts, search, replies };
+  const evidence = { handle, profile: raw.profile, suggestions, posts, search, replies };
+  if (isPublic) {
+    evidence.source = 'fxembed';
+    evidence.profileConfirmed = raw.profile === 'public' && raw.profileConfirmed === true;
+    evidence.postConfirmed = [...new Set((raw.postConfirmed || []).filter(id => targets.has(id)))];
+  }
+  return evidence;
 }
 
 export function createWorker({ collect = getEvidence, upstream = fetch, now = Date.now, timeoutMs = 21_000 } = {}) {
@@ -103,7 +111,10 @@ export function createWorker({ collect = getEvidence, upstream = fetch, now = Da
     const { DB: db, RAPIDAPI_KEY: key } = env;
     const daily = positiveLimit(env.DAILY_REQUEST_LIMIT);
     const perIp = positiveLimit(env.IP_CHECK_LIMIT ?? 5);
-    if (!db || !daily || !perIp || typeof key !== 'string' || !key.trim()) return respond(503, 'unconfigured');
+    const isPublic = env.SOURCE === 'fxembed';
+    if (!db || !daily || !perIp || (!isPublic && (env.SOURCE !== 'rapidapi' || typeof key !== 'string' || !key.trim()))) {
+      return respond(503, 'unconfigured');
+    }
 
     const slot = Math.floor(now() / windowMs);
     const bucket = await ipBucket(request, slot);
@@ -119,8 +130,11 @@ export function createWorker({ collect = getEvidence, upstream = fetch, now = Da
     let calls = 0, limited = false;
     async function get(path, params = {}) {
       signal.throwIfAborted();
-      if (typeof path !== 'string' || !/^\/x\/[a-z0-9_/-]+$/i.test(path)) throw Error();
-      const url = new URL('https://' + host + path);
+      const valid = isPublic
+        ? /^\/(?:profile\/(?:[a-z0-9_]{1,15}|id:\d{1,24})(?:\/statuses)?|(?:conversation|status)\/\d{10,25})$/i
+        : /^\/x\/[a-z0-9_/-]+$/i;
+      if (typeof path !== 'string' || !valid.test(path)) throw Error();
+      const url = new URL((isPublic ? 'https://api.fxtwitter.com/2' : 'https://' + host) + path);
       for (const [name, value] of Object.entries(params)) {
         if (value != null) url.searchParams.set(name, String(value));
       }
@@ -130,27 +144,38 @@ export function createWorker({ collect = getEvidence, upstream = fetch, now = Da
         throw Error();
       }
       signal.throwIfAborted();
-      const response = await upstream(url, {
-        signal, redirect: 'error',
-        headers: { 'x-rapidapi-host': host, 'x-rapidapi-key': key },
+      const response = await upstream(url.href, {
+        // Workers supports manual redirects. Reject 3xx below without following the Location.
+        signal, redirect: 'manual',
+        headers: isPublic ? { Accept: 'application/json', 'User-Agent':'XPilot/1.0 (+https://xpilot.one/)' } : { 'x-rapidapi-host': host, 'x-rapidapi-key': key },
       });
       if (response.status === 429) limited = true;
-      if (!response.ok) throw Object.assign(Error(), { status: response.status });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        throw Object.assign(Error(), { status: response.status });
+      }
       const payload = await readJson(response, 4 * 1024 * 1024);
+      if (isPublic) {
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload) || (payload.code != null && payload.code !== 200)) throw Error();
+        return payload;
+      }
       if (payload?.success !== true || !payload.data || typeof payload.data !== 'object' || Array.isArray(payload.data)) throw Error();
       return payload.data;
     }
 
     try {
       signal.throwIfAborted();
-      const raw = await collect(handle, get, now());
+      const raw = await (isPublic ? collectPublic : collect)(handle, get, now());
       signal.throwIfAborted();
       if (limited) return respond(429, 'rate');
-      const evidence = trimEvidence(raw, handle);
+      const evidence = trimEvidence(raw, handle, isPublic);
       if (evidence.profile === 'unknown' && !evidence.posts && !evidence.replies && !evidence.suggestions && !evidence.search) {
         return respond(502, 'unavailable');
       }
       const at = now();
+      if (isPublic && evidence.profile === 'public' && evidence.posts == null && evidence.replies == null) {
+        return respond(200, { ok: true, evidence, at });
+      }
       await db.prepare('INSERT OR REPLACE INTO visibility_cache(handle,evidence,checked_at) VALUES(?,?,?)')
         .bind(handle, JSON.stringify(evidence), at).run();
       return respond(200, { ok: true, evidence, at });

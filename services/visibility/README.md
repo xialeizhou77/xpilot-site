@@ -1,34 +1,36 @@
-# XPilot 账号可见性数据服务
+# XPilot 公开可见性检测服务
 
-独立的 Cloudflare Worker 和 D1 提供公开观测数据。官网负责解释结果。这些观测无法证明 X 对账号采取了限制措施。服务不需要会员数据库、浏览器扩展、X Cookie 或用户登录。
+首页仅向 `https://visibility.xpilot.one/check` 提交目标用户名。用户无需登录、安装扩展或提供帖子链接。独立的 Cloudflare Worker + D1 负责公共数据查询，网页上的 `visibility-core.js` 负责对比 ID。该服务不使用会员数据库、访问者的 X 会话或任何第三方检测报告。
 
-## 接口
+## 获取数据和判定
 
-- `POST https://visibility.xpilot.one/check` 接收 `application/json`，例如 `{"handle":"example"}`。只接受 1 到 15 位英文字母、数字或下划线，自动转小写。
-- 成功返回 `{ok:true,evidence,at}`。时间为 UTC Unix 毫秒，缓存命中时保留原始采集时间。可见性证据中的 `null` 表示未取得观测，空列表表示取得的样本中没有命中。分页范围以 `complete` 和 `foldedComplete` 为准。
-- 失败返回 `{ok:false,error}`。错误值为 `invalid`、`unconfigured`、`rate` 或 `unavailable`。调用方应显示暂时无法判断，不自动重复扣费请求。
-- 仅接受来自 `https://xpilot.one` 和 `http://127.0.0.1:8141` 的 Origin。浏览器请求应使用 `credentials: 'omit'`。非浏览器调用者能伪造 Origin，预算和限流必须保留。
+- 默认 `SOURCE="fxembed"`。通过 [FxEmbed v2 公开数据接口](https://docs.fxembed.com/api/introduction/) 查找用户名和数字账号 ID，读取带回复的时间线，再核对近 7 天的公开单帖、回复详情及父帖对话。该来源不需要付费密钥。
+- 单帖可读取只证明链接可见。回复在对话内可见要求作者、回复 ID 和父帖 ID 同时匹配。按最新和点赞排序取样，遇到游标时在请求上限内继续分页。缺失不能证明隐藏。点赞排序和默认推荐排序不同。
+- 当前来源不提供 X 搜索、下拉建议与默认排序。页面列出实际观察到的结果，不给不完整的测量打满分。
+- `source.mjs` 保留另一个原始数据适配器。仅显式设置 `SOURCE="rapidapi"`、设置专用密钥和额度才会调用。生产环境没有启用此模式。更换数据源前应同步页面说明和隐私政策，并等待旧缓存到期。
 
-## 离线验证
+## API
 
-在 `xpilot-site/` 下用支持 `node:sqlite` 的 Node.js 运行。测试使用内存数据库和模拟的上游响应，不需要密钥。
+- POST 请求必须带 `Content-Type: application/json`，请求体为 `{"handle":"example"}`。仅接受 1 到 15 位英文字母、数字或下划线。
+- 成功响应为 `{ok:true,evidence,at}`。采样时间为 UTC Unix 毫秒，缓存命中不改变原始时间。无数据、未命中和完整性证据分开处理。资料正常但时间线读取失败时不缓存。
+- 错误为 `{ok:false,error}`。错误值包括 `invalid`、`unconfigured`、`rate` 和 `unavailable`。第三方 404 或不可用不能证明账号不存在或受到处罚。
+- 仅接受 `https://xpilot.one` 和 `http://127.0.0.1:8141` 两个浏览器来源。外部调用者可以伪造 Origin，服务端仍执行限流。浏览器请求使用 `credentials: 'omit'` 和 `referrerPolicy: 'no-referrer'`。
+
+## 部署与验证
+
+在网站目录运行 `npm run verify` 和 `npm run check:visibility`。后者需要 Playwright 和 Chrome，离线运行。
+
+线上已建独立 D1 数据库 `xpilot-visibility`。进入本目录，将 `wrangler.toml` 复制为忽略追踪的 `wrangler.live.toml`。用 `wrangler d1 list` 中的对应 ID 替换副本的全零占位值，保持 `DB` 绑定。首次创建环境才需初始化表结构。后续只需运行部署命令。
 
 ```sh
-node --test tests/visibility-worker.test.js
-npm run verify
+wrangler d1 execute xpilot-visibility -c wrangler.live.toml --remote --file=./schema.sql
+wrangler deploy -c wrangler.live.toml
 ```
 
-## 首次配置
+在生产首页用真实公开用户名验证单帖链接和对话判定。保持专用数据库、密钥和本地配置独立于静态网站。部署后确认新的 Worker 版本已生效，再发布静态页面。
 
-1. 确认 Cloudflare 账号、`xpilot.one` 区域和上游套餐的使用许可、计费单位、额度及超额收费规则。进入 `services/visibility/`。使用已登录的 Wrangler 执行 `npx wrangler d1 create xpilot-visibility`，用返回的新数据库 ID 替换本目录 `wrangler.toml` 的全零占位值。保持独立绑定 `DB`。
-2. 执行 `npx wrangler d1 execute xpilot-visibility --remote --file=./schema.sql` 初始化表。检查部署目标为 `xpilot-visibility`，保留默认零预算，执行 `npx wrangler deploy`。初次部署将绑定 `visibility.xpilot.one`。
-3. 通过 `npx wrangler secret put RAPIDAPI_KEY` 的交互提示设置该 Worker 专用的 RapidAPI 密钥。上游固定为 `x-twitter-scraper-api2.p.rapidapi.com`。切勿将密钥写入静态网站、测试文件、Wrangler 配置、命令行参数或日志。
-4. 仅在接受潜在费用后将 `DAILY_REQUEST_LIMIT` 改为明确的正整数并重新部署。确认接口就绪后，在 `xpilot-site/` 执行 `XPILOT_VISIBILITY_API=https://visibility.xpilot.one/check npm run build`，检查生成的页面后按官网发布流程上线。每次线上构建都要传入该公开地址。默认构建使用扩展或本地核对，不调用该域名。
-5. 停用时将预算设回 `"0"` 并重新部署。官网移除构建变量、重新构建并发布即可恢复本地核对。
+## 限额和缓存
 
-## 限额和隐私
+每 IP 每 10 分钟限查询 12 次，包含缓存命中。单次最多 12 次上游请求，同时运行至多 3 个不同目标的检查。每 UTC 日上游请求总上限 4000 次。请求超时 21 秒。将 `DAILY_REQUEST_LIMIT` 改为零再部署可停用新查询。
 
-- `DAILY_REQUEST_LIMIT` 默认 `"0"`，不调用上游。每个 UTC 自然日共享一个 D1 原子计数器。每次实际向上游发起请求前预扣一次，包括失败请求。若预扣后中断，扣减保留。一次冷查询最多发出 12 个上游请求。缓存命中不消耗上游额度。不同端点可能有不同计费权重，还应在服务商处设置硬性消费上限，并监控 Worker 和 D1 自身费用。
-- `IP_CHECK_LIMIT` 默认每个 IP 每 10 分钟固定窗口 5 次，包含缓存命中。同一用户名仅允许一个采集任务，全局最多 3 个并发采集任务。请求超时为 21 秒，异常中断的锁在 30 秒后失效。达到限额或并发上限返回 429。
-- 检测会把目标用户名和查询所需的公开 ID 发送给上游。用户的 Cookie、IP 和其他浏览器请求头不会被转发给上游。D1 保存分时段散列的 IP 计数、目标用户名、相关帖子和上级帖子 ID、发帖时间及可见性观测。其他用户名、无关 ID、正文、原始响应和上游错误不进入结果缓存。
-- 缓存有效期 10 分钟。每 10 分钟的定时任务删除过期缓存、计数和锁，实际清理时间取决于定时任务执行。数据库备份、平台日志和第三方自身的数据保留应单独核实。不要开启请求正文、上游 URL 或密钥的日志记录。
+D1 数据包括时间段内的 IP 散列和计数、目标用户名、帖子和回复的编号、采样时间及判定依据。结果缓存有效期 10 分钟，每 10 分钟执行一次过期清理。浏览器在当前页面内复用上次结果至缓存到期。不会向上游转发用户 IP、Cookie 或请求头，也不保存帖子正文、其他用户的资料和原始响应。

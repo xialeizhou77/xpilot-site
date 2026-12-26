@@ -19,7 +19,7 @@
   6. **Top Articles (`热门长文榜`)** — 30 most-bookmarked X Articles across Chinese Original, Translated, and Global English sections, displayed in a 3-column visual gallery
   7. **Top Growing Creators (`涨粉博主榜`)** — 30 fastest-growing creators by 1-day follower gain
 - **X account visibility check** https://xpilot.one/#visibility | https://xpilot.one/en/#visibility
-  - XPilot compares exact X usernames, recent post IDs and replies in chronological and ranked conversations. Browser scans need confirmation and a separate signed-in observer. Unmeasured checks are omitted from the score.
+  - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.
 - **Curated Directory of 38 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
 ## XPilot Chrome Extension Capabilities
