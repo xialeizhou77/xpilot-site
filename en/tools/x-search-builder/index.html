@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/x-search-builder/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>X (Twitter) Advanced Search Builder for Old Tweets | XPilot</title>
+  <meta name="description" content="Find old tweets by date, username, phrase or likes. Build an X search in your browser, copy the query or open Top and Latest results on X.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/x-search-builder/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-search-builder/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="X (Twitter) Advanced Search Builder for Old Tweets | XPilot">
+  <meta property="og:description" content="Find old tweets by date, username, phrase or likes. Build an X search in your browser, copy the query or open Top and Latest results on X.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/x-search-builder/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X (Twitter) Advanced Search Builder for Old Tweets | XPilot">
+  <meta name="twitter:description" content="Find old tweets by date, username, phrase or likes. Build an X search in your browser, copy the query or open Top and Latest results on X.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/search-builder.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-search-builder/#tool","url":"https://xpilot.one/en/tools/x-search-builder/","name":"X (Twitter) advanced search builder","description":"Find old tweets by date, username, phrase or likes. Build an X search in your browser, copy the query or open Top and Latest results on X.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"Advanced search","item":"https://xpilot.one/en/tools/x-search-builder/"}],"@id":"https://xpilot.one/en/tools/x-search-builder/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I search my own old tweets?","acceptedAnswer":{"@type":"Answer","text":"Reset the filters and enter your own @handle under Author. Add a date range and any exact phrase you remember. To find a reply, uncheck Exclude replies."}},{"@type":"Question","name":"How do I search for posts from just one day?","acceptedAnswer":{"@type":"Answer","text":"The since date is inclusive and the until date is exclusive. To search April 8, use April 9 as the end date. Presets use UTC calendar days, including today. Widen the range by a day on each side for posts near local midnight."}},{"@type":"Question","name":"Why can’t I find a post I remember?","acceptedAnswer":{"@type":"Answer","text":"Remove engagement, language and content filters. Start with just an author and date range, then add keywords back one by one. Check the handle against the display name. Visibility and your X search settings can affect results."}},{"@type":"Question","name":"Where does the query go?","acceptedAnswer":{"@type":"Answer","text":"The builder runs in your browser. XPilot does not save your search terms. Copy writes to your clipboard. Opening Top or Latest sends the query to X in the URL, which can appear in your browser history."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-search-builder/#webpage","url":"https://xpilot.one/en/tools/x-search-builder/","name":"X (Twitter) Advanced Search Builder for Old Tweets | XPilot","description":"Find old tweets by date, username, phrase or likes. Build an X search in your browser, copy the query or open Top and Latest results on X.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-search-builder/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-search-builder/#tool"}}]}</script>
+
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/search-builder.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/tools/x-search-builder/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_search_builder_nav_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main search-builder" id="xp-search-builder">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">XPilot home</a><span aria-hidden="true">/</span><a href="/en/tools/">Tools</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Advanced search</span>
+      </nav>
+      <div class="seo-hero">
+        <h1>X (Twitter) advanced search builder</h1>
+        <p>Find old tweets by author, date and engagement. Build a query for free, then copy it or open results on X.</p>
+      </div>
+      <noscript><p>Enable JavaScript to combine filters, or copy one of the search examples below.</p></noscript>
+      <section class="tool-shell" aria-label="Build a search query">
+        <div class="tool-presets">
+          <span class="tool-presets-lbl">Presets</span>
+          <button type="button" class="preset-chip" data-sb-preset="creator_7d" aria-pressed="false">Creator posts · 7 days</button>
+          <button type="button" class="preset-chip" data-sb-preset="creator_top" aria-pressed="false">1,000+ likes · 30 days</button>
+          <button type="button" class="preset-chip" data-sb-preset="ai_viral" aria-pressed="false">AI posts · 7 days</button>
+          <button type="button" class="preset-chip" data-sb-preset="indie_pain" aria-pressed="false">Product requests</button>
+          <button type="button" class="preset-chip" data-sb-preset="pure_alpha" aria-pressed="false">Playbooks without links</button>
+          <button type="button" id="sb-reset">Reset</button>
+        </div>
+        <div class="sb-workspace">
+          <div class="tool-grid">
+            <div class="tool-field">
+            <label for="sb-from">Author</label>
+            <input id="sb-from" class="tool-input" type="text" autocomplete="off" placeholder="@NASA">
+          </div>
+            <div class="tool-field">
+            <label for="sb-keywords">Keywords (supports OR)</label>
+            <input id="sb-keywords" class="tool-input" type="text" autocomplete="off" placeholder="Mars OR Moon">
+          </div>
+            <div class="tool-field">
+            <label for="sb-exact">Exact phrase</label>
+            <input id="sb-exact" class="tool-input" type="text" autocomplete="off" placeholder="build in public">
+          </div>
+            <div class="tool-field">
+              <label for="sb-lang">Post language</label>
+              <select id="sb-lang" class="tool-input">
+                <option value="">Any language</option><option value="zh">Chinese</option><option value="en">English</option><option value="ja">Japanese</option><option value="ko">Korean</option>
+              </select>
+            </div>
+            <div class="tool-field">
+            <label for="sb-since">Start date (inclusive)</label>
+            <input id="sb-since" class="tool-input" type="date" autocomplete="off">
+          </div>
+            <div class="tool-field">
+            <label for="sb-until">End date (exclusive)</label>
+            <input id="sb-until" class="tool-input" type="date" autocomplete="off">
+          </div>
+            <div class="tool-field">
+            <label for="sb-faves">Minimum likes</label>
+            <input id="sb-faves" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-rts">Minimum reposts</label>
+            <input id="sb-rts" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-replies">Minimum replies</label>
+            <input id="sb-replies" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-hashtag">Hashtag</label>
+            <input id="sb-hashtag" class="tool-input" type="text" autocomplete="off" placeholder="#Aurora">
+          </div>
+            <div class="tool-field">
+            <label for="sb-mention">Mentions</label>
+            <input id="sb-mention" class="tool-input" type="text" autocomplete="off" placeholder="@NASA">
+          </div>
+            <div class="tool-field">
+            <label for="sb-exclude">Exclude words</label>
+            <input id="sb-exclude" class="tool-input" type="text" autocomplete="off" placeholder="giveaway ad">
+          </div>
+            <fieldset class="sb-checks">
+              <legend class="sr-only">Filter posts</legend>
+              <label><input id="sb-no-replies" type="checkbox"><span>Exclude replies</span></label>
+              <label><input id="sb-no-retweets" type="checkbox"><span>Exclude reposts</span></label>
+              <label><input id="sb-no-links" type="checkbox"><span>Exclude links</span></label>
+              <label><input id="sb-only-media" type="checkbox"><span>Media only</span></label>
+            </fieldset>
+          </div>
+          <aside class="tool-output-box" aria-labelledby="sb-result">
+            <h2 id="sb-result">Your X query</h2>
+            <p id="sb-empty">Enter an author or keyword, or choose a preset to preview your query.</p>
+            <code id="sb-query-out" tabindex="-1" aria-live="polite"></code>
+            <p id="sb-author-hint" role="status" hidden></p>
+            <div class="tool-btn-row">
+              <button type="button" class="tool-btn" id="sb-open-top" disabled>Top on X ↗</button>
+              <button type="button" class="tool-btn secondary" id="sb-open-live" disabled>Latest on X ↗</button>
+              <button type="button" class="tool-btn secondary" id="sb-copy" disabled>Copy query</button>
+            </div>
+            <p id="sb-toast" role="status"></p>
+            <p class="sb-note">Queries are built locally. Opening results sends your search to X. Sign in to X to view results.</p>
+          </aside>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="sb-examples">
+        <h2 id="sb-examples">Find old tweets by date, phrase or hashtag</h2>
+        <article class="sb-example">
+          <div><h3>Find NASA posts from the day of the eclipse</h3><p>Use from to specify the author and set the end date one day later. Replace NASA with your handle to find your own posts about the eclipse.</p></div>
+          <code>eclipse from:NASA since:2024-04-08 until:2024-04-09</code>
+          <button type="button" class="preset-chip" data-sb-preset="eclipse" aria-pressed="false" aria-label="Use example · Find NASA posts from the day of the eclipse">Try it ↑</button>
+        </article>
+        <article class="sb-example">
+          <div><h3>Find “build in public” posts with 100+ likes</h3><p>Quotes keep the phrase together. The minus sign excludes giveaways. Try clearing minimum likes if the results are sparse.</p></div>
+          <code>&quot;build in public&quot; -giveaway min_faves:100 lang:en</code>
+          <button type="button" class="preset-chip" data-sb-preset="phrase" aria-pressed="false" aria-label="Use example · Find “build in public” posts with 100+ likes">Try it ↑</button>
+        </article>
+        <article class="sb-example">
+          <div><h3>Look for photos and videos tagged #Aurora</h3><p>Use filter:media for posts with media and -filter:retweets to skip reposts.</p></div>
+          <code>#Aurora -filter:retweets filter:media</code>
+          <button type="button" class="preset-chip" data-sb-preset="images" aria-pressed="false" aria-label="Use example · Look for photos and videos tagged #Aurora">Try it ↑</button>
+        </article>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">X advanced search FAQ</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>How do I search my own old tweets?</span></summary>
+            <p>Reset the filters and enter your own @handle under Author. Add a date range and any exact phrase you remember. To find a reply, uncheck Exclude replies.</p>
+          </details>
+          <details>
+            <summary><span>How do I search for posts from just one day?</span></summary>
+            <p>The since date is inclusive and the until date is exclusive. To search April 8, use April 9 as the end date. Presets use UTC calendar days, including today. Widen the range by a day on each side for posts near local midnight.</p>
+          </details>
+          <details>
+            <summary><span>Why can’t I find a post I remember?</span></summary>
+            <p>Remove engagement, language and content filters. Start with just an author and date range, then add keywords back one by one. Check the handle against the display name. Visibility and your X search settings can affect results.</p>
+          </details>
+          <details>
+            <summary><span>Where does the query go?</span></summary>
+            <p>The builder runs in your browser. XPilot does not save your search terms. Copy writes to your clipboard. Opening Top or Latest sends the query to X in the URL, which can appear in your browser history.</p>
+          </details>
+        </div>
+      </section>
+      <section class="seo-content-sec sb-more" aria-labelledby="sb-next">
+        <h2 id="sb-next">After your search</h2>
+        <p>To compare posts of different ages, start with <a href="/en/features/x-trend-finder/">views per hour</a>. Before posting a response, use the <a href="/en/tools/x-post-checker/">tweet length checker</a> to preview the cutoff. For recurring keywords, <a href="/en/extension/">install the XPilot extension</a> to review matching posts in the X sidebar.</p>
+        <a href="https://help.x.com/en/using-x/x-advanced-search" rel="noopener noreferrer" target="_blank">X Help Center · Advanced search ↗</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

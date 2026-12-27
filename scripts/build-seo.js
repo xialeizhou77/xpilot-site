@@ -16,6 +16,8 @@ const S = require('./seo-shared');
 const HomeLegal = require('./pages-home-legal');
 const ToolsVs = require('./pages-tools-vs');
 const ToolsExtra = require('./pages-tools-extra');
+const Reports = require('./pages-boards');
+const snapshot = Reports.prepare(require('../data/boards.json'));
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -33,16 +35,29 @@ function buildCssBundle() {
   writeRel('site.bundle.css', parts.join('\n'));
 }
 
+// Editorial dates change only with the main content. Reading the snapshot
+// date here keeps repeated builds deterministic, even on a new checkout.
+const reportDate = [new Date(snapshot.at).toISOString().slice(0, 10), '2026-12-27'].sort().at(-1);
+function route(basePath, render, lastmod) {
+  const zhOut = basePath.slice(1) + (basePath.endsWith('/') ? 'index.html' : '');
+  return { basePath, zhOut, enOut: 'en/' + zhOut, render, lastmod };
+}
+
 const ROUTES = [
-  { basePath: '/', zhOut: 'index.html', enOut: 'en/index.html', priority: '1.0', changefreq: 'daily', render: HomeLegal.renderHomePage },
-  { basePath: '/features/x-trend-finder/', zhOut: 'features/x-trend-finder/index.html', enOut: 'en/features/x-trend-finder/index.html', priority: '0.9', changefreq: 'weekly', render: ToolsVs.renderTrendFinderPage },
-  { basePath: '/tools/', zhOut: 'tools/index.html', enOut: 'en/tools/index.html', priority: '0.92', changefreq: 'daily', render: ToolsExtra.renderToolsDirectoryPage },
-  { basePath: '/vs/twemex/', zhOut: 'vs/twemex/index.html', enOut: 'en/vs/twemex/index.html', priority: '0.85', changefreq: 'monthly', render: ToolsVs.renderVsTwemexPage },
-  { basePath: '/vs/typefully-tweethunter/', zhOut: 'vs/typefully-tweethunter/index.html', enOut: 'en/vs/typefully-tweethunter/index.html', priority: '0.85', changefreq: 'monthly', render: ToolsVs.renderVsTypefullyTweetHunterPage },
-  { basePath: '/pricing/', zhOut: 'pricing/index.html', enOut: 'en/pricing/index.html', priority: '0.85', changefreq: 'weekly', render: HomeLegal.renderPricingPage },
-  { basePath: '/privacy.html', zhOut: 'privacy.html', enOut: 'en/privacy.html', priority: '0.4', changefreq: 'yearly', render: HomeLegal.renderPrivacyPage },
-  { basePath: '/terms.html', zhOut: 'terms.html', enOut: 'en/terms.html', priority: '0.4', changefreq: 'yearly', render: HomeLegal.renderTermsPage },
-  { basePath: '/refund.html', zhOut: 'refund.html', enOut: 'en/refund.html', priority: '0.4', changefreq: 'yearly', render: HomeLegal.renderRefundPage },
+  route('/', HomeLegal.renderHomePage, reportDate),
+  route('/extension/', require('./pages-extension').renderExtensionPage, '2026-12-27'),
+  route('/features/x-trend-finder/', ToolsVs.renderTrendFinderPage, '2026-12-27'),
+  route('/studio/', require('./studio').render, '2026-12-27'),
+  route('/tools/', ToolsExtra.renderToolsDirectoryPage, '2026-12-27'),
+  route('/tools/x-search-builder/', require('./pages-search-builder').renderSearchBuilderPage, '2026-12-27'),
+  route('/tools/x-post-checker/', require('./pages-post-checker').renderPostCheckerPage, '2026-12-27'),
+  ...Reports.keys.map(key => route(Reports.boardPath(key), lang => Reports.renderBoardPage(lang, key, snapshot), reportDate)),
+  route('/vs/twemex/', ToolsVs.renderVsTwemexPage, '2026-12-26'),
+  route('/vs/typefully-tweethunter/', ToolsVs.renderVsTypefullyTweetHunterPage, '2026-12-26'),
+  route('/pricing/', HomeLegal.renderPricingPage, '2026-12-27'),
+  route('/privacy.html', HomeLegal.renderPrivacyPage, '2026-12-27'),
+  route('/terms.html', HomeLegal.renderTermsPage, '2026-12-23'),
+  route('/refund.html', HomeLegal.renderRefundPage, '2026-12-23'),
 ];
 
 function buildSitemap() {
@@ -52,9 +67,7 @@ function buildSitemap() {
     for (const loc of [pair.zhUrl, pair.enUrl]) {
       urlBlocks.push(`  <url>
     <loc>${S.esc(loc)}</loc>
-    <lastmod>${S.LAST_MOD}</lastmod>
-    <changefreq>${r.changefreq}</changefreq>
-    <priority>${r.priority}</priority>
+    <lastmod>${r.lastmod}</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${S.esc(pair.zhUrl)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${S.esc(pair.enUrl)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${S.esc(pair.enUrl)}"/>

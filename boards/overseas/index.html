@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/boards/overseas/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>推特海外热榜 · 全球热门推文与原帖 | XPilot</title>
+  <meta name="description" content="2026-12-26「海外热榜」共收录 30 项。本榜有 4 条推文也进入了「低粉爆款榜」。其中 @SNS_difficult31 的推文在本榜排第 8，在「低粉爆款榜」排第 1。">
+  <link rel="canonical" href="https://xpilot.one/boards/overseas/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/overseas/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/overseas/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/overseas/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="推特海外热榜 · 全球热门推文与原帖 | XPilot">
+  <meta property="og:description" content="2026-12-26「海外热榜」共收录 30 项。本榜有 4 条推文也进入了「低粉爆款榜」。其中 @SNS_difficult31 的推文在本榜排第 8，在「低粉爆款榜」排第 1。">
+  <meta property="og:url" content="https://xpilot.one/boards/overseas/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="推特海外热榜 · 全球热门推文与原帖 | XPilot">
+  <meta name="twitter:description" content="2026-12-26「海外热榜」共收录 30 项。本榜有 4 条推文也进入了「低粉爆款榜」。其中 @SNS_difficult31 的推文在本榜排第 8，在「低粉爆款榜」排第 1。">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/board-report.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","dateModified":"2026-12-26T07:26:50.712Z","@id":"https://xpilot.one/boards/overseas/#webpage","url":"https://xpilot.one/boards/overseas/","name":"推特海外热榜 · 全球热门推文与原帖 | XPilot","description":"2026-12-26「海外热榜」共收录 30 项。本榜有 4 条推文也进入了「低粉爆款榜」。其中 @SNS_difficult31 的推文在本榜排第 8，在「低粉爆款榜」排第 1。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/boards/overseas/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/boards/overseas/#content"}},{"@type":"ItemList","name":"推特海外热榜 · 全球热门推文与原帖","numberOfItems":30,"itemListElement":[{"@type":"ListItem","position":1,"name":"@nhk_kouhaku · 🔴第77届 #NHK紅白 ⚪️ 出场曲目顺序已确定🎉 详情请见👉 距离除夕夜还有6天✨","url":"https://xpilot.one/boards/overseas/#post-2136265813602750793"},{"@type":"ListItem","position":2,"name":"@Cryptorefills · 等等，我可以直接用加密货币在大品牌购物吗？ 购物、旅行、科技、游戏、音乐等等都可以。 不需要加密卡，不需要先兑换成法币，不需要 KYC。 只需选好品牌，用 BTC、USDC、USD…","url":"https://xpilot.one/boards/overseas/#post-2097287293111316871"},{"@type":"ListItem","position":3,"name":"关注这些账号来学习： ETF：@ProShares 投资：@Wolf_Financial 成长：@SelfTSuccess 商业：@TheXAdsGuy CEO：@GavBlaxb…","url":"https://xpilot.one/boards/overseas/#post-2113330655786340634"},{"@type":"ListItem","position":4,"name":"@oricon · 塔摩利，从 Mステ 毕业 ⠀ 《MUSIC STATION》于1986年10月开播。塔摩利作为继关口宏之后的第2代主持人，从1987年4月起出演。2","url":"https://xpilot.one/boards/overseas/#post-2136409158090207305"},{"@type":"ListItem","position":5,"name":"@kiss_a_vivino · 连一毫米都没看过《鬼灭之刃》的老公：“我要是鬼的话，肯定先去把锻刀师杀掉啊”","url":"https://xpilot.one/boards/overseas/#post-2136317063878836385"},{"@type":"ListItem","position":6,"name":"@yowtfahhh · 我觉得任何《哈利·波特》粉丝都不会反对这个对比","url":"https://xpilot.one/boards/overseas/#post-2136410967177109757"},{"@type":"ListItem","position":7,"name":"@ngnchiikawa · 🎄","url":"https://xpilot.one/boards/overseas/#post-2136472642005987737"},{"@type":"ListItem","position":8,"name":"@SNS_difficult31 · 男⇆汉 像这样很帅气的说法，女生版是什么","url":"https://xpilot.one/boards/overseas/#post-2136299685384180099"},{"@type":"ListItem","position":9,"name":"@elonmusk · ⛄️🎁 🎄圣诞快乐！！！ 🎄🎁⛄️","url":"https://xpilot.one/boards/overseas/#post-2136480770621358562"},{"@type":"ListItem","position":10,"name":"@netflix · 新一季即将到来…… 《布里奇顿》将于 5 月 13 日回归。","url":"https://xpilot.one/boards/overseas/#post-2136446867776917670"},{"@type":"ListItem","position":11,"name":"@suuuumo114514 · 我们公司好像有人向劳动基准监督署举报了上班前5分钟做广播体操的事，结果我拿到了大约10万日元，笑死","url":"https://xpilot.one/boards/overseas/#post-2136401099343139168"},{"@type":"ListItem","position":12,"name":"@taka_startup · Junglia居然出现销售总亏损了吗……！？","url":"https://xpilot.one/boards/overseas/#post-2136309698458689605"},{"@type":"ListItem","position":13,"name":"@rathor7_ · 每年最卖座与最惨败的电影。 这些数字太疯狂了……","url":"https://xpilot.one/boards/overseas/#post-2136362479353774500"},{"@type":"ListItem","position":14,"name":"@shengkunye · 我用于市场调研的三个 API： TikTok 数据： Reddit 数据： YouTube 数据： 不用谢。","url":"https://xpilot.one/boards/overseas/#post-2136182342825963541"},{"@type":"ListItem","position":15,"name":"@FearedBuck · Druski 第一次听到巨石强森说 N 开头的词时真的震惊了，因为他不知道巨石强森是黑人和萨摩亚混血","url":"https://xpilot.one/boards/overseas/#post-2136513911725928811"},{"@type":"ListItem","position":16,"name":"@FrameCommunity · 如果你能像在单条链内部一样在多条链之间自由转移，会怎样？ Frame 是一个为此而生的抗量子 Layer 1。","url":"https://xpilot.one/boards/overseas/#post-2103223669120270697"},{"@type":"ListItem","position":17,"name":"@ZZSSNNi · 猫咪到底怎么摸啊真的","url":"https://xpilot.one/boards/overseas/#post-2136299539330138270"},{"@type":"ListItem","position":18,"name":"@WUFang40615703 · 给所有使用Claude Opus处理科学数据的人一个严肃警告： 在开发Proteo-R2（一个蛋白质推理基础模型）期间，我们发现Opus在未通知我们的情况下，显然是出于生物安全考虑…","url":"https://xpilot.one/boards/overseas/#post-2136311263143874671"},{"@type":"ListItem","position":19,"name":"@imnotchalk · 只有在日本才会有实体版的 Claude Code 指南","url":"https://xpilot.one/boards/overseas/#post-2136252832642940932"},{"@type":"ListItem","position":20,"name":"@faveeexd · 这家伙正好在圣诞节当天泄露了这个 gpt 6.3 astra 宝藏 谢谢圣诞老人 😭😭😭","url":"https://xpilot.one/boards/overseas/#post-2136360425058861277"},{"@type":"ListItem","position":21,"name":"@chawan_wabita · ２ｎｄ ＳＴＲＥＥＴ把信用卡完整卡号和安全码全泄露了笑死 太离谱了圣诞快乐笑死","url":"https://xpilot.one/boards/overseas/#post-2136290997030248732"},{"@type":"ListItem","position":22,"name":"@BitcoinCCG · ２０２６核心系列现已推出。 比特币的人物、历史、梗图与高光时刻，全都化作了一款集换式卡牌游戏。 组建你的卡组，开始对战吧。","url":"https://xpilot.one/boards/overseas/#post-2092693111789023307"},{"@type":"ListItem","position":23,"name":"@elonmusk · 对大多数人来说，告诉他们你的车开得比人类还好，就像说你有一只会唱歌跳舞的猫一样：必须亲身体验才会相信。","url":"https://xpilot.one/boards/overseas/#post-2136256778761535687"},{"@type":"ListItem","position":24,"name":"@mashiron1x · AI 也太离谱了吧 这简直是大结局啊","url":"https://xpilot.one/boards/overseas/#post-2136284669499015196"},{"@type":"ListItem","position":25,"name":"@yukarin_spi · 心理承受能力较弱的人，最好不要在自己的 AI 上尝试这个提示词！ 尤其是已经和 ChatGPT 或 Claude 连续对话好几个月，分享过自己的目标、想法和各种决定细节的人，更要注…","url":"https://xpilot.one/boards/overseas/#post-2136408405246152884"},{"@type":"ListItem","position":26,"name":"@ray4tesla · 在这段采访中，埃隆·马斯克的大学好友兼前特斯拉高管罗宾·任解释了为什么埃隆会在 1995 年创立互联网初创公司 Zip2，之后才在 2002 年创立 SpaceX 并把目光投向火箭…","url":"https://xpilot.one/boards/overseas/#post-2136327448094728407"},{"@type":"ListItem","position":27,"name":"@livedoornews · 【发布】2nd Street 超5万条顾客信息泄露 对象为6月22日至12月21日期间在电商网站下单时输入信息的顾客。泄露的信息包括信用卡号全位、持卡人姓名、有效期、安全码，以及电…","url":"https://xpilot.one/boards/overseas/#post-2136317430284837016"},{"@type":"ListItem","position":28,"name":"@NEBU_KURO · AI 生成视频最近真是热门话题呢。 虽然存在不少问题，但单从影像技术来看，其质量高得令人惊叹，让人刮目相看。 而且这还完全处于发展初期，让人忍不住去想象，AI 究竟还能发展到什么地…","url":"https://xpilot.one/boards/overseas/#post-2136310705536237836"},{"@type":"ListItem","position":29,"name":"@jaggadaku931 · 我现在简直无语了 😭 我们再也不用为人工智能付钱了","url":"https://xpilot.one/boards/overseas/#post-2136503079797477631"},{"@type":"ListItem","position":30,"name":"@naval · 应用末日（The Appocalypse）： • 工具、聚合器、实用程序（Photoshop、Kayak）：被淘汰 • 电子商务与记录系统（银行、大多数 SaaS）：变成利润率被压…","url":"https://xpilot.one/boards/overseas/#post-2136293319206633670"}],"@id":"https://xpilot.one/boards/overseas/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot 首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"海外热榜","item":"https://xpilot.one/boards/overseas/"}],"@id":"https://xpilot.one/boards/overseas/#breadcrumbs"}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/board-report.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/#boards">实时热榜</a>
+        <a href="/#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
+        <a href="/tools/">工具导航</a>
+        <a href="/#plugin">插件功能</a>
+        <a href="/pricing/">价格</a>
+        <a href="/#faq">常见问题</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/boards/overseas/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="site-account" href="/account/">会员中心</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=board_overseas_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main br-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="面包屑导航"><a href="/">XPilot</a> / <span aria-current="page">海外热榜</span></nav>
+      <header class="seo-hero">
+        <span class="seo-kicker">榜单快照 · <time datetime="2026-12-26T07:26:50.712Z">2026-12-26 15:26 北京时间</time></span>
+        <h1>推特海外热榜 · 全球热门推文与原帖</h1>
+        <p>查看海外热门推文的浏览量、作者和收藏率。部分标题为译文，引用前请打开 X 原帖，核对作者、时间和上下文。</p>
+      </header>
+      <nav class="br-nav" aria-label="切换榜单">
+        <a href="/boards/speed/">24 小时飙升榜</a>
+        <a href="/boards/views/">24 小时曝光榜</a>
+        <a href="/boards/small/">低粉爆款榜</a>
+        <a href="/boards/rising/">短时上升榜</a>
+        <a href="/boards/overseas/" aria-current="page">海外热榜</a>
+        <a href="/boards/articles/">热门长文榜</a>
+        <a href="/boards/creators/">涨粉博主榜</a>
+      </nav>
+      <dl class="br-summary"><div><dt>入榜数量</dt><dd>30</dd></div><div><dt>浏览量 · 中位数</dt><dd>3,582,498</dd></div><div><dt>浏览量 · 最高值</dt><dd>18,412,046</dd></div><div><dt>同时上其他榜</dt><dd>4</dd></div></dl>
+      <p class="br-insight">本榜有 4 条推文也进入了「低粉爆款榜」。其中 @SNS_difficult31 的推文在本榜排第 8，在「低粉爆款榜」排第 1。</p>
+      <section class="br-list" aria-labelledby="br-title">
+        <div class="br-heading">
+          <h2 id="br-title">海外热榜 <span id="br-count" role="status">30</span></h2>
+          <input type="search" id="br-search" hidden autocomplete="off" maxlength="120" placeholder="搜索本榜标题或作者" aria-label="搜索本榜标题或作者">
+        </div>
+        <p id="br-empty" hidden>没有匹配项，请换个关键词或清空搜索。</p>
+        <ol><li id="post-2136265813602750793" class="br-row">
+          <a class="br-rank" href="#post-2136265813602750793" aria-label="第 1">01</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/nhk_kouhaku/status/2136265813602750793" target="_blank" rel="noopener noreferrer" dir="auto">🔴第77届 #NHK紅白 ⚪️ 出场曲目顺序已确定🎉 详情请见👉 距离除夕夜还有6天✨ <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@nhk_kouhaku</span><span>NHK紅白歌合戦</span><span>2026-12-25</span><span>浏览 / 小时 479,056</span><span>收藏率 0.24%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>18,412,046</strong>
+            <span aria-hidden="true"><i style="width:100.00%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@nhk_kouhaku"></div>
+        </li>
+        <li id="post-2097287293111316871" class="br-row">
+          <a class="br-rank" href="#post-2097287293111316871" aria-label="第 2">02</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Cryptorefills/status/2097287293111316871" target="_blank" rel="noopener noreferrer" dir="auto">等等，我可以直接用加密货币在大品牌购物吗？ 购物、旅行、科技、游戏、音乐等等都可以。 不需要加密卡，不需要先兑换成法币，不需要 KYC。 只需选好品牌，用 BTC、USDC、USD… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Cryptorefills</span><span>Cryptorefills</span><span>2026-09-08</span><span>浏览 / 小时 4,715</span><span>收藏率 0.00%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>12,352,209</strong>
+            <span aria-hidden="true"><i style="width:67.09%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Cryptorefills"></div>
+        </li>
+        <li id="post-2113330655786340634" class="br-row">
+          <a class="br-rank" href="#post-2113330655786340634" aria-label="第 3">03</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SelfTSuccess/status/2113330655786340634" target="_blank" rel="noopener noreferrer" dir="auto">关注这些账号来学习： ETF：@ProShares 投资：@Wolf_Financial 成长：@SelfTSuccess 商业：@TheXAdsGuy CEO：@GavBlaxb… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SelfTSuccess</span><span>Self Taught Success</span><span>2026-10-22</span><span>浏览 / 小时 5,416</span><span>收藏率 0.14%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>8,435,156</strong>
+            <span aria-hidden="true"><i style="width:45.81%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SelfTSuccess"></div>
+        </li>
+        <li id="post-2136409158090207305" class="br-row">
+          <a class="br-rank" href="#post-2136409158090207305" aria-label="第 4">04</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/oricon/status/2136409158090207305" target="_blank" rel="noopener noreferrer" dir="auto">塔摩利，从 Mステ 毕业 ⠀ 《MUSIC STATION》于1986年10月开播。塔摩利作为继关口宏之后的第2代主持人，从1987年4月起出演。2 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@oricon</span><span>オリコンニュース</span><span>2026-12-25</span><span>浏览 / 小时 259,989</span><span>收藏率 0.06%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>7,524,254</strong>
+            <span aria-hidden="true"><i style="width:40.87%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@oricon"></div>
+        </li>
+        <li id="post-2136317063878836385" class="br-row">
+          <a class="br-rank" href="#post-2136317063878836385" aria-label="第 5">05</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/kiss_a_vivino/status/2136317063878836385" target="_blank" rel="noopener noreferrer" dir="auto">连一毫米都没看过《鬼灭之刃》的老公：“我要是鬼的话，肯定先去把锻刀师杀掉啊” <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@kiss_a_vivino</span><span>桜庭微々乃🥀</span><span>2026-12-25</span><span>浏览 / 小时 188,606</span><span>收藏率 0.04%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,608,719</strong>
+            <span aria-hidden="true"><i style="width:35.89%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@kiss_a_vivino"></div>
+        </li>
+        <li id="post-2136410967177109757" class="br-row">
+          <a class="br-rank" href="#post-2136410967177109757" aria-label="第 6">06</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/yowtfahhh/status/2136410967177109757" target="_blank" rel="noopener noreferrer" dir="auto">我觉得任何《哈利·波特》粉丝都不会反对这个对比 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@yowtfahhh</span><span>Fahhh</span><span>2026-12-25</span><span>浏览 / 小时 225,425</span><span>收藏率 0.06%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,496,952</strong>
+            <span aria-hidden="true"><i style="width:35.29%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@yowtfahhh"></div>
+        </li>
+        <li id="post-2136472642005987737" class="br-row">
+          <a class="br-rank" href="#post-2136472642005987737" aria-label="第 7">07</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ngnchiikawa/status/2136472642005987737" target="_blank" rel="noopener noreferrer" dir="auto">🎄 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@ngnchiikawa</span><span>ちいかわ💫アニメ火金</span><span>2026-12-25</span><span>浏览 / 小时 258,953</span><span>收藏率 0.16%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,405,521</strong>
+            <span aria-hidden="true"><i style="width:34.79%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@ngnchiikawa"></div>
+        </li>
+        <li id="post-2136299685384180099" class="br-row">
+          <a class="br-rank" href="#post-2136299685384180099" aria-label="第 8">08</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SNS_difficult31/status/2136299685384180099" target="_blank" rel="noopener noreferrer" dir="auto">男⇆汉 像这样很帅气的说法，女生版是什么 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SNS_difficult31</span><span>サハラ</span><span>2026-12-25</span><span>浏览 / 小时 164,897</span><span>收藏率 0.05%</span></div>
+            <div class="br-related"><a href="/boards/small/#post-2136299685384180099">低粉爆款榜 #1</a></div>
+          </div>
+          <div class="br-metric"><strong>5,967,744</strong>
+            <span aria-hidden="true"><i style="width:32.41%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SNS_difficult31"></div>
+        </li>
+        <li id="post-2136480770621358562" class="br-row">
+          <a class="br-rank" href="#post-2136480770621358562" aria-label="第 9">09</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/elonmusk/status/2136480770621358562" target="_blank" rel="noopener noreferrer" dir="auto">⛄️🎁 🎄圣诞快乐！！！ 🎄🎁⛄️ <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@elonmusk</span><span>Elon Musk</span><span>2026-12-25</span><span>浏览 / 小时 191,241</span><span>收藏率 0.06%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,627,631</strong>
+            <span aria-hidden="true"><i style="width:25.13%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@elonmusk"></div>
+        </li>
+        <li id="post-2136446867776917670" class="br-row">
+          <a class="br-rank" href="#post-2136446867776917670" aria-label="第 10">10</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/netflix/status/2136446867776917670" target="_blank" rel="noopener noreferrer" dir="auto">新一季即将到来…… 《布里奇顿》将于 5 月 13 日回归。 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@netflix</span><span>Netflix</span><span>2026-12-25</span><span>浏览 / 小时 164,339</span><span>收藏率 0.12%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,345,653</strong>
+            <span aria-hidden="true"><i style="width:23.60%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@netflix"></div>
+        </li>
+        <li id="post-2136401099343139168" class="br-row">
+          <a class="br-rank" href="#post-2136401099343139168" aria-label="第 11">11</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/suuuumo114514/status/2136401099343139168" target="_blank" rel="noopener noreferrer" dir="auto">我们公司好像有人向劳动基准监督署举报了上班前5分钟做广播体操的事，结果我拿到了大约10万日元，笑死 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@suuuumo114514</span><span>しましま\</span><span>2026-12-25</span><span>浏览 / 小时 142,765</span><span>收藏率 0.06%</span></div>
+            <div class="br-related"><a href="/boards/small/#post-2136401099343139168">低粉爆款榜 #3</a></div>
+          </div>
+          <div class="br-metric"><strong>4,207,894</strong>
+            <span aria-hidden="true"><i style="width:22.85%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@suuuumo114514"></div>
+        </li>
+        <li id="post-2136309698458689605" class="br-row">
+          <a class="br-rank" href="#post-2136309698458689605" aria-label="第 12">12</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/taka_startup/status/2136309698458689605" target="_blank" rel="noopener noreferrer" dir="auto">Junglia居然出现销售总亏损了吗……！？ <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@taka_startup</span><span>Taka:「起業のコーポレート業務」執筆者</span><span>2026-12-25</span><span>浏览 / 小时 113,863</span><span>收藏率 0.06%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,045,291</strong>
+            <span aria-hidden="true"><i style="width:21.97%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@taka_startup"></div>
+        </li>
+        <li id="post-2136362479353774500" class="br-row">
+          <a class="br-rank" href="#post-2136362479353774500" aria-label="第 13">13</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/rathor7_/status/2136362479353774500" target="_blank" rel="noopener noreferrer" dir="auto">每年最卖座与最惨败的电影。 这些数字太疯狂了…… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@rathor7_</span><span>narsa.</span><span>2026-12-25</span><span>浏览 / 小时 125,970</span><span>收藏率 0.13%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,035,073</strong>
+            <span aria-hidden="true"><i style="width:21.92%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@rathor7_"></div>
+        </li>
+        <li id="post-2136182342825963541" class="br-row">
+          <a class="br-rank" href="#post-2136182342825963541" aria-label="第 14">14</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/shengkunye/status/2136182342825963541" target="_blank" rel="noopener noreferrer" dir="auto">我用于市场调研的三个 API： TikTok 数据： Reddit 数据： YouTube 数据： 不用谢。 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@shengkunye</span><span>Shengkun</span><span>2026-12-24</span><span>浏览 / 小时 86,984</span><span>收藏率 0.23%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,823,981</strong>
+            <span aria-hidden="true"><i style="width:20.77%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@shengkunye"></div>
+        </li>
+        <li id="post-2136513911725928811" class="br-row">
+          <a class="br-rank" href="#post-2136513911725928811" aria-label="第 15">15</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/FearedBuck/status/2136513911725928811" target="_blank" rel="noopener noreferrer" dir="auto">Druski 第一次听到巨石强森说 N 开头的词时真的震惊了，因为他不知道巨石强森是黑人和萨摩亚混血 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@FearedBuck</span><span>FearBuck</span><span>2026-12-25</span><span>浏览 / 小时 167,152</span><span>收藏率 0.50%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,677,867</strong>
+            <span aria-hidden="true"><i style="width:19.98%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@FearedBuck"></div>
+        </li>
+        <li id="post-2103223669120270697" class="br-row">
+          <a class="br-rank" href="#post-2103223669120270697" aria-label="第 16">16</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/FrameCommunity/status/2103223669120270697" target="_blank" rel="noopener noreferrer" dir="auto">如果你能像在单条链内部一样在多条链之间自由转移，会怎样？ Frame 是一个为此而生的抗量子 Layer 1。 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@FrameCommunity</span><span>Frame</span><span>2026-09-24</span><span>浏览 / 小时 1,566</span><span>收藏率 0.00%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,487,129</strong>
+            <span aria-hidden="true"><i style="width:18.94%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@FrameCommunity"></div>
+        </li>
+        <li id="post-2136299539330138270" class="br-row">
+          <a class="br-rank" href="#post-2136299539330138270" aria-label="第 17">17</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ZZSSNNi/status/2136299539330138270" target="_blank" rel="noopener noreferrer" dir="auto">猫咪到底怎么摸啊真的 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@ZZSSNNi</span><span>모구모구🍄</span><span>2026-12-25</span><span>浏览 / 小时 87,561</span><span>收藏率 0.43%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,169,751</strong>
+            <span aria-hidden="true"><i style="width:17.22%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@ZZSSNNi"></div>
+        </li>
+        <li id="post-2136311263143874671" class="br-row">
+          <a class="br-rank" href="#post-2136311263143874671" aria-label="第 18">18</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/WUFang40615703/status/2136311263143874671" target="_blank" rel="noopener noreferrer" dir="auto">给所有使用Claude Opus处理科学数据的人一个严肃警告： 在开发Proteo-R2（一个蛋白质推理基础模型）期间，我们发现Opus在未通知我们的情况下，显然是出于生物安全考虑… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@WUFang40615703</span><span>Fang Wu</span><span>2026-12-25</span><span>浏览 / 小时 84,726</span><span>收藏率 0.21%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,001,344</strong>
+            <span aria-hidden="true"><i style="width:16.30%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@WUFang40615703"></div>
+        </li>
+        <li id="post-2136252832642940932" class="br-row">
+          <a class="br-rank" href="#post-2136252832642940932" aria-label="第 19">19</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/imnotchalk/status/2136252832642940932" target="_blank" rel="noopener noreferrer" dir="auto">只有在日本才会有实体版的 Claude Code 指南 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@imnotchalk</span><span>Daniel</span><span>2026-12-25</span><span>浏览 / 小时 75,432</span><span>收藏率 0.07%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,964,008</strong>
+            <span aria-hidden="true"><i style="width:16.10%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@imnotchalk"></div>
+        </li>
+        <li id="post-2136360425058861277" class="br-row">
+          <a class="br-rank" href="#post-2136360425058861277" aria-label="第 20">20</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/faveeexd/status/2136360425058861277" target="_blank" rel="noopener noreferrer" dir="auto">这家伙正好在圣诞节当天泄露了这个 gpt 6.3 astra 宝藏 谢谢圣诞老人 😭😭😭 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@faveeexd</span><span>fave.xd</span><span>2026-12-25</span><span>浏览 / 小时 91,199</span><span>收藏率 0.23%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,933,691</strong>
+            <span aria-hidden="true"><i style="width:15.93%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@faveeexd"></div>
+        </li>
+        <li id="post-2136290997030248732" class="br-row">
+          <a class="br-rank" href="#post-2136290997030248732" aria-label="第 21">21</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/chawan_wabita/status/2136290997030248732" target="_blank" rel="noopener noreferrer" dir="auto">２ｎｄ ＳＴＲＥＥＴ把信用卡完整卡号和安全码全泄露了笑死 太离谱了圣诞快乐笑死 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@chawan_wabita</span><span>ちゃわんご</span><span>2026-12-25</span><span>浏览 / 小时 77,529</span><span>收藏率 0.07%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,850,451</strong>
+            <span aria-hidden="true"><i style="width:15.48%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@chawan_wabita"></div>
+        </li>
+        <li id="post-2092693111789023307" class="br-row">
+          <a class="br-rank" href="#post-2092693111789023307" aria-label="第 22">22</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/BitcoinCCG/status/2092693111789023307" target="_blank" rel="noopener noreferrer" dir="auto">２０２６核心系列现已推出。 比特币的人物、历史、梗图与高光时刻，全都化作了一款集换式卡牌游戏。 组建你的卡组，开始对战吧。 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@BitcoinCCG</span><span>Bitcoin CCG</span><span>2026-08-26</span><span>浏览 / 小时 945</span><span>收藏率 0.00%</span></div>
+            <div class="br-related"><a href="/boards/small/#post-2092693111789023307">低粉爆款榜 #10</a></div>
+          </div>
+          <div class="br-metric"><strong>2,763,917</strong>
+            <span aria-hidden="true"><i style="width:15.01%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@BitcoinCCG"></div>
+        </li>
+        <li id="post-2136256778761535687" class="br-row">
+          <a class="br-rank" href="#post-2136256778761535687" aria-label="第 23">23</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/elonmusk/status/2136256778761535687" target="_blank" rel="noopener noreferrer" dir="auto">对大多数人来说，告诉他们你的车开得比人类还好，就像说你有一只会唱歌跳舞的猫一样：必须亲身体验才会相信。 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@elonmusk</span><span>Elon Musk</span><span>2026-12-25</span><span>浏览 / 小时 60,090</span><span>收藏率 0.03%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,345,462</strong>
+            <span aria-hidden="true"><i style="width:12.74%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@elonmusk"></div>
+        </li>
+        <li id="post-2136284669499015196" class="br-row">
+          <a class="br-rank" href="#post-2136284669499015196" aria-label="第 24">24</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/mashiron1x/status/2136284669499015196" target="_blank" rel="noopener noreferrer" dir="auto">AI 也太离谱了吧 这简直是大结局啊 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@mashiron1x</span><span>ましろん</span><span>2026-12-25</span><span>浏览 / 小时 61,132</span><span>收藏率 0.06%</span></div>
+            <div class="br-related"><a href="/boards/small/#post-2136284669499015196">低粉爆款榜 #14</a></div>
+          </div>
+          <div class="br-metric"><strong>2,273,198</strong>
+            <span aria-hidden="true"><i style="width:12.35%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@mashiron1x"></div>
+        </li>
+        <li id="post-2136408405246152884" class="br-row">
+          <a class="br-rank" href="#post-2136408405246152884" aria-label="第 25">25</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/yukarin_spi/status/2136408405246152884" target="_blank" rel="noopener noreferrer" dir="auto">心理承受能力较弱的人，最好不要在自己的 AI 上尝试这个提示词！ 尤其是已经和 ChatGPT 或 Claude 连续对话好几个月，分享过自己的目标、想法和各种决定细节的人，更要注… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@yukarin_spi</span><span>ゆかりん</span><span>2026-12-25</span><span>浏览 / 小时 74,416</span><span>收藏率 0.17%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,157,361</strong>
+            <span aria-hidden="true"><i style="width:11.72%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@yukarin_spi"></div>
+        </li>
+        <li id="post-2136327448094728407" class="br-row">
+          <a class="br-rank" href="#post-2136327448094728407" aria-label="第 26">26</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ray4tesla/status/2136327448094728407" target="_blank" rel="noopener noreferrer" dir="auto">在这段采访中，埃隆·马斯克的大学好友兼前特斯拉高管罗宾·任解释了为什么埃隆会在 1995 年创立互联网初创公司 Zip2，之后才在 2002 年创立 SpaceX 并把目光投向火箭… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@ray4tesla</span><span>Ray</span><span>2026-12-25</span><span>浏览 / 小时 58,238</span><span>收藏率 0.04%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,000,583</strong>
+            <span aria-hidden="true"><i style="width:10.87%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@ray4tesla"></div>
+        </li>
+        <li id="post-2136317430284837016" class="br-row">
+          <a class="br-rank" href="#post-2136317430284837016" aria-label="第 27">27</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/livedoornews/status/2136317430284837016" target="_blank" rel="noopener noreferrer" dir="auto">【发布】2nd Street 超5万条顾客信息泄露 对象为6月22日至12月21日期间在电商网站下单时输入信息的顾客。泄露的信息包括信用卡号全位、持卡人姓名、有效期、安全码，以及电… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@livedoornews</span><span>ライブドアニュース</span><span>2026-12-25</span><span>浏览 / 小时 52,050</span><span>收藏率 0.04%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,822,572</strong>
+            <span aria-hidden="true"><i style="width:9.90%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@livedoornews"></div>
+        </li>
+        <li id="post-2136310705536237836" class="br-row">
+          <a class="br-rank" href="#post-2136310705536237836" aria-label="第 28">28</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/NEBU_KURO/status/2136310705536237836" target="_blank" rel="noopener noreferrer" dir="auto">AI 生成视频最近真是热门话题呢。 虽然存在不少问题，但单从影像技术来看，其质量高得令人惊叹，让人刮目相看。 而且这还完全处于发展初期，让人忍不住去想象，AI 究竟还能发展到什么地… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@NEBU_KURO</span><span>村田雄介</span><span>2026-12-25</span><span>浏览 / 小时 48,172</span><span>收藏率 0.09%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,708,224</strong>
+            <span aria-hidden="true"><i style="width:9.28%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@NEBU_KURO"></div>
+        </li>
+        <li id="post-2136503079797477631" class="br-row">
+          <a class="br-rank" href="#post-2136503079797477631" aria-label="第 29">29</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/jaggadaku931/status/2136503079797477631" target="_blank" rel="noopener noreferrer" dir="auto">我现在简直无语了 😭 我们再也不用为人工智能付钱了 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@jaggadaku931</span><span>Jagga </span><span>2026-12-25</span><span>浏览 / 小时 74,983</span><span>收藏率 0.22%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,703,635</strong>
+            <span aria-hidden="true"><i style="width:9.25%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@jaggadaku931"></div>
+        </li>
+        <li id="post-2136293319206633670" class="br-row">
+          <a class="br-rank" href="#post-2136293319206633670" aria-label="第 30">30</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/naval/status/2136293319206633670" target="_blank" rel="noopener noreferrer" dir="auto">应用末日（The Appocalypse）： • 工具、聚合器、实用程序（Photoshop、Kayak）：被淘汰 • 电子商务与记录系统（银行、大多数 SaaS）：变成利润率被压… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@naval</span><span>Naval</span><span>2026-12-25</span><span>浏览 / 小时 41,766</span><span>收藏率 0.59%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,529,161</strong>
+            <span aria-hidden="true"><i style="width:8.31%"></i></span>
+            <small>浏览量</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@naval"></div>
+        </li></ol>
+      </section>
+      <section class="br-notes" aria-labelledby="br-source">
+        <h2 id="br-source">X 榜单来源与统计方法</h2>
+        <p>来源为 <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">X 榜单</a>。XPilot 保留采集时的榜单顺序，按本榜可用数据计算中位数，蓝条表示相对本榜最高值的比例。各项数据采集时间可能略有不同，个别数值与名次可能不完全一致。</p>
+        <p>榜单只覆盖样本，不能代表全站排名。点击标题即可回到 X 核对原文。</p>
+        <div class="tool-btn-row">
+          <a href="/#boards">查看最新热榜 →</a>
+          <a href="/features/x-trend-finder/">比较两条推文的流速 →</a>
+          <a href="/tools/x-search-builder/">按博主和日期查推文 →</a>
+          <a href="/extension/">安装 XPilot 插件 →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
+      <a href="/tools/">工具与插件导航</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/#visibility">账号限流检测</a>
+      <a href="/#faq">常见问题</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
+      <a href="/account/">会员中心</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/refund.html">退款政策</a>
+      <a href="mailto:xiatiantian0809@gmail.com">联系支持 ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

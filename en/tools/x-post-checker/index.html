@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/x-post-checker/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>X (Twitter) Character Counter &amp; Tweet Length Checker | XPilot</title>
+  <meta name="description" content="Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/x-post-checker/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-post-checker/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-post-checker/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-post-checker/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="X (Twitter) Character Counter &amp; Tweet Length Checker | XPilot">
+  <meta property="og:description" content="Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/x-post-checker/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X (Twitter) Character Counter &amp; Tweet Length Checker | XPilot">
+  <meta name="twitter:description" content="Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/post-checker.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-post-checker/#tool","url":"https://xpilot.one/en/tools/x-post-checker/","name":"X (Twitter) character counter","description":"Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"X (Twitter) character counter","item":"https://xpilot.one/en/tools/x-post-checker/"}],"@id":"https://xpilot.one/en/tools/x-post-checker/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many characters fit in a tweet?","acceptedAnswer":{"@type":"Answer","text":"A standard X post allows 280 weighted characters. That fits 280 English letters or 140 Chinese characters. Spaces, line breaks, links and emoji also use part of the limit."}},{"@type":"Question","name":"Do short links leave more room?","acceptedAnswer":{"@type":"Answer","text":"X wraps recognized links with t.co and counts each as 23 characters, regardless of length. Surrounding spaces count separately. “Remove external links” keeps X and Twitter post links, along with uncertain matches such as filenames."}},{"@type":"Question","name":"Why might X show a different count?","acceptedAnswer":{"@type":"Answer","text":"This estimate counts the text you paste. Some bare domains or unusual emoji may be recognized differently. X can exclude usernames it adds to a reply, while this tool counts pasted mentions. Check the X composer for the final limit and long-post options."}},{"@type":"Question","name":"Does XPilot upload or save this draft?","acceptedAnswer":{"@type":"Answer","text":"The counter processes text on this page. It does not upload drafts or write them to a URL or browser storage. Copy any text you want to keep before leaving."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-post-checker/#webpage","url":"https://xpilot.one/en/tools/x-post-checker/","name":"X (Twitter) Character Counter & Tweet Length Checker | XPilot","description":"Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-post-checker/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-post-checker/#tool"}}]}</script>
+
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/post-checker.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/tools/x-post-checker/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_post_checker_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main pc-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">Home</a><span aria-hidden="true">/</span>
+        <a href="/en/tools/">X tools</a><span aria-hidden="true">/</span>
+        <span aria-current="page">X (Twitter) character counter</span>
+      </nav>
+      <div class="seo-hero">
+        <span class="seo-kicker">Free tool · No sign-in required</span>
+        <h1>X (Twitter) character counter</h1>
+        <p>Type or paste a draft to see how much room you have left. We highlight text beyond the standard 280-character limit. Drafts stay in your browser.</p>
+      </div>
+
+      <noscript><p>Enable JavaScript to run the counter or use the example below.</p></noscript>
+      <section class="tool-shell" id="xp-post-checker" aria-label="X (Twitter) character counter">
+        <div class="pc-grid">
+          <div class="tool-field">
+            <div class="pc-head">
+              <label for="pc-input">Your draft</label>
+              <button class="preset-chip" type="button" data-pc-sample="See you Friday https://example.com">Link example</button>
+              <button class="preset-chip" type="button" data-pc-sample="I printed a week of drafts and picked up two pens. Blue was for a detail only I could share. Red was for a step the reader could try that day.&#10;&#10;I found two blue lines on the whole page. One was about sending a quote to the wrong client. I moved it to the first line and followed it with the steps I took to fix the mistake.">Long post</button>
+            </div>
+            <textarea id="pc-input" class="tool-input" autocomplete="off" spellcheck="false" rows="7" dir="auto" placeholder="Paste a draft or try an example above…"></textarea>
+            <div class="tool-btn-row">
+              <button class="tool-btn" type="button" id="pc-copy" disabled>Copy draft</button>
+              <button class="preset-chip" type="button" id="pc-strip-urls" disabled>Remove external links</button>
+              <button type="button" id="pc-clear" disabled>Clear</button>
+              <button type="button" id="pc-undo-strip" hidden>Undo</button>
+            </div>
+            <small id="pc-toast" role="status"></small>
+            <textarea id="pc-original" class="tool-input" rows="4" aria-label="Original draft" autocomplete="off" spellcheck="false" readonly hidden></textarea>
+          </div>
+          <div id="pc-summary">
+            <div role="status" aria-atomic="true">
+              <span class="pc-label">Weighted characters</span>
+              <strong id="pc-weight">0 / 280</strong>
+              <progress id="pc-bar" aria-hidden="true" max="280" value="0"></progress>
+              <span id="pc-remaining"></span>
+            </div>
+            <dl>
+              <div><dt>Characters</dt><dd id="pc-chars">0</dd></div>
+              <div><dt>External links</dt><dd id="pc-links">0</dd></div>
+              <div><dt>Hashtags</dt><dd id="pc-tags">0</dd></div>
+              <div><dt>Writing score</dt><dd id="pc-score">—</dd></div>
+            </dl>
+            <ul id="pc-diags"></ul>
+          </div>
+        </div>
+        <div id="pc-fold" hidden>
+          <h2>Text beyond 280 characters</h2>
+          <p dir="auto"><span id="pc-fits"></span><mark id="pc-over"></mark></p>
+        </div>
+      </section>
+
+      <section class="seo-content-sec pc-guide" aria-labelledby="pc-rules">
+        <h2 id="pc-rules">How does X count characters?</h2>
+        <p>An English letter, digit or space counts as 1. A Chinese character or an emoji sequence counts as 2. Each recognized URL counts as 23. <a href="https://docs.x.com/fundamentals/counting-characters">Read the official X counting rules ↗</a></p>
+        <p><samp>See you Friday https://example.com</samp> This example uses 12 letters, 3 spaces and one link. That adds up to 12 + 3 + 23 = 38, leaving 242.</p>
+        <p>The writing score reflects editing suggestions on length, links, hashtags, paragraphs and stock phrases. It cannot predict reach.</p>
+      </section>
+      <section class="seo-cta-banner">
+        <h2>Count characters while writing on X</h2>
+        <p>After installing XPilot, press Option+P on Mac or Alt+P on Windows in a post or reply box to check length and links.</p>
+        <a class="btn primary" href="/en/extension/">Set up XPilot for Chrome →</a>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>How many characters fit in a tweet?</span></summary>
+            <p>A standard X post allows 280 weighted characters. That fits 280 English letters or 140 Chinese characters. Spaces, line breaks, links and emoji also use part of the limit.</p>
+          </details>
+          <details>
+            <summary><span>Do short links leave more room?</span></summary>
+            <p>X wraps recognized links with t.co and counts each as 23 characters, regardless of length. Surrounding spaces count separately. “Remove external links” keeps X and Twitter post links, along with uncertain matches such as filenames.</p>
+          </details>
+          <details>
+            <summary><span>Why might X show a different count?</span></summary>
+            <p>This estimate counts the text you paste. Some bare domains or unusual emoji may be recognized differently. X can exclude usernames it adds to a reply, while this tool counts pasted mentions. Check the X composer for the final limit and long-post options.</p>
+          </details>
+          <details>
+            <summary><span>Does XPilot upload or save this draft?</span></summary>
+            <p>The counter processes text on this page. It does not upload drafts or write them to a URL or browser storage. Copy any text you want to keep before leaving.</p>
+          </details>
+        </div>
+      </section>
+      <p class="pc-more"><a href="/en/tools/x-search-builder/">Find related posts with the X advanced search builder →</a></p>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

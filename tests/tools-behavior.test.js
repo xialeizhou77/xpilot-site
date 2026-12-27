@@ -30,9 +30,15 @@ test('both directories mount the visibility check and filter tools by category a
     const cards = Array.from(html.matchAll(/data-tool-card data-cat="([^"]+)" data-hay="([^"]+)"/g),
       ([, cat, hay]) => new Control({ cat, hay }));
     const search = new Control(), count = new Control();
+    const clear = new Control(), reset = new Control(), empty = new Control(), extensionCount = new Control();
+    search.focus = () => { search.focused = true; };
     const controls = {
       'tools-dir-search': search,
       'tools-dir-count': count,
+      'tools-dir-empty': empty,
+      'tools-dir-clear': clear,
+      'tools-dir-reset': reset,
+      'td-count-extension': extensionCount,
       'tools-dir-root': { querySelectorAll: (s) => ({ '[data-dir-cat]': categories, '[data-tool-card]': cards }[s]) },
     };
     vm.runInNewContext(source, { document: { getElementById: id => controls[id] } });
@@ -41,6 +47,7 @@ test('both directories mount the visibility check and filter tools by category a
     const verifyCount = expected => {
       assert.equal(count.textContent, String(expected));
       assert.equal(cards.filter(card => !card.hidden).length, expected);
+      assert.equal(empty.hidden, expected > 0);
     };
     verifyCount(DIRECTORY_TOOLS.length);
     choose('extension');
@@ -53,6 +60,23 @@ test('both directories mount the visibility check and filter tools by category a
     find('');
     verifyCount(DIRECTORY_TOOLS.filter(tool => tool.cat === 'writing').length);
     choose('all');
+    verifyCount(DIRECTORY_TOOLS.length);
+    // Match a reordered multi-word query, even with full-width IME input.
+    choose('writing');
+    find(' ＭＯＮＩＴＯＲ　 viral ');
+    verifyCount(0);
+    assert.equal(extensionCount.textContent, '1');
+    choose('extension');
+    verifyCount(1);
+    assert.equal(clear.hidden, false);
+    clear.fire();
+    assert.equal(search.focused, true);
+    assert.equal(clear.hidden, true);
+    verifyCount(DIRECTORY_TOOLS.filter(tool => tool.cat === 'extension').length);
+    find('no-match');
+    verifyCount(0);
+    reset.fire();
+    assert.equal(search.value, '');
     verifyCount(DIRECTORY_TOOLS.length);
     assert.deepEqual(categories.filter(cat => cat['aria-pressed'] === 'true').map(cat => cat.dataset.dirCat), ['all']);
   }

@@ -67,7 +67,7 @@ function visit(url, options = {}) {
   return { ...result, store, location, links, radios, label, account, follow, lang: document.documentElement.lang };
 }
 
-test('All public editions choose the matching static page before rendering and retain parameters and fragments', () => {
+test('Public URLs stay in the requested edition. Explicit lang preserves parameters and fragments', () => {
   for (const route of ROUTES) {
     const suffix = '?utm_campaign=a%20b&demo=voice#engine';
     const zh = route.basePath + suffix;
@@ -77,23 +77,28 @@ test('All public editions choose the matching static page before rendering and r
       const script = html.indexOf('<script>' + locale + '</script>');
       assert.ok(script > html.indexOf('hreflang="x-default"') && script < html.indexOf('rel="stylesheet"'), file);
     }
-    assert.equal(visit(zh, { navigator: { language: 'en-GB' } }).redirect, en);
+    assert.equal(visit(zh, { navigator: { language: 'en-GB' } }).redirect, null);
+    assert.equal(visit(zh.replace('?', '?lang=en&')).redirect, en.replace('?', '?lang=en&'));
+    assert.equal(visit(en.replace('?', '?lang=zh&')).redirect, zh.replace('?', '?lang=zh&'));
     assert.equal(visit(en, { navigator: { language: 'en-GB' } }).redirect, null);
     assert.equal(visit(en, { navigator: { language: 'zh-CN' } }).redirect, null);
     assert.equal(visit(zh, { navigator: { language: 'zh-CN' } }).redirect, null);
   }
 });
 
-test('Browser list uses the first supported language, then browser or system locale, then English', () => {
+test('Browser locale and remembered preferences never override a canonical public URL', () => {
   for (const tag of ['zh', 'zh-CN', 'zh-Hans-SG', 'zh-Hant', 'zh-TW', 'zh-HK', 'ZH_MO']) {
     const page = visit('/', {navigator: {languages: ['ja', tag, 'en'], language: 'en'}});
     assert.equal(page.redirect, null, tag);
     assert.equal(page.store.size, 0);
   }
-  assert.equal(visit('/', {navigator: { languages: ['en-US', 'zh-CN'] }}).redirect, '/en/');
-  assert.equal(visit('/', {navigator: { language: 'fr' }}).redirect, '/en/');
+  assert.equal(visit('/', {navigator: { languages: ['en-US', 'zh-CN'] }}).redirect, null);
+  assert.equal(visit('/', {navigator: { language: 'fr' }}).redirect, null);
   assert.equal(visit('/', {system: 'zh-Hant-TW'}).redirect, null);
-  assert.equal(visit('/').redirect, '/en/');
+  assert.equal(visit('/').redirect, null);
+  assert.equal(visit('/', {store:new Map([[manual,'en']])}).redirect, null);
+  assert.equal(visit('/en/', {store:new Map([[manual,'zh']])}).redirect, null);
+  assert.doesNotMatch(locale, /userAgent/);
 });
 
 test('Explicit links win for this visit. Manual switches update the preference without losing the current section', () => {
@@ -102,8 +107,9 @@ test('Explicit links win for this visit. Manual switches update the preference w
   assert.equal(page.redirect, null);
   assert.equal(store.get(manual), 'en');
   assert.equal(page.account.href, '/account/?lang=zh');
-  page.links.find(a => a.hreflang === 'en').click({});
-  assert.equal(page.links[1].href, 'https://xpilot.one/en/pricing/?lang=en&utm_source=email#faq');
+  const switchToEnglish = page.links.find(a => a.hreflang === 'en');
+  switchToEnglish.click({});
+  assert.equal(switchToEnglish.href, 'https://xpilot.one/en/pricing/?lang=en&utm_source=email#faq');
   const en = visit('/en/?demo=voice#engine', {store});
   en.links[0].click({});
   assert.equal(en.links[0].href, 'https://xpilot.one/?demo=voice#engine');
@@ -112,7 +118,7 @@ test('Explicit links win for this visit. Manual switches update the preference w
   assert.equal(visit('/en/terms.html?lang=zh-CN', {store}).redirect, '/terms.html?lang=zh-CN');
   assert.equal(visit('/?lang=en', {store}).redirect, '/en/?lang=en');
   assert.equal(visit('/?lang=oops', {store}).redirect, null);
-  assert.equal(visit('/', {store: new Map([['xpilot_site_lang','zh']])}).redirect, '/en/');
+  assert.equal(visit('/', {store: new Map([['xpilot_site_lang','zh']])}).redirect, null);
 });
 
 test('A switch still works when local storage is blocked and does not loop back', () => {

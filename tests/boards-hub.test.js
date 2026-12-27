@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { renderBoardsHub } = require('../scripts/boards-hub');
+const { cleanPayload } = require('../board-source');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -35,13 +37,11 @@ test('Homepage boards hub renders all 7 independent boards and prominent XPilot 
     // Boards hub must come BEFORE the secondary sidebar showcase
     assert.ok(html.indexOf('id="boards"') < html.indexOf('id="hero-deck"'));
 
-    if (lang === 'zh') {
-      assert.ok(html.includes('id="xb-seed-data"'));
-      assert.ok(html.includes(data.lists.speed[0].url));
-      assert.ok(html.includes(data.lists.creators[0].url));
-      assert.ok(html.includes('×'), 'small-account breakout ratio should be rendered');
-    } else {
-      assert.ok(!html.includes('id="xb-seed-data"'), 'English static HTML must not inline Chinese seed JSON');
+    assert.ok(html.includes('id="xb-seed-data"'));
+    assert.ok(html.includes(data.lists.speed[0].url));
+    assert.ok(html.includes(data.lists.creators[0].url));
+    assert.ok(html.includes('×'), 'small-account breakout ratio should be rendered');
+    if (lang === 'en') {
       const stripped = html.replace(/>中文<\/a>/g, '>ZH</a>');
       assert.ok(!/[\u4e00-\u9fa5]/.test(stripped), 'English homepage leaked Chinese characters');
     }
@@ -115,13 +115,12 @@ test('Search, media filtering and sorting work across pages without mutating the
   assert.equal(rows[0].title, 'Post 0');
 });
 
-test('Bilingual board tabs have labelled panels and the Chinese seed fills the first page', () => {
+test('Bilingual board tabs have labelled panels and the seed fills the first page in each language', () => {
   const { pageSize } = require('../boards');
-  const html = read('index.html');
-  const seed = JSON.parse(html.match(/id="xb-seed-data" type="application\/json">([^<]+)<\/script>/)[1]);
-  assert.equal(seed.lists.speed.length, pageSize);
-  assert.equal(html.split('id="xb-tbody">')[1].split('</tbody>')[0].match(/<tr>/g).length, pageSize);
-  for (const page of [html, read('en/index.html')]) {
+  for (const page of [read('index.html'), read('en/index.html')]) {
+    const seed = JSON.parse(page.match(/id="xb-seed-data" type="application\/json">([^<]+)<\/script>/)[1]);
+    assert.equal(seed.lists.speed.length, pageSize);
+    assert.equal(page.split('id="xb-tbody">')[1].split('</tbody>')[0].match(/<tr>/g).length, pageSize);
     assert.equal(page.match(/aria-controls="xb-panel"/g).length, 7);
     assert.equal(page.match(/aria-controls="xb-art-grid"/g).length, 4);
     assert.match(page, /id="xb-panel" role="tabpanel" aria-labelledby="xb-tab-speed"/);
@@ -129,4 +128,114 @@ test('Bilingual board tabs have labelled panels and the Chinese seed fills the f
     assert.match(page, /id="xb-pages"/);
     assert.ok(page.indexOf('id="xb-creators-rail"') < page.indexOf('class="xb-plugin-card"'));
   }
+});
+
+test('Static board previews preserve collection time, source order, language and links without JavaScript', () => {
+  const { pageSize } = require('../boards');
+  const data = cleanPayload(JSON.parse(read('data/boards.json')));
+  for (const lang of ['zh', 'en']) {
+    const page = renderBoardsHub(lang, data);
+    const prefix = lang === 'zh' ? '' : '/en';
+    const table = page.split('id="xb-tbody">')[1].split('</tbody>')[0];
+    const urls = [...table.matchAll(/<a class="xb-post-link" href="([^"]+)"/g)].map(m => m[1].replaceAll('&amp;', '&'));
+    assert.deepEqual(urls, data.lists.speed.slice(0, pageSize).map(row => row.url));
+    assert.ok(page.includes(`<time datetime="${new Date(data.at).toISOString()}">`));
+    assert.ok(page.includes(`href="${prefix}/features/x-trend-finder/"`));
+    assert.ok(page.includes(`id="xb-full-board" href="${prefix}/boards/speed/"`));
+    for (const key of Object.keys(data.lists)) assert.ok(page.includes(`href="${prefix}/boards/${key}/"`));
+    assert.doesNotMatch(page, /Loading (?:live|top|featured)|Syncing…/);
+    assert.match(page, /<div id="xb-panel"[^>]* data-nosnippet>/);
+    assert.match(page, /<div id="xb-art-grid"[^>]* data-nosnippet>/);
+    assert.equal(page.match(/<div data-nosnippet><ol id="xb-(?:mini-|creators-rail)/g).length, 4);
+    assert.doesNotMatch(page, /<(?:section|h[1-3])[^>]* data-nosnippet>/);
+    const seed = JSON.parse(page.match(/id="xb-seed-data" type="application\/json">([^<]+)<\/script>/)[1]);
+    assert.deepEqual(cleanPayload(seed), seed);
+    assert.equal(seed.at, data.at);
+    assert.deepEqual(seed.lists.speed.map(row => row.url), urls);
+    if (lang === 'en') assert.doesNotMatch(page, /\p{Script=Han}/u);
+  }
+});
+
+test('Static rendering shares URL validation with refreshes and escapes both markup and embedded data', () => {
+  const data = JSON.parse(read('data/boards.json'));
+  const first = { ...data.lists.speed[0], title:'中文标题', metric:'2万', viewsPerHour:20000, views:0,
+    author:'示例', handle:'@xp_demo', mediaType:'video', duration:'0:27', thumb:'https://unsafe.invalid/video' };
+  const second = { ...data.lists.speed[1], title:'Original </script><script>title</script>', handle:'@author' };
+  data.lists.speed = [{ ...first, url:'javascript:alert(1)' }, first, second];
+  for (const lang of ['zh', 'en']) {
+    const page = renderBoardsHub(lang, data);
+    assert.doesNotMatch(page, /unsafe\.invalid|javascript:alert|<\/script><script>title/);
+    assert.ok(page.includes('Original &lt;/script&gt;&lt;script&gt;title&lt;/script&gt;'));
+    const seed = JSON.parse(page.match(/id="xb-seed-data" type="application\/json">([^<]+)<\/script>/)[1]);
+    assert.equal(seed.lists.speed.length, 2);
+    assert.equal(seed.lists.speed[1].title, second.title);
+    if (lang === 'en') {
+      assert.ok(page.includes('Video by @xp_demo · 0:27'));
+      assert.ok(page.includes('data-label="Views / hr">20K</td>'));
+      assert.ok(page.includes('data-label="Total views">0</td>'));
+      assert.doesNotMatch(page, /\p{Script=Han}/u);
+    }
+  }
+  data.lists.speed = [];
+  assert.throws(() => renderBoardsHub('en', data), /Invalid or incomplete rankings/);
+});
+
+test('Post mix uses every matching result, with separate post and view totals and an unknown format', () => {
+  const { distribution, boardRows, initialFilters } = require('../boards');
+  const speed = [
+    ...Array.from({length:11}, () => ({ title:'topic', mediaType:'photo', views:2 })),
+    { title:'topic', mediaType:'video', views:70 }, { title:'topic', views:8 },
+    { title:'other', mediaType:'text', views:90 },
+  ];
+  const rows = boardRows({ ...initialFilters, active:'speed', data:{ lists:{ speed } }, query:'Topic' });
+  assert.equal(distribution(rows, 'count').total, 13);
+  assert.deepEqual(distribution(rows, 'views'), {
+    total:100, parts:[
+      { type:'photo', value:22, share:.22 },
+      { type:'video', value:70, share:.7 },
+      { type:'unknown', value:8, share:.08 },
+    ],
+  });
+  assert.deepEqual(distribution([{ mediaType:'text', views:0 }], 'views').parts, [{type:'text',value:0,share:0}]);
+  assert.deepEqual(distribution([], 'count'), {total:0,parts:[]});
+});
+
+test('Metric sorting preserves zeroes, puts missing data last in either direction and never treats speed as total views', () => {
+  const { boardRows, initialFilters, metricValue } = require('../boards');
+  const speed = [
+    {title:'incomplete', metric:'9万'}, {title:'posted', views:300, followers:'10', bookmarks:7, viewsPerHour:100},
+    {title:'new', views:0, followers:'2', viewsPerHour:0, bookmarkRate:'0%'},
+  ];
+  const state = { ...initialFilters, active:'speed', data:{lists:{speed}} };
+  for (const sortBy of ['views','speed','bookmark','ratio','followers']) {
+    assert.deepEqual(boardRows({...state, sortBy}), [speed[1], speed[2], speed[0]]);
+    assert.deepEqual(boardRows({...state, sortBy, ascending:true}), [speed[2], speed[1], speed[0]]);
+  }
+  assert.equal(metricValue({ bookmarks:32, metric:'25' }, 'saves'),32);
+  assert.equal(metricValue({ metric:'+1,785' }, 'growth'),1785);
+  assert.equal(speed[0].title,'incomplete');
+});
+
+test('Home and pricing pages share pass totals and compare equal months without multiplying rounded values', () => {
+  const { passes } = require('../scripts/seo-shared');
+  for (const [lang, savings] of [['zh', ['¥0.00','¥5.20','¥59.80']], ['en', ['$0.00','$0.98','$8.98']]]) {
+    const base = lang === 'en' ? 'en/' : '';
+    const home = read(base + 'index.html');
+    const pricing = read(base + 'pricing/index.html');
+    assert.deepEqual(passes(lang).map(p => p.savings), savings);
+    for (const pass of passes(lang)) {
+      for (const page of [home, pricing]) {
+        assert.ok(page.includes(`<b>${pass.price}</b>`));
+        if (pass.months > 1) assert.ok(page.includes(pass.monthly));
+      }
+      if (pass.months > 1) assert.ok(pricing.includes(pass.savings));
+    }
+  }
+});
+
+test('Search matches multiple terms across the post and handle, including full-width input', () => {
+  const { initialFilters, boardRows } = require('../boards');
+  const item = { title:'AI tools', handle:'@Example' };
+  const data = { lists:{ speed:[item, { title:'AI' }, { handle:'@Example' }] } };
+  assert.deepEqual(boardRows({ ...initialFilters, active:'speed', data, query:'＠EXAMPLE　ＡＩ ' }), [item]);
 });

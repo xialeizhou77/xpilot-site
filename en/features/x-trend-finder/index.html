@@ -20,7 +20,10 @@
       }
     }
     url.search = query.toString();
-    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
@@ -64,6 +67,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
   <title>X (Twitter) Trend Finder, Top Posts and Keyword Tracking | XPilot</title>
   <meta name="description" content="Find trending posts on X without X Premium. Compare average views per hour, check 7-day top posts or the 30-day top 10 in the writing workspace and follow up to 20 keywords.">
   <link rel="canonical" href="https://xpilot.one/en/features/x-trend-finder/">
@@ -99,12 +103,10 @@
     return;
   }
 
-  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
-  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
-  const current = language(document.documentElement.lang);
-  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
-  if (target === current) return;
-  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
   const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
   if (!alternate) return;
   const path = new URL(alternate.href).pathname;
@@ -134,30 +136,36 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=186">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"en","url":"https://xpilot.one/en/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-en.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot is an all-in-one Chrome extension for X (Twitter) paired with live viral boards, top X Articles and an account visibility check on xpilot.one. See views/hour, catch VIP Bell alerts and schedule AI drafts inside X.","featureList":["Browse 7 live X boards (24h trending, views, breakouts, 6h rising, global radar, top articles, growing creators)","Display live views-per-hour velocity badges in your X feed and hide promoted ads","Inspect any creator’s 7-day original top posts and up to 10 top posts from 30 days when drafting with a voice","Real-time VIP Bell creator alerts and multi-language keyword patrol with reviewable batch replies","Batch-like selected comments on your own posts with instant stop control","Check 280 weighted characters, fold-line cutoff, links and AI clichés locally with Option+P or Alt+P","Clone creator writing styles, batch-draft posts with built-in X Grok and schedule natively on X","Track 90-day verified impression progress, follower attribution and creator payout estimates"],"offers":[{"@type":"Offer","name":"7-Day Full-Feature Free Trial (No Card)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Monthly Pass (One-Time)","price":"4.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Quarterly Pass (One-Time)","price":"12.49","priceCurrency":"USD","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro Yearly Pass (One-Time)","price":"44.90","priceCurrency":"USD","availability":"https://schema.org/InStock"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X trend finder","item":"https://xpilot.one/en/features/x-trend-finder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use the trend finder with a free X account?","acceptedAnswer":{"@type":"Answer","text":"Yes. Sign in to X in Chrome. You don’t need an X API key. You can see the full rankings during the 7-day trial and preview the top three entries after it ends."}},{"@type":"Question","name":"What does 10k/h mean?","acceptedAnswer":{"@type":"Answer","text":"A post with 5,000 views in its first half hour averages 10,000 views per hour. The badge shows an average since publication. It can’t predict the next hour."}},{"@type":"Question","name":"Will looking up a creator’s top posts follow them?","acceptedAnswer":{"@type":"Answer","text":"No. Viewing the list leaves your follows unchanged. Saving a writing style takes a separate action."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X trend finder","item":"https://xpilot.one/en/features/x-trend-finder/"}],"@id":"https://xpilot.one/en/features/x-trend-finder/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use the trend finder with a free X account?","acceptedAnswer":{"@type":"Answer","text":"Yes. Sign in to X in Chrome. You don’t need an X API key. You can see the full rankings during the 7-day trial and preview the top three entries after it ends."}},{"@type":"Question","name":"What does 10k/h mean?","acceptedAnswer":{"@type":"Answer","text":"A post with 5,000 views in its first half hour averages 10,000 views per hour. The badge shows an average since publication. It can’t predict the next hour."}},{"@type":"Question","name":"Will looking up a creator’s top posts follow them?","acceptedAnswer":{"@type":"Answer","text":"No. Viewing the list leaves your follows unchanged. Saving a writing style takes a separate action."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/features/x-trend-finder/#webpage","url":"https://xpilot.one/en/features/x-trend-finder/","name":"X (Twitter) Trend Finder, Top Posts and Keyword Tracking | XPilot","description":"Find trending posts on X without X Premium. Compare average views per hour, check 7-day top posts or the 30-day top 10 in the writing workspace and follow up to 20 keywords.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/features/x-trend-finder/#breadcrumbs"}}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=186"></script>
-  <script defer src="/tools.js?v=186"></script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/tools.js?v=191"></script>
 </head>
 <body class="seo-page">
-  <header id="site-header">
+  <header id="site-header" class="site-top">
     <div class="wrap bar">
       <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="Main navigation">
         <a href="/en/#boards">Live boards</a>
-        <a href="/en/tools/">Directory</a>
-        <a href="/en/features/x-trend-finder/" aria-current="page">Trend finder</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
         <a href="/en/pricing/">Pricing</a>
-        <a href="/account/">Account</a>
+        <a href="/en/#faq">FAQ</a>
       </nav>
-      <div class="lang" aria-label="Language switcher">
-        <a class="lang-link" href="/features/x-trend-finder/" hreflang="zh-CN">中文</a>
-        <a class="lang-link is-active" href="/en/features/x-trend-finder/" hreflang="en" aria-current="page">EN</a>
-      </div>
-      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder_nav">Free Trial ↗</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/features/x-trend-finder/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder_nav">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
   </header>
   <main class="seo-main">
@@ -171,7 +179,7 @@
       <section class="seo-visual-split trend-lead">
         <div class="seo-hero">
           <span class="seo-kicker">Works with a free X account</span>
-          <h1>What’s picking up on X?</h1>
+          <h1>How to find trending posts on X</h1>
           <p>Open Rising in the XPilot sidebar to see how many new posts each topic drew in the last six hours. Switch to Top 24h to read the most popular posts.</p>
           <div class="tool-btn-row">
             <a class="tool-btn" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_trend_finder_hero">Add to Chrome ↗</a>
@@ -271,6 +279,16 @@
         </figure>
       </section>
 
+      <section class="seo-content-sec" aria-labelledby="more-search">
+        <h2 id="more-search">Trace a trend to the original posts</h2>
+        <p>To see when a topic took off, note the author and keyword, move the start date back a week in advanced search, then check timestamps in Latest.</p>
+        <div class="tool-btn-row">
+          <a class="tool-link" href="/en/boards/speed/">See the trend rankings →</a>
+          <a class="tool-link" href="/en/tools/x-search-builder/">Search by author and date →</a>
+          <a class="tool-link" href="/en/extension/">XPilot setup guide →</a>
+        </div>
+      </section>
+
       <section class="seo-cta-banner">
         <h2>Try XPilot on X</h2>
         <p>Install the extension and open X to start your free 7-day trial. No card required.</p>
@@ -327,6 +345,9 @@
   <footer>
     <div class="wrap">
       <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
       <a href="/en/tools/">Tools & Directory</a>
       <a href="/en/features/x-trend-finder/">X Trend Finder</a>
       <a href="/en/tools/#visibility">Shadowban check</a>

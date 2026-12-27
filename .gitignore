@@ -1,3 +1,7 @@
 .wrangler/
 services/visibility/wrangler.live.toml
 .dev.vars*
+
+node_modules/
+/studio-local.json
+/dist/

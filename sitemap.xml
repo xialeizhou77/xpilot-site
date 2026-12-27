@@ -4,8 +4,6 @@
   <url>
     <loc>https://xpilot.one/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/"/>
@@ -13,17 +11,27 @@
   <url>
     <loc>https://xpilot.one/en/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/"/>
   </url>
   <url>
+    <loc>https://xpilot.one/extension/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/extension/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/extension/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/extension/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/extension/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/extension/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/extension/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/extension/"/>
+  </url>
+  <url>
     <loc>https://xpilot.one/features/x-trend-finder/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/features/x-trend-finder/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/features/x-trend-finder/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/features/x-trend-finder/"/>
@@ -31,17 +39,27 @@
   <url>
     <loc>https://xpilot.one/en/features/x-trend-finder/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/features/x-trend-finder/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/features/x-trend-finder/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/features/x-trend-finder/"/>
   </url>
   <url>
+    <loc>https://xpilot.one/studio/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/studio/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/studio/"/>
+  </url>
+  <url>
     <loc>https://xpilot.one/tools/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/"/>
@@ -49,44 +67,160 @@
   <url>
     <loc>https://xpilot.one/en/tools/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/"/>
   </url>
   <url>
-    <loc>https://xpilot.one/vs/twemex/</loc>
+    <loc>https://xpilot.one/tools/x-search-builder/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-search-builder/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/tools/x-search-builder/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-search-builder/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/tools/x-post-checker/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-post-checker/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-post-checker/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-post-checker/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/tools/x-post-checker/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-post-checker/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-post-checker/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-post-checker/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/speed/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/speed/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/speed/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/speed/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/speed/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/speed/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/speed/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/speed/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/views/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/views/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/views/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/views/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/views/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/views/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/views/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/views/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/small/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/small/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/small/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/small/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/small/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/small/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/small/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/small/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/rising/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/rising/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/rising/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/rising/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/rising/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/rising/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/rising/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/rising/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/overseas/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/overseas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/overseas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/overseas/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/overseas/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/overseas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/overseas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/overseas/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/articles/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/articles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/articles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/articles/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/articles/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/articles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/articles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/articles/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/boards/creators/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/creators/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/creators/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/creators/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/en/boards/creators/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/creators/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/creators/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/creators/"/>
+  </url>
+  <url>
+    <loc>https://xpilot.one/vs/twemex/</loc>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/twemex/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/twemex/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/vs/twemex/"/>
   </url>
   <url>
     <loc>https://xpilot.one/en/vs/twemex/</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/twemex/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/twemex/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/vs/twemex/"/>
   </url>
   <url>
     <loc>https://xpilot.one/vs/typefully-tweethunter/</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/typefully-tweethunter/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/typefully-tweethunter/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/vs/typefully-tweethunter/"/>
   </url>
   <url>
     <loc>https://xpilot.one/en/vs/typefully-tweethunter/</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/vs/typefully-tweethunter/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/vs/typefully-tweethunter/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/vs/typefully-tweethunter/"/>
@@ -94,8 +228,6 @@
   <url>
     <loc>https://xpilot.one/pricing/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/pricing/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/pricing/"/>
@@ -103,8 +235,6 @@
   <url>
     <loc>https://xpilot.one/en/pricing/</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/pricing/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/pricing/"/>
@@ -112,8 +242,6 @@
   <url>
     <loc>https://xpilot.one/privacy.html</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/privacy.html"/>
@@ -121,44 +249,34 @@
   <url>
     <loc>https://xpilot.one/en/privacy.html</loc>
     <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/privacy.html"/>
   </url>
   <url>
     <loc>https://xpilot.one/terms.html</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/terms.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/terms.html"/>
   </url>
   <url>
     <loc>https://xpilot.one/en/terms.html</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/terms.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/terms.html"/>
   </url>
   <url>
     <loc>https://xpilot.one/refund.html</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/refund.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/refund.html"/>
   </url>
   <url>
     <loc>https://xpilot.one/en/refund.html</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/refund.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://xpilot.one/en/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/refund.html"/>

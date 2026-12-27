@@ -20,7 +20,10 @@
       }
     }
     url.search = query.toString();
-    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
@@ -64,8 +67,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <title>X Extensions, Tools &amp; Account Visibility Check | XPilot</title>
-  <meta name="description" content="Check your X account visibility right here and browse 38 curated X extensions and tools for publishing, analytics, design and reading.">
+  <meta name="robots" content="max-image-preview:large">
+  <title>X (Twitter) Tools, Extensions &amp; Account Visibility Check | XPilot</title>
+  <meta name="description" content="Check X account visibility, build an advanced search or count tweet characters. Browse Twitter tools for writing, analytics, design and reading.">
   <link rel="canonical" href="https://xpilot.one/en/tools/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/">
@@ -99,12 +103,10 @@
     return;
   }
 
-  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
-  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
-  const current = language(document.documentElement.lang);
-  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
-  if (target === current) return;
-  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
   const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
   if (!alternate) return;
   const path = new URL(alternate.href).pathname;
@@ -117,16 +119,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="X Extensions, Tools &amp; Account Visibility Check | XPilot">
-  <meta property="og:description" content="Check your X account visibility right here and browse 38 curated X extensions and tools for publishing, analytics, design and reading.">
+  <meta property="og:title" content="X (Twitter) Tools, Extensions &amp; Account Visibility Check | XPilot">
+  <meta property="og:description" content="Check X account visibility, build an advanced search or count tweet characters. Browse Twitter tools for writing, analytics, design and reading.">
   <meta property="og:url" content="https://xpilot.one/en/tools/">
   <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="X Extensions, Tools &amp; Account Visibility Check | XPilot">
-  <meta name="twitter:description" content="Check your X account visibility right here and browse 38 curated X extensions and tools for publishing, analytics, design and reading.">
+  <meta name="twitter:title" content="X (Twitter) Tools, Extensions &amp; Account Visibility Check | XPilot">
+  <meta name="twitter:description" content="Check X account visibility, build an advanced search or count tweet characters. Browse Twitter tools for writing, analytics, design and reading.">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
   <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
@@ -134,45 +136,50 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=186">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","name":"X Extensions, Tools & Account Visibility Check | XPilot","url":"https://xpilot.one/en/tools/","inLanguage":"en","description":"Check your X account visibility right here and browse 38 curated X extensions and tools for publishing, analytics, design and reading.","isPartOf":{"@id":"https://xpilot.one/#website"}},{"@type":"ItemList","name":"X tools and extensions","numberOfItems":38,"itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot (Official Extension)","url":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&utm_medium=seo&utm_campaign=tools_dir_xpilot"},{"@type":"ListItem","position":2,"name":"X Viral Monitor","url":"https://chromewebstore.google.com/search/X%20Viral%20Monitor"},{"@type":"ListItem","position":3,"name":"Mutual Follow Tracker","url":"https://chromewebstore.google.com/search/twitter%20unfollow%20checker"},{"@type":"ListItem","position":4,"name":"BlueV X Assistant","url":"https://chromewebstore.google.com/search/BlueV%20Twitter"},{"@type":"ListItem","position":5,"name":"Non-Follower Marker & CSV Export","url":"https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv"},{"@type":"ListItem","position":6,"name":"XGuru Analytics","url":"https://chromewebstore.google.com/search/XGuru"},{"@type":"ListItem","position":7,"name":"XPilot visibility check","url":"https://xpilot.one/en/tools/#visibility"},{"@type":"ListItem","position":8,"name":"XCircle Interaction Circle","url":"https://xcircle.io/"},{"@type":"ListItem","position":9,"name":"Thread Reader App","url":"https://threadreaderapp.com/"},{"@type":"ListItem","position":10,"name":"X Post Screenshot","url":"https://poet.so/"},{"@type":"ListItem","position":11,"name":"Tweet Hunter","url":"https://xpilot.one/en/vs/typefully-tweethunter/"},{"@type":"ListItem","position":12,"name":"Dewey Bookmarks","url":"https://getdewey.co/"},{"@type":"ListItem","position":13,"name":"XCircle Browser Extension","url":"https://chromewebstore.google.com/search/XCircle"},{"@type":"ListItem","position":14,"name":"TwKit Creator Toolkit","url":"https://twkit.com/"},{"@type":"ListItem","position":15,"name":"Hypefury","url":"https://hypefury.com/"},{"@type":"ListItem","position":16,"name":"X Mosaic Avatar Grid","url":"https://chromewebstore.google.com/search/X%20Mosaic"},{"@type":"ListItem","position":17,"name":"Mootmap","url":"https://mootmap.com/"},{"@type":"ListItem","position":18,"name":"X Baodian Assistant","url":"https://xbaodian.top/tools/"},{"@type":"ListItem","position":19,"name":"Unfollow Inspector","url":"https://chromewebstore.google.com/search/unfollow%20twitter%20csv"},{"@type":"ListItem","position":20,"name":"X Sort Top Posts","url":"https://chromewebstore.google.com/search/X%20Sort"},{"@type":"ListItem","position":21,"name":"BeyondV","url":"https://chromewebstore.google.com/search/BeyondV"},{"@type":"ListItem","position":22,"name":"Trends24","url":"https://trends24.in/"},{"@type":"ListItem","position":23,"name":"X Follow Tracker","url":"https://chromewebstore.google.com/search/X%20Follow%20Tracker"},{"@type":"ListItem","position":24,"name":"Lightning Markdown Import","url":"https://chromewebstore.google.com/search/Markdown%20X%20Articles"},{"@type":"ListItem","position":25,"name":"X Mutual History Diff","url":"https://chromewebstore.google.com/search/twitter%20follower%20history"},{"@type":"ListItem","position":26,"name":"X History","url":"https://chromewebstore.google.com/search/X%20History"},{"@type":"ListItem","position":27,"name":"Savory Bookmarks","url":"https://savory.so/"},{"@type":"ListItem","position":28,"name":"KeepXClean","url":"https://chromewebstore.google.com/search/KeepXClean"},{"@type":"ListItem","position":29,"name":"Media Harvest","url":"https://chromewebstore.google.com/search/Media%20Harvest"},{"@type":"ListItem","position":30,"name":"X Publish","url":"https://publish.x.com/"},{"@type":"ListItem","position":31,"name":"Control Panel for Twitter","url":"https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom"},{"@type":"ListItem","position":32,"name":"Minimal Theme for X","url":"https://typefully.com/minimal-twitter"},{"@type":"ListItem","position":33,"name":"Old Twitter Layout","url":"https://chromewebstore.google.com/search/Old%20Twitter%20Layout"},{"@type":"ListItem","position":34,"name":"Typefully","url":"https://xpilot.one/en/vs/typefully-tweethunter/"},{"@type":"ListItem","position":35,"name":"Buffer","url":"https://buffer.com/"},{"@type":"ListItem","position":36,"name":"Fedica","url":"https://fedica.com/"},{"@type":"ListItem","position":37,"name":"Canva","url":"https://www.canva.com/"},{"@type":"ListItem","position":38,"name":"X Pro","url":"https://pro.x.com/"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools and extensions","item":"https://xpilot.one/en/tools/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I find a tool?","acceptedAnswer":{"@type":"Answer","text":"Choose a category and search for a name or feature. Clear the search box and select All to restore the full directory."}},{"@type":"Question","name":"Are all the tools free?","acceptedAnswer":{"@type":"Answer","text":"The directory is free to browse. Check each provider’s website or store listing for pricing, trial terms and account requirements."}},{"@type":"Question","name":"Can the visibility check confirm a restriction?","acceptedAnswer":{"@type":"Answer","text":"The results can help investigate visibility issues. They cannot confirm whether X has restricted an account."}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/tools-directory.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","name":"X (Twitter) Tools, Extensions & Account Visibility Check | XPilot","url":"https://xpilot.one/en/tools/","inLanguage":"en","description":"Check X account visibility, build an advanced search or count tweet characters. Browse Twitter tools for writing, analytics, design and reading.","isPartOf":{"@id":"https://xpilot.one/#website"},"@id":"https://xpilot.one/en/tools/#webpage","publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/#content"}},{"@type":"ItemList","name":"X (Twitter) tools and extensions","numberOfItems":40,"itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot","url":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&utm_medium=seo&utm_campaign=tools_dir_xpilot"},{"@type":"ListItem","position":2,"name":"X advanced search","url":"https://xpilot.one/en/tools/x-search-builder/"},{"@type":"ListItem","position":3,"name":"Tweet character counter","url":"https://xpilot.one/en/tools/x-post-checker/"},{"@type":"ListItem","position":4,"name":"X Viral Monitor","url":"https://chromewebstore.google.com/search/X%20Viral%20Monitor"},{"@type":"ListItem","position":5,"name":"Mutual Follow Tracker","url":"https://chromewebstore.google.com/search/twitter%20unfollow%20checker"},{"@type":"ListItem","position":6,"name":"BlueV X Assistant","url":"https://chromewebstore.google.com/search/BlueV%20Twitter"},{"@type":"ListItem","position":7,"name":"Non-Follower Marker & CSV Export","url":"https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv"},{"@type":"ListItem","position":8,"name":"XGuru Analytics","url":"https://chromewebstore.google.com/search/XGuru"},{"@type":"ListItem","position":9,"name":"XPilot visibility check","url":"https://xpilot.one/en/tools/#visibility"},{"@type":"ListItem","position":10,"name":"XCircle Interaction Circle","url":"https://xcircle.io/"},{"@type":"ListItem","position":11,"name":"Thread Reader App","url":"https://threadreaderapp.com/"},{"@type":"ListItem","position":12,"name":"X Post Screenshot","url":"https://poet.so/"},{"@type":"ListItem","position":13,"name":"Tweet Hunter","url":"https://xpilot.one/en/vs/typefully-tweethunter/#th-migration-heading"},{"@type":"ListItem","position":14,"name":"Dewey Bookmarks","url":"https://getdewey.co/"},{"@type":"ListItem","position":15,"name":"XCircle Browser Extension","url":"https://chromewebstore.google.com/search/XCircle"},{"@type":"ListItem","position":16,"name":"TwKit Creator Toolkit","url":"https://twkit.com/"},{"@type":"ListItem","position":17,"name":"Hypefury","url":"https://hypefury.com/"},{"@type":"ListItem","position":18,"name":"X Mosaic Avatar Grid","url":"https://chromewebstore.google.com/search/X%20Mosaic"},{"@type":"ListItem","position":19,"name":"Mootmap","url":"https://mootmap.com/"},{"@type":"ListItem","position":20,"name":"X Baodian Assistant","url":"https://xbaodian.top/tools/"},{"@type":"ListItem","position":21,"name":"Unfollow Inspector","url":"https://chromewebstore.google.com/search/unfollow%20twitter%20csv"},{"@type":"ListItem","position":22,"name":"X Sort Top Posts","url":"https://chromewebstore.google.com/search/X%20Sort"},{"@type":"ListItem","position":23,"name":"BeyondV","url":"https://chromewebstore.google.com/search/BeyondV"},{"@type":"ListItem","position":24,"name":"Trends24","url":"https://trends24.in/"},{"@type":"ListItem","position":25,"name":"X Follow Tracker","url":"https://chromewebstore.google.com/search/X%20Follow%20Tracker"},{"@type":"ListItem","position":26,"name":"Lightning Markdown Import","url":"https://chromewebstore.google.com/search/Markdown%20X%20Articles"},{"@type":"ListItem","position":27,"name":"X Mutual History Diff","url":"https://chromewebstore.google.com/search/twitter%20follower%20history"},{"@type":"ListItem","position":28,"name":"X History","url":"https://chromewebstore.google.com/search/X%20History"},{"@type":"ListItem","position":29,"name":"Savory Bookmarks","url":"https://savory.so/"},{"@type":"ListItem","position":30,"name":"KeepXClean","url":"https://chromewebstore.google.com/search/KeepXClean"},{"@type":"ListItem","position":31,"name":"Media Harvest","url":"https://chromewebstore.google.com/search/Media%20Harvest"},{"@type":"ListItem","position":32,"name":"X Publish","url":"https://publish.x.com/"},{"@type":"ListItem","position":33,"name":"Control Panel for Twitter","url":"https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom"},{"@type":"ListItem","position":34,"name":"Minimal Theme for X","url":"https://typefully.com/minimal-twitter"},{"@type":"ListItem","position":35,"name":"Old Twitter Layout","url":"https://chromewebstore.google.com/search/Old%20Twitter%20Layout"},{"@type":"ListItem","position":36,"name":"Typefully","url":"https://xpilot.one/en/vs/typefully-tweethunter/#saas-cmp-caption"},{"@type":"ListItem","position":37,"name":"Buffer","url":"https://buffer.com/"},{"@type":"ListItem","position":38,"name":"Fedica","url":"https://fedica.com/"},{"@type":"ListItem","position":39,"name":"Canva","url":"https://www.canva.com/"},{"@type":"ListItem","position":40,"name":"X Pro","url":"https://pro.x.com/"}],"@id":"https://xpilot.one/en/tools/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X (Twitter) tools and extensions","item":"https://xpilot.one/en/tools/"}],"@id":"https://xpilot.one/en/tools/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I find a tool?","acceptedAnswer":{"@type":"Answer","text":"Choose a category and search for a name or feature. Clear the search box and select All to restore the full directory."}},{"@type":"Question","name":"Are all the tools free?","acceptedAnswer":{"@type":"Answer","text":"The directory is free to browse. Check each provider’s website or store listing for pricing, trial terms and account requirements."}},{"@type":"Question","name":"Can the visibility check confirm a restriction?","acceptedAnswer":{"@type":"Answer","text":"The results can help investigate visibility issues. They cannot confirm whether X has restricted an account."}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=186"></script>
-  <script defer src="/tools-extra.js?v=186"></script>
-  <script defer src="/visibility-core.js?v=186"></script>
-  <script defer src="/visibility.js?v=186"></script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/tools-extra.js?v=191"></script>
+  <script defer src="/visibility-core.js?v=191"></script>
+  <script defer src="/visibility.js?v=191"></script>
 </head>
 <body>
-  <header id="site-header">
+  <header id="site-header" class="site-top">
     <div class="wrap bar">
       <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="Main navigation">
         <a href="/en/#boards">Live boards</a>
-        <a href="/en/tools/" aria-current="page">Directory</a>
-        <a href="/en/features/x-trend-finder/">Trend finder</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/" aria-current="page">Tools</a>
+        <a href="/en/#plugin">Extension</a>
         <a href="/en/pricing/">Pricing</a>
-        <a href="/account/">Account</a>
+        <a href="/en/#faq">FAQ</a>
       </nav>
-      <div class="lang" aria-label="Language switcher">
-        <a class="lang-link" href="/tools/" hreflang="zh-CN">中文</a>
-        <a class="lang-link is-active" href="/en/tools/" hreflang="en" aria-current="page">EN</a>
-      </div>
-      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_nav_en">Free Trial ↗</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/tools/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_nav_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
   </header>
-  <main class="seo-main">
+  <main class="seo-main tools-directory">
     <div class="wrap">
-      <div class="seo-breadcrumb"><a href="/en/">Home</a><span>/</span><span>X tools and extensions</span></div>
-
-      <section class="seo-hero">
-        <h1>X tools and extensions</h1>
-        <p class="seo-lead">Check public X account visibility below, or browse 38 curated extensions and tools by category and keyword.</p>
-      </section>
-
-      <div class="td-visibility-wrap">
-        <section id="visibility" aria-labelledby="xv-title">
+      <h1>X (Twitter) tools and extensions</h1>
+      <nav class="studio-links wrap" aria-label="Creator studio">
+    <a href="/en/studio/#discover"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM16.6 7.4l-2.8 6.4-6.4 2.8 2.8-6.4Z"/></svg></i><strong>Discover</strong><span>Search and compare top posts</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/en/studio/#write"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M9 15l1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8ZM16 5l3 3"/></svg></i><strong>Write</strong><span>Split drafts into threads</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/en/studio/#insights"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 4v14a2 2 0 0 0 2 2h16M8 15v-4m5 4V5m5 10V8"/></svg></i><strong>Analytics</strong><span>Analyze an account or post</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+  </nav>
+      <section id="visibility" aria-labelledby="xv-title">
           <div class="xv-intro">
             <svg class="xv-radar" viewBox="0 0 144 112" fill="none" aria-hidden="true">
               <defs>
@@ -242,321 +249,545 @@
             </div>
           </div>
         </section>
-      </div>
-
-      <section id="tools-dir-root" class="seo-content-sec" aria-labelledby="dir-heading">
+      <section id="tools-dir-root" aria-labelledby="dir-heading">
         <div class="td-head">
-          <h2 id="dir-heading">Curated tools (<span id="tools-dir-count">38</span>)</h2>
-          <input id="tools-dir-search" class="td-search" type="search" placeholder="Search tools or capabilities…" aria-label="Search directory">
+          <h2 id="dir-heading" aria-live="polite" aria-atomic="true">Curated tools <span id="tools-dir-count">40</span></h2>
+          <div class="td-search">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="tools-dir-search" type="search" autocomplete="off" maxlength="150" placeholder="Search tools or features" aria-label="Search directory">
+            <button type="button" id="tools-dir-clear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12 M6 18 18 6"/></svg></button>
+          </div>
         </div>
         <div class="td-cats" role="group" aria-label="Filter by category">
-          <button type="button" class="td-cat" data-dir-cat="all" aria-pressed="true">All</button><button type="button" class="td-cat" data-dir-cat="extension" aria-pressed="false">Extensions</button><button type="button" class="td-cat" data-dir-cat="writing" aria-pressed="false">Writing &amp; Scheduling</button><button type="button" class="td-cat" data-dir-cat="analytics" aria-pressed="false">Analytics</button><button type="button" class="td-cat" data-dir-cat="design" aria-pressed="false">Design &amp; Visuals</button><button type="button" class="td-cat" data-dir-cat="reading" aria-pressed="false">Reading &amp; Focus</button>
+          <button type="button" data-dir-cat="all" aria-pressed="true">All <span id="td-count-all">40</span></button><button type="button" data-dir-cat="extension" aria-pressed="false">Extensions <span id="td-count-extension">14</span></button><button type="button" data-dir-cat="writing" aria-pressed="false">Writing <span id="td-count-writing">7</span></button><button type="button" data-dir-cat="analytics" aria-pressed="false">Analytics <span id="td-count-analytics">6</span></button><button type="button" data-dir-cat="design" aria-pressed="false">Design <span id="td-count-design">4</span></button><button type="button" data-dir-cat="reading" aria-pressed="false">Reading <span id="td-count-reading">9</span></button>
         </div>
         <div class="td-grid">
-          <a class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot (Official Extension) All-in-One X sidebar copilot: 7 live boards, views/hour badges, 7-day creator top posts, VIP Bell alerts, multi-language keyword patrol &amp; AI scheduling. 7-day free trial. Extensions" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XPilot (Official Extension)</strong>
-              <span class="td-cat-lbl">Official · 7-day free trial</span>
-            </div>
-            <p>All-in-One X sidebar copilot: 7 live boards, views/hour badges, 7-day creator top posts, VIP Bell alerts, multi-language keyword patrol &amp; AI scheduling. 7-day free trial.</p>
-            <span class="td-go">Install on Chrome Web Store ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor Track viral posts on X and view hourly impression velocity. Extensions" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Viral Monitor</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Track viral posts on X and view hourly impression velocity.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="Mutual Follow Tracker Detect unfollowed accounts and distinguish unfollows from restricted profiles. Extensions" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Mutual Follow Tracker</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Detect unfollowed accounts and distinguish unfollows from restricted profiles.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X Assistant Spot viral posts and assist replies, rewrites and long posts with AI. Extensions" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>BlueV X Assistant</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Spot viral posts and assist replies, rewrites and long posts with AI.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="Non-Follower Marker &amp; CSV Export Mark non-mutual follows directly in your list and export to CSV. Extensions" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Non-Follower Marker &amp; CSV Export</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Mark non-mutual follows directly in your list and export to CSV.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="XGuru Analytics Estimate creator payouts, verified view share and top posts. Analytics" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XGuru Analytics</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Estimate creator payouts, verified view share and top posts.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="XPilot visibility check Check a profile, post links and replies in public conversations. Analytics" href="/en/tools/#visibility">
-            <div class="td-card-top">
-              <strong>XPilot visibility check</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Check a profile, post links and replies in public conversations.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="XCircle Interaction Circle Generate a visual circle of your most interacted X friends. Design &amp; Visuals" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XCircle Interaction Circle</strong>
-              <span class="td-cat-lbl">Design &amp; Visuals</span>
-            </div>
-            <p>Generate a visual circle of your most interacted X friends.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App Unroll X threads into clean, shareable long-form articles. Reading &amp; Focus" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Thread Reader App</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Unroll X threads into clean, shareable long-form articles.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="X Post Screenshot Turn any public X post URL into a styled high-res image card. Design &amp; Visuals" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Post Screenshot</strong>
-              <span class="td-cat-lbl">Design &amp; Visuals</span>
-            </div>
-            <p>Turn any public X post URL into a styled high-res image card.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter Topic research, AI drafting and scheduling for X. Writing &amp; Scheduling" href="/en/vs/typefully-tweethunter/">
-            <div class="td-card-top">
-              <strong>Tweet Hunter</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Topic research, AI drafting and scheduling for X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Dewey Bookmarks Tag, search and export your saved X bookmarks. Reading &amp; Focus" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Dewey Bookmarks</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Tag, search and export your saved X bookmarks.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="XCircle Browser Extension Create interaction circles directly inside X. Extensions" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XCircle Browser Extension</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Create interaction circles directly inside X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit Creator Toolkit Browse creator, post and topic rankings for X. Analytics" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>TwKit Creator Toolkit</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Browse creator, post and topic rankings for X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury Queue ideas, threads and automated follow-up posts. Writing &amp; Scheduling" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Hypefury</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Queue ideas, threads and automated follow-up posts.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic Avatar Grid Build a mosaic grid of your top interacting accounts. Design &amp; Visuals" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Mosaic Avatar Grid</strong>
-              <span class="td-cat-lbl">Design &amp; Visuals</span>
-            </div>
-            <p>Build a mosaic grid of your top interacting accounts.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap Visualize public interaction frequency as a social graph. Analytics" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Mootmap</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Visualize public interaction frequency as a social graph.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Baodian Assistant Track mutuals, post velocity and 500K progress. Extensions" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Baodian Assistant</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Track mutuals, post velocity and 500K progress.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="Unfollow Inspector Compare follower snapshots with whitelist and CSV export. Extensions" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Unfollow Inspector</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Compare follower snapshots with whitelist and CSV export.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Sort Top Posts Sort any creator profile by top likes. Extensions" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Sort Top Posts</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Sort any creator profile by top likes.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV Track follow changes and revisit viral posts you scrolled past. Extensions" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>BeyondV</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Track follow changes and revisit viral posts you scrolled past.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 Track hourly X trending topics across countries over 24 hours. Analytics" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Trends24</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Track hourly X trending topics across countries over 24 hours.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker Diff follower lists to spot new followers and unfollows. Extensions" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Follow Tracker</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Diff follower lists to spot new followers and unfollows.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Lightning Markdown Import Paste formatted Markdown straight into the X Articles editor. Writing &amp; Scheduling" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Lightning Markdown Import</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Paste formatted Markdown straight into the X Articles editor.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Mutual History Diff Compare historical follower scans and annotate accounts. Extensions" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Mutual History Diff</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Compare historical follower scans and annotate accounts.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="X History Search posts you already read or liked on X. Reading &amp; Focus" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X History</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Search posts you already read or liked on X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Savory Bookmarks Organize X bookmarks with folders, notes and semantic search. Reading &amp; Focus" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Savory Bookmarks</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Organize X bookmarks with folders, notes and semantic search.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean Collapse spam replies and ads by keyword or domain. Extensions" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>KeepXClean</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Collapse spam replies and ads by keyword or domain.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest Save authorized images and videos from X posts with custom names. Extensions" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Media Harvest</strong>
-              <span class="td-cat-lbl">Extensions</span>
-            </div>
-            <p>Save authorized images and videos from X posts with custom names.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="X Publish Official X embed code generator for blogs and articles. Writing &amp; Scheduling" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Publish</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Official X embed code generator for blogs and articles.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter Customize your X timeline and hide algorithmic distractions. Reading &amp; Focus" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Control Panel for Twitter</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Customize your X timeline and hide algorithmic distractions.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X Clean, distraction-free theme and column layout for X. Reading &amp; Focus" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Minimal Theme for X</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Clean, distraction-free theme and column layout for X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout Restore the classic desktop Twitter interface. Reading &amp; Focus" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Old Twitter Layout</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Restore the classic desktop Twitter interface.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Typefully Draft threads, collaborate and schedule posts on X. Writing &amp; Scheduling" href="/en/vs/typefully-tweethunter/">
-            <div class="td-card-top">
-              <strong>Typefully</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Draft threads, collaborate and schedule posts on X.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Buffer Plan and schedule content across X and other social channels. Writing &amp; Scheduling" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Buffer</strong>
-              <span class="td-cat-lbl">Writing &amp; Scheduling</span>
-            </div>
-            <p>Plan and schedule content across X and other social channels.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica Audience analytics and content performance breakdowns. Analytics" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Fedica</strong>
-              <span class="td-cat-lbl">Analytics</span>
-            </div>
-            <p>Audience analytics and content performance breakdowns.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="Canva Design post graphics, X Article covers and profile banners. Design &amp; Visuals" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Canva</strong>
-              <span class="td-cat-lbl">Design &amp; Visuals</span>
-            </div>
-            <p>Design post graphics, X Article covers and profile banners.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="X Pro Official multi-column workspace for feeds, lists and live search. Reading &amp; Focus" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Pro</strong>
-              <span class="td-cat-lbl">Reading &amp; Focus</span>
-            </div>
-            <p>Official multi-column workspace for feeds, lists and live search.</p>
-            <span class="td-go">Visit ↗</span>
-          </a>
+          <article class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot Follow Twitter trends and creators, draft with AI and schedule posts in the X sidebar. Extensions Official · 7-day free trial">
+            <a class="td-link" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg></span>
+                <h3>XPilot</h3>
+              </div>
+              <p>Follow Twitter trends and creators, draft with AI and schedule posts in the X sidebar.</p>
+              <div class="td-card-foot">
+                <span>Official · 7-day free trial</span>
+                <span class="td-go">Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="X advanced search Find older Twitter posts by author, date, keyword and minimum likes. Reading">
+            <a class="td-link" href="/en/tools/x-search-builder/">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>X advanced search</h3>
+              </div>
+              <p>Find older Twitter posts by author, date, keyword and minimum likes.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Open tool<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Tweet character counter Estimate the weighted length of an X post and check links and text beyond 280. Writing">
+            <a class="td-link" href="/en/tools/x-post-checker/">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Tweet character counter</h3>
+              </div>
+              <p>Estimate the weighted length of an X post and check links and text beyond 280.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Open tool<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor Track viral posts on X and view hourly impression velocity. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 18 7-7 4 4 9-9m-7 0h7v7"/></svg></span>
+                <h3>X Viral Monitor</h3>
+              </div>
+              <p>Track viral posts on X and view hourly impression velocity.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="Mutual Follow Tracker Detect unfollowed accounts and distinguish unfollows from restricted profiles. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>Mutual Follow Tracker</h3>
+              </div>
+              <p>Detect unfollowed accounts and distinguish unfollows from restricted profiles.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X Assistant Spot viral posts and assist replies, rewrites and long posts with AI. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H9l-6 4ZM8 9h8m-8 4h5"/></svg></span>
+                <h3>BlueV X Assistant</h3>
+              </div>
+              <p>Spot viral posts and assist replies, rewrites and long posts with AI.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="Non-Follower Marker &amp; CSV Export Mark non-mutual follows directly in your list and export to CSV. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12l-5-5m5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg></span>
+                <h3>Non-Follower Marker &amp; CSV Export</h3>
+              </div>
+              <p>Mark non-mutual follows directly in your list and export to CSV.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="XGuru Analytics Estimate creator payouts, verified view share and top posts. Analytics">
+            <a class="td-link" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>XGuru Analytics</h3>
+              </div>
+              <p>Estimate creator payouts, verified view share and top posts.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="XPilot visibility check Check a profile, post links and replies in public conversations. Analytics">
+            <a class="td-link" href="/en/tools/#visibility">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <h3>XPilot visibility check</h3>
+              </div>
+              <p>Check a profile, post links and replies in public conversations.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Check visibility<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="XCircle Interaction Circle Generate a visual circle of your most interacted X friends. Design">
+            <a class="td-link" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>XCircle Interaction Circle</h3>
+              </div>
+              <p>Generate a visual circle of your most interacted X friends.</p>
+              <div class="td-card-foot">
+                <span>Design</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App Unroll X threads into clean, shareable long-form articles. Reading">
+            <a class="td-link" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Thread Reader App</h3>
+              </div>
+              <p>Unroll X threads into clean, shareable long-form articles.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="X Post Screenshot Turn any public X post URL into a styled high-res image card. Design">
+            <a class="td-link" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>X Post Screenshot</h3>
+              </div>
+              <p>Turn any public X post URL into a styled high-res image card.</p>
+              <div class="td-card-foot">
+                <span>Design</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter Topic research, AI drafting and scheduling for X. Writing">
+            <a class="td-link" href="/en/vs/typefully-tweethunter/#th-migration-heading">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Tweet Hunter</h3>
+              </div>
+              <p>Topic research, AI drafting and scheduling for X.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Migration guide<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Dewey Bookmarks Tag, search and export your saved X bookmarks. Reading">
+            <a class="td-link" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></svg></span>
+                <h3>Dewey Bookmarks</h3>
+              </div>
+              <p>Tag, search and export your saved X bookmarks.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="XCircle Browser Extension Create interaction circles directly inside X. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>XCircle Browser Extension</h3>
+              </div>
+              <p>Create interaction circles directly inside X.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit Creator Toolkit Browse creator, post and topic rankings for X. Analytics">
+            <a class="td-link" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>TwKit Creator Toolkit</h3>
+              </div>
+              <p>Browse creator, post and topic rankings for X.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury Queue ideas, threads and automated follow-up posts. Writing">
+            <a class="td-link" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></span>
+                <h3>Hypefury</h3>
+              </div>
+              <p>Queue ideas, threads and automated follow-up posts.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic Avatar Grid Build a mosaic grid of your top interacting accounts. Design">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>X Mosaic Avatar Grid</h3>
+              </div>
+              <p>Build a mosaic grid of your top interacting accounts.</p>
+              <div class="td-card-foot">
+                <span>Design</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap Visualize public interaction frequency as a social graph. Analytics">
+            <a class="td-link" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>Mootmap</h3>
+              </div>
+              <p>Visualize public interaction frequency as a social graph.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Baodian Assistant Track mutuals, post velocity and 500K progress. Extensions">
+            <a class="td-link" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a3 3 0 0 1 6 0h4a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1h-4a3 3 0 0 0-6 0H5a1 1 0 0 1-1-1v-4a3 3 0 0 1 0-6V5a1 1 0 0 1 1-1Z"/></svg></span>
+                <h3>X Baodian Assistant</h3>
+              </div>
+              <p>Track mutuals, post velocity and 500K progress.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="Unfollow Inspector Compare follower snapshots with whitelist and CSV export. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></span>
+                <h3>Unfollow Inspector</h3>
+              </div>
+              <p>Compare follower snapshots with whitelist and CSV export.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Sort Top Posts Sort any creator profile by top likes. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11M4 11h7m-7 6h3M17 9v12l-4-4m4 4 4-4"/></svg></span>
+                <h3>X Sort Top Posts</h3>
+              </div>
+              <p>Sort any creator profile by top likes.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV Track follow changes and revisit viral posts you scrolled past. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a3 3 0 0 1 6 0h4a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1h-4a3 3 0 0 0-6 0H5a1 1 0 0 1-1-1v-4a3 3 0 0 1 0-6V5a1 1 0 0 1 1-1Z"/></svg></span>
+                <h3>BeyondV</h3>
+              </div>
+              <p>Track follow changes and revisit viral posts you scrolled past.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 Track hourly X trending topics across countries over 24 hours. Analytics">
+            <a class="td-link" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 18 7-7 4 4 9-9m-7 0h7v7"/></svg></span>
+                <h3>Trends24</h3>
+              </div>
+              <p>Track hourly X trending topics across countries over 24 hours.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker Diff follower lists to spot new followers and unfollows. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>X Follow Tracker</h3>
+              </div>
+              <p>Diff follower lists to spot new followers and unfollows.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Lightning Markdown Import Paste formatted Markdown straight into the X Articles editor. Writing">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Lightning Markdown Import</h3>
+              </div>
+              <p>Paste formatted Markdown straight into the X Articles editor.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Mutual History Diff Compare historical follower scans and annotate accounts. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2"/></svg></span>
+                <h3>X Mutual History Diff</h3>
+              </div>
+              <p>Compare historical follower scans and annotate accounts.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="X History Search posts you already read or liked on X. Reading">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2"/></svg></span>
+                <h3>X History</h3>
+              </div>
+              <p>Search posts you already read or liked on X.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Savory Bookmarks Organize X bookmarks with folders, notes and semantic search. Reading">
+            <a class="td-link" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></svg></span>
+                <h3>Savory Bookmarks</h3>
+              </div>
+              <p>Organize X bookmarks with folders, notes and semantic search.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean Collapse spam replies and ads by keyword or domain. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H9l-6 4ZM8 9h8m-8 4h5"/></svg></span>
+                <h3>KeepXClean</h3>
+              </div>
+              <p>Collapse spam replies and ads by keyword or domain.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest Save authorized images and videos from X posts with custom names. Extensions">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12l-5-5m5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg></span>
+                <h3>Media Harvest</h3>
+              </div>
+              <p>Save authorized images and videos from X posts with custom names.</p>
+              <div class="td-card-foot">
+                <span>Extensions</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="X Publish Official X embed code generator for blogs and articles. Writing">
+            <a class="td-link" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>X Publish</h3>
+              </div>
+              <p>Official X embed code generator for blogs and articles.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter Customize your X timeline and hide algorithmic distractions. Reading">
+            <a class="td-link" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11M4 11h7m-7 6h3M17 9v12l-4-4m4 4 4-4"/></svg></span>
+                <h3>Control Panel for Twitter</h3>
+              </div>
+              <p>Customize your X timeline and hide algorithmic distractions.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X Clean, distraction-free theme and column layout for X. Reading">
+            <a class="td-link" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Minimal Theme for X</h3>
+              </div>
+              <p>Clean, distraction-free theme and column layout for X.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout Restore the classic desktop Twitter interface. Reading">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Old Twitter Layout</h3>
+              </div>
+              <p>Restore the classic desktop Twitter interface.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Search Chrome Web Store<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Typefully Draft threads, collaborate and schedule posts on X. Writing">
+            <a class="td-link" href="/en/vs/typefully-tweethunter/#saas-cmp-caption">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Typefully</h3>
+              </div>
+              <p>Draft threads, collaborate and schedule posts on X.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Compare tools<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Buffer Plan and schedule content across X and other social channels. Writing">
+            <a class="td-link" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></span>
+                <h3>Buffer</h3>
+              </div>
+              <p>Plan and schedule content across X and other social channels.</p>
+              <div class="td-card-foot">
+                <span>Writing</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica Audience analytics and content performance breakdowns. Analytics">
+            <a class="td-link" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>Fedica</h3>
+              </div>
+              <p>Audience analytics and content performance breakdowns.</p>
+              <div class="td-card-foot">
+                <span>Analytics</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="Canva Design post graphics, X Article covers and profile banners. Design">
+            <a class="td-link" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>Canva</h3>
+              </div>
+              <p>Design post graphics, X Article covers and profile banners.</p>
+              <div class="td-card-foot">
+                <span>Design</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="X Pro Official multi-column workspace for feeds, lists and live search. Reading">
+            <a class="td-link" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>X Pro</h3>
+              </div>
+              <p>Official multi-column workspace for feeds, lists and live search.</p>
+              <div class="td-card-foot">
+                <span>Reading</span>
+                <span class="td-go">Visit site<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+        </div>
+        <div id="tools-dir-empty" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <h3>No matching tools</h3>
+          <p>Try a shorter search or switch categories.</p>
+          <button type="button" id="tools-dir-reset">Reset filters</button>
         </div>
       </section>
 
@@ -587,6 +818,9 @@
   <footer>
     <div class="wrap">
       <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
       <a href="/en/tools/">Tools & Directory</a>
       <a href="/en/features/x-trend-finder/">X Trend Finder</a>
       <a href="/en/tools/#visibility">Shadowban check</a>

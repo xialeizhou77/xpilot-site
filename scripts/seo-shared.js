@@ -6,10 +6,9 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '186';
+const ASSET_VER = '191';
 const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
-const LAST_MOD = '2026-12-27';
 
 const WAFFO_PRODUCTS = {
   month: 'PROD_3JnJV7jCsgu0lqmbT9KGLU',
@@ -19,6 +18,28 @@ const WAFFO_PRODUCTS = {
 
 function waffoUrl(plan, currency) {
   return `https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/${WAFFO_PRODUCTS[plan]}?type=onetime&currency=${currency}`;
+}
+
+// Calculate comparisons in cents. The checkout always charges the full pass.
+function passes(lang) {
+  const zh = lang === 'zh';
+  const money = cents => (zh ? '¥' : '$') + (cents / 100).toFixed(2);
+  const prices = [
+    ['month', '月卡', '1 month', 1, 2990, 449],
+    ['quarter', '季卡', '3 months', 3, 8450, 1249],
+    ['year', '年卡', '12 months', 12, 29900, 4490],
+  ];
+  const monthly = prices[0][zh ? 4 : 5];
+  return prices.map(([plan, name, duration, months, cny, usd]) => {
+    const price = zh ? cny : usd;
+    const avg = money(Math.round(price / months));
+    return {
+      plan, label:zh ? name : duration, months,
+      price:money(price).replace(/\.00$/, ''),
+      monthly:zh ? `约 ${avg}/月` : `About ${avg}/mo`,
+      savings:money(monthly * months - price),
+    };
+  });
 }
 
 function cwsUrl(campaign) {
@@ -51,7 +72,7 @@ function organizationNode() {
     '@type': 'Organization',
     '@id': `${SITE_ORIGIN}/#organization`,
     name: 'XPilot',
-    alternateName: 'xpilot.one',
+    alternateName: ['X Pilot', 'xpilot.one'],
     url: `${SITE_ORIGIN}/`,
     logo: {
       '@type': 'ImageObject',
@@ -78,63 +99,40 @@ function webSiteNode(lang) {
     '@id': `${SITE_ORIGIN}/#website`,
     url: `${SITE_ORIGIN}/`,
     name: 'XPilot',
-    alternateName: ['xpilot.one', 'XPilot One'],
+    alternateName: ['X Pilot', 'xpilot.one'],
     inLanguage: isZh ? ['zh-CN', 'en'] : ['en', 'zh-CN'],
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
   };
 }
 
 function softwareApplicationNode(lang) {
-  const isZh = lang === 'zh';
+  const zh = lang === 'zh';
+  const home = SITE_ORIGIN + (zh ? '/' : '/en/');
+  const priceCurrency = zh ? 'CNY' : 'USD';
+  const offer = (name, price) => ({
+    '@type': 'Offer', name, priceCurrency, price, url: home + 'pricing/',
+  });
   return {
     '@type': 'SoftwareApplication',
-    '@id': `${SITE_ORIGIN}/#software`,
+    '@id': SITE_ORIGIN + '/#software',
     name: 'XPilot',
+    alternateName: 'X Pilot',
+    identifier: CWS_BASE.split('/').at(-1),
     applicationCategory: 'BrowserApplication',
-    operatingSystem: 'Chrome, Chromium, Microsoft Edge, Brave, Arc',
-    inLanguage: isZh ? 'zh-CN' : 'en',
-    url: isZh ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/en/`,
+    softwareRequirements: 'Google Chrome',
+    inLanguage: ['zh-CN', 'en', 'ja', 'ko'],
+    url: home + 'extension/',
     installUrl: CWS_BASE,
-    downloadUrl: CWS_BASE,
-    screenshot: shareImage(lang),
-    publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-    description: isZh
-      ? 'XPilot 是一款 X（Twitter）全自动运营 Chrome 插件，官网 xpilot.one 同时提供 7 大实时爆款榜、30 篇热门长文与账号限流检测；装上插件即可在 X 侧栏看每小时流速、大V小铃铛抢评与 AI 分身排期。'
-      : 'XPilot is an all-in-one Chrome extension for X (Twitter) paired with live viral boards, top X Articles and an account visibility check on xpilot.one. See views/hour, catch VIP Bell alerts and schedule AI drafts inside X.',
-    featureList: isZh
-      ? [
-        '官网免登录直刷 7 大实时爆款榜（24h 飙升、24h 曝光、低粉爆款、6h 上升、海外在火、热门长文、涨粉博主）',
-        '信息流实时标注推文每小时浏览量，一键隐藏推广帖与广告',
-        '在任意博主主页查看近 7 天原创爆款，在分身写稿时提取近 30 天前 10 代表作',
-        '大V小铃铛动态实时捕获与多语种关键词巡检，AI 按原帖语种拟稿审阅后批量回复',
-        '勾选自己帖子下的评论批量点赞，支持随时停止',
-        '按 Option+P 或 Alt+P 在本地 0ms 检查 280 加权字数、折叠线、外链与 AI 套话',
-        '克隆任意博主写作风格批量写稿，确认后一键提交 X 原生排期',
-        '90 天蓝 V 认证曝光进度、涨粉归因与创作者收益估算看板',
-      ]
-      : [
-        'Browse 7 live X boards (24h trending, views, breakouts, 6h rising, global radar, top articles, growing creators)',
-        'Display live views-per-hour velocity badges in your X feed and hide promoted ads',
-        'Inspect any creator’s 7-day original top posts and up to 10 top posts from 30 days when drafting with a voice',
-        'Real-time VIP Bell creator alerts and multi-language keyword patrol with reviewable batch replies',
-        'Batch-like selected comments on your own posts with instant stop control',
-        'Check 280 weighted characters, fold-line cutoff, links and AI clichés locally with Option+P or Alt+P',
-        'Clone creator writing styles, batch-draft posts with built-in X Grok and schedule natively on X',
-        'Track 90-day verified impression progress, follower attribution and creator payout estimates',
-      ],
-    offers: isZh
-      ? [
-        { '@type': 'Offer', name: '7 天全功能免费试用（免绑卡）', price: '0', priceCurrency: 'CNY', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro 月度通行证（单次买断）', price: '29.90', priceCurrency: 'CNY', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro 季度通行证（单次买断）', price: '84.50', priceCurrency: 'CNY', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro 年度通行证（单次买断）', price: '299.00', priceCurrency: 'CNY', availability: 'https://schema.org/InStock' },
-      ]
-      : [
-        { '@type': 'Offer', name: '7-Day Full-Feature Free Trial (No Card)', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro Monthly Pass (One-Time)', price: '4.49', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro Quarterly Pass (One-Time)', price: '12.49', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-        { '@type': 'Offer', name: 'XPilot Pro Yearly Pass (One-Time)', price: '44.90', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-      ],
+    sameAs: CWS_BASE,
+    image: SITE_ORIGIN + '/assets/icon.png',
+    publisher: { '@id': SITE_ORIGIN + '/#organization' },
+    description: zh
+      ? 'XPilot 是一款独立的 X（推特）Chrome 插件，可查看每小时浏览量和博主近 7 天热门推文，用 AI 起草帖子，确认后提交到 X 原生排期。'
+      : 'XPilot is an independent Chrome extension for X (Twitter). Compare views per hour, find a creator’s top posts this week and review AI drafts before scheduling on X.',
+    offers: [
+      offer(zh ? '免费试用 7 天' : '7-day free trial', '0'),
+      ...passes(lang).map(pass => offer('XPilot Pro · ' + pass.label, pass.price.slice(1))),
+    ],
   };
 }
 
@@ -200,7 +198,10 @@ function cleanPublicLocation(route) {
       }
     }
     url.search = query.toString();
-    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
@@ -274,18 +275,48 @@ function renderHead({
   <link rel="alternate" type="text/plain" href="${SITE_ORIGIN}/llms.txt" title="XPilot LLMs Guide">
   <script>${localeScript}</script>\n`;
 
-  const robotsHtml = noindex ? '  <meta name="robots" content="noindex,nofollow">\n' : '';
+  const robotsHtml = noindex
+    ? '  <meta name="robots" content="noindex,nofollow">\n'
+    : '  <meta name="robots" content="max-image-preview:large">\n';
 
-  const ldScript = jsonLdGraph.length
-    ? `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph })}</script>\n`
+  // Connect each canonical document to the entities it actually describes.
+  // Snapshot titles are external text. Escape '<' even inside JSON script blocks.
+  const graph = jsonLdGraph.filter(Boolean).map(node => ({ ...node }));
+  if (!noindex) {
+    const byType = type => graph.find(node => node['@type'] === type);
+    const page = byType('CollectionPage') || byType('WebPage') || { '@type': 'WebPage' };
+    if (!graph.includes(page)) graph.push(page);
+    Object.assign(page, {
+      '@id': canonical + '#webpage', url: canonical, name: title, description, inLanguage: htmlLang,
+      isPartOf: { '@id': SITE_ORIGIN + '/#website' },
+      publisher: { '@id': SITE_ORIGIN + '/#organization' },
+    });
+    const linkNode = (node, property, fragment) => {
+      if (!node) return;
+      node['@id'] ||= canonical + fragment;
+      page[property] = { '@id': node['@id'] };
+    };
+    linkNode(byType('BreadcrumbList'), 'breadcrumb', '#breadcrumbs');
+    linkNode(byType('ItemList') || byType('WebApplication'), 'mainEntity', '#content');
+    linkNode(byType('SoftwareApplication'), 'about', '#software');
+    if (page.about && !page.mainEntity) page.mainEntity = page.about;
+  }
+  const ldScript = graph.length
+    ? `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>\n`
     : '';
 
+  if (!noindex) {
+    styles = ['/library.css', ...styles];
+    scripts = ['/library.js', ...scripts];
+  }
   const scriptTags = scripts
     .map((src) => `  <script defer src="${src}?v=${version}"></script>`)
     .join('\n');
 
   const publicPath = noindex ? '/404.html' : new URL(canonical).pathname;
-  const ga4Tags = `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
+  // Search terms, drafts and post analytics stay out of third-party analytics.
+  const localTool = ['/studio/', '/tools/x-search-builder/', '/tools/x-post-checker/'].includes(basePath);
+  const ga4Tags = localTool ? '' : `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}',window.xpAnalyticsPage);}</script>`;
 
   return `<!DOCTYPE html>
@@ -327,41 +358,39 @@ ${scriptTags}
 }
 
 function renderHeader({ lang, basePath, campaign }) {
-  const isZh = lang === 'zh';
-  const pfx = isZh ? '' : '/en';
-  const homeHref = isZh ? '/' : '/en/';
+  const zh = lang === 'zh';
+  const t = (a, b) => zh ? a : b;
+  const home = zh ? '/' : '/en/';
+  const onHome = basePath === '/';
+  const anchor = onHome ? '#' : home + '#';
   const pair = routePair(basePath);
-
-  const navItems = isZh
-    ? [
-      [`${pfx}/#boards`, '实时热榜'],
-      [`${pfx}/tools/`, '工具导航'],
-      [`${pfx}/features/x-trend-finder/`, '热点指南'],
-      [`${pfx}/pricing/`, '价格'],
-      ['/account/', '会员中心'],
-    ]
-    : [
-      [`${pfx}/#boards`, 'Live boards'],
-      [`${pfx}/tools/`, 'Directory'],
-      [`${pfx}/features/x-trend-finder/`, 'Trend finder'],
-      [`${pfx}/pricing/`, 'Pricing'],
-      ['/account/', 'Account'],
-    ];
-
-  return `  <header id="site-header">
+  const items = [
+    [anchor + 'boards', t('实时热榜', 'Live boards')],
+    [anchor + 'articles-gallery', t('热门文章', 'Articles')],
+    [home + 'studio/', t('创作台', 'Studio')],
+    [home + 'tools/', t('工具导航', 'Tools')],
+    [anchor + 'plugin', t('插件功能', 'Extension')],
+    [onHome ? '#pricing' : home + 'pricing/', t('价格', 'Pricing')],
+    [basePath === '/pricing/' ? '#faq' : anchor + 'faq', t('常见问题', 'FAQ')],
+  ];
+  const current = onHome ? '#boards' : (zh ? pair.zhPath : pair.enPath);
+  const icon = path => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  return `  <header id="site-header" class="site-top">
     <div class="wrap bar">
-      <a class="brand" href="${homeHref}">${logo}XPilot</a>
-      <nav id="nav" aria-label="${isZh ? '主导航' : 'Main navigation'}">
-        ${navItems.map(([href, label]) => `<a href="${href}"${href === pfx + basePath ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('\n        ')}
+      <a class="brand" href="${home}">${logo}XPilot</a>
+      <nav id="nav" aria-label="${t('主导航','Main navigation')}">
+        ${items.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="' + (onHome ? 'location' : 'page') + '"' : ''}>${esc(label)}</a>`).join('\n        ')}
       </nav>
-      <div class="lang" aria-label="${isZh ? '切换语言' : 'Language switcher'}">
-        <a class="lang-link${isZh ? ' is-active' : ''}" href="${pair.zhPath}" hreflang="zh-CN"${isZh ? ' aria-current="page"' : ''}>中文</a>
-        <a class="lang-link${!isZh ? ' is-active' : ''}" href="${pair.enPath}" hreflang="en"${!isZh ? ' aria-current="page"' : ''}>EN</a>
-      </div>
-      <a class="btn nav-cta" href="${esc(cwsUrl(campaign))}">${isZh ? '免费试用 ↗' : 'Free Trial ↗'}</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="${t('我的收藏', 'Saved items')}">
+        ${icon('M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z')}
+        <span>${t('我的收藏', 'Saved')}</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="${zh ? pair.enPath : pair.zhPath}" hreflang="${t('en','zh-CN')}">${icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2')}${t('EN','中文')}</a>
+      ${onHome || basePath === '/pricing/' ? '' : `<a class="site-account" href="/account/">${t('会员中心','Account')}</a>`}
+      <a class="btn nav-cta" href="${esc(cwsUrl(onHome ? 'home_nav_' + lang : campaign))}">${t('免费试用 ↗','Free trial ↗')}</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t('菜单','Menu')}">${icon('M3 6h18M3 12h18M3 18h18')}</button>
     </div>
-  </header>`;
+  </header>`.replace(/[ \t]+$/gm, '');
 }
 
 function renderFooter(lang) {
@@ -371,6 +400,9 @@ function renderFooter(lang) {
   return `  <footer>
     <div class="wrap">
       <a class="brand" href="${homeHref}">${logo}XPilot</a>
+      <a href="${pfx}/extension/">${isZh ? 'XPilot 插件安装指南' : 'Install XPilot'}</a>
+      <a href="${pfx}/boards/speed/">${isZh ? '推特热榜数据' : 'X trend rankings'}</a>
+      <a href="${pfx}/studio/">${isZh ? '创作台' : 'Creator studio'}</a>
       <a href="${pfx}/tools/">${isZh ? '工具与插件导航' : 'Tools & Directory'}</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
       <a href="${pfx}/tools/#visibility">${isZh ? '账号限流检测' : 'Shadowban check'}</a>
@@ -395,7 +427,7 @@ function renderHubCards(lang) {
   const comparison = t('工具对比', 'Comparison');
   const cards = [
     [tool, '', pfx + '/tools/#visibility', t('X 账号限流检测', 'X shadowban check'), t('输入用户名，核对公开帖子和回复。', 'Check public posts and replies with a username.'), t('检测账号 →', 'Check an account →')],
-    [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 工具与插件导航', 'X tools & extensions'), t('浏览 38 款 X 浏览器插件与效率工具。', 'Browse 38 extensions and utilities for X.'), t('浏览全部 →', 'Browse all →')],
+    [t('工具目录', 'Directory'), '', pfx + '/tools/', t('X 工具与插件导航', 'X tools & extensions'), t('按类别查找推特插件与创作工具。', 'Browse extensions and utilities for X.'), t('浏览全部 →', 'Browse all →')],
     [t('指南', 'Guide'), 'guide', pfx + '/features/x-trend-finder/', t('怎么在 X 上找热点', 'Finding Trends on X'), t('用每小时浏览量、低粉破圈倍数与博主 7 天榜挖早期爆款。', 'Spot early viral posts with views/hour velocity and 7-day creator top lists.'), t('阅读指南 →', 'Read guide →')],
     [comparison, 'vs', pfx + '/vs/twemex/', 'XPilot vs. Twemex', t('对比两款 X 侧边栏插件如何查找博主代表作与实时热帖。', 'Compare how each X sidebar extension finds top posts and live trends.'), t('查看对比 →', 'Compare tools →')],
     [comparison, 'vs', pfx + '/vs/typefully-tweethunter/', t('Tweet Hunter 迁移与 Typefully 对比', 'Tweet Hunter Migration & Typefully'), t('查看 2027-01-31 停服前备份清单与按需买断平替对比。', 'Pre-shutdown backup checklist and one-time pass comparison.'), t('查看指南 →', 'Read guide →')],
@@ -449,8 +481,8 @@ module.exports = {
   GA4_ID,
   ASSET_VER,
   logo,
-  LAST_MOD,
   waffoUrl,
+  passes,
   cwsUrl,
   esc,
   routePair,

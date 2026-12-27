@@ -1,82 +1,70 @@
 'use strict';
 (() => {
   const pageSize = 10;
-  const initialFilters = { page: 1, query: '', mediaFilter: 'all', sortBy: 'default' };
+  const initialFilters = { page: 1, query: '', mediaFilter: 'all', sortBy: 'default', ascending: false };
+  const isZh = typeof document !== 'undefined' && /^zh/i.test(document.documentElement.lang || '');
 
-  // Share page size with the static renderer and expose ranking logic to node:test.
+  // The static renderer and the interactive board use the same metrics.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pageSize, initialFilters, boardRows, pageRange };
+    module.exports = { pageSize, initialFilters, boardRows, pageRange, distribution, metricValue, parseCount, fmtCompact, fmtRatio };
     return;
   }
 
   const hub = document.getElementById('boards');
-  if (!hub) return;
+  // Leave the server-rendered snapshot intact if the data loader did not load.
+  if (!hub || !window.XPilotSource?.cleanPayload) return;
 
   const API_URL = 'https://api.xpilot.one/boards';
   const SNAPSHOT_URL = '/data/boards.json';
-  const isZh = /^zh/i.test(document.documentElement.lang || '');
 
+  const t = (zh, en) => isZh ? zh : en;
   const BOARD_META = {
     speed: {
       zhTitle: '24h 飙升最快',
       enTitle: 'Trending 24h',
-      zhNote: '近 24 小时 · 按每小时曝光增速排序',
+      zhNote: '近 24 小时 · 按每小时曝光排序',
       enNote: 'Last 24h · Ranked by views per hour',
-      zhCol: '每小时曝光',
-      enCol: 'Views / hr',
     },
     views: {
       zhTitle: '24h 曝光最高',
       enTitle: 'Most Viewed 24h',
       zhNote: '近 24 小时 · 按总曝光排序',
       enNote: 'Last 24h · Ranked by total views',
-      zhCol: '24h 总曝光',
-      enCol: 'Total views',
     },
     small: {
       zhTitle: '低粉爆款榜',
       enTitle: 'Small-Account Breakouts',
-      zhNote: '万粉以内 · 单帖破 2 万曝光 · 附破圈倍数与收藏率',
-      enNote: 'Under 10K followers · 20K+ views · Breakout ratio & save rate',
-      zhCol: '曝光倍数',
-      enCol: 'Ratio',
+      zhNote: '按单帖曝光量与博主粉丝数的比值排序',
+      enNote: 'Post views relative to the author’s follower count',
     },
     rising: {
-      zhTitle: '6h 上升最快',
-      enTitle: 'Rising 6h',
-      zhNote: '近 6–8 小时新帖 · 按每小时曝光增速排序',
-      enNote: 'Fresh posts (last 6–8h) · Ranked by views per hour',
-      zhCol: '每小时曝光',
-      enCol: 'Views / hr',
+      zhTitle: '短时上升榜',
+      enTitle: 'Rising posts',
+      zhNote: '近期新帖 · 按每小时曝光排序',
+      enNote: 'Recent posts · Ranked by views per hour',
     },
     overseas: {
       zhTitle: '海外在火',
       enTitle: 'Global Radar',
       zhNote: '海外热议话题 · 中文区蓝海选题',
       enNote: 'Trending globally · Early topic opportunities',
-      zhCol: '海外曝光',
-      enCol: 'Global views',
     },
     articles: {
       zhTitle: '热门长文榜',
       enTitle: 'Top Articles',
       zhNote: '近 7 天 · 高收藏 X Articles 长文',
       enNote: 'Last 7 days · Most bookmarked X Articles',
-      zhCol: '收藏数',
-      enCol: 'Bookmarks',
     },
     creators: {
       zhTitle: '涨粉博主榜',
       enTitle: 'Top Creators',
       zhNote: '昨日涨粉最快 · 活跃创作者',
       enNote: 'Fastest-growing creators yesterday',
-      zhCol: '昨日涨粉',
-      enCol: '1d growth',
     },
   };
 
   function parseCount(raw) {
-    const s = String(raw || '').replace(/[+,，\s]/g, '');
+    const s = String(raw ?? '').replace(/[+,，\s]/g, '');
     if (!s) return NaN;
     const m = s.match(/^([\d.]+)\s*(亿|万|M|K)?$/i);
     if (!m) return NaN;
@@ -90,9 +78,9 @@
     return n;
   }
 
-  function fmtCompact(n) {
+  function fmtCompact(n, zh = isZh) {
     if (!Number.isFinite(n)) return '';
-    if (isZh) {
+    if (zh) {
       if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '亿';
       if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
       return Math.round(n).toLocaleString('en-US');
@@ -107,31 +95,24 @@
     if (key === 'speed' || key === 'rising') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? '/时' : '/h');
     if (key === 'creators') return '+' + (Number.isFinite(num) ? Math.round(num).toLocaleString('en-US') : String(raw).replace(/^\+/, ''));
     if (key === 'articles') return (Number.isFinite(num) ? fmtCompact(num) : raw) + (isZh ? ' 收藏' : ' saves');
-    return Number.isFinite(num) ? fmtCompact(num) : String(raw || '');
-  }
-
-  function rowViewsNum(row) {
-    if (Number.isFinite(Number(row.views)) && Number(row.views) > 0) return Number(row.views);
-    return parseCount(row.metric);
+    return Number.isFinite(num) ? fmtCompact(num) : String(raw ?? '');
   }
 
   function rowRatioNum(row) {
-    const v = rowViewsNum(row);
     const f = parseCount(row.followers);
-    if (!Number.isFinite(v) || !Number.isFinite(f) || f <= 0) return 0;
-    return v / f;
+    return f > 0 && Number.isFinite(row.views) ? row.views / f : NaN;
   }
 
   function rowBookmarkRateNum(row) {
     const m = String(row.bookmarkRate || '').match(/^([\d.]+)%$/);
     if (m) return Number(m[1]);
-    if (row.views > 0 && row.bookmarks > 0) return (row.bookmarks / row.views) * 100;
-    return 0;
+    if (row.views > 0 && Number.isFinite(row.bookmarks)) return (row.bookmarks / row.views) * 100;
+    return NaN;
   }
 
   function fmtRatio(r) {
-    if (!r || !Number.isFinite(r)) return '—';
-    return (r >= 100 ? r.toFixed(0) : r.toFixed(1)) + '×';
+    if (!Number.isFinite(r)) return '—';
+    return (r >= 100 ? Math.round(r).toLocaleString('en-US') : r.toFixed(1)) + '×';
   }
 
   function fmtRelativeTime(ms) {
@@ -153,7 +134,7 @@
     return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function formatStamp(ms) {
+  function formatStamp(ms, prefix = true) {
     if (!ms) return '';
     const d = new Date(ms);
     if (Number.isNaN(d.getTime())) return '';
@@ -161,12 +142,13 @@
     const dd = String(d.getDate()).padStart(2, '0');
     const hh = String(d.getHours()).padStart(2, '0');
     const mi = String(d.getMinutes()).padStart(2, '0');
+    if (!prefix) return `${mm}/${dd} ${hh}:${mi}`;
     return isZh ? `${mm}/${dd} ${hh}:${mi} 更新` : `Updated ${mm}/${dd} ${hh}:${mi}`;
   }
 
   function safeXUrl(raw) {
     try {
-      const u = new URL(String(raw || ''));
+      const u = new URL(String(raw ?? ''));
       if (u.origin === 'https://x.com') return u.href;
     } catch {}
     return 'https://x.com/';
@@ -174,7 +156,7 @@
 
   function safeTwimg(raw) {
     try {
-      const u = new URL(String(raw || ''));
+      const u = new URL(String(raw ?? ''));
       if (u.origin === 'https://pbs.twimg.com') return u.href;
     } catch {}
     return '';
@@ -221,7 +203,7 @@
     box.appendChild(el('span', '', text));
     const meter = el('span', 'xb-meter');
     const fill = document.createElement('i');
-    fill.style.width = `${Math.max(8, Math.min(100, Math.round(pct)))}%`;
+    fill.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`;
     meter.appendChild(fill);
     box.appendChild(meter);
     td.appendChild(box);
@@ -230,6 +212,7 @@
 
   const state = {
     active: 'speed',
+    measure: 'count',
     ...initialFilters,
     artRegion: 'all',
     artQuery: '',
@@ -241,8 +224,7 @@
   const seedNode = document.getElementById('xb-seed-data');
   if (seedNode && seedNode.textContent) {
     try {
-      const parsed = JSON.parse(seedNode.textContent);
-      if (parsed && parsed.lists) state.data = parsed;
+      state.data = window.XPilotSource.cleanPayload(JSON.parse(seedNode.textContent));
     } catch {}
   }
 
@@ -265,6 +247,7 @@
   const artMoreBtn = document.getElementById('xb-art-more');
 
   const panel = document.getElementById('xb-panel');
+  const fullBoard = document.getElementById('xb-full-board');
   const pages = document.getElementById('xb-pages');
   const filterMenu = document.getElementById('xb-filter-menu');
   const filterCount = document.getElementById('xb-filter-count');
@@ -276,7 +259,7 @@
     mediaBtns.forEach(btn => {
       const type = btn.dataset.mediaFilter;
       btn.setAttribute('aria-pressed', String(type === state.mediaFilter));
-      btn.hidden = type !== 'all' && !list.some(row => (row.mediaType || 'text') === type);
+      btn.hidden = type !== 'all' && !list.some(row => mediaOf(row) === type);
     });
     sortBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.sortBy === state.sortBy)));
     const count = Number(state.mediaFilter !== 'all') + Number(state.sortBy !== 'default');
@@ -284,7 +267,8 @@
     filterCount.textContent = String(count);
   }
 
-  function changeFilters({ mediaFilter = 'all', sortBy = 'default' } = {}) {
+  function changeFilters({ mediaFilter = 'all', sortBy = 'default', ascending = false } = {}) {
+    state.ascending = ascending;
     state.mediaFilter = mediaFilter;
     state.sortBy = sortBy;
     state.page = 1;
@@ -347,108 +331,251 @@
     return rows.slice(start, end);
   }
 
-  function boardRows({ data, active, query, mediaFilter, sortBy }) {
+  function mediaOf(row) {
+    return ['video', 'photo', 'text', 'article'].includes(row.mediaType) ? row.mediaType : 'unknown';
+  }
+
+  function distribution(rows, measure) {
+    const totals = new Map();
+    for (const row of rows) {
+      const kind = mediaOf(row);
+      const value = measure === 'views' ? Math.max(0, Number(row.views) || 0) : 1;
+      totals.set(kind, (totals.get(kind) || 0) + value);
+    }
+    const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
+    const parts = ['photo', 'video', 'text', 'article', 'unknown']
+      .filter(type => totals.has(type))
+      .map(type => ({ type, value: totals.get(type), share: total ? totals.get(type) / total : 0 }));
+    return { total, parts };
+  }
+
+  function metricValue(row, by) {
+    switch (by) {
+      case 'speed': return Number(row.viewsPerHour);
+      case 'views': return Number(row.views);
+      case 'ratio': return rowRatioNum(row);
+      case 'bookmark': return rowBookmarkRateNum(row);
+      case 'followers': return parseCount(row.followers);
+      case 'saves': return Number(row.bookmarks ?? parseCount(row.metric));
+      case 'growth': return parseCount(row.metric);
+    }
+    return NaN;
+  }
+
+  function boardRows({ data, active, query, mediaFilter, sortBy, ascending }) {
     let rows = (data?.lists?.[active] || []).slice();
-    const q = query.trim().toLowerCase();
+    const q = query.normalize('NFKC').trim().toLowerCase();
     if (q) {
-      rows = rows.filter(r => `${r.title || ''} ${r.author || ''} ${r.handle || ''}`.toLowerCase().includes(q));
+      const words = q.split(/\s+/);
+      rows = rows.filter(row => {
+        const text = [row.title, row.originalTitle, row.author, row.handle].join(' ').normalize('NFKC').toLowerCase();
+        return words.every(word => text.includes(word));
+      });
     }
     if (mediaFilter !== 'all' && active !== 'creators') {
-      rows = rows.filter(r => (r.mediaType || 'text') === mediaFilter);
+      rows = rows.filter(r => mediaOf(r) === mediaFilter);
     }
-    if (sortBy === 'views') {
-      rows.sort((a, b) => (rowViewsNum(b) || 0) - (rowViewsNum(a) || 0));
-    } else if (sortBy === 'ratio') {
-      rows.sort((a, b) => rowRatioNum(b) - rowRatioNum(a));
-    } else if (sortBy === 'bookmark') {
-      rows.sort((a, b) => rowBookmarkRateNum(b) - rowBookmarkRateNum(a));
+    if (sortBy !== 'default') {
+      rows.sort((a, b) => {
+        const first = metricValue(a, sortBy), second = metricValue(b, sortBy);
+        // Unavailable metrics always follow known values, including known zeroes.
+        if (!Number.isFinite(first) || !Number.isFinite(second)) return Number.isFinite(second) - Number.isFinite(first);
+        return ascending ? first - second : second - first;
+      });
     }
     return rows;
+  }
+
+  const mediaLabels = {
+    video: t('视频', 'Video'), photo: t('图片', 'Photo'), text: t('文字', 'Text'),
+    article: t('长文', 'Article'), unknown: t('未分类', 'Other'),
+  };
+  const labels = {
+    speed: t('每小时曝光', 'Views / hr'), views: t('总曝光', 'Views'), ratio: t('曝光倍数', 'Ratio'),
+    bookmark: t('收藏率', 'Save rate'), followers: t('粉丝数', 'Followers'),
+    saves: t('收藏数', 'Saves'), growth: t('昨日涨粉', '1d growth'),
+  };
+  const columns = {
+    speed: ['speed', 'views', 'bookmark'],
+    rising: ['speed', 'views', 'bookmark'],
+    views: ['views', 'speed', 'bookmark'],
+    overseas: ['views', 'speed', 'bookmark'],
+    small: ['ratio', 'views', 'followers', 'speed', 'bookmark'],
+    articles: ['saves', 'views', 'bookmark'],
+    creators: ['growth', 'followers'],
+  };
+
+  const insight = document.getElementById('xb-insights');
+  const legend = insight.querySelector('.xb-legend');
+  const donut = insight.querySelector('.xb-donut');
+  const modes = [...insight.querySelectorAll('[data-measure]')];
+  const mobile = matchMedia('(max-width:960px)');
+  const mixToggle = document.getElementById('xb-mix-toggle');
+  const rail = document.querySelector('.xb-aside');
+
+  // Move one interactive figure between the rail and the mobile toolbar.
+  function placeInsight() {
+    if (mobile.matches) hub.querySelector('.xb-tabs-bar').after(insight);
+    else rail.prepend(insight);
+    renderInsights();
+  }
+  mobile.addEventListener('change', placeInsight);
+  mixToggle.addEventListener('click', () => {
+    mixToggle.setAttribute('aria-expanded', String(mixToggle.getAttribute('aria-expanded') !== 'true'));
+    renderInsights();
+  });
+  placeInsight();
+  const results = document.getElementById('xb-results');
+  const clearBtn = document.getElementById('xb-clear');
+
+  function clearResults() {
+    state.query = searchInput.value = '';
+    changeFilters();
+    searchInput.focus({ preventScroll:true });
+  }
+  clearBtn.addEventListener('click', clearResults);
+
+  function renderInsights() {
+    // Keep all formats as the denominator when one is selected.
+    const rows = boardRows({ ...state, mediaFilter:'all', sortBy:'default' });
+    const unavailable = ['articles','creators'].includes(state.active) || !rows.length;
+    mixToggle.hidden = !mobile.matches || unavailable;
+    insight.hidden = unavailable || (mobile.matches && mixToggle.getAttribute('aria-expanded') !== 'true');
+    if (insight.hidden) return;
+    const canMeasure = rows.every(r => Number.isFinite(r.views)) && rows.some(r => r.views > 0);
+    if (!canMeasure) state.measure = 'count';
+    modes.forEach(btn => {
+      btn.disabled = btn.dataset.measure === 'views' && !canMeasure;
+      btn.setAttribute('aria-pressed', String(btn.dataset.measure === state.measure));
+    });
+    const { total, parts } = distribution(rows, state.measure);
+    donut.querySelector('strong').textContent = fmtCompact(total);
+    donut.querySelector('span').textContent = state.measure === 'count' ? t('上榜推文', 'Posts') : labels.views;
+    const focus = legend.contains(document.activeElement) ? document.activeElement.dataset.type : '';
+    legend.replaceChildren();
+    let offset = 0;
+    const plot = donut.querySelector('svg');
+    plot.replaceChildren();
+    for (const {type, value, share} of parts) {
+      const btn = el('button');
+      if (share) {
+        const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        const gap = share === 1 ? 0 : Math.min(.7, share * 25);
+        for (const [attr, setting] of Object.entries({
+          cx:50, cy:50, r:43.5, pathLength:100, stroke:'var(--' + type + ')',
+          'stroke-dasharray':(share * 100 - gap) + ' 100', 'stroke-dashoffset':-offset,
+        })) arc.setAttribute(attr, setting);
+        arc.classList.toggle('selected', type === state.mediaFilter);
+        arc.addEventListener('click', () => btn.click());
+        arc.addEventListener('pointerenter', () => btn.classList.add('hover'));
+        arc.addEventListener('pointerleave', () => btn.classList.remove('hover'));
+        plot.append(arc);
+        offset += share * 100;
+      }
+      btn.type = 'button';
+      btn.dataset.type = type;
+      btn.style.setProperty('--tone', 'var(--' + type + ')');
+      btn.setAttribute('aria-pressed', String(state.mediaFilter === type));
+      btn.title = t('筛选', 'Filter') + ' · ' + mediaLabels[type] + ' · ' + value.toLocaleString();
+      btn.append(el('span', '', mediaLabels[type]), el('b', '', fmtCompact(value)), el('span', '', (share * 100).toFixed(1) + '%'));
+      btn.addEventListener('click', () => {
+        changeFilters({ ...state, mediaFilter:state.mediaFilter === type ? 'all' : type });
+      });
+      legend.append(btn);
+      if (focus === type) btn.focus({ preventScroll:true });
+    }
+  }
+
+  modes.forEach(btn => btn.addEventListener('click', () => {
+    state.measure = btn.dataset.measure;
+    renderInsights();
+  }));
+
+  function renderResults(length) {
+    const query = state.query.trim();
+    const count = Math.min(pageSize, Math.max(0, length - (state.page - 1) * pageSize));
+    rail.classList.toggle('is-short', count <= 7);
+    rail.classList.toggle('is-compact', count <= 4 || state.active === 'creators');
+    const summary = [];
+    if (state.mediaFilter !== 'all') summary.push(mediaLabels[state.mediaFilter]);
+    if (state.sortBy !== 'default') summary.push(labels[state.sortBy] + (state.ascending ? ' ↑' : ' ↓'));
+    results.parentElement.hidden = !(query || summary.length);
+    summary.push(isZh ? `共 ${length} 条` : `${length} results`);
+    results.textContent = summary.join(' · ');
+    for (const tab of tabs) {
+      const badge = tab.querySelector('span');
+      badge.hidden = !query;
+      badge.textContent = query ? boardRows({ ...state, active:tab.dataset.board, mediaFilter:'all', sortBy:'default' }).length : '';
+    }
+    syncTabEdges();
+  }
+
+  function saveButton(row, key) {
+    const kind = key === 'creators' ? 'creator' : key === 'articles' || row.mediaType === 'article' ? 'article' : 'post';
+    return window.XPilotLibrary?.button({ url:row.url, title:row.title, author:row.handle || row.author, kind });
   }
 
   function renderMainTable() {
     if (!tableHead || !tableBody) return;
     const key = state.active;
-    const meta = BOARD_META[key] || BOARD_META.speed;
+    const meta = BOARD_META[key];
     panel.setAttribute('aria-labelledby', 'xb-tab-' + key);
     updateFilters();
-    if (titleEl) titleEl.textContent = isZh ? meta.zhTitle : meta.enTitle;
-    if (noteEl) noteEl.textContent = isZh ? meta.zhNote : meta.enNote;
-    if (stampEl && state.data?.at) stampEl.textContent = formatStamp(state.data.at);
-
-    const isSmall = key === 'small';
-    tableHead.parentElement.classList.toggle('is-small', isSmall);
-    const isRichMetrics = key === 'speed' || key === 'views' || key === 'rising' || key === 'overseas';
-    const isVelocityPrimary = key === 'speed' || key === 'rising';
-    tableHead.textContent = '';
+    titleEl.textContent = isZh ? meta.zhTitle : meta.enTitle;
+    noteEl.textContent = state.sortBy === 'default' ? t(meta.zhNote, meta.enNote) :
+      labels[state.sortBy] + ' · ' + (state.ascending ? t('升序','Ascending') : t('降序','Descending'));
+    const rows = boardRows(state);
+    const visibleRows = paginate(rows);
+    renderResults(rows.length);
+    renderInsights();
+    const metrics = columns[key].slice();
+    if (state.sortBy !== 'default' && !metrics.includes(state.sortBy)) metrics.splice(0, 1, state.sortBy);
+    const primary = state.sortBy === 'default' ? metrics[0] : state.sortBy;
+    const sorted = state.sortBy !== 'default' || rows.every((row, i) => !i ||
+      metricValue(rows[i - 1], primary) >= metricValue(row, primary));
+    tableHead.parentElement.classList.toggle('is-small', key === 'small');
     const trHead = document.createElement('tr');
-    const cols = isSmall
-      ? [
-        [isZh ? '排名' : '#', ''],
-        [isZh ? '推文内容' : 'Post & creator', ''],
-        [isZh ? '粉丝' : 'Followers', 'is-num'],
-        [isZh ? '曝光' : 'Views', 'is-num'],
-        [isZh ? '曝光倍数' : 'Ratio', 'is-num'],
-        [isZh ? '每小时曝光' : 'Views / h', 'is-num'],
-        [isZh ? '收藏率' : 'Save rate', 'is-num'],
-      ]
-      : isRichMetrics
-        ? [
-          [isZh ? '排名' : '#', ''],
-          [isZh ? '推文内容' : 'Post & creator', ''],
-          [isZh ? meta.zhCol : meta.enCol, 'is-num'],
-          [isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h'), 'is-num'],
-          [isZh ? '收藏率' : 'Save rate', 'is-num'],
-        ]
-        : [
-          [isZh ? '排名' : '#', ''],
-          [key === 'creators' ? (isZh ? '博主与账号' : 'Creator') : (isZh ? '原帖与话题' : 'Post / Topic'), ''],
-          [isZh ? meta.zhCol : meta.enCol, 'is-num'],
-          [isZh ? '操作' : 'Action', 'is-num'],
-        ];
-
-    const sortColumn = {
-      default: isSmall ? -1 : 2,
-      views: isSmall || isVelocityPrimary ? 3 : isRichMetrics ? 2 : -1,
-      ratio: isSmall ? 4 : -1,
-      bookmark: isSmall ? 6 : isRichMetrics ? 4 : -1,
-    }[state.sortBy];
-    cols.forEach(([label, cls], index) => {
+    function heading(label, cls) {
       const th = el('th', cls, label);
       th.scope = 'col';
-      if (index === sortColumn) th.setAttribute('aria-sort', 'descending');
       trHead.appendChild(th);
-    });
-    tableHead.appendChild(trHead);
-
-    const rows = boardRows(state);
+      return th;
+    }
+    heading(t('排名', '#'));
+    heading(key === 'creators' ? t('博主与账号', 'Creator') : t('推文内容', 'Post & creator'));
+    for (const metric of metrics) {
+      const th = heading('', 'is-num');
+      const selected = primary === metric && sorted;
+      if (selected) th.setAttribute('aria-sort', state.ascending ? 'ascending' : 'descending');
+      const btn = el('button', 'xb-sort', labels[metric]);
+      btn.type = 'button';
+      btn.dataset.sort = metric;
+      const arrow = el('span', '', selected ? state.ascending ? '↑' : '↓' : '↕');
+      arrow.setAttribute('aria-hidden','true');
+      btn.append(arrow);
+      btn.addEventListener('click', () => {
+        changeFilters({ mediaFilter:state.mediaFilter, sortBy:metric, ascending:selected && !state.ascending });
+        tableHead.querySelector('[data-sort="' + metric + '"]').focus({ preventScroll:true });
+      });
+      th.append(btn);
+    }
+    heading('', 'xb-action').append(el('span', 'sr-only', t('收藏', 'Save')));
+    tableHead.replaceChildren(trHead);
     tableBody.textContent = '';
-    const visibleRows = paginate(rows);
     if (!rows.length) {
       const tr = document.createElement('tr');
       const filtered = state.query.trim() || state.mediaFilter !== 'all';
       const td = el('td', 'xb-empty', filtered
-        ? (isZh ? '没有符合条件的内容。' : 'No matching posts.')
-        : state.data
-          ? (isZh ? '暂无上榜内容。' : 'No posts on this board yet.')
-          : (isZh ? '正在同步实时榜单数据…' : 'Loading live X board rankings…'));
-      if (filtered) {
-        const clear = el('button', '', isZh ? '清除筛选' : 'Clear filters');
-        clear.type = 'button';
-        clear.addEventListener('click', () => {
-          state.query = searchInput.value = '';
-          changeFilters();
-          searchInput.focus();
-        });
-        td.appendChild(clear);
-      }
-      td.colSpan = cols.length;
+        ? t('本榜没有匹配结果，可以切换到其他榜单。', 'No matches here. Try another board.')
+        : state.data ? t('暂无上榜内容。', 'No posts yet.')
+          : state.failed ? t('加载失败，请刷新重试。', 'Loading failed. Retry with refresh.') : t('正在同步榜单…', 'Loading boards…'));
+      td.colSpan = metrics.length + 3;
       tr.appendChild(td);
       tableBody.appendChild(tr);
       return;
     }
 
-    const maxPrimary = Math.max(1, ...rows.map(r => isSmall ? rowRatioNum(r) : (parseCount(r.metric) || 0)));
+    const maxPrimary = Math.max(1, ...rows.map(r => metricValue(r, primary) || 0));
 
     visibleRows.forEach((row, idx) => {
       const tr = document.createElement('tr');
@@ -466,6 +593,7 @@
 
       const info = el('div', 'xb-post-info');
       const a = el('a', 'xb-post-link', row.title);
+      a.title = row.title;
       a.href = safeXUrl(row.url);
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -486,67 +614,48 @@
       if (who) sub.appendChild(el('span', '', who));
       if (row.createdAt) sub.appendChild(el('span', '', fmtRelativeTime(row.createdAt)));
       if (row.search) sub.appendChild(el('span', '', isZh ? 'X 搜索直达' : 'X search'));
+      const status = row.url.match(/\/status\/(\d{1,22})(?:[/?#]|$)/);
+      if (status && key !== 'creators') {
+        const write = el('a', 'xb-draft', t('写草稿','Draft'));
+        write.href = (isZh ? '' : '/en') + '/studio/#write?post=' + status[1];
+        write.setAttribute('aria-label', t('参考本帖写草稿','Draft from this post'));
+        write.addEventListener('click', () => {
+          // Pass the displayed reference even if the live board rotates during navigation.
+          try { sessionStorage.setItem('xp_studio_ref', JSON.stringify({title:row.title, url:a.href, handle:who})); } catch {}
+        });
+        sub.append(write);
+      }
       if (sub.childNodes.length) info.appendChild(sub);
 
       flex.appendChild(info);
       tdPost.appendChild(flex);
       tr.appendChild(tdPost);
 
-      if (isSmall) {
-        const folNum = parseCount(row.followers);
-        const tdFol = el('td', 'is-num', Number.isFinite(folNum) ? fmtCompact(folNum) : (row.followers || '—'));
-        tdFol.dataset.label = isZh ? '粉丝' : 'Followers';
-
-        const vNum = rowViewsNum(row);
-        const tdViews = el('td', 'is-num', Number.isFinite(vNum) ? fmtCompact(vNum) : fmtMetric('small', row.metric));
-        tdViews.dataset.label = isZh ? '曝光' : 'Views';
-
-        const ratio = rowRatioNum(row);
-        const tdRatio = buildMeterCell(fmtRatio(ratio), (ratio / maxPrimary) * 100, isZh ? '曝光倍数' : 'Ratio');
-
-        const vph = Number(row.viewsPerHour) || 0;
-        const tdVph = el('td', 'is-num', vph > 0 ? '+' + fmtCompact(vph) : '—');
-        tdVph.dataset.label = isZh ? '每小时曝光' : 'Views / h';
-
-        const tdBr = el('td', 'is-num', row.bookmarkRate || '—');
-        tdBr.dataset.label = isZh ? '收藏率' : 'Save rate';
-
-        tr.append(tdFol, tdViews, tdRatio, tdVph, tdBr);
-      } else if (isRichMetrics) {
-        const valNum = parseCount(row.metric) || 0;
-        const tdPrimary = buildMeterCell(valNum ? fmtCompact(valNum) : '—', (valNum / maxPrimary) * 100, isZh ? meta.zhCol : meta.enCol);
-        const secVal = isVelocityPrimary
-          ? (Number(row.views) > 0 ? fmtCompact(row.views) : '—')
-          : (Number(row.viewsPerHour) > 0 ? '+' + fmtCompact(row.viewsPerHour) : '—');
-        const tdSec = el('td', 'is-num', secVal);
-        tdSec.dataset.label = isZh ? (isVelocityPrimary ? '总曝光' : '增速 / 时') : (isVelocityPrimary ? 'Total views' : 'Views / h');
-
-        const tdBr = el('td', 'is-num', row.bookmarkRate || '—');
-        tdBr.dataset.label = isZh ? '收藏率' : 'Save rate';
-        tr.append(tdPrimary, tdSec, tdBr);
-      } else {
-        const valNum = parseCount(row.metric) || 0;
-        const display = key === 'articles' && valNum ? fmtCompact(valNum) : fmtMetric(key, row.metric);
-        const tdPrimary = buildMeterCell(display, (valNum / maxPrimary) * 100, isZh ? meta.zhCol : meta.enCol);
-        const tdAct = el('td', 'is-num');
-        const link = el('a', 'xb-row-act', key === 'creators'
-          ? (isZh ? '主页 ↗' : 'Profile ↗')
-          : row.search
-            ? (isZh ? 'X 搜索 ↗' : 'Search ↗')
-            : (isZh ? '原帖 ↗' : 'Post ↗'));
-        link.href = safeXUrl(row.url);
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        tdAct.appendChild(link);
-        tr.append(tdPrimary, tdAct);
+      for (const metric of metrics) {
+        const value = metricValue(row, metric);
+        const text = !Number.isFinite(value) ? '—'
+          : metric === 'ratio' ? fmtRatio(value)
+          : metric === 'bookmark' ? value.toFixed(2) + '%'
+          : metric === 'growth' ? '+' + fmtCompact(value)
+          : fmtCompact(value);
+        const td = metric === primary && Number.isFinite(value)
+          ? buildMeterCell(text, value / maxPrimary * 100, labels[metric])
+          : el('td', 'is-num', text);
+        td.dataset.label = labels[metric];
+        if (Number.isFinite(value) && metric !== 'bookmark') td.title = value.toLocaleString() + (metric === 'ratio' ? '×' : '');
+        tr.append(td);
       }
+      const action = el('td', 'xb-action');
+      const save = saveButton(row, key);
+      if (save) action.append(save);
+      tr.append(action);
       tableBody.appendChild(tr);
     });
   }
 
   function renderCreatorsRail() {
     if (!creatorsAside || !state.data?.lists?.creators) return;
-    const rows = state.data.lists.creators.slice(0, 9);
+    const rows = state.data.lists.creators.slice(0, 6);
     if (!rows.length) return;
     creatorsAside.textContent = '';
     rows.forEach((row, idx) => {
@@ -581,6 +690,8 @@
       a.appendChild(info);
       a.appendChild(el('span', 'xb-creator-gain', fmtMetric('creators', row.metric)));
       li.appendChild(a);
+      const save = saveButton(row, 'creators');
+      if (save) li.append(save);
       creatorsAside.appendChild(li);
     });
   }
@@ -593,7 +704,8 @@
     }
     const q = state.artQuery.trim().toLowerCase();
     if (q) {
-      items = items.filter(a => `${a.title || ''} ${a.author || ''} ${a.handle || ''} ${a.excerpt || ''}`.toLowerCase().includes(q));
+      items = items.filter(a => [a.title, a.originalTitle, a.author, a.handle, a.excerpt, a.originalExcerpt]
+        .join(' ').toLowerCase().includes(q));
     }
     if (artCount) {
       artCount.textContent = isZh ? `${items.length} 篇` : `${items.length} articles`;
@@ -666,12 +778,16 @@
         if (Number(row.views) > 0) {
           left.appendChild(el('span', '', fmtCompact(row.views) + (isZh ? ' 曝光' : ' views')));
         }
-        left.appendChild(el('strong', '', fmtMetric('articles', row.metric)));
+        left.appendChild(el('strong', '', fmtMetric('articles', row.bookmarks ?? row.metric)));
         metrics.append(left, el('span', '', '↗'));
         body.appendChild(metrics);
 
         card.append(cover, body);
-        artGrid.appendChild(card);
+        const article = el('article','xb-article');
+        article.append(card);
+        const save = saveButton(row, 'articles');
+        if (save) article.append(save);
+        artGrid.appendChild(article);
       });
     }
 
@@ -739,10 +855,11 @@
   function selectBoard(key, { scrollToHub = false } = {}) {
     if (!Object.hasOwn(BOARD_META, key)) return;
     if (key !== state.active || scrollToHub) {
-      Object.assign(state, initialFilters);
-      searchInput.value = '';
+      Object.assign(state, initialFilters, { query: scrollToHub ? '' : state.query });
+      searchInput.value = state.query;
     }
     state.active = key;
+    if (fullBoard) fullBoard.href = (isZh ? '' : '/en') + '/boards/' + key + '/';
     tabs.forEach((tab) => {
       const active = tab.dataset.board === key;
       tab.setAttribute('aria-selected', String(active));
@@ -784,7 +901,7 @@
 
   mediaBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      changeFilters({ mediaFilter:btn.dataset.mediaFilter, sortBy:state.sortBy });
+      changeFilters({ ...state, mediaFilter:btn.dataset.mediaFilter });
     });
   });
 
@@ -836,65 +953,101 @@
     });
   }
 
-  async function fetchLiveBoards() {
-    if (state.loading) return;
-    state.loading = true;
-    if (refreshBtn) refreshBtn.disabled = true;
-    try {
-      let payload = null;
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.ok && json.data && json.data.lists) payload = json.data;
-        }
-      } catch {}
-      if (!payload) {
-        const res = await fetch(SNAPSHOT_URL, { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.lists) payload = json;
+  function paint(data) {
+    if (!isZh && seed?.topics && data !== seed) {
+      for (const row of Object.values(data.lists).flat()) {
+        const path = new URL(row.url).pathname;
+        if (Object.hasOwn(seed.topics, path) && !row.originalTitle) {
+          row.originalTitle = row.title;
+          row.originalExcerpt = row.excerpt;
+          row.title = seed.topics[path];
+          delete row.excerpt;
         }
       }
-      if (!payload) throw new Error('No board data');
-      state.data = payload;
-      stampEl.classList.remove('is-offline');
-      renderMainTable();
-      renderCreatorsRail();
-      renderArticlesGallery();
-      renderMiniBoards();
-    } catch {
-      stampEl.classList.add('is-offline');
-      stampEl.textContent = state.data?.at ? formatStamp(state.data.at) : (isZh ? '刷新失败' : 'Sync failed');
-      if (!state.data) {
-        const message = isZh ? '榜单加载失败，请刷新重试。' : 'Could not load boards. Please try refreshing.';
-        hub.querySelectorAll('.xb-empty').forEach(node => { node.textContent = message; });
-        document.querySelectorAll('.xb-articles .xb-empty,.xb-overview .xb-empty').forEach(node => { node.textContent = message; });
-        artMoreBtn.hidden = true;
-      }
-    } finally {
-      state.loading = false;
-      if (refreshBtn) refreshBtn.disabled = false;
     }
-  }
-
-  if (refreshBtn) refreshBtn.addEventListener('click', () => { fetchLiveBoards(); });
-
-  if (state.data) {
+    state.data = data;
     renderMainTable();
     renderCreatorsRail();
     renderArticlesGallery();
     renderMiniBoards();
   }
-  // Local previews embed a full snapshot. Avoid a network request until refresh.
-  if (!state.data || location.protocol !== 'file:') fetchLiveBoards();
+
+  function stamp(source) {
+    const ms = state.data?.at;
+    const partial = state.data === seed && location.protocol !== 'file:';
+    const label = !ms ? t('刷新失败', 'Sync failed')
+      : source === 'live' ? formatStamp(ms)
+      : (partial ? t('部分数据', 'Preview') : source === 'cached' ? t('上次同步', 'Cached') : t('快照', 'Snapshot')) + ' · ' + formatStamp(ms, false);
+    stampEl.textContent = label;
+    stampEl.classList.toggle('is-offline', source !== 'live' || Date.now() - ms > 3600 * 1000);
+    stampEl.title = ms ? new Date(ms).toLocaleString() + ' · ' + t('数据采集时间（本地时区）', 'Data collection time (local)') : label;
+  }
+
+  const seed = state.data;
+  async function fetchLiveBoards(refresh = false) {
+    if (state.loading) return;
+    state.loading = true;
+    refreshBtn.disabled = true;
+    if (!state.data) stampEl.textContent = t('正在刷新…', 'Refreshing…');
+    try {
+      const { data, source } = await window.XPilotSource.load({
+        apiUrl:API_URL, snapshotUrl:SNAPSHOT_URL, current:state.data,
+        refresh:refresh && state.data !== seed,
+        onSnapshot(snapshot) { paint(snapshot); stamp('snapshot'); },
+      });
+      state.failed = !data;
+      if (data && data !== state.data) paint(data);
+      stamp(source);
+      if (!data) {
+        const message = t('榜单加载失败，请刷新重试。', 'Could not load boards. Try refreshing.');
+        document.querySelectorAll('.xb-empty').forEach(node => { node.textContent = message; });
+        artMoreBtn.hidden = true;
+      }
+    } finally {
+      state.loading = false;
+      refreshBtn.disabled = false;
+    }
+  }
+
+  refreshBtn.addEventListener('click', () => fetchLiveBoards(true));
+  if (seed) { paint(seed); stamp('snapshot'); }
+  if (!seed || location.protocol !== 'file:') fetchLiveBoards();
+
+  // Chrome extensions install on desktop. Give phone visitors a portable store link.
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    const copy = document.getElementById('xb-copy-install');
+    const hint = document.getElementById('xb-install-hint');
+    const link = document.querySelector('a.xb-banner-cta');
+    copy.hidden = false;
+    link.hidden = true;
+    copy.addEventListener('click', async () => {
+      hint.hidden = false;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        hint.textContent = t('已复制，请在电脑的 Chrome 中打开链接安装。', 'Copied. Open in Chrome on your computer to install.');
+      } catch {
+        hint.textContent = t('复制此链接，在电脑的 Chrome 中打开。', 'Copy this link and open it in Chrome on your computer.');
+        const field = el('input');
+        field.readOnly = true;
+        field.value = link.href;
+        field.setAttribute('aria-label', t('安装链接', 'Install link'));
+        hint.append(field);
+        field.focus();
+        field.select();
+      }
+    });
+  }
 
   // Keep the sticky navigation aligned with the section in view.
   const sections = [...document.querySelectorAll('#nav a[href^="#"]')].map(link =>
     [link, document.querySelector(link.hash)]).filter(([,section]) => section && section.id !== 'visibility');
+  const banner = document.querySelector('.xb-banner');
+  const header = document.getElementById('site-header');
   let activeSection;
   function updateLocation() {
-    const current = sections.filter(([,section]) => section.getBoundingClientRect().top <= 130).at(-1) || sections[0];
+    header.classList.toggle('past-hero', banner.getBoundingClientRect().bottom < header.offsetHeight);
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? sections.at(-1) : sections.filter(([,section]) => section.getBoundingClientRect().top <= 130).at(-1) || sections[0];
     if (current === activeSection) return;
     activeSection = current;
     for (const item of sections) {
@@ -904,4 +1057,5 @@
   }
   updateLocation();
   window.addEventListener('scroll', updateLocation, { passive:true });
+  window.addEventListener('resize', updateLocation);
 })();

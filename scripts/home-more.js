@@ -1,6 +1,6 @@
 'use strict';
 
-const { esc, cwsUrl, waffoUrl } = require('./seo-shared');
+const { esc, cwsUrl, waffoUrl, passes } = require('./seo-shared');
 
 const symbols = {
   arrow: 'M5 19 19 5M6 5h13v13',
@@ -86,6 +86,9 @@ function renderWalkthrough(zh) {
 
 function renderResources(zh, base) {
   const guides = [
+    ['finder', '/tools/x-search-builder/', '推特高级搜索', 'X advanced search', '按作者、日期和点赞数找旧帖', 'Find posts by author, date and likes'],
+    ['compare', '/tools/x-post-checker/', '推文字数检查', 'Tweet character counter', '查看中英文、表情和链接占用的字数', 'Check text, emoji and links'],
+    ['creator', '/extension/', 'XPilot 插件安装指南', 'Install XPilot for Chrome', '核对商店 ID，打开侧栏，试用快捷键', 'Verify the listing and test the sidebar'],
     ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read hourly views and creator rankings'],
     ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator analytics on X'],
     ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移指南', 'Migrating from Tweet Hunter', '数据备份清单，XPilot 与 Typefully 对比', 'Backups and a Typefully comparison'],
@@ -100,18 +103,14 @@ function renderResources(zh, base) {
     <section id="tools-hub" class="xm-section xm-resources" aria-label="${zh ? '指南与对比' : 'Guides and comparisons'}">
       <div class="xm-resources-head">
         <h2 id="xm-tools-title">${zh ? '指南与对比' : 'Guides and comparisons'}</h2>
-        <a href="${base}/tools/">${zh ? '全部 38 款工具与插件' : 'All 38 tools & extensions'}${icon('arrow')}</a>
+        <a href="${base}/tools/">${zh ? '查看全部推特工具' : 'All X tools & extensions'}${icon('arrow')}</a>
       </div>
       <div class="xm-links">${list(guides)}</div>
     </section>`;
 }
 
 function renderPasses(zh, base) {
-  const plans = [
-    ['month', '月卡', '1 month', '¥29.90', '$4.49'],
-    ['quarter', '季卡', '3 months', '¥84.50', '$12.49'],
-    ['year', '年卡', '1 year', '¥299', '$44.90'],
-  ];
+  const plans = passes(zh ? 'zh' : 'en');
   const install = esc(cwsUrl(zh ? 'home_trial_zh' : 'home_trial_en'));
   return `
     <section id="pricing" class="xm-section xm-split" aria-labelledby="xm-price-title">
@@ -127,11 +126,11 @@ function renderPasses(zh, base) {
         <h3>XPilot Pro</h3>
         <p>${zh ? '按月、季或年购买，到期不自动续费。最多 3 个 Chrome 配置文件可以共用额度。' : 'Pay once, with no auto-renewal. Share your allowance across up to three Chrome profiles.'}</p>
         <div class="tiers">
-          ${plans.map(([plan, name, duration, cny, usd]) => `
+          ${plans.map(({plan, label, months, price, monthly}) => `
             <article>
-              <h3>${zh ? name : duration}</h3>
-              <div class="cost"><b>${zh ? cny : usd}</b></div>
-              <a class="tier-btn" data-plan="${plan}" target="_blank" rel="noopener noreferrer" href="${esc(waffoUrl(plan, zh ? 'CNY' : 'USD'))}" aria-label="${zh ? '购买 Pro ' + name : 'Buy Pro for ' + duration}">${zh ? '购买' : 'Buy'}${icon('arrow')}</a>
+              <h3>${label}${months > 1 ? `<small class="tier-comparison">${monthly}</small>` : ''}</h3>
+              <div class="cost"><b>${price}</b></div>
+              <a class="tier-btn" data-plan="${plan}" target="_blank" rel="noopener noreferrer" href="${esc(waffoUrl(plan, zh ? 'CNY' : 'USD'))}" aria-label="${zh ? '购买 Pro ' + label : 'Buy Pro for ' + label}">${zh ? '购买' : 'Buy'}${icon('arrow')}</a>
             </article>`).join('')}
         </div>
         <p class="xm-note">${zh

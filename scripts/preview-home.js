@@ -17,7 +17,7 @@ function preview(lang) {
   const login = lang === 'zh' ? '登录' : 'Sign in';
   return html.split('<body class="nova">')[1].split('</body>')[0]
     .replace(/(<a class="lang-link n-language" href=")[^"]+"/, '$1#switch"')
-    .replace('<a class="btn xb-nav-cta"', '<a id="auth-trigger" href="/account/?lang='+lang+'">'+login+'</a><a class="btn xb-nav-cta"')
+    .replace('<a class="btn nav-cta"', '<a id="auth-trigger" href="/account/?lang='+lang+'">'+login+'</a><a class="btn nav-cta"')
     .replace(/<script id="xb-seed-data"[^>]*>[^<]*<\/script>/, '')
     .replace(/href="https:\/\/pancake\.waffo\.ai\/[^"]+"/g, 'href="'+(lang === 'zh' ? '/pricing/' : '/en/pricing/')+'"')
     .replace(/href="\/(?:en\/)?#visibility"/g, 'href="/tools/#visibility"')
@@ -26,7 +26,7 @@ function preview(lang) {
     .replace(/src="(\/assets\/[^"]+\.(?:png|jpg))"/g, (_, asset) => 'src="'+data(asset, asset.endsWith('.jpg') ? 'image/jpeg' : 'image/png')+'"');
 }
 const body = preview(primary)+'<template id="preview-'+alternate+'">'+preview(alternate)+'</template>';
-const styles = ['site.bundle.css','nova.css','boards.css','home-more.css'].map(read).join('\n');
+const styles = ['site.bundle.css','library.css','nova.css','boards.css','home-more.css'].map(read).join('\n');
 const snapshot = read('data/boards.json').replace(/</g, '\\u003c');
 const result = `<!doctype html>
 <html lang="${english ? 'en' : 'zh-CN'}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
@@ -52,6 +52,8 @@ document.querySelector('.n-language').addEventListener('click',event=>{
 });
 </script>
 <script>${read('app.js')}</script>
+<script>${read('library.js')}</script>
+<script>${read('board-source.js')}</script>
 <script>${read('boards.js')}</script>
 <script>${read('nova.js')}</script>
 <script>${read('film.js')}</script>

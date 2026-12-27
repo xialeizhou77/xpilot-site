@@ -26,12 +26,10 @@
     return;
   }
 
-  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
-  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
-  const current = language(document.documentElement.lang);
-  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
-  if (target === current) return;
-  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
   const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
   if (!alternate) return;
   const path = new URL(alternate.href).pathname;

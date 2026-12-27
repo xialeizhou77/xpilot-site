@@ -6,6 +6,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const root = fs.realpathSync(path.join(__dirname, '..'));
+require('./preview-extension');
 const port = 8141;
 const host = '127.0.0.1';
 const mime = {
@@ -21,7 +22,7 @@ http.createServer((req,res) => {
   try {
     const url = new URL(req.url, 'http://' + host);
     const pathname = decodeURIComponent(url.pathname);
-    if (!/^\/(?:[\w.-]+\/)*[\w.-]*$/.test(pathname) || pathname.includes('/.') || /^\/(?:services|scripts|tests)\//.test(pathname)) throw Error();
+    if (!/^\/(?:[\w.-]+\/)*[\w.-]*$/.test(pathname) || pathname.includes('/.') || /^\/(?:services|scripts|tests|node_modules)\//.test(pathname)) throw Error();
     const relative = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     const file = fs.realpathSync(root + relative);
     if (!file.startsWith(root + path.sep)) throw Error();

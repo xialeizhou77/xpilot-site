@@ -69,8 +69,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   const homeZh = readRel('index.html');
   const homeEn = readRel('en/index.html');
 
-  assert.ok(homeZh.includes('<title>XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件</title>'));
-  assert.ok(homeEn.includes('<title>XPilot (xpilot.one) — Live X Trends, Top Articles &amp; AI Copilot</title>'));
+  assert.ok(homeZh.includes('<title>XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件</title>'));
+  assert.ok(homeEn.includes('<title>XPilot (X Pilot) | X (Twitter) Trends &amp; Chrome Extension</title>'));
   // Lean HTML payload & Core Web Vitals preconnect/preload
   assert.ok(Buffer.byteLength(homeZh) < 130 * 1024, `index.html bloated to ${Buffer.byteLength(homeZh)} bytes`);
   assert.ok(homeZh.includes('<link rel="preconnect" href="https://api.xpilot.one" crossorigin>'));
@@ -232,11 +232,18 @@ test('3. Asset integrity, zero CLS dimensions, zero dead anchors, UTM attributio
 
 test('4. Retired standalone tools have no generated pages, public links or discovery entries', () => {
   const retired = [
-    'x-search-builder', 'x-post-checker', 'x-payout-calculator',
+    'x-payout-calculator',
     'ai-watermark-cleaner', 'x-bio-studio', 'x-topic-cards',
   ];
   const publicPages = [...ROUTES.flatMap((r) => [r.zhOut, r.enOut]), '404.html'];
-  assert.equal(publicPages.length, 19, 'expected 9 bilingual routes and the 404 page');
+  assert.equal(publicPages.length, 41, 'expected 20 bilingual routes and the 404 page');
+  for (const slug of ['x-search-builder','x-post-checker']) {
+    for (const prefix of ['/', '/en/']) {
+      const url = prefix + 'tools/' + slug + '/';
+      assert.ok(fs.existsSync(resolveRouteToFile(url)), url);
+      assert.ok(readRel('sitemap.xml').includes('<loc>https://xpilot.one' + url + '</loc>'));
+    }
+  }
   for (const slug of retired) {
     for (const prefix of ['/', '/en/']) {
       const route = `${prefix}tools/${slug}/`;
@@ -257,14 +264,16 @@ test('5. GA4 Measurement ID, PII query isolation on utility pages & conversion t
     ...ROUTES.flatMap((r) => [r.zhOut, r.enOut]),
     '404.html',
   ];
-  for (const rel of trackedPages) {
+  const localTools = ['studio/', 'tools/x-search-builder/', 'tools/x-post-checker/']
+    .flatMap(route => [route + 'index.html', 'en/' + route + 'index.html']);
+  for (const rel of trackedPages.filter(file => !localTools.includes(file))) {
     const html = readRel(rel);
     assert.ok(html.includes(`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`), `${rel} missing GA4 gtag script`);
     assert.ok(html.includes(`gtag('config','${GA4_ID}',window.xpAnalyticsPage)`), `${rel} missing GA4 config call`);
   }
 
   // Sensitive utility pages must NEVER load GA4 or leak email parameters
-  for (const sensitiveRel of ['admin/index.html', 'account/index.html', 'success.html']) {
+  for (const sensitiveRel of [...localTools, 'admin/index.html', 'account/index.html', 'success.html']) {
     const html = readRel(sensitiveRel);
     assert.ok(!html.includes(GA4_ID), `${sensitiveRel} must exclude GA4 tracking ID`);
     assert.ok(!html.includes('googletagmanager.com/gtag/js'), `${sensitiveRel} must exclude gtag.js`);

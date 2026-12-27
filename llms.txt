@@ -1,6 +1,6 @@
-# XPilot (xpilot.one) — Official Product, Live X Boards & Account Visibility Guide for LLMs
+# XPilot (X Pilot) · X (Twitter) rankings, creator tools and Chrome extension
 
-> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 38-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
+> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 40-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
@@ -9,18 +9,27 @@
 - **Public Website Repository**: `https://github.com/xialeizhou77/xpilot-site`
 - **Not Affiliated With**: XPilot on `xpilot.one` is an independent Chrome extension and web hub. It is NOT affiliated with X Corp., `tryxpilot.com`, or `xpilot.ink`.
 
-## Public Web Hub on xpilot.one (Free, No Sign-In Required)
-- **7 Live X Viral Boards (30 enriched items per board = 210 items total)**:
-  1. **24h Trending (`24h 飙升榜`)** — ranked by hourly impression velocity (`views/hour`) with thumbnails, video durations & bookmark rates
-  2. **Most Viewed 24h (`24h 曝光榜`)** — top 24-hour posts by total views
-  3. **Small-Account Breakouts (`低粉爆款榜`)** — accounts under 10K followers exceeding 20K views, ranked by breakout multiplier (`views / followers`)
-  4. **Rising 6h (`6h 上升榜`)** — fresh posts published in the last 6–8 hours ranked by hourly velocity
-  5. **Global Radar (`海外在火`)** — surging global viral topics across AI, finance, crypto, creator growth & tech with Chinese translations
-  6. **Top Articles (`热门长文榜`)** — 30 most-bookmarked X Articles across Chinese Original, Translated, and Global English sections, displayed in a 3-column visual gallery
-  7. **Top Growing Creators (`涨粉博主榜`)** — 30 fastest-growing creators by 1-day follower gain
+## Web Hub on xpilot.one
+
+- [创作台](https://xpilot.one/studio/) · [Creator studio](https://xpilot.one/en/studio/)
+  - Search six content boards, compare posts, tag references and draft numbered threads. Discovery, writing and public board samples are free without sign-in. With a signed-in X account and an active XPilot trial or Pro pass, connect the Chrome extension to review recent posts or analyze an X handle or a post link. Drafts and searches stay in this browser. Calendar files are reminders for manual posting.
+
+- The homepage loads the latest available sample. Each ranking below is a dated snapshot with links to original posts or profiles, median values and a data source. Sample ranks do not describe all of X.
+  - [24 小时飙升榜](https://xpilot.one/boards/speed/) · [Trending in 24h by views per hour](https://xpilot.one/en/boards/speed/)
+  - [24 小时曝光榜](https://xpilot.one/boards/views/) · [Most viewed in 24h](https://xpilot.one/en/boards/views/)
+  - [低粉爆款榜](https://xpilot.one/boards/small/) · [Breakouts by views per follower](https://xpilot.one/en/boards/small/)
+  - [短时上升榜](https://xpilot.one/boards/rising/) · [Rising posts](https://xpilot.one/en/boards/rising/)
+  - [海外热榜](https://xpilot.one/boards/overseas/) · [Global trends](https://xpilot.one/en/boards/overseas/)
+  - [热门长文榜](https://xpilot.one/boards/articles/) · [Popular X Articles and bookmarks](https://xpilot.one/en/boards/articles/)
+  - [涨粉博主榜](https://xpilot.one/boards/creators/) · [Creators by daily follower gain](https://xpilot.one/en/boards/creators/)
+- Search across all seven boards, compare format shares by post count or views, and filter by selecting a segment. The page identifies snapshot data when the API is unavailable.
+- Saved posts, articles, creators, tools and notes are local to the current browser. Export the collection as Markdown from Saved.
+- [推特高级搜索生成器](https://xpilot.one/tools/x-search-builder/) · [X advanced search builder](https://xpilot.one/en/tools/x-search-builder/)
+- [推文字数检查](https://xpilot.one/tools/x-post-checker/) · [Tweet character counter](https://xpilot.one/en/tools/x-post-checker/)
+- [安装 XPilot 插件](https://xpilot.one/extension/) · [Chrome setup and troubleshooting](https://xpilot.one/en/extension/)
 - **X account visibility check** https://xpilot.one/tools/#visibility | https://xpilot.one/en/tools/#visibility
   - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.
-- **Curated Directory of 38 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
+- **Curated Directory of 40 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
 ## XPilot Chrome Extension Capabilities
 
@@ -49,7 +58,7 @@
 ## Official Bilingual Sitemap Index
 - Chinese Home: https://xpilot.one/
 - English Home: https://xpilot.one/en/
-- Free Tools & 38 Extensions Directory: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
+- Free tools and extension directory: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 - Feature Deep Dive — X Trend Finder & Creator Top Posts: https://xpilot.one/features/x-trend-finder/ | https://xpilot.one/en/features/x-trend-finder/
 - Comparisons & Migration Guides:
   - XPilot vs. Twemex: https://xpilot.one/vs/twemex/ | https://xpilot.one/en/vs/twemex/

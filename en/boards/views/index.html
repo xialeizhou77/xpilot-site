@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/boards/views/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>Most viewed X (Twitter) posts in 24 hours | XPilot</title>
+  <meta name="description" content="Most viewed on X, 2026-12-26 · 30 entries. 2 of these posts appear on Trending in 24h. The post by @Love_riji ranks #6 here and #1 on Trending in 24h.">
+  <link rel="canonical" href="https://xpilot.one/en/boards/views/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/views/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/views/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/views/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Most viewed X (Twitter) posts in 24 hours | XPilot">
+  <meta property="og:description" content="Most viewed on X, 2026-12-26 · 30 entries. 2 of these posts appear on Trending in 24h. The post by @Love_riji ranks #6 here and #1 on Trending in 24h.">
+  <meta property="og:url" content="https://xpilot.one/en/boards/views/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Most viewed X (Twitter) posts in 24 hours | XPilot">
+  <meta name="twitter:description" content="Most viewed on X, 2026-12-26 · 30 entries. 2 of these posts appear on Trending in 24h. The post by @Love_riji ranks #6 here and #1 on Trending in 24h.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/board-report.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","dateModified":"2026-12-26T07:26:50.712Z","@id":"https://xpilot.one/en/boards/views/#webpage","url":"https://xpilot.one/en/boards/views/","name":"Most viewed X (Twitter) posts in 24 hours | XPilot","description":"Most viewed on X, 2026-12-26 · 30 entries. 2 of these posts appear on Trending in 24h. The post by @Love_riji ranks #6 here and #1 on Trending in 24h.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/boards/views/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/boards/views/#content"}},{"@type":"ItemList","name":"Most viewed X (Twitter) posts in 24 hours","numberOfItems":30,"itemListElement":[{"@type":"ListItem","position":1,"name":"@qiancaobuzhiqiu · A crowd in Shinsaibashi sticks phones magnetically to a metal construction fence","url":"https://xpilot.one/en/boards/views/#post-2136381913116152130"},{"@type":"ListItem","position":2,"name":"@DUBIANCHEOVO · An account of colleagues declining Xu’s coffee gifts raises questions about bullying at Hu…","url":"https://xpilot.one/en/boards/views/#post-2136365704635113805"},{"@type":"ListItem","position":3,"name":"@pianhangx · A livestream host tests long-wear foundation with dirty water and soy sauce","url":"https://xpilot.one/en/boards/views/#post-2136403396047573195"},{"@type":"ListItem","position":4,"name":"@PolskaCebula · Chapter five of Reminiscences of a Stock Operator on major market trends","url":"https://xpilot.one/en/boards/views/#post-2136373783917428953"},{"@type":"ListItem","position":5,"name":"@ChenYiDream · A US visa interview about attending a daughter’s PhD graduation","url":"https://xpilot.one/en/boards/views/#post-2136387862698279086"},{"@type":"ListItem","position":6,"name":"@Love_riji · A child finds a creative way to use a gaming chair","url":"https://xpilot.one/en/boards/views/#post-2136592825383027082"},{"@type":"ListItem","position":7,"name":"Video by @xiaojianjian567 · 1:34","url":"https://xpilot.one/en/boards/views/#post-2136429701271048683"},{"@type":"ListItem","position":8,"name":"@BscLeo · A glimpse inside a shopping mall’s women’s restroom","url":"https://xpilot.one/en/boards/views/#post-2136406980113899948"},{"@type":"ListItem","position":9,"name":"@realNyarime · Unverified claim that a franchise dispute closed all McDonald’s locations in Henan","url":"https://xpilot.one/en/boards/views/#post-2136369208749650226"},{"@type":"ListItem","position":10,"name":"@Xiaoniu6161 · Footage from Gigabyte’s 40th anniversary company event","url":"https://xpilot.one/en/boards/views/#post-2136494810404110726"},{"@type":"ListItem","position":11,"name":"@yangxin_6 · A racist comment mocking someone’s appearance","url":"https://xpilot.one/en/boards/views/#post-2136395956400865599"},{"@type":"ListItem","position":12,"name":"@DTAOWY · Lin Sanjiu discovers her boyfriend has transformed in a post-apocalyptic story","url":"https://xpilot.one/en/boards/views/#post-2136496564768280583"},{"@type":"ListItem","position":13,"name":"@yang_mady · A humorous look at studying abroad as an ethnic minority from Xinjiang","url":"https://xpilot.one/en/boards/views/#post-2136361422972186749"},{"@type":"ListItem","position":14,"name":"@rngzhwn199456 · A viewer reacts to an unexpected twist in a short drama","url":"https://xpilot.one/en/boards/views/#post-2136406202288619629"},{"@type":"ListItem","position":15,"name":"@kenw_2 · Which socialist countries still celebrate Christmas?","url":"https://xpilot.one/en/boards/views/#post-2136413924379779160"},{"@type":"ListItem","position":16,"name":"@Dragonhau66 · A clip described as Mark Zuckerberg and his family giving New Year greetings in Mandarin","url":"https://xpilot.one/en/boards/views/#post-2136409546784420208"},{"@type":"ListItem","position":17,"name":"@Xiaoyzi_Web3 · Advice that reminded a reader of true crime documentaries and case files","url":"https://xpilot.one/en/boards/views/#post-2136378664162140573"},{"@type":"ListItem","position":18,"name":"@limio67637193 · What drew so many viewers to a late-night menswear livestream on Douyin?","url":"https://xpilot.one/en/boards/views/#post-2136559576170582174"},{"@type":"ListItem","position":19,"name":"@SnozakiSakura · A joke about online commenters and their knack for trolling","url":"https://xpilot.one/en/boards/views/#post-2136404164100186604"},{"@type":"ListItem","position":20,"name":"@MaxForAI · Is ByteDance cutting costs too?","url":"https://xpilot.one/en/boards/views/#post-2136467433858998750"},{"@type":"ListItem","position":21,"name":"@WildVariable01 · Rumor that Nvidia’s Jensen Huang now attends twice-weekly AI model evaluations","url":"https://xpilot.one/en/boards/views/#post-2136448279109902417"},{"@type":"ListItem","position":22,"name":"@566svera · Lei Jun’s team struggles to turn off virtual gifts during a livestream","url":"https://xpilot.one/en/boards/views/#post-2136405592050921794"},{"@type":"ListItem","position":23,"name":"@JianLv117 · Meat and vegetable consumption per person across G20 countries","url":"https://xpilot.one/en/boards/views/#post-2136367078953169391"},{"@type":"ListItem","position":24,"name":"@o88oio · A viewer reacts to Jennifer surviving a series of risky choices","url":"https://xpilot.one/en/boards/views/#post-2136489073753944200"},{"@type":"ListItem","position":25,"name":"@realhoimusk · Why one writer compares Hong Kong today to Shenzhen in the early reform era","url":"https://xpilot.one/en/boards/views/#post-2136390415603642616"},{"@type":"ListItem","position":26,"name":"@QingQ77 · Advice on distancing yourself from people who drain your energy","url":"https://xpilot.one/en/boards/views/#post-2136464265288798333"},{"@type":"ListItem","position":27,"name":"@pupudawang2001 · Muse predicts the next decade for China and Japan","url":"https://xpilot.one/en/boards/views/#post-2136394267442512036"},{"@type":"ListItem","position":28,"name":"@0x_MrFive · A Douyin viewer spots Solo Leveling after Demon Slayer’s Infinity Castle arc","url":"https://xpilot.one/en/boards/views/#post-2136511538106421522"},{"@type":"ListItem","position":29,"name":"Photo by @0xVeryBigOrange","url":"https://xpilot.one/en/boards/views/#post-2136412804613824707"},{"@type":"ListItem","position":30,"name":"@John0qjc · A video explaining entertainment at business karaoke clubs","url":"https://xpilot.one/en/boards/views/#post-2136456803139321967"}],"@id":"https://xpilot.one/en/boards/views/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Most viewed","item":"https://xpilot.one/en/boards/views/"}],"@id":"https://xpilot.one/en/boards/views/#breadcrumbs"}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/board-report.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/boards/views/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=board_views_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main br-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb"><a href="/en/">XPilot</a> / <span aria-current="page">Most viewed</span></nav>
+      <header class="seo-hero">
+        <span class="seo-kicker">Ranking snapshot · <time datetime="2026-12-26T07:26:50.712Z">2026-12-26 07:26 UTC</time></span>
+        <h1>Most viewed X (Twitter) posts in 24 hours</h1>
+        <p>Compare total views in the 24-hour sample. Older posts have had longer to accumulate views, so check their hourly averages alongside the totals.</p>
+      </header>
+      <nav class="br-nav" aria-label="Rankings">
+        <a href="/en/boards/speed/">Trending in 24h</a>
+        <a href="/en/boards/views/" aria-current="page">Most viewed</a>
+        <a href="/en/boards/small/">Breakouts</a>
+        <a href="/en/boards/rising/">Rising posts</a>
+        <a href="/en/boards/overseas/">Global</a>
+        <a href="/en/boards/articles/">Articles</a>
+        <a href="/en/boards/creators/">Creators</a>
+      </nav>
+      <dl class="br-summary"><div><dt>Entries</dt><dd>30</dd></div><div><dt>Views · median</dt><dd>559,825.5</dd></div><div><dt>Views · high</dt><dd>2,091,000</dd></div><div><dt>Also on other boards</dt><dd>2</dd></div></dl>
+      <p class="br-insight">2 of these posts appear on Trending in 24h. The post by @Love_riji ranks #6 here and #1 on Trending in 24h.</p>
+      <section class="br-list" aria-labelledby="br-title">
+        <div class="br-heading">
+          <h2 id="br-title">Most viewed <span id="br-count" role="status">30</span></h2>
+          <input type="search" id="br-search" hidden autocomplete="off" maxlength="120" placeholder="Filter by title or author" aria-label="Filter by title or author">
+        </div>
+        <p id="br-empty" hidden>No matches. Try a different term or clear the search.</p>
+        <ol><li id="post-2136381913116152130" class="br-row">
+          <a class="br-rank" href="#post-2136381913116152130" aria-label="Rank 1">01</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/qiancaobuzhiqiu/status/2136381913116152130" target="_blank" rel="noopener noreferrer" dir="auto">A crowd in Shinsaibashi sticks phones magnetically to a metal construction fence <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@qiancaobuzhiqiu</span><span>2026-12-25</span><span>Views / hr 92,522</span><span>Save rate 0.11%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,091,000</strong>
+            <span aria-hidden="true"><i style="width:100.00%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@qiancaobuzhiqiu"></div>
+        </li>
+        <li id="post-2136365704635113805" class="br-row">
+          <a class="br-rank" href="#post-2136365704635113805" aria-label="Rank 2">02</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/DUBIANCHEOVO/status/2136365704635113805" target="_blank" rel="noopener noreferrer" dir="auto">An account of colleagues declining Xu’s coffee gifts raises questions about bullying at Hu… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@DUBIANCHEOVO</span><span>2026-12-25</span><span>Views / hr 65,190</span><span>Save rate 0.04%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,570,727</strong>
+            <span aria-hidden="true"><i style="width:75.12%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@DUBIANCHEOVO"></div>
+        </li>
+        <li id="post-2136403396047573195" class="br-row">
+          <a class="br-rank" href="#post-2136403396047573195" aria-label="Rank 3">03</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/pianhangx/status/2136403396047573195" target="_blank" rel="noopener noreferrer" dir="auto">A livestream host tests long-wear foundation with dirty water and soy sauce <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@pianhangx</span><span>2026-12-25</span><span>Views / hr 67,453</span><span>Save rate 0.02%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,430,000</strong>
+            <span aria-hidden="true"><i style="width:68.39%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@pianhangx"></div>
+        </li>
+        <li id="post-2136373783917428953" class="br-row">
+          <a class="br-rank" href="#post-2136373783917428953" aria-label="Rank 4">04</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/PolskaCebula/status/2136373783917428953" target="_blank" rel="noopener noreferrer" dir="auto">Chapter five of Reminiscences of a Stock Operator on major market trends <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@PolskaCebula</span><span>2026-12-25</span><span>Views / hr 61,379</span><span>Save rate 0.82%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,424,000</strong>
+            <span aria-hidden="true"><i style="width:68.10%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@PolskaCebula"></div>
+        </li>
+        <li id="post-2136387862698279086" class="br-row">
+          <a class="br-rank" href="#post-2136387862698279086" aria-label="Rank 5">05</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ChenYiDream/status/2136387862698279086" target="_blank" rel="noopener noreferrer" dir="auto">A US visa interview about attending a daughter’s PhD graduation <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@ChenYiDream</span><span>2026-12-25</span><span>Views / hr 59,595</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,323,000</strong>
+            <span aria-hidden="true"><i style="width:63.27%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@ChenYiDream"></div>
+        </li>
+        <li id="post-2136592825383027082" class="br-row">
+          <a class="br-rank" href="#post-2136592825383027082" aria-label="Rank 6">06</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Love_riji/status/2136592825383027082" target="_blank" rel="noopener noreferrer" dir="auto">A child finds a creative way to use a gaming chair <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Love_riji</span><span>2026-12-25</span><span>Views / hr 136,667</span><span>Save rate 0.02%</span></div>
+            <div class="br-related"><a href="/en/boards/speed/#post-2136592825383027082">Trending in 24h #1</a><a href="/en/boards/small/#post-2136592825383027082">Breakouts #25</a><a href="/en/boards/rising/#post-2136592825383027082">Rising posts #1</a></div>
+          </div>
+          <div class="br-metric"><strong>1,189,000</strong>
+            <span aria-hidden="true"><i style="width:56.86%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Love_riji"></div>
+        </li>
+        <li id="post-2136429701271048683" class="br-row">
+          <a class="br-rank" href="#post-2136429701271048683" aria-label="Rank 7">07</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/xiaojianjian567/status/2136429701271048683" target="_blank" rel="noopener noreferrer" dir="auto">Video by @xiaojianjian567 · 1:34 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@xiaojianjian567</span><span>2026-12-25</span><span>Views / hr 46,923</span><span>Save rate 0.08%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>915,000</strong>
+            <span aria-hidden="true"><i style="width:43.76%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@xiaojianjian567"></div>
+        </li>
+        <li id="post-2136406980113899948" class="br-row">
+          <a class="br-rank" href="#post-2136406980113899948" aria-label="Rank 8">08</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/BscLeo/status/2136406980113899948" target="_blank" rel="noopener noreferrer" dir="auto">A glimpse inside a shopping mall’s women’s restroom <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@BscLeo</span><span>2026-12-25</span><span>Views / hr 40,905</span><span>Save rate 0.02%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>859,000</strong>
+            <span aria-hidden="true"><i style="width:41.08%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@BscLeo"></div>
+        </li>
+        <li id="post-2136369208749650226" class="br-row">
+          <a class="br-rank" href="#post-2136369208749650226" aria-label="Rank 9">09</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/realNyarime/status/2136369208749650226" target="_blank" rel="noopener noreferrer" dir="auto">Unverified claim that a franchise dispute closed all McDonald’s locations in Henan <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@realNyarime</span><span>2026-12-25</span><span>Views / hr 31,532</span><span>Save rate 0.03%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>741,000</strong>
+            <span aria-hidden="true"><i style="width:35.44%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@realNyarime"></div>
+        </li>
+        <li id="post-2136494810404110726" class="br-row">
+          <a class="br-rank" href="#post-2136494810404110726" aria-label="Rank 10">10</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Xiaoniu6161/status/2136494810404110726" target="_blank" rel="noopener noreferrer" dir="auto">Footage from Gigabyte’s 40th anniversary company event <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Xiaoniu6161</span><span>2026-12-25</span><span>Views / hr 48,344</span><span>Save rate 0.30%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>730,000</strong>
+            <span aria-hidden="true"><i style="width:34.91%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Xiaoniu6161"></div>
+        </li>
+        <li id="post-2136395956400865599" class="br-row">
+          <a class="br-rank" href="#post-2136395956400865599" aria-label="Rank 11">11</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/yangxin_6/status/2136395956400865599" target="_blank" rel="noopener noreferrer" dir="auto">A racist comment mocking someone’s appearance <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@yangxin_6</span><span>2026-12-25</span><span>Views / hr 31,613</span><span>Save rate 0.01%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>711,078</strong>
+            <span aria-hidden="true"><i style="width:34.01%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@yangxin_6"></div>
+        </li>
+        <li id="post-2136496564768280583" class="br-row">
+          <a class="br-rank" href="#post-2136496564768280583" aria-label="Rank 12">12</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/DTAOWY/status/2136496564768280583" target="_blank" rel="noopener noreferrer" dir="auto">Lin Sanjiu discovers her boyfriend has transformed in a post-apocalyptic story <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@DTAOWY</span><span>2026-12-25</span><span>Views / hr 45,133</span><span>Save rate 0.07%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>677,000</strong>
+            <span aria-hidden="true"><i style="width:32.38%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@DTAOWY"></div>
+        </li>
+        <li id="post-2136361422972186749" class="br-row">
+          <a class="br-rank" href="#post-2136361422972186749" aria-label="Rank 13">13</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/yang_mady/status/2136361422972186749" target="_blank" rel="noopener noreferrer" dir="auto">A humorous look at studying abroad as an ethnic minority from Xinjiang <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@yang_mady</span><span>2026-12-25</span><span>Views / hr 24,958</span><span>Save rate 0.10%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>652,039</strong>
+            <span aria-hidden="true"><i style="width:31.18%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@yang_mady"></div>
+        </li>
+        <li id="post-2136406202288619629" class="br-row">
+          <a class="br-rank" href="#post-2136406202288619629" aria-label="Rank 14">14</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/rngzhwn199456/status/2136406202288619629" target="_blank" rel="noopener noreferrer" dir="auto">A viewer reacts to an unexpected twist in a short drama <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@rngzhwn199456</span><span>2026-12-25</span><span>Views / hr 28,381</span><span>Save rate 0.18%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>596,000</strong>
+            <span aria-hidden="true"><i style="width:28.50%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@rngzhwn199456"></div>
+        </li>
+        <li id="post-2136413924379779160" class="br-row">
+          <a class="br-rank" href="#post-2136413924379779160" aria-label="Rank 15">15</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/kenw_2/status/2136413924379779160" target="_blank" rel="noopener noreferrer" dir="auto">Which socialist countries still celebrate Christmas? <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@kenw_2</span><span>2026-12-25</span><span>Views / hr 26,878</span><span>Save rate 0.09%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>582,065</strong>
+            <span aria-hidden="true"><i style="width:27.84%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@kenw_2"></div>
+        </li>
+        <li id="post-2136409546784420208" class="br-row">
+          <a class="br-rank" href="#post-2136409546784420208" aria-label="Rank 16">16</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Dragonhau66/status/2136409546784420208" target="_blank" rel="noopener noreferrer" dir="auto">A clip described as Mark Zuckerberg and his family giving New Year greetings in Mandarin <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Dragonhau66</span><span>2026-12-25</span><span>Views / hr 24,760</span><span>Save rate 0.06%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>534,528</strong>
+            <span aria-hidden="true"><i style="width:25.56%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Dragonhau66"></div>
+        </li>
+        <li id="post-2136378664162140573" class="br-row">
+          <a class="br-rank" href="#post-2136378664162140573" aria-label="Rank 17">17</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Xiaoyzi_Web3/status/2136378664162140573" target="_blank" rel="noopener noreferrer" dir="auto">Advice that reminded a reader of true crime documentaries and case files <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Xiaoyzi_Web3</span><span>2026-12-25</span><span>Views / hr 21,140</span><span>Save rate 0.16%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>491,262</strong>
+            <span aria-hidden="true"><i style="width:23.49%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Xiaoyzi_Web3"></div>
+        </li>
+        <li id="post-2136559576170582174" class="br-row">
+          <a class="br-rank" href="#post-2136559576170582174" aria-label="Rank 18">18</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/limio67637193/status/2136559576170582174" target="_blank" rel="noopener noreferrer" dir="auto">What drew so many viewers to a late-night menswear livestream on Douyin? <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@limio67637193</span><span>2026-12-25</span><span>Views / hr 42,936</span><span>Save rate 0.04%</span></div>
+            <div class="br-related"><a href="/en/boards/speed/#post-2136559576170582174">Trending in 24h #2</a></div>
+          </div>
+          <div class="br-metric"><strong>468,000</strong>
+            <span aria-hidden="true"><i style="width:22.38%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@limio67637193"></div>
+        </li>
+        <li id="post-2136404164100186604" class="br-row">
+          <a class="br-rank" href="#post-2136404164100186604" aria-label="Rank 19">19</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SnozakiSakura/status/2136404164100186604" target="_blank" rel="noopener noreferrer" dir="auto">A joke about online commenters and their knack for trolling <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SnozakiSakura</span><span>2026-12-25</span><span>Views / hr 21,374</span><span>Save rate 0.02%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>528,467</strong>
+            <span aria-hidden="true"><i style="width:25.27%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SnozakiSakura"></div>
+        </li>
+        <li id="post-2136467433858998750" class="br-row">
+          <a class="br-rank" href="#post-2136467433858998750" aria-label="Rank 20">20</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/MaxForAI/status/2136467433858998750" target="_blank" rel="noopener noreferrer" dir="auto">Is ByteDance cutting costs too? <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@MaxForAI</span><span>2026-12-25</span><span>Views / hr 26,118</span><span>Save rate 0.05%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>482,357</strong>
+            <span aria-hidden="true"><i style="width:23.07%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@MaxForAI"></div>
+        </li>
+        <li id="post-2136448279109902417" class="br-row">
+          <a class="br-rank" href="#post-2136448279109902417" aria-label="Rank 21">21</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/WildVariable01/status/2136448279109902417" target="_blank" rel="noopener noreferrer" dir="auto">Rumor that Nvidia’s Jensen Huang now attends twice-weekly AI model evaluations <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@WildVariable01</span><span>2026-12-25</span><span>Views / hr 24,176</span><span>Save rate 0.21%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>445,924</strong>
+            <span aria-hidden="true"><i style="width:21.33%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@WildVariable01"></div>
+        </li>
+        <li id="post-2136405592050921794" class="br-row">
+          <a class="br-rank" href="#post-2136405592050921794" aria-label="Rank 22">22</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/566Svera/status/2136405592050921794" target="_blank" rel="noopener noreferrer" dir="auto">Lei Jun’s team struggles to turn off virtual gifts during a livestream <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@566svera</span><span>2026-12-25</span><span>Views / hr 19,573</span><span>Save rate 0.01%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>435,697</strong>
+            <span aria-hidden="true"><i style="width:20.84%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@566svera"></div>
+        </li>
+        <li id="post-2136367078953169391" class="br-row">
+          <a class="br-rank" href="#post-2136367078953169391" aria-label="Rank 23">23</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/JianLv117/status/2136367078953169391" target="_blank" rel="noopener noreferrer" dir="auto">Meat and vegetable consumption per person across G20 countries <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@JianLv117</span><span>2026-12-25</span><span>Views / hr 16,737</span><span>Save rate 0.03%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>425,734</strong>
+            <span aria-hidden="true"><i style="width:20.36%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@JianLv117"></div>
+        </li>
+        <li id="post-2136489073753944200" class="br-row">
+          <a class="br-rank" href="#post-2136489073753944200" aria-label="Rank 24">24</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/o88oio/status/2136489073753944200" target="_blank" rel="noopener noreferrer" dir="auto">A viewer reacts to Jennifer surviving a series of risky choices <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@o88oio</span><span>2026-12-25</span><span>Views / hr 24,387</span><span>Save rate 0.04%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>426,038</strong>
+            <span aria-hidden="true"><i style="width:20.37%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@o88oio"></div>
+        </li>
+        <li id="post-2136390415603642616" class="br-row">
+          <a class="br-rank" href="#post-2136390415603642616" aria-label="Rank 25">25</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/realhoimusk/status/2136390415603642616" target="_blank" rel="noopener noreferrer" dir="auto">Why one writer compares Hong Kong today to Shenzhen in the early reform era <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@realhoimusk</span><span>2026-12-25</span><span>Views / hr 15,158</span><span>Save rate 0.07%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>342,443</strong>
+            <span aria-hidden="true"><i style="width:16.38%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@realhoimusk"></div>
+        </li>
+        <li id="post-2136464265288798333" class="br-row">
+          <a class="br-rank" href="#post-2136464265288798333" aria-label="Rank 26">26</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/qingq77/status/2136464265288798333" target="_blank" rel="noopener noreferrer" dir="auto">Advice on distancing yourself from people who drain your energy <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@QingQ77</span><span>2026-12-25</span><span>Views / hr 16,453</span><span>Save rate 0.32%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>537,586</strong>
+            <span aria-hidden="true"><i style="width:25.71%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@QingQ77"></div>
+        </li>
+        <li id="post-2136394267442512036" class="br-row">
+          <a class="br-rank" href="#post-2136394267442512036" aria-label="Rank 27">27</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/pupudawang2001/status/2136394267442512036" target="_blank" rel="noopener noreferrer" dir="auto">Muse predicts the next decade for China and Japan <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@pupudawang2001</span><span>2026-12-25</span><span>Views / hr 12,936</span><span>Save rate 0.03%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>288,780</strong>
+            <span aria-hidden="true"><i style="width:13.81%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@pupudawang2001"></div>
+        </li>
+        <li id="post-2136511538106421522" class="br-row">
+          <a class="br-rank" href="#post-2136511538106421522" aria-label="Rank 28">28</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/0x_mrfive/status/2136511538106421522" target="_blank" rel="noopener noreferrer" dir="auto">A Douyin viewer spots Solo Leveling after Demon Slayer’s Infinity Castle arc <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@0x_MrFive</span><span>2026-12-25</span><span>Views / hr 19,929</span><span>Save rate 0.29%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>300,038</strong>
+            <span aria-hidden="true"><i style="width:14.35%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@0x_MrFive"></div>
+        </li>
+        <li id="post-2136412804613824707" class="br-row">
+          <a class="br-rank" href="#post-2136412804613824707" aria-label="Rank 29">29</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/0xverybigorange/status/2136412804613824707" target="_blank" rel="noopener noreferrer" dir="auto">Photo by @0xVeryBigOrange <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@0xVeryBigOrange</span><span>2026-12-25</span><span>Views / hr 12,961</span><span>Save rate 0.08%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>292,994</strong>
+            <span aria-hidden="true"><i style="width:14.01%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@0xVeryBigOrange"></div>
+        </li>
+        <li id="post-2136456803139321967" class="br-row">
+          <a class="br-rank" href="#post-2136456803139321967" aria-label="Rank 30">30</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/John0qjc/status/2136456803139321967" target="_blank" rel="noopener noreferrer" dir="auto">A video explaining entertainment at business karaoke clubs <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@John0qjc</span><span>2026-12-25</span><span>Views / hr 14,689</span></div>
+
+          </div>
+          <div class="br-metric"><strong>260,000</strong>
+            <span aria-hidden="true"><i style="width:12.43%"></i></span>
+            <small>Views</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@John0qjc"></div>
+        </li></ol>
+      </section>
+      <section class="br-notes" aria-labelledby="br-source">
+        <h2 id="br-source">Sources and methodology</h2>
+        <p>Data from  <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">XBangdan</a>. XPilot preserves the order at collection. The median uses available values on this board. Each bar shows the share of the peak value. Metrics collected at slightly different times may differ from rank order.</p>
+        <p>These samples cover part of X. Open a title for the original on X. Untranslated posts are identified by author or format.</p>
+        <div class="tool-btn-row">
+          <a href="/en/#boards">Browse live boards →</a>
+          <a href="/en/features/x-trend-finder/">Compare hourly views →</a>
+          <a href="/en/tools/x-search-builder/">Search by author and date →</a>
+          <a href="/en/extension/">Install XPilot →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

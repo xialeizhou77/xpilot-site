@@ -374,6 +374,7 @@
   color: var(--ink);
   letter-spacing: 0;
 }
+.nova .xm-passes h3 small { display:block; font-size:12px; margin-top:4px; font-weight:400; }
 .nova .xm-passes .cost {
   margin: 0;
   color: var(--ink);
@@ -481,7 +482,8 @@
 }
 @media (max-width: 375px) {
   .nova .xm-link { gap:10px; padding:14px; }
-  .nova .xm-passes .cost { font-size:19px; }
+  .nova .xm-passes h3 small { display:block; font-size:12px; margin-top:4px; font-weight:400; }
+.nova .xm-passes .cost { font-size:19px; }
   .nova .xm-passes .tier-btn { padding-inline:8px; }
   .nova .xm-film-title { gap:8px; }
   .nova .xm-film-title h2 { font-size:clamp(19px,6vw,22px); }

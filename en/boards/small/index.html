@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/boards/small/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>Small accounts breaking out on X (Twitter) | XPilot</title>
+  <meta name="description" content="Breakouts on X, 2026-12-26 · 30 entries. 4 of these posts appear on Global. The post by @SNS_difficult31 ranks #1 here and #8 on Global.">
+  <link rel="canonical" href="https://xpilot.one/en/boards/small/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/small/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/small/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/small/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Small accounts breaking out on X (Twitter) | XPilot">
+  <meta property="og:description" content="Breakouts on X, 2026-12-26 · 30 entries. 4 of these posts appear on Global. The post by @SNS_difficult31 ranks #1 here and #8 on Global.">
+  <meta property="og:url" content="https://xpilot.one/en/boards/small/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Small accounts breaking out on X (Twitter) | XPilot">
+  <meta name="twitter:description" content="Breakouts on X, 2026-12-26 · 30 entries. 4 of these posts appear on Global. The post by @SNS_difficult31 ranks #1 here and #8 on Global.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-en.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot sidebar for X showing seven days of views and net follower growth">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/board-report.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","dateModified":"2026-12-26T07:26:50.712Z","@id":"https://xpilot.one/en/boards/small/#webpage","url":"https://xpilot.one/en/boards/small/","name":"Small accounts breaking out on X (Twitter) | XPilot","description":"Breakouts on X, 2026-12-26 · 30 entries. 4 of these posts appear on Global. The post by @SNS_difficult31 ranks #1 here and #8 on Global.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/boards/small/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/boards/small/#content"}},{"@type":"ItemList","name":"Small accounts breaking out on X (Twitter)","numberOfItems":30,"itemListElement":[{"@type":"ListItem","position":1,"name":"@SNS_difficult31 · Does the word for woman have a bolder spelling in Japanese too?","url":"https://xpilot.one/en/boards/small/#post-2136299685384180099"},{"@type":"ListItem","position":2,"name":"@2irdef · A Christmas birthday greeting to Jesus","url":"https://xpilot.one/en/boards/small/#post-2136259478513500409"},{"@type":"ListItem","position":3,"name":"@suuuumo114514 · Worker reports receiving roughly 100,000 yen after a complaint over pre-shift exercise","url":"https://xpilot.one/en/boards/small/#post-2136401099343139168"},{"@type":"ListItem","position":4,"name":"@CHIMKardashian · A joke about a British clothing company presenting itself as Japanese","url":"https://xpilot.one/en/boards/small/#post-2136450579656249390"},{"@type":"ListItem","position":5,"name":"@JosephTresselt · Why one poster thinks the Charlie Kirk meme has lasted so long","url":"https://xpilot.one/en/boards/small/#post-2136293762192035894"},{"@type":"ListItem","position":6,"name":"@bunketyjunkety · Criticism of a Claude-generated Super Mario Bros. tribute in the speedrunning community","url":"https://xpilot.one/en/boards/small/#post-2136347293091557455"},{"@type":"ListItem","position":7,"name":"@maiara_jpg · An affectionate nod to everyday magical realism in Brazil","url":"https://xpilot.one/en/boards/small/#post-2136256008280256837"},{"@type":"ListItem","position":8,"name":"@xlstephany_ · How to reply on X with a video link without downloading the clip","url":"https://xpilot.one/en/boards/small/#post-2136516615319527901"},{"@type":"ListItem","position":9,"name":"Video by @plepleApplele · 0:06","url":"https://xpilot.one/en/boards/small/#post-2136348764109681066"},{"@type":"ListItem","position":10,"name":"@BitcoinCCG · Bitcoin history and memes feature in the 2026 Bitcoin trading card set","url":"https://xpilot.one/en/boards/small/#post-2092693111789023307"},{"@type":"ListItem","position":11,"name":"@SoggyB_read · Hosting a Cutwater canned cocktail tasting and ranking the flavors with friends","url":"https://xpilot.one/en/boards/small/#post-2136302842646515854"},{"@type":"ListItem","position":12,"name":"@agusomegalul · A sibling wonders about their 14-year-old brother's teacher","url":"https://xpilot.one/en/boards/small/#post-2136326125714391270"},{"@type":"ListItem","position":13,"name":"@Vinishkk4 · A provocative comparison between the UFRGS rector and Stephen Hawking","url":"https://xpilot.one/en/boards/small/#post-2136528575176061095"},{"@type":"ListItem","position":14,"name":"@mashiron1x · An AI moment that feels like a season finale","url":"https://xpilot.one/en/boards/small/#post-2136284669499015196"},{"@type":"ListItem","position":15,"name":"@jamestwixtor · Putting on a brave face after a difficult Christmas Eve","url":"https://xpilot.one/en/boards/small/#post-2136278618573590777"},{"@type":"ListItem","position":16,"name":"@vvvv6fkq · Could cigarettes count as salad if both come from leaves?","url":"https://xpilot.one/en/boards/small/#post-2136289321892315330"},{"@type":"ListItem","position":17,"name":"@coron_coron314 · One more contender for the best cat of 2026","url":"https://xpilot.one/en/boards/small/#post-2136349590274326677"},{"@type":"ListItem","position":18,"name":"@doveflavor · Julia points out her cutie mark","url":"https://xpilot.one/en/boards/small/#post-2136346020627747041"},{"@type":"ListItem","position":19,"name":"@4urlsh · Welcoming Claude to the family with a drink","url":"https://xpilot.one/en/boards/small/#post-2136319622588838218"},{"@type":"ListItem","position":20,"name":"@Upblockz3 · A roommate checks Instagram for outages after six hours without a text","url":"https://xpilot.one/en/boards/small/#post-2136341169462219212"},{"@type":"ListItem","position":21,"name":"@SLUSHILLOUGHBY · How a mother broke the news about ordering Perverts on vinyl and CD","url":"https://xpilot.one/en/boards/small/#post-2136419251703501286"},{"@type":"ListItem","position":22,"name":"@bl4kkthorn · A Christmas greeting runs from Merry Crisis to Merry Chrysler","url":"https://xpilot.one/en/boards/small/#post-2136291104152531070"},{"@type":"ListItem","position":23,"name":"@TheyKillLive · A critique of generative AI in creative work and a defense of earlier AI tools","url":"https://xpilot.one/en/boards/small/#post-2136257432217124901"},{"@type":"ListItem","position":24,"name":"@manuumejor · A custom Chiikawa bouquet for Christmas goes wrong","url":"https://xpilot.one/en/boards/small/#post-2136266863487140137"},{"@type":"ListItem","position":25,"name":"@Love_riji · A child finds a creative way to use a gaming chair","url":"https://xpilot.one/en/boards/small/#post-2136592825383027082"},{"@type":"ListItem","position":26,"name":"@MoiMoiHai · A discussion of Princess Kate and customized luxury cars","url":"https://xpilot.one/en/boards/small/#post-2136362107167801833"},{"@type":"ListItem","position":27,"name":"@Yukwun_Lam · Huawei denies bullying allegations after the death of employee Xu Yixin","url":"https://xpilot.one/en/boards/small/#post-2136377159400972513"},{"@type":"ListItem","position":28,"name":"@yumiacn · How Huawei responded to bullying claims following Xu Yixin's death","url":"https://xpilot.one/en/boards/small/#post-2136543144615510340"},{"@type":"ListItem","position":29,"name":"@RJasonHA · Users ask Tibo for an AI usage reset at Christmas","url":"https://xpilot.one/en/boards/small/#post-2136375536335327412"},{"@type":"ListItem","position":30,"name":"@EmonData · A post questions why nine equipment bases were counted for six lithography machines in Chi…","url":"https://xpilot.one/en/boards/small/#post-2136425976376488172"}],"@id":"https://xpilot.one/en/boards/small/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Breakouts","item":"https://xpilot.one/en/boards/small/"}],"@id":"https://xpilot.one/en/boards/small/#breadcrumbs"}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/board-report.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/boards/small/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=board_small_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main br-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb"><a href="/en/">XPilot</a> / <span aria-current="page">Breakouts</span></nav>
+      <header class="seo-hero">
+        <span class="seo-kicker">Ranking snapshot · <time datetime="2026-12-26T07:26:50.712Z">2026-12-26 07:26 UTC</time></span>
+        <h1>Small accounts breaking out on X (Twitter)</h1>
+        <p>Divide post views by the author’s follower count. A post with 20,000 views from an account with 500 followers reaches 40×. Very small audiences can amplify this ratio.</p>
+      </header>
+      <nav class="br-nav" aria-label="Rankings">
+        <a href="/en/boards/speed/">Trending in 24h</a>
+        <a href="/en/boards/views/">Most viewed</a>
+        <a href="/en/boards/small/" aria-current="page">Breakouts</a>
+        <a href="/en/boards/rising/">Rising posts</a>
+        <a href="/en/boards/overseas/">Global</a>
+        <a href="/en/boards/articles/">Articles</a>
+        <a href="/en/boards/creators/">Creators</a>
+      </nav>
+      <dl class="br-summary"><div><dt>Entries</dt><dd>30</dd></div><div><dt>Views / followers · median</dt><dd>9,851×</dd></div><div><dt>Views / followers · high</dt><dd>59,353×</dd></div><div><dt>Also on other boards</dt><dd>5</dd></div></dl>
+      <p class="br-insight">4 of these posts appear on Global. The post by @SNS_difficult31 ranks #1 here and #8 on Global.</p>
+      <section class="br-list" aria-labelledby="br-title">
+        <div class="br-heading">
+          <h2 id="br-title">Breakouts <span id="br-count" role="status">30</span></h2>
+          <input type="search" id="br-search" hidden autocomplete="off" maxlength="120" placeholder="Filter by title or author" aria-label="Filter by title or author">
+        </div>
+        <p id="br-empty" hidden>No matches. Try a different term or clear the search.</p>
+        <ol><li id="post-2136299685384180099" class="br-row">
+          <a class="br-rank" href="#post-2136299685384180099" aria-label="Rank 1">01</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SNS_difficult31/status/2136299685384180099" target="_blank" rel="noopener noreferrer" dir="auto">Does the word for woman have a bolder spelling in Japanese too? <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SNS_difficult31</span><span>2026-12-25</span><span>Followers 119</span><span>Views 7,062,994</span></div>
+            <div class="br-related"><a href="/en/boards/overseas/#post-2136299685384180099">Global #8</a></div>
+          </div>
+          <div class="br-metric"><strong>59,353×</strong>
+            <span aria-hidden="true"><i style="width:100.00%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SNS_difficult31"></div>
+        </li>
+        <li id="post-2136259478513500409" class="br-row">
+          <a class="br-rank" href="#post-2136259478513500409" aria-label="Rank 2">02</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/2irdef/status/2136259478513500409" target="_blank" rel="noopener noreferrer" dir="auto">A Christmas birthday greeting to Jesus <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@2irdef</span><span>2026-12-25</span><span>Followers 34</span><span>Views 1,074,276</span></div>
+
+          </div>
+          <div class="br-metric"><strong>31,596×</strong>
+            <span aria-hidden="true"><i style="width:53.23%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@2irdef"></div>
+        </li>
+        <li id="post-2136401099343139168" class="br-row">
+          <a class="br-rank" href="#post-2136401099343139168" aria-label="Rank 3">03</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/suuuumo114514/status/2136401099343139168" target="_blank" rel="noopener noreferrer" dir="auto">Worker reports receiving roughly 100,000 yen after a complaint over pre-shift exercise <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@suuuumo114514</span><span>2026-12-25</span><span>Followers 234</span><span>Views 7,344,469</span></div>
+            <div class="br-related"><a href="/en/boards/overseas/#post-2136401099343139168">Global #11</a></div>
+          </div>
+          <div class="br-metric"><strong>31,387×</strong>
+            <span aria-hidden="true"><i style="width:52.88%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@suuuumo114514"></div>
+        </li>
+        <li id="post-2136450579656249390" class="br-row">
+          <a class="br-rank" href="#post-2136450579656249390" aria-label="Rank 4">04</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/CHIMKardashian/status/2136450579656249390" target="_blank" rel="noopener noreferrer" dir="auto">A joke about a British clothing company presenting itself as Japanese <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@CHIMKardashian</span><span>2026-12-25</span><span>Followers 94</span><span>Views 2,246,415</span></div>
+
+          </div>
+          <div class="br-metric"><strong>23,898×</strong>
+            <span aria-hidden="true"><i style="width:40.26%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@CHIMKardashian"></div>
+        </li>
+        <li id="post-2136293762192035894" class="br-row">
+          <a class="br-rank" href="#post-2136293762192035894" aria-label="Rank 5">05</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/JosephTresselt/status/2136293762192035894" target="_blank" rel="noopener noreferrer" dir="auto">Why one poster thinks the Charlie Kirk meme has lasted so long <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@JosephTresselt</span><span>2026-12-25</span><span>Followers 88</span><span>Views 2,074,826</span></div>
+
+          </div>
+          <div class="br-metric"><strong>23,578×</strong>
+            <span aria-hidden="true"><i style="width:39.72%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@JosephTresselt"></div>
+        </li>
+        <li id="post-2136347293091557455" class="br-row">
+          <a class="br-rank" href="#post-2136347293091557455" aria-label="Rank 6">06</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/bunketyjunkety/status/2136347293091557455" target="_blank" rel="noopener noreferrer" dir="auto">Criticism of a Claude-generated Super Mario Bros. tribute in the speedrunning community <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@bunketyjunkety</span><span>2026-12-25</span><span>Followers 3</span><span>Views 68,712</span></div>
+
+          </div>
+          <div class="br-metric"><strong>22,904×</strong>
+            <span aria-hidden="true"><i style="width:38.59%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@bunketyjunkety"></div>
+        </li>
+        <li id="post-2136256008280256837" class="br-row">
+          <a class="br-rank" href="#post-2136256008280256837" aria-label="Rank 7">07</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/maiara_jpg/status/2136256008280256837" target="_blank" rel="noopener noreferrer" dir="auto">An affectionate nod to everyday magical realism in Brazil <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@maiara_jpg</span><span>2026-12-25</span><span>Followers 36</span><span>Views 647,472</span></div>
+
+          </div>
+          <div class="br-metric"><strong>17,985×</strong>
+            <span aria-hidden="true"><i style="width:30.30%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@maiara_jpg"></div>
+        </li>
+        <li id="post-2136516615319527901" class="br-row">
+          <a class="br-rank" href="#post-2136516615319527901" aria-label="Rank 8">08</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/xlstephany_/status/2136516615319527901" target="_blank" rel="noopener noreferrer" dir="auto">How to reply on X with a video link without downloading the clip <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@xlstephany_</span><span>2026-12-25</span><span>Followers 298</span><span>Views 5,230,469</span></div>
+
+          </div>
+          <div class="br-metric"><strong>17,552×</strong>
+            <span aria-hidden="true"><i style="width:29.57%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@xlstephany_"></div>
+        </li>
+        <li id="post-2136348764109681066" class="br-row">
+          <a class="br-rank" href="#post-2136348764109681066" aria-label="Rank 9">09</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/plepleApplele/status/2136348764109681066" target="_blank" rel="noopener noreferrer" dir="auto">Video by @plepleApplele · 0:06 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@plepleApplele</span><span>2026-12-25</span><span>Followers 106</span><span>Views 1,739,154</span></div>
+
+          </div>
+          <div class="br-metric"><strong>16,407×</strong>
+            <span aria-hidden="true"><i style="width:27.64%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@plepleApplele"></div>
+        </li>
+        <li id="post-2092693111789023307" class="br-row">
+          <a class="br-rank" href="#post-2092693111789023307" aria-label="Rank 10">10</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/BitcoinCCG/status/2092693111789023307" target="_blank" rel="noopener noreferrer" dir="auto">Bitcoin history and memes feature in the 2026 Bitcoin trading card set <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@BitcoinCCG</span><span>2026-08-26</span><span>Followers 190</span><span>Views 2,763,917</span></div>
+            <div class="br-related"><a href="/en/boards/overseas/#post-2092693111789023307">Global #22</a></div>
+          </div>
+          <div class="br-metric"><strong>14,547×</strong>
+            <span aria-hidden="true"><i style="width:24.51%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@BitcoinCCG"></div>
+        </li>
+        <li id="post-2136302842646515854" class="br-row">
+          <a class="br-rank" href="#post-2136302842646515854" aria-label="Rank 11">11</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SoggyB_read/status/2136302842646515854" target="_blank" rel="noopener noreferrer" dir="auto">Hosting a Cutwater canned cocktail tasting and ranking the flavors with friends <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SoggyB_read</span><span>2026-12-25</span><span>Followers 77</span><span>Views 1,099,414</span></div>
+
+          </div>
+          <div class="br-metric"><strong>14,278×</strong>
+            <span aria-hidden="true"><i style="width:24.06%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SoggyB_read"></div>
+        </li>
+        <li id="post-2136326125714391270" class="br-row">
+          <a class="br-rank" href="#post-2136326125714391270" aria-label="Rank 12">12</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/agusomegalul/status/2136326125714391270" target="_blank" rel="noopener noreferrer" dir="auto">A sibling wonders about their 14-year-old brother's teacher <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@agusomegalul</span><span>2026-12-25</span><span>Followers 153</span><span>Views 1,917,125</span></div>
+
+          </div>
+          <div class="br-metric"><strong>12,530×</strong>
+            <span aria-hidden="true"><i style="width:21.11%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@agusomegalul"></div>
+        </li>
+        <li id="post-2136528575176061095" class="br-row">
+          <a class="br-rank" href="#post-2136528575176061095" aria-label="Rank 13">13</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Vinishkk4/status/2136528575176061095" target="_blank" rel="noopener noreferrer" dir="auto">A provocative comparison between the UFRGS rector and Stephen Hawking <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Vinishkk4</span><span>2026-12-25</span><span>Followers 45</span><span>Views 531,986</span></div>
+
+          </div>
+          <div class="br-metric"><strong>11,822×</strong>
+            <span aria-hidden="true"><i style="width:19.92%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Vinishkk4"></div>
+        </li>
+        <li id="post-2136284669499015196" class="br-row">
+          <a class="br-rank" href="#post-2136284669499015196" aria-label="Rank 14">14</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/mashiron1x/status/2136284669499015196" target="_blank" rel="noopener noreferrer" dir="auto">An AI moment that feels like a season finale <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@mashiron1x</span><span>2026-12-25</span><span>Followers 245</span><span>Views 2,546,323</span></div>
+            <div class="br-related"><a href="/en/boards/overseas/#post-2136284669499015196">Global #24</a></div>
+          </div>
+          <div class="br-metric"><strong>10,393×</strong>
+            <span aria-hidden="true"><i style="width:17.51%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@mashiron1x"></div>
+        </li>
+        <li id="post-2136278618573590777" class="br-row">
+          <a class="br-rank" href="#post-2136278618573590777" aria-label="Rank 15">15</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/jamestwixtor/status/2136278618573590777" target="_blank" rel="noopener noreferrer" dir="auto">Putting on a brave face after a difficult Christmas Eve <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@jamestwixtor</span><span>2026-12-25</span><span>Followers 40</span><span>Views 399,146</span></div>
+
+          </div>
+          <div class="br-metric"><strong>9,979×</strong>
+            <span aria-hidden="true"><i style="width:16.81%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@jamestwixtor"></div>
+        </li>
+        <li id="post-2136289321892315330" class="br-row">
+          <a class="br-rank" href="#post-2136289321892315330" aria-label="Rank 16">16</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/vvvv6fkq/status/2136289321892315330" target="_blank" rel="noopener noreferrer" dir="auto">Could cigarettes count as salad if both come from leaves? <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@vvvv6fkq</span><span>2026-12-25</span><span>Followers 94</span><span>Views 913,943</span></div>
+
+          </div>
+          <div class="br-metric"><strong>9,723×</strong>
+            <span aria-hidden="true"><i style="width:16.38%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@vvvv6fkq"></div>
+        </li>
+        <li id="post-2136349590274326677" class="br-row">
+          <a class="br-rank" href="#post-2136349590274326677" aria-label="Rank 17">17</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/coron_coron314/status/2136349590274326677" target="_blank" rel="noopener noreferrer" dir="auto">One more contender for the best cat of 2026 <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@coron_coron314</span><span>2026-12-25</span><span>Followers 373</span><span>Views 2,786,576</span></div>
+
+          </div>
+          <div class="br-metric"><strong>7,471×</strong>
+            <span aria-hidden="true"><i style="width:12.59%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@coron_coron314"></div>
+        </li>
+        <li id="post-2136346020627747041" class="br-row">
+          <a class="br-rank" href="#post-2136346020627747041" aria-label="Rank 18">18</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/doveflavor/status/2136346020627747041" target="_blank" rel="noopener noreferrer" dir="auto">Julia points out her cutie mark <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@doveflavor</span><span>2026-12-25</span><span>Followers 57</span><span>Views 424,225</span></div>
+
+          </div>
+          <div class="br-metric"><strong>7,443×</strong>
+            <span aria-hidden="true"><i style="width:12.54%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@doveflavor"></div>
+        </li>
+        <li id="post-2136319622588838218" class="br-row">
+          <a class="br-rank" href="#post-2136319622588838218" aria-label="Rank 19">19</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/4urlsh/status/2136319622588838218" target="_blank" rel="noopener noreferrer" dir="auto">Welcoming Claude to the family with a drink <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@4urlsh</span><span>2026-12-25</span><span>Followers 53</span><span>Views 338,153</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,380×</strong>
+            <span aria-hidden="true"><i style="width:10.75%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@4urlsh"></div>
+        </li>
+        <li id="post-2136341169462219212" class="br-row">
+          <a class="br-rank" href="#post-2136341169462219212" aria-label="Rank 20">20</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Upblockz3/status/2136341169462219212" target="_blank" rel="noopener noreferrer" dir="auto">A roommate checks Instagram for outages after six hours without a text <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Upblockz3</span><span>2026-12-25</span><span>Followers 676</span><span>Views 3,825,436</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,659×</strong>
+            <span aria-hidden="true"><i style="width:9.53%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Upblockz3"></div>
+        </li>
+        <li id="post-2136419251703501286" class="br-row">
+          <a class="br-rank" href="#post-2136419251703501286" aria-label="Rank 21">21</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/SLUSHILLOUGHBY/status/2136419251703501286" target="_blank" rel="noopener noreferrer" dir="auto">How a mother broke the news about ordering Perverts on vinyl and CD <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@SLUSHILLOUGHBY</span><span>2026-12-25</span><span>Followers 92</span><span>Views 507,280</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,514×</strong>
+            <span aria-hidden="true"><i style="width:9.29%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@SLUSHILLOUGHBY"></div>
+        </li>
+        <li id="post-2136291104152531070" class="br-row">
+          <a class="br-rank" href="#post-2136291104152531070" aria-label="Rank 22">22</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/bl4kkthorn/status/2136291104152531070" target="_blank" rel="noopener noreferrer" dir="auto">A Christmas greeting runs from Merry Crisis to Merry Chrysler <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@bl4kkthorn</span><span>2026-12-25</span><span>Followers 92</span><span>Views 480,078</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,218×</strong>
+            <span aria-hidden="true"><i style="width:8.79%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@bl4kkthorn"></div>
+        </li>
+        <li id="post-2136257432217124901" class="br-row">
+          <a class="br-rank" href="#post-2136257432217124901" aria-label="Rank 23">23</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/TheyKillLive/status/2136257432217124901" target="_blank" rel="noopener noreferrer" dir="auto">A critique of generative AI in creative work and a defense of earlier AI tools <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@TheyKillLive</span><span>2026-12-25</span><span>Followers 19</span><span>Views 98,298</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,174×</strong>
+            <span aria-hidden="true"><i style="width:8.72%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@TheyKillLive"></div>
+        </li>
+        <li id="post-2136266863487140137" class="br-row">
+          <a class="br-rank" href="#post-2136266863487140137" aria-label="Rank 24">24</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/manuumejor/status/2136266863487140137" target="_blank" rel="noopener noreferrer" dir="auto">A custom Chiikawa bouquet for Christmas goes wrong <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@manuumejor</span><span>2026-12-25</span><span>Followers 600</span><span>Views 3,099,090</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,165×</strong>
+            <span aria-hidden="true"><i style="width:8.70%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@manuumejor"></div>
+        </li>
+        <li id="post-2136592825383027082" class="br-row">
+          <a class="br-rank" href="#post-2136592825383027082" aria-label="Rank 25">25</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Love_riji/status/2136592825383027082" target="_blank" rel="noopener noreferrer" dir="auto">A child finds a creative way to use a gaming chair <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Love_riji</span><span>2026-12-25</span><span>Followers 10,000</span><span>Views 1,853,100</span></div>
+            <div class="br-related"><a href="/en/boards/speed/#post-2136592825383027082">Trending in 24h #1</a><a href="/en/boards/views/#post-2136592825383027082">Most viewed #6</a><a href="/en/boards/rising/#post-2136592825383027082">Rising posts #1</a></div>
+          </div>
+          <div class="br-metric"><strong>185×</strong>
+            <span aria-hidden="true"><i style="width:0.31%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Love_riji"></div>
+        </li>
+        <li id="post-2136362107167801833" class="br-row">
+          <a class="br-rank" href="#post-2136362107167801833" aria-label="Rank 26">26</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/i/status/2136362107167801833" target="_blank" rel="noopener noreferrer" dir="auto">A discussion of Princess Kate and customized luxury cars <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@MoiMoiHai</span><span>2026-12-25</span><span>Followers 6,745</span><span>Views 761,000</span></div>
+
+          </div>
+          <div class="br-metric"><strong>113×</strong>
+            <span aria-hidden="true"><i style="width:0.19%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@MoiMoiHai"></div>
+        </li>
+        <li id="post-2136377159400972513" class="br-row">
+          <a class="br-rank" href="#post-2136377159400972513" aria-label="Rank 27">27</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/i/status/2136377159400972513" target="_blank" rel="noopener noreferrer" dir="auto">Huawei denies bullying allegations after the death of employee Xu Yixin <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@Yukwun_Lam</span><span>2026-12-25</span><span>Followers 8,070</span><span>Views 391,203</span></div>
+
+          </div>
+          <div class="br-metric"><strong>48.5×</strong>
+            <span aria-hidden="true"><i style="width:0.08%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@Yukwun_Lam"></div>
+        </li>
+        <li id="post-2136543144615510340" class="br-row">
+          <a class="br-rank" href="#post-2136543144615510340" aria-label="Rank 28">28</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/i/status/2136543144615510340" target="_blank" rel="noopener noreferrer" dir="auto">How Huawei responded to bullying claims following Xu Yixin's death <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@yumiacn</span><span>2026-12-25</span><span>Followers 5,997</span><span>Views 200,474</span></div>
+
+          </div>
+          <div class="br-metric"><strong>33.4×</strong>
+            <span aria-hidden="true"><i style="width:0.06%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@yumiacn"></div>
+        </li>
+        <li id="post-2136375536335327412" class="br-row">
+          <a class="br-rank" href="#post-2136375536335327412" aria-label="Rank 29">29</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/i/status/2136375536335327412" target="_blank" rel="noopener noreferrer" dir="auto">Users ask Tibo for an AI usage reset at Christmas <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@RJasonHA</span><span>2026-12-25</span><span>Followers 7,567</span><span>Views 209,000</span></div>
+
+          </div>
+          <div class="br-metric"><strong>27.6×</strong>
+            <span aria-hidden="true"><i style="width:0.05%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@RJasonHA"></div>
+        </li>
+        <li id="post-2136425976376488172" class="br-row">
+          <a class="br-rank" href="#post-2136425976376488172" aria-label="Rank 30">30</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/EmonData/status/2136425976376488172" target="_blank" rel="noopener noreferrer" dir="auto">A post questions why nine equipment bases were counted for six lithography machines in Chi… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@EmonData</span><span>2026-12-25</span><span>Followers 10,389</span><span>Views 218,647</span></div>
+
+          </div>
+          <div class="br-metric"><strong>21.0×</strong>
+            <span aria-hidden="true"><i style="width:0.04%"></i></span>
+            <small>Views / followers</small>
+          </div>
+          <div class="br-save" data-kind="post" data-author="@EmonData"></div>
+        </li></ol>
+      </section>
+      <section class="br-notes" aria-labelledby="br-source">
+        <h2 id="br-source">Sources and methodology</h2>
+        <p>Data from  <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">XBangdan</a>. XPilot preserves the order at collection. The median uses available values on this board. Each bar shows the share of the peak value. Metrics collected at slightly different times may differ from rank order.</p>
+        <p>These samples cover part of X. Open a title for the original on X. Untranslated posts are identified by author or format.</p>
+        <div class="tool-btn-row">
+          <a href="/en/#boards">Browse live boards →</a>
+          <a href="/en/features/x-trend-finder/">Compare hourly views →</a>
+          <a href="/en/tools/x-search-builder/">Search by author and date →</a>
+          <a href="/en/extension/">Install XPilot →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

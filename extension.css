@@ -1,0 +1,49 @@
+.install-guide :is(p,small) a { color:var(--accent-hover); text-decoration:underline; text-underline-offset:3px; }
+.install-id,.install-sample {
+  margin:0;
+  padding:var(--inset);
+  border:1px solid #dbe8fc;
+  border-radius:18px;
+  background:linear-gradient(125deg,#fff,#e6f1ff);
+}
+.install-id h2 { display:flex; gap:10px; align-items:center; margin:0; font-size:clamp(21px,2vw,26px); }
+.install-id dl { margin:18px 0 0; }
+.install-id dl div {
+  display:flex; flex-wrap:wrap; gap:3px 16px; justify-content:space-between;
+  padding-top:11px; margin-top:11px; border-top:1px solid var(--field-line);
+}
+.install-id dt,.install-sample figcaption { color:var(--text-note); font-size:14px; }
+.install-id dd { margin:0; font-weight:600; }
+.install-id code { font-size:clamp(12px,1.1vw,15px); user-select:all; }
+.install-steps {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; counter-reset:step;
+  margin:22px 0 0; padding:0;
+}
+.install-steps li { display:block; padding-top:15px; border-top:1px solid var(--field-line); counter-increment:step; }
+.install-steps li::before {
+  display:block; margin-bottom:9px;
+  content:counter(step,decimal-leading-zero); color:var(--blue); font-weight:650;
+}
+.install-guide .install-steps p,.install-sample p { font-size:15px; }
+.install-mobile { margin-top:20px; font-size:15px; }
+.install-guide kbd {
+  font:600 .88em var(--sans); color:var(--ink); white-space:nowrap;
+  padding:2px 5px; border:1px solid var(--field-line); border-bottom-width:2px;
+  border-radius:5px; background:var(--sheet);
+}
+.install-sample samp {
+  display:block; margin:12px 0 22px; padding:16px; border-radius:10px;
+  border:1px solid var(--field-line); background:var(--sheet); user-select:all;
+  font:500 clamp(16px,1.55vw,20px)/1.5 var(--sans);
+}
+.install-sample strong { color:var(--accent-hover); }
+.install-sample p { margin-top:4px; }
+.install-help { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; font-size:14px; }
+@media (max-width:850px) {
+  .install-steps { grid-template-columns:1fr; gap:16px; }
+  .install-steps li { padding-left:35px; }
+  .install-steps li::before { float:left; margin-left:-35px; }
+}
+@media (max-width:520px) {
+  .install-id dl div { flex-direction:column; }
+}

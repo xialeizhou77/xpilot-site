@@ -1,6 +1,6 @@
 # XPilot 公开可见性检测服务
 
-首页仅向 `https://visibility.xpilot.one/check` 提交目标用户名。用户无需登录、安装扩展或提供帖子链接。独立的 Cloudflare Worker + D1 负责公共数据查询，网页上的 `visibility-core.js` 负责对比 ID。该服务不使用会员数据库、访问者的 X 会话或任何第三方检测报告。
+工具页（/tools/#visibility）仅向 `https://visibility.xpilot.one/check` 提交目标用户名。用户无需登录、安装扩展或提供帖子链接。独立的 Cloudflare Worker + D1 负责公共数据查询，网页上的 `visibility-core.js` 负责对比 ID。该服务不使用会员数据库、访问者的 X 会话或任何第三方检测报告。
 
 ## 获取数据和判定
 
@@ -27,7 +27,7 @@ wrangler d1 execute xpilot-visibility -c wrangler.live.toml --remote --file=./sc
 wrangler deploy -c wrangler.live.toml
 ```
 
-在生产首页用真实公开用户名验证单帖链接和对话判定。保持专用数据库、密钥和本地配置独立于静态网站。部署后确认新的 Worker 版本已生效，再发布静态页面。
+在生产环境的 /tools/#visibility 用真实公开用户名验证单帖链接和对话判定。保持专用数据库、密钥和本地配置独立于静态网站。部署后确认新的 Worker 版本已生效，再发布静态页面。
 
 ## 限额和缓存
 

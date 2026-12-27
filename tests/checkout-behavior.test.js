@@ -127,6 +127,31 @@ function visit(url, options = {}) {
     names: () => events.map(e => e.name), ready: context.XPilotAuth?.ready };
 }
 
+test('Search landings retain the first public URL without queries, fragments or private referrer paths', () => {
+  const storage = new Map();
+  const landing = '/en/boards/speed/';
+  const p = visit(landing + '?q=private#post-123', { storage, referrer: 'https://www.google.com/search?q=private' });
+  const first = { source:'google', medium:'organic', landing, campaign:'' };
+  assert.deepEqual({ ...p.context.xpCheckoutContext.attribution }, first);
+  const pricing = visit('/en/pricing/', { storage });
+  assert.deepEqual({ ...pricing.context.xpCheckoutContext.attribution }, first);
+  pricing.click(new Element({ href: 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn' }));
+  const click = pricing.events.find(event => event.name === 'cws_install_click');
+  assert.equal(click.first_landing, landing);
+  assert.equal(click.first_medium, 'organic');
+  assert.equal(click.first_channel, 'google');
+  assert.doesNotMatch(JSON.stringify(click), /private|post-123/);
+  assert.ok(!JSON.stringify([...storage]).includes('private'));
+  for (const path of ['/extension/', '/tools/x-search-builder/', '/en/tools/x-post-checker/']) {
+    const result = visit(path, { referrer:'https://www.bing.com/search?q=private' });
+    assert.equal(result.context.xpCheckoutContext.attribution.landing, path);
+    assert.equal(result.context.xpCheckoutContext.attribution.medium, 'organic');
+  }
+  assert.equal(visit('/', { referrer:'https://docs.google.com/' }).context.xpCheckoutContext.attribution.medium, 'referral');
+  assert.equal(visit('/?utm_source=google&utm_medium=email', { referrer:'https://www.google.com/' })
+    .context.xpCheckoutContext.attribution.medium, 'email');
+});
+
 test('Public analytics and 404 scrub inputs before scripts, retain campaign and remove private referrer path', () => {
   for (const path of ['/', '/pricing/', '/tools/', '/404.html']) {
     const p = visit(path + '?email=probe%40example.invalid&token=probe&utm_source=reddit&utm_campaign=launch_202612&utm_term=probe&demo=voice#engine',

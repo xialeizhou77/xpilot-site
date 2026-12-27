@@ -20,7 +20,10 @@
       }
     }
     url.search = query.toString();
-    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
@@ -64,8 +67,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <title>XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件</title>
-  <meta name="description" content="浏览 X（Twitter）7 大实时热榜、30 篇高收藏热门文章与精选工具导航。安装 XPilot Chrome 插件，看每小时流速、订阅博主动态、AI 写稿排期，免费试用 7 天。">
+  <meta name="robots" content="max-image-preview:large">
+  <title>XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件</title>
+  <meta name="description" content="在 XPilot 官网免费查推特（X）热榜，比较热门推文的浏览量、收藏率和博主涨粉。用高级搜索找旧帖，检查推文字数，或安装 Chrome 插件在 X 侧栏写稿和排期。">
   <link rel="canonical" href="https://xpilot.one/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/">
@@ -99,12 +103,10 @@
     return;
   }
 
-  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
-  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
-  const current = language(document.documentElement.lang);
-  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
-  if (target === current) return;
-  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
   const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
   if (!alternate) return;
   const path = new URL(alternate.href).pathname;
@@ -117,16 +119,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件">
-  <meta property="og:description" content="浏览 X（Twitter）7 大实时热榜、30 篇高收藏热门文章与精选工具导航。安装 XPilot Chrome 插件，看每小时流速、订阅博主动态、AI 写稿排期，免费试用 7 天。">
+  <meta property="og:title" content="XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件">
+  <meta property="og:description" content="在 XPilot 官网免费查推特（X）热榜，比较热门推文的浏览量、收藏率和博主涨粉。用高级搜索找旧帖，检查推文字数，或安装 Chrome 插件在 X 侧栏写稿和排期。">
   <meta property="og:url" content="https://xpilot.one/">
   <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件">
-  <meta name="twitter:description" content="浏览 X（Twitter）7 大实时热榜、30 篇高收藏热门文章与精选工具导航。安装 XPilot Chrome 插件，看每小时流速、订阅博主动态、AI 写稿排期，免费试用 7 天。">
+  <meta name="twitter:title" content="XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件">
+  <meta name="twitter:description" content="在 XPilot 官网免费查推特（X）热榜，比较热门推文的浏览量、收藏率和博主涨粉。用高级搜索找旧帖，检查推文字数，或安装 Chrome 插件在 X 侧栏写稿和排期。">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
@@ -134,63 +136,83 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=186">
-  <link rel="stylesheet" href="/nova.css?v=186">
-  <link rel="stylesheet" href="/boards.css?v=186">
-  <link rel="stylesheet" href="/home-more.css?v=186">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/nova.css?v=191">
+  <link rel="stylesheet" href="/boards.css?v=191">
+  <link rel="stylesheet" href="/home-more.css?v=191">
   <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xpilot.one/#website","url":"https://xpilot.one/","name":"XPilot","alternateName":["xpilot.one","XPilot One"],"inLanguage":["zh-CN","en"],"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Chromium, Microsoft Edge, Brave, Arc","inLanguage":"zh-CN","url":"https://xpilot.one/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","downloadUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","screenshot":"https://xpilot.one/assets/og-zh.png?v=alpine1","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot 是一款 X（Twitter）全自动运营 Chrome 插件，官网 xpilot.one 同时提供 7 大实时爆款榜、30 篇热门长文与账号限流检测；装上插件即可在 X 侧栏看每小时流速、大V小铃铛抢评与 AI 分身排期。","featureList":["官网免登录直刷 7 大实时爆款榜（24h 飙升、24h 曝光、低粉爆款、6h 上升、海外在火、热门长文、涨粉博主）","信息流实时标注推文每小时浏览量，一键隐藏推广帖与广告","在任意博主主页查看近 7 天原创爆款，在分身写稿时提取近 30 天前 10 代表作","大V小铃铛动态实时捕获与多语种关键词巡检，AI 按原帖语种拟稿审阅后批量回复","勾选自己帖子下的评论批量点赞，支持随时停止","按 Option+P 或 Alt+P 在本地 0ms 检查 280 加权字数、折叠线、外链与 AI 套话","克隆任意博主写作风格批量写稿，确认后一键提交 X 原生排期","90 天蓝 V 认证曝光进度、涨粉归因与创作者收益估算看板"],"offers":[{"@type":"Offer","name":"7 天全功能免费试用（免绑卡）","price":"0","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 月度通行证（单次买断）","price":"29.90","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 季度通行证（单次买断）","price":"84.50","priceCurrency":"CNY","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"XPilot Pro 年度通行证（单次买断）","price":"299.00","priceCurrency":"CNY","availability":"https://schema.org/InStock"}]},{"@type":"ItemList","name":"XPilot 实时榜单与账号限流检测","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"7 大 X 实时热榜","url":"https://xpilot.one/#boards"},{"@type":"ListItem","position":2,"name":"X 账号限流检测","url":"https://xpilot.one/tools/#visibility"},{"@type":"ListItem","position":3,"name":"30 篇高收藏 X 热门长文","url":"https://xpilot.one/#articles-gallery"},{"@type":"ListItem","position":4,"name":"38 款 X 工具与插件导航","url":"https://xpilot.one/tools/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没开蓝 V，能用 XPilot 看热点吗？","acceptedAnswer":{"@type":"Answer","text":"可以。试用期间和 Pro 有效期内，普通 X 账号也能看热点榜、按浏览量查找博主的热门原创，或跟踪最多 20 个关键词。个人曝光历史和收益数据取决于你的 X 账号权限。"}},{"@type":"Question","name":"帖子旁边的 2k/h 是什么意思？","acceptedAnswer":{"@type":"Answer","text":"这条帖子发布以来，平均每小时有 2,000 次浏览。比如一条帖子发了 10 小时，累计 2 万次浏览，旁边就会显示 2k/h。刚发出不到 6 分钟的帖子按 6 分钟计算。"}},{"@type":"Question","name":"怎么找一个博主最近最火的帖子？","acceptedAnswer":{"@type":"Answer","text":"点帖子旁边的「7天榜」，就能看到这位博主过去一周的原创帖，按浏览量从高到低排列。回复和转帖不计入排名。在分身写稿页选中该博主，还可查看近 30 天曝光前 10。"}},{"@type":"Question","name":"写好草稿就会自动发出去吗？","acceptedAnswer":{"@type":"Answer","text":"不会。你可以逐篇修改，核对账号和发布时间。点确认后，XPilot 才会把选中的帖子加入 X 原生排期。开启自动巡检后，AI 会为未回复的评论和关键词匹配的帖子拟稿。你可以单条发送，或勾选后点「一键批量回复」。在自己的帖子下，还能勾选评论批量点赞。"}},{"@type":"Question","name":"写稿需要自己的 API 密钥吗？","acceptedAnswer":{"@type":"Answer","text":"如果你的 X 账号能用 Grok，就可以直接用它写稿，无需另配密钥。想换模型，可以在设置里接入 OpenAI、Gemini、DeepSeek 或 OpenRouter。生成配图需要自己的 Grok 图片 API 密钥，费用由服务商另计。"}},{"@type":"Question","name":"草稿存在哪儿？","acceptedAnswer":{"@type":"Answer","text":"草稿、写作分身和数据快照默认保存在当前设备的 Chrome 里。使用 AI 起草或润色时，XPilot 会把提示词和相关内容发给你选用的模型。"}},{"@type":"Question","name":"7 天试用结束后，还能用什么？","acceptedAnswer":{"@type":"Answer","text":"到期不扣费。你仍可在 X 输入框里按 Option+P 或 Alt+P 检查字数、折叠位置和外链。普通账号可以预览热榜前 3 条，蓝 V 账号可以继续看基础数据。"}},{"@type":"Question","name":"XPilot 是 X 官方的插件吗？","acceptedAnswer":{"@type":"Answer","text":"XPilot 是独立开发的 Chrome 插件，官网是 xpilot.one。我们与 X Corp.、tryxpilot.com 和 xpilot.ink 均无隶属或合作关系。"}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://xpilot.one/#website","url":"https://xpilot.one/","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"inLanguage":["zh-CN","en"],"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"SoftwareApplication","@id":"https://xpilot.one/#software","name":"XPilot","alternateName":"X Pilot","identifier":"dejfhjbmonpjnpiifeepkhhbjjaklmgn","applicationCategory":"BrowserApplication","softwareRequirements":"Google Chrome","inLanguage":["zh-CN","en","ja","ko"],"url":"https://xpilot.one/extension/","installUrl":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","sameAs":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","image":"https://xpilot.one/assets/icon.png","publisher":{"@id":"https://xpilot.one/#organization"},"description":"XPilot 是一款独立的 X（推特）Chrome 插件，可查看每小时浏览量和博主近 7 天热门推文，用 AI 起草帖子，确认后提交到 X 原生排期。","offers":[{"@type":"Offer","name":"免费试用 7 天","priceCurrency":"CNY","price":"0","url":"https://xpilot.one/pricing/"},{"@type":"Offer","name":"XPilot Pro · 月卡","priceCurrency":"CNY","price":"29.90","url":"https://xpilot.one/pricing/"},{"@type":"Offer","name":"XPilot Pro · 季卡","priceCurrency":"CNY","price":"84.50","url":"https://xpilot.one/pricing/"},{"@type":"Offer","name":"XPilot Pro · 年卡","priceCurrency":"CNY","price":"299","url":"https://xpilot.one/pricing/"}]},{"@type":"ItemList","name":"XPilot 推特榜单与创作工具","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"X 创作台","url":"https://xpilot.one/studio/"},{"@type":"ListItem","position":2,"name":"7 大 X 实时热榜","url":"https://xpilot.one/#boards"},{"@type":"ListItem","position":3,"name":"X 账号限流检测","url":"https://xpilot.one/tools/#visibility"},{"@type":"ListItem","position":4,"name":"30 篇高收藏 X 热门长文","url":"https://xpilot.one/#articles-gallery"},{"@type":"ListItem","position":5,"name":"推特高级搜索","url":"https://xpilot.one/tools/x-search-builder/"},{"@type":"ListItem","position":6,"name":"推文字数检查","url":"https://xpilot.one/tools/x-post-checker/"},{"@type":"ListItem","position":7,"name":"XPilot 插件安装指南","url":"https://xpilot.one/extension/"},{"@type":"ListItem","position":8,"name":"X 工具与插件导航","url":"https://xpilot.one/tools/"}],"@id":"https://xpilot.one/#content"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"XPilot（X Pilot）是什么？看推特热榜要装插件吗？","acceptedAnswer":{"@type":"Answer","text":"XPilot 是独立的推特数据工具。打开 xpilot.one 就能免费浏览七个 X 榜单、按关键词找推文、收藏长文，不需要登录。想在刷推时查看每小时浏览量、用 AI 写草稿和排期，再安装 Chrome 插件。"}},{"@type":"Question","name":"没开蓝 V，能用 XPilot 看热点吗？","acceptedAnswer":{"@type":"Answer","text":"可以。试用期间和 Pro 有效期内，普通 X 账号也能看热点榜、按浏览量查找博主的热门原创，或跟踪最多 20 个关键词。个人曝光历史和收益数据取决于你的 X 账号权限。"}},{"@type":"Question","name":"帖子旁边的 2k/h 是什么意思？","acceptedAnswer":{"@type":"Answer","text":"这条帖子发布以来，平均每小时有 2,000 次浏览。比如一条帖子发了 10 小时，累计 2 万次浏览，旁边就会显示 2k/h。刚发出不到 6 分钟的帖子按 6 分钟计算。"}},{"@type":"Question","name":"怎么找一个博主最近最火的帖子？","acceptedAnswer":{"@type":"Answer","text":"点帖子旁边的「7天榜」，就能看到这位博主过去一周的原创帖，按浏览量从高到低排列。回复和转帖不计入排名。在分身写稿页选中该博主，还可查看近 30 天曝光前 10。"}},{"@type":"Question","name":"写好草稿就会自动发出去吗？","acceptedAnswer":{"@type":"Answer","text":"不会。你可以逐篇修改，核对账号和发布时间。点确认后，XPilot 才会把选中的帖子加入 X 原生排期。开启自动巡检后，AI 会为未回复的评论和关键词匹配的帖子拟稿。你可以单条发送，或勾选后点「一键批量回复」。在自己的帖子下，还能勾选评论批量点赞。"}},{"@type":"Question","name":"写稿需要自己的 API 密钥吗？","acceptedAnswer":{"@type":"Answer","text":"如果你的 X 账号能用 Grok，就可以直接用它写稿，无需另配密钥。想换模型，可以在设置里接入 OpenAI、Gemini、DeepSeek 或 OpenRouter。生成配图需要自己的 Grok 图片 API 密钥，费用由服务商另计。"}},{"@type":"Question","name":"草稿存在哪儿？","acceptedAnswer":{"@type":"Answer","text":"草稿、写作分身和数据快照默认保存在当前设备的 Chrome 里。使用 AI 起草或润色时，XPilot 会把提示词和相关内容发给你选用的模型。"}},{"@type":"Question","name":"7 天试用结束后，还能用什么？","acceptedAnswer":{"@type":"Answer","text":"到期不扣费。你仍可在 X 输入框里按 Option+P 或 Alt+P 检查字数、折叠位置和外链。普通账号可以预览热榜前 3 条，蓝 V 账号可以继续看基础数据。"}},{"@type":"Question","name":"XPilot 是 X 官方的插件吗？","acceptedAnswer":{"@type":"Answer","text":"XPilot 是独立开发的 Chrome 插件，官网是 xpilot.one。我们与 X Corp.、tryxpilot.com 和 xpilot.ink 均无隶属或合作关系。"}}]},{"@type":"WebPage","@id":"https://xpilot.one/#webpage","url":"https://xpilot.one/","name":"XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件","description":"在 XPilot 官网免费查推特（X）热榜，比较热门推文的浏览量、收藏率和博主涨粉。用高级搜索找旧帖，检查推文字数，或安装 Chrome 插件在 X 侧栏写稿和排期。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"mainEntity":{"@id":"https://xpilot.one/#content"},"about":{"@id":"https://xpilot.one/#software"}}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=186"></script>
-  <script defer src="/auth.js?v=186"></script>
-  <script defer src="/boards.js?v=186"></script>
-  <script defer src="/nova.js?v=186"></script>
-  <script defer src="/film.js?v=186"></script>
-  <script defer src="/player.js?v=186"></script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/auth.js?v=191"></script>
+  <script defer src="/board-source.js?v=191"></script>
+  <script defer src="/boards.js?v=191"></script>
+  <script defer src="/nova.js?v=191"></script>
+  <script defer src="/film.js?v=191"></script>
+  <script defer src="/player.js?v=191"></script>
 </head>
 <body class="nova">
-  <header id="site-header"><div class="bar">
-      <a class="n-brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
-      <h1 id="xb-headline">X 实时热榜与 AI 运营助手</h1>
+    <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
-        <a href="#boards">实时热榜</a>
+        <a href="#boards" aria-current="location">实时热榜</a>
         <a href="#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
         <a href="/tools/">工具导航</a>
-        <a href="#engine">插件演示</a>
+        <a href="#plugin">插件功能</a>
         <a href="#pricing">价格</a>
         <a href="#faq">常见问题</a>
       </nav>
-      <a class="lang-link n-language" href="/en/" hreflang="en"><svg class="n-icon n-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
-      <a class="btn xb-nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_nav_zh">免费安装<svg class="n-icon n-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
-      <button type="button" id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg class="n-icon n-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
-    </div></header>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_nav_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
   <main>
 
     <section class="xb-banner" aria-labelledby="xb-headline">
       <img class="xb-banner-bg" src="/assets/hero-flight.jpg" width="2172" height="724" alt="蓝色纸飞机飞过雪山" aria-hidden="true" fetchpriority="high">
       <div class="xb-banner-inner">
-        <p class="xb-banner-sub">7 大爆款榜<span> · 博主动态提醒</span> · AI 写稿排期 · 免费试用 7 天</p>
+        <h1 id="xb-headline">用 XPilot 看<span>推特热榜</span></h1>
+        <p class="xb-banner-sub">免费查 X 热门推文。用 Chrome 插件跟踪博主、写稿和排期。</p>
         <div class="xb-banner-actions">
           <a class="xb-banner-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_spotlight_zh"><svg class="n-icon xb-chrome-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8"/></svg>免费添加到 Chrome</a>
+          <button id="xb-copy-install" type="button" class="xb-banner-cta" hidden><svg class="n-icon xb-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>复制安装链接</button>
           <button id="play-all" type="button" class="xb-banner-demo"><svg class="n-icon xb-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 7.6 16.6 12l-7 4.4Z"/></svg>看 48 秒演示</button>
+          <small>免费试用 7 天 · 无需绑卡</small>
         </div>
+        <div id="xb-install-hint" role="status" hidden></div>
       </div>
     </section>
 
+    <nav class="studio-links wrap" aria-label="创作台">
+    <a href="/studio/#discover"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM16.6 7.4l-2.8 6.4-6.4 2.8 2.8-6.4Z"/></svg></i><strong>选题库</strong><span>跨榜搜索与对比</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/studio/#write"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M9 15l1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8ZM16 5l3 3"/></svg></i><strong>长帖写作</strong><span>自动分帖与预览</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/studio/#insights"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 4v14a2 2 0 0 0 2 2h16M8 15v-4m5 4V5m5 10V8"/></svg></i><strong>数据复盘</strong><span>分析我的帖子、账号或链接</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+  </nav>
     <section class="xb-hub" aria-labelledby="xb-hub-title">
       <div class="xb-wrap xb-grid">
         <div id="boards" class="xb-main-card">
           <div class="xb-toolbar">
             <div class="xb-toolbar-meta">
               <h2 id="xb-hub-title"><svg class="n-icon xb-hot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 5-4 6-3 11-1.9-.9-2.6-2.5-2.6-4.2C-1 17 6.3 22 10.3 22c-2.8-2.5-.8-5.5 1.5-8.1.7 3.2 5 4.3 1.9 8.1C19 21.5 22 17 20 11c-.9 1-1.7 1.7-2.6 2C18 7.4 15.5 4.1 12 1Z"/></svg>实时热榜</h2>
-              <span id="xb-board-stamp" class="xb-toolbar-stamp" role="status">12/26 15:26 更新</span>
+              <span id="xb-board-stamp" class="xb-toolbar-stamp is-offline" role="status"><time datetime="2026-12-26T07:26:50.712Z">快照 · 12-26 15:26 北京时间</time></span>
               <button id="xb-refresh" type="button" aria-label="刷新榜单" title="刷新榜单"><svg class="n-icon xb-refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 9 0 0 0-15.4-5.4L3 8M3 3v5h5M3 13a9 9 0 0 0 15.4 5.4L21 16M21 21v-5h-5"/></svg></button>
             </div>
             <div class="xb-toolbar-controls">
-              <label class="xb-query"><svg class="n-icon xb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg><input id="xb-search" class="xb-search" type="search" placeholder="搜索标题或作者" aria-label="搜索当前榜单"></label>
+              <label class="xb-query"><svg class="n-icon xb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg><input id="xb-search" class="xb-search" type="search" placeholder="搜索推文或博主" aria-label="在七个榜单中搜索推文或博主"></label>
+              <button type="button" id="xb-mix-toggle" aria-expanded="false" aria-controls="xb-insights" aria-label="内容分布" hidden><svg class="n-icon xb-pie-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 1 1 10 3v11ZM14 2v8h8a9 9 0 0 0-8-8Z"/></svg></button>
               <details id="xb-filter-menu">
                 <summary><svg class="n-icon xb-filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></svg>筛选<span id="xb-filter-count" hidden></span></summary>
                 <div class="xb-filters">
@@ -201,10 +223,12 @@
                     <button type="button" data-media-filter="video" aria-pressed="false">视频</button>
                     <button type="button" data-media-filter="article" aria-pressed="false">长文</button>
                     <button type="button" data-media-filter="text" aria-pressed="false">文字</button>
+                    <button type="button" data-media-filter="unknown" aria-pressed="false" hidden>未分类</button>
                   </div>
                   <div class="xb-filter-group" role="group" aria-label="排序方式">
                     <strong>排序方式</strong>
                     <button type="button" data-sort-by="default" aria-pressed="true">默认</button>
+                    <button type="button" data-sort-by="speed" aria-pressed="false">每小时曝光</button>
                     <button type="button" data-sort-by="views" aria-pressed="false">曝光</button>
                     <button type="button" data-sort-by="ratio" aria-pressed="false">曝光倍数</button>
                     <button type="button" data-sort-by="bookmark" aria-pressed="false">收藏率</button>
@@ -219,10 +243,14 @@
           </div>
           <div class="xb-tabs-bar">
             <button class="xb-step" type="button" id="xb-prev" aria-label="向左滚动榜单" hidden><svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-            <div class="xb-tablist" role="tablist" aria-label="切换 X 实时榜单"><button type="button" class="xb-tab" role="tab" id="xb-tab-speed" aria-controls="xb-panel" data-board="speed" aria-selected="true" tabindex="0">24h 飙升榜</button><button type="button" class="xb-tab" role="tab" id="xb-tab-views" aria-controls="xb-panel" data-board="views" aria-selected="false" tabindex="-1">24h 曝光榜</button><button type="button" class="xb-tab" role="tab" id="xb-tab-small" aria-controls="xb-panel" data-board="small" aria-selected="false" tabindex="-1">低粉爆款</button><button type="button" class="xb-tab" role="tab" id="xb-tab-rising" aria-controls="xb-panel" data-board="rising" aria-selected="false" tabindex="-1">6h 上升榜</button><button type="button" class="xb-tab" role="tab" id="xb-tab-overseas" aria-controls="xb-panel" data-board="overseas" aria-selected="false" tabindex="-1">海外热榜</button><button type="button" class="xb-tab" role="tab" id="xb-tab-articles" aria-controls="xb-panel" data-board="articles" aria-selected="false" tabindex="-1">热门长文</button><button type="button" class="xb-tab" role="tab" id="xb-tab-creators" aria-controls="xb-panel" data-board="creators" aria-selected="false" tabindex="-1">涨粉博主</button></div>
+            <div class="xb-tablist" role="tablist" aria-label="切换 X 实时榜单"><button type="button" class="xb-tab" role="tab" id="xb-tab-speed" aria-controls="xb-panel" data-board="speed" aria-selected="true" tabindex="0">24h 飙升榜<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-views" aria-controls="xb-panel" data-board="views" aria-selected="false" tabindex="-1">24h 曝光榜<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-small" aria-controls="xb-panel" data-board="small" aria-selected="false" tabindex="-1">低粉爆款<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-rising" aria-controls="xb-panel" data-board="rising" aria-selected="false" tabindex="-1">短时上升<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-overseas" aria-controls="xb-panel" data-board="overseas" aria-selected="false" tabindex="-1">海外热榜<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-articles" aria-controls="xb-panel" data-board="articles" aria-selected="false" tabindex="-1">热门长文<span hidden></span></button><button type="button" class="xb-tab" role="tab" id="xb-tab-creators" aria-controls="xb-panel" data-board="creators" aria-selected="false" tabindex="-1">涨粉博主<span hidden></span></button></div>
             <button class="xb-step" type="button" id="xb-next" aria-label="向右滚动榜单" hidden><svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
           </div>
-          <div id="xb-panel" role="tabpanel" aria-labelledby="xb-tab-speed" tabindex="0">
+          <div class="xb-active-filters" hidden>
+            <span id="xb-results" role="status"></span>
+            <button type="button" id="xb-clear">清除筛选</button>
+          </div>
+          <div id="xb-panel" role="tabpanel" aria-labelledby="xb-tab-speed" tabindex="0" data-nosnippet>
             <table class="xb-table" aria-describedby="xb-board-note">
               <caption class="sr-only"><span id="xb-board-title">24h 飙升最快</span>
                 <span id="xb-board-note">近 24 小时，按每小时曝光排序</span>
@@ -234,6 +262,7 @@
                   <th scope="col" class="is-num" aria-sort="descending">每小时曝光</th>
                   <th scope="col" class="is-num">总曝光</th>
                   <th scope="col" class="is-num">收藏率</th>
+                  <th scope="col" class="xb-action"><span class="sr-only">收藏</span></th>
                 </tr>
               </thead>
               <tbody id="xb-tbody"><tr>
@@ -243,13 +272,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">▶</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/Love_riji/status/2136592825383027082" target="_blank" rel="noopener noreferrer">活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪</a>
-              <div class="xb-post-sub"><span>@Love_riji</span></div>
+              <div class="xb-post-sub"><span>@Love_riji · 2026-12-25</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">21.3万</td>
         <td class="is-num" data-label="总曝光">185.3万</td>
         <td class="is-num" data-label="收藏率">0.02%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="2">2</span></th>
         <td class="xb-post-cell">
@@ -257,13 +287,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">▶</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/limio67637193/status/2136559576170582174" target="_blank" rel="noopener noreferrer">抖音果然还是凌晨的时候，审核容易放水，凌晨直播卖男装的不多见，卖男装还能有这么多人看得更不多见，主播拿捏男人心理这一方面真有一套。</a>
-              <div class="xb-post-sub"><span>@limio67637193</span></div>
+              <div class="xb-post-sub"><span>@limio67637193 · 2026-12-25</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">13.4万</td>
         <td class="is-num" data-label="总曝光">146.1万</td>
         <td class="is-num" data-label="收藏率">0.04%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="3">3</span></th>
         <td class="xb-post-cell">
@@ -271,13 +302,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">图</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/wym668/status/2136633735160426959" target="_blank" rel="noopener noreferrer">我到今天才知道东郊到家还有这服务。</a>
-              <div class="xb-post-sub"><span>@wym668</span></div>
+              <div class="xb-post-sub"><span>@wym668 · 2026-12-26</span></div>
             </div>
           </div>
         </td>
-        <td class="is-num xb-metric" data-label="每小时曝光">3.0万</td>
+        <td class="is-num xb-metric" data-label="每小时曝光">3万</td>
         <td class="is-num" data-label="总曝光">16.7万</td>
         <td class="is-num" data-label="收藏率">0.02%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="4">4</span></th>
         <td class="xb-post-cell">
@@ -285,13 +317,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">文</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/AndyHu44502446/status/2136617739577925969" target="_blank" rel="noopener noreferrer">刚得到消息！！ 华为许同学的直属领导和导师 已经被火速开除了…</a>
-              <div class="xb-post-sub"><span>@AndyHu44502446</span></div>
+              <div class="xb-post-sub"><span>@AndyHu44502446 · 2026-12-26</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">2.6万</td>
         <td class="is-num" data-label="总曝光">12.6万</td>
         <td class="is-num" data-label="收藏率">0.02%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="5">5</span></th>
         <td class="xb-post-cell">
@@ -299,13 +332,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">图</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/anblk984/status/2136636822176579746" target="_blank" rel="noopener noreferrer">知道为什么不招母人了吗😁</a>
-              <div class="xb-post-sub"><span>@anblk984</span></div>
+              <div class="xb-post-sub"><span>@anblk984 · 2026-12-26</span></div>
             </div>
           </div>
         </td>
-        <td class="is-num xb-metric" data-label="每小时曝光">2.0万</td>
+        <td class="is-num xb-metric" data-label="每小时曝光">2万</td>
         <td class="is-num" data-label="总曝光">13.2万</td>
         <td class="is-num" data-label="收藏率">0.06%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="6">6</span></th>
         <td class="xb-post-cell">
@@ -313,13 +347,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">图</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/5yNMMShAXi5kYQg/status/2136612958285246902" target="_blank" rel="noopener noreferrer">果然不出所料， 具俊晔， 还是没能守住当初许下的初心，终于在大S的房子卖出去时候显出了原形！ 大S的房子卖出去了，折合人民币6930万元，比当时…</a>
-              <div class="xb-post-sub"><span>@5yNMMShAXi5kYQg</span></div>
+              <div class="xb-post-sub"><span>@5yNMMShAXi5kYQg · 2026-12-26</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">1.6万</td>
         <td class="is-num" data-label="总曝光">11.7万</td>
         <td class="is-num" data-label="收藏率">0.03%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="7">7</span></th>
         <td class="xb-post-cell">
@@ -327,13 +362,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">▶</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/o88oio/status/2136656256027021315" target="_blank" rel="noopener noreferrer">24岁四川足球体育生直播。</a>
-              <div class="xb-post-sub"><span>@o88oio</span></div>
+              <div class="xb-post-sub"><span>@o88oio · 2026-12-26</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">1.6万</td>
-        <td class="is-num" data-label="总曝光">7.0万</td>
+        <td class="is-num" data-label="总曝光">7万</td>
         <td class="is-num" data-label="收藏率">0.61%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="8">8</span></th>
         <td class="xb-post-cell">
@@ -341,13 +377,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">▶</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/o88oio/status/2136683637655642538" target="_blank" rel="noopener noreferrer">陈律问耿星奇上次复习是什么时候？？！</a>
-              <div class="xb-post-sub"><span>@o88oio</span></div>
+              <div class="xb-post-sub"><span>@o88oio · 2026-12-26</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">1.5万</td>
         <td class="is-num" data-label="总曝光">3.9万</td>
         <td class="is-num" data-label="收藏率">0.05%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="9">9</span></th>
         <td class="xb-post-cell">
@@ -355,13 +392,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">文</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/hhp121222/status/2136592461774594203" target="_blank" rel="noopener noreferrer">中华文明五千年，至少被按死过5次。每一次，都是真到绝境，差一口气，就彻底断子绝孙，地球多出一个无人区，人类文明直接降级。 但更邪门的是每次，都在最后…</a>
-              <div class="xb-post-sub"><span>@hhp121222</span></div>
+              <div class="xb-post-sub"><span>@hhp121222 · 2026-12-25</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">1.3万</td>
         <td class="is-num" data-label="总曝光">5.9万</td>
         <td class="is-num" data-label="收藏率">0.16%</td>
+        <td class="xb-action"></td>
       </tr><tr>
         <th scope="row" class="xb-rank"><span data-rank="10">10</span></th>
         <td class="xb-post-cell">
@@ -369,13 +407,14 @@
             <span class="xb-thumb"><span class="xb-thumb-ph">▶</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="https://x.com/vicky22955256/status/2136619044841435240" target="_blank" rel="noopener noreferrer">欧洲至今仍在运转的帕特诺斯特循环电梯。因没有门且全程不停，乘客必须看准时机跨入敞开的木隔间。 这种电梯诞生于十九世纪末，全靠两根闭合铁链带动隔间循环…</a>
-              <div class="xb-post-sub"><span>@vicky22955256</span></div>
+              <div class="xb-post-sub"><span>@vicky22955256 · 2026-12-26</span></div>
             </div>
           </div>
         </td>
         <td class="is-num xb-metric" data-label="每小时曝光">1.2万</td>
         <td class="is-num" data-label="总曝光">8.3万</td>
         <td class="is-num" data-label="收藏率">0.03%</td>
+        <td class="xb-action"></td>
       </tr></tbody>
             </table>
           </div>
@@ -384,18 +423,32 @@
             <nav id="xb-pages" aria-label="榜单分页"></nav>
           </div>
           <div class="xb-table-foot">
-            <span>把榜单装进 X，随时收藏选题、起草推文。</span>
+            <span>数据来自 xbangdan.com · <a href="/features/x-trend-finder/">指标说明</a></span>
+            <a id="xb-full-board" href="/boards/speed/">完整榜单与数据 ↗</a>
             <a href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=home_board_footer_zh">免费安装 XPilot ↗</a>
           </div>
         </div>
 
-        <aside class="xb-aside" aria-label="涨粉榜与 XPilot 插件">
+        <aside class="xb-aside" aria-label="榜单分析、涨粉榜与 XPilot 插件">
+          <section class="xb-side-card xb-insights" id="xb-insights" aria-labelledby="xb-insight-title" hidden>
+            <div class="xb-side-head">
+              <h2 id="xb-insight-title"><svg class="n-icon xb-pie-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 1 1 10 3v11ZM14 2v8h8a9 9 0 0 0-8-8Z"/></svg>内容分布</h2>
+              <div class="xb-modes" role="group" aria-label="统计方式">
+                <button type="button" data-measure="count" aria-pressed="true">数量</button>
+                <button type="button" data-measure="views" aria-pressed="false">曝光</button>
+              </div>
+            </div>
+            <div class="xb-mix">
+              <div class="xb-donut" aria-hidden="true"><svg viewBox="0 0 100 100"></svg><strong></strong><span></span></div>
+              <div class="xb-legend" role="group" aria-label="按推文类型筛选"></div>
+            </div>
+          </section>
           <div class="xb-side-card">
             <div class="xb-side-head">
-              <h2><svg class="n-icon xb-users-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20v-1.5C2 16 4 14 6.5 14h5c2.5 0 4.5 2 4.5 4.5V20M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM22 20v-1.5c0-2.2-1.5-4-3.5-4.4M16.5 3.2a4 4 0 0 1 0 7.6"/></svg>昨日涨粉榜</h2>
+              <h2><svg class="n-icon xb-trend-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 10 10l4 4 8-9M15 5h7v7"/></svg><a class="xb-board-link" href="/boards/creators/">昨日涨粉榜<span aria-hidden="true"> ↗</span></a></h2>
               <button type="button" class="xb-side-more" data-jump-board="creators">查看全部<svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
-            <ol id="xb-creators-rail" class="xb-creator-list"><li>
+            <div data-nosnippet><ol id="xb-creators-rail" class="xb-creator-list"><li>
         <a class="xb-creator-row" href="https://x.com/zengying1107" target="_blank" rel="noopener noreferrer">
           <span class="xb-creator-rank" data-rank="1">1</span>
           <span class="xb-creator-av">曾</span>
@@ -403,7 +456,7 @@
             <span class="xb-creator-name">曾颖</span>
             <span class="xb-creator-handle">@zengying1107</span>
           </span>
-          <span class="xb-creator-gain">+1772</span>
+          <span class="xb-creator-gain">+1,772</span>
         </a>
       </li><li>
         <a class="xb-creator-row" href="https://x.com/htx8899" target="_blank" rel="noopener noreferrer">
@@ -413,7 +466,7 @@
             <span class="xb-creator-name">何同学</span>
             <span class="xb-creator-handle">@htx8899</span>
           </span>
-          <span class="xb-creator-gain">+1527</span>
+          <span class="xb-creator-gain">+1,527</span>
         </a>
       </li><li>
         <a class="xb-creator-row" href="https://x.com/zeusky9" target="_blank" rel="noopener noreferrer">
@@ -423,7 +476,7 @@
             <span class="xb-creator-name">韩泡泡</span>
             <span class="xb-creator-handle">@zeusky9</span>
           </span>
-          <span class="xb-creator-gain">+1142</span>
+          <span class="xb-creator-gain">+1,142</span>
         </a>
       </li><li>
         <a class="xb-creator-row" href="https://x.com/o88oio" target="_blank" rel="noopener noreferrer">
@@ -433,7 +486,7 @@
             <span class="xb-creator-name">南知意</span>
             <span class="xb-creator-handle">@o88oio</span>
           </span>
-          <span class="xb-creator-gain">+1108</span>
+          <span class="xb-creator-gain">+1,108</span>
         </a>
       </li><li>
         <a class="xb-creator-row" href="https://x.com/LuBtc888" target="_blank" rel="noopener noreferrer">
@@ -443,7 +496,7 @@
             <span class="xb-creator-name">0x鸣人</span>
             <span class="xb-creator-handle">@LuBtc888</span>
           </span>
-          <span class="xb-creator-gain">+1025</span>
+          <span class="xb-creator-gain">+1,025</span>
         </a>
       </li><li>
         <a class="xb-creator-row" href="https://x.com/miles_mazy" target="_blank" rel="noopener noreferrer">
@@ -455,37 +508,7 @@
           </span>
           <span class="xb-creator-gain">+946</span>
         </a>
-      </li><li>
-        <a class="xb-creator-row" href="https://x.com/DTAOWY" target="_blank" rel="noopener noreferrer">
-          <span class="xb-creator-rank" data-rank="7">7</span>
-          <span class="xb-creator-av">乌</span>
-          <span class="xb-creator-info">
-            <span class="xb-creator-name">乌暗熊🐻</span>
-            <span class="xb-creator-handle">@DTAOWY</span>
-          </span>
-          <span class="xb-creator-gain">+934</span>
-        </a>
-      </li><li>
-        <a class="xb-creator-row" href="https://x.com/fchn161037" target="_blank" rel="noopener noreferrer">
-          <span class="xb-creator-rank" data-rank="8">8</span>
-          <span class="xb-creator-av">区</span>
-          <span class="xb-creator-info">
-            <span class="xb-creator-name">区块练习生</span>
-            <span class="xb-creator-handle">@fchn161037</span>
-          </span>
-          <span class="xb-creator-gain">+563</span>
-        </a>
-      </li><li>
-        <a class="xb-creator-row" href="https://x.com/0x_dcgbb" target="_blank" rel="noopener noreferrer">
-          <span class="xb-creator-rank" data-rank="9">9</span>
-          <span class="xb-creator-av">曾</span>
-          <span class="xb-creator-info">
-            <span class="xb-creator-name">曾经是个赌神</span>
-            <span class="xb-creator-handle">@0x_dcgbb</span>
-          </span>
-          <span class="xb-creator-gain">+561</span>
-        </a>
-      </li></ol>
+      </li></ol></div>
           </div>
           <div class="xb-plugin-card">
             <div class="xb-plugin-head"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</div>
@@ -506,7 +529,7 @@
       <div class="xb-wrap">
         <div class="xb-art-head">
           <div class="xb-art-title-wrap">
-            <h2 id="xb-art-heading">热门文章</h2>
+            <h2 id="xb-art-heading"><a class="xb-board-link" href="/boards/articles/">热门文章<span aria-hidden="true"> ↗</span></a></h2>
             <span id="xb-art-count" class="xb-art-count">30 篇</span>
           </div>
           <label class="xb-query"><svg class="n-icon xb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg><input id="xb-art-search" class="xb-search" type="search" placeholder="搜索文章或作者" aria-label="搜索热门文章"></label>
@@ -517,99 +540,105 @@
           <button type="button" class="xb-art-tab" role="tab" aria-controls="xb-art-grid" id="xb-region-trans" tabindex="-1" data-art-region="trans" aria-selected="false">海外精译</button>
           <button type="button" class="xb-art-tab" role="tab" aria-controls="xb-art-grid" id="xb-region-gl" tabindex="-1" data-art-region="gl" aria-selected="false">全球英文</button>
         </div>
-        <div id="xb-art-grid" class="xb-art-grid" role="tabpanel" aria-labelledby="xb-region-all"><a class="xb-art-card" href="https://x.com/Re7_AI/status/2135545420210466955" target="_blank" rel="noopener noreferrer">
+        <div id="xb-art-grid" class="xb-art-grid" role="tabpanel" aria-labelledby="xb-region-all" data-nosnippet><a class="xb-art-card" href="https://x.com/Re7_AI/status/2135545420210466955" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>2027年普通人的新蓝海：抖音小站全面拆解，独立开发</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-23</span></div>
           <span class="xb-art-rank" data-rank="1">1</span>
         </div>
         <div class="xb-art-body">
           <h3>2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客</h3>
           <p class="xb-art-excerpt">12月15日，抖音小站刚刚开放竖屏作品投稿 没过五天，有人就把短视频里常见的解压捏捏乐，做成了一个刷到就能直接用手戳的小游戏，这个号靠一个借助AI 20分钟就能做出来的小游戏一天涨粉 10 万</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">睿</span><span>睿奇Re7</span></span>
-          </div>
+          <div class="xb-art-author">睿奇Re7</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>12777 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>127.8万 曝光</span>
+              <strong>1.3万 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a><a class="xb-art-card" href="https://x.com/gelen5_young/status/2134667281716453413" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>我发现了Muse一个极其变态的自动化赚钱玩法，正在拿</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-20</span></div>
           <span class="xb-art-rank" data-rank="2">2</span>
         </div>
         <div class="xb-art-body">
           <h3>我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和…</h3>
           <p class="xb-art-excerpt">我有一个可能会得罪很多人的观点。 如果你每个月都在给 AI 交钱，却从来没有尝试过让 AI 给你赚钱，那你很可能把这场技术革命用反了。 过去两年，我发现一个特别有意思的现象。</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">G</span><span>Gelen</span></span>
-          </div>
+          <div class="xb-art-author">Gelen</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>5201 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>115.9万 曝光</span>
+              <strong>5,278 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a><a class="xb-art-card" href="https://x.com/boss_leo_liu/status/2135941057158500481" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>【官方｜精译】2026 年最实用的 70 条 Goo</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-24</span></div>
           <span class="xb-art-rank" data-rank="3">3</span>
         </div>
         <div class="xb-art-body">
           <h3>【官方｜精译】2026 年最实用的 70 条 Google AI 技巧与提示词</h3>
           <p class="xb-art-excerpt">译者注：本文创译自 News from Google (@NewsFromGoogle) 的英文 X 长文 70 of our most helpful tips and prompts of 202</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">刘</span><span>刘老板（赛博版）</span></span>
-          </div>
+          <div class="xb-art-author">刘老板（赛博版）</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>4977 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>20.6万 曝光</span>
+              <strong>4,980 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a><a class="xb-art-card" href="https://x.com/momo_peggy/status/2135322580060131817" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>不会Blender，也能做3D科普视频？我把整个AI</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-22</span></div>
           <span class="xb-art-rank" data-rank="4">4</span>
         </div>
         <div class="xb-art-body">
           <h3>不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍</h3>
           <p class="xb-art-excerpt">大家好，我是夏林果！最近在研究出海不露脸的视频赛道！～ 如果你想找一个不用露脸、又能轻松跨语言出海的赛道，可以重点看看3D剖面科普视频赛道，比如这个youtube的视频</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">夏</span><span>夏林果的出海日记</span></span>
-          </div>
+          <div class="xb-art-author">夏林果的出海日记</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>4174 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>39.7万 曝光</span>
+              <strong>4,176 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a><a class="xb-art-card" href="https://x.com/Khazix0918/status/2135563695250092493" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>分享一个我连用了20天的Prompt，让AI每天主动</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-23</span></div>
           <span class="xb-art-rank" data-rank="5">5</span>
         </div>
         <div class="xb-art-body">
           <h3>分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。</h3>
           <p class="xb-art-excerpt">最近，xQc的这个状态的变化，我觉得非常有意思。 可能还有人不知道他和最近的故事，我简单的说一下。 xQc，国外一个人气非常高的游戏主播，也是最近AI圈里的大红人。 这哥们最近一直在直播用AI做游戏。</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">数</span><span>数字生命卡兹克</span></span>
-          </div>
+          <div class="xb-art-author">数字生命卡兹克</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>3142 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>43.3万 曝光</span>
+              <strong>3,143 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a><a class="xb-art-card" href="https://x.com/AYi_AInotes/status/2135582193573679614" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>微信小游戏开发变现保姆级教程：GPT-6.3 Ast</span></div>
+          <div class="xb-art-cover-ph"><span>2026-12-23</span></div>
           <span class="xb-art-rank" data-rank="6">6</span>
         </div>
         <div class="xb-art-body">
           <h3>微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（…</h3>
           <p class="xb-art-excerpt">先说个实在的：今年 AI 圈最被低估的个人搞钱方向，就是做纯广告变现的微信小游戏。 微信官方披露季度流水超 1,000 万元的小游戏已有 300 多款，而且个人主体走纯广告模式不用等版号就能上架，累计</p>
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">A</span><span>AYi</span></span>
-          </div>
+          <div class="xb-art-author">AYi</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>2388 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              <span>43.6万 曝光</span>
+              <strong>2,389 收藏</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
@@ -624,22 +653,22 @@
       <div class="xb-wrap">
         <div class="xb-ov-head">
           <h2 id="xb-ov-title">细分爆款速览</h2>
-          <p>从小号爆款、短时增长和海外热帖中找选题</p>
+          <p>想按总浏览量找热门推文？查看<a class="xb-board-link" href="/boards/views/">24 小时曝光榜<span aria-hidden="true"> ↗</span></a></p>
         </div>
         <div class="xb-ov-grid">
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>低粉爆款榜</h3>
+              <h3><a class="xb-board-link" href="/boards/small/">低粉爆款榜<span aria-hidden="true"> ↗</span></a></h3>
               <button type="button" class="xb-side-more" data-jump-board="small">完整榜<svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
             <p class="xb-mini-sub">单帖曝光量与作者粉丝数的比值</p>
-            <ol id="xb-mini-small" class="xb-mini-list"><li>
+            <div data-nosnippet><ol id="xb-mini-small" class="xb-mini-list"><li>
         <a class="xb-mini-row" href="https://x.com/SNS_difficult31/status/2136299685384180099" target="_blank" rel="noopener noreferrer">
           <div>
             <span class="xb-mini-title">男⇆汉 像这样很帅气的说法，女生版是什么</span>
             <span class="xb-mini-meta">@SNS_difficult31 · 粉丝 119</span>
           </div>
-          <span class="xb-mini-val">59353×</span>
+          <span class="xb-mini-val">59,353×</span>
         </a>
       </li><li>
         <a class="xb-mini-row" href="https://x.com/2irdef/status/2136259478513500409" target="_blank" rel="noopener noreferrer">
@@ -647,7 +676,7 @@
             <span class="xb-mini-title">耶稣生日快乐，幸福满满，话不多说，懂的都懂</span>
             <span class="xb-mini-meta">@2irdef · 粉丝 34</span>
           </div>
-          <span class="xb-mini-val">31596×</span>
+          <span class="xb-mini-val">31,596×</span>
         </a>
       </li><li>
         <a class="xb-mini-row" href="https://x.com/suuuumo114514/status/2136401099343139168" target="_blank" rel="noopener noreferrer">
@@ -655,7 +684,7 @@
             <span class="xb-mini-title">我们公司好像有人向劳动基准监督署举报了上班前5分钟做广播体操的事，结果我拿到了大约10万日元，笑死</span>
             <span class="xb-mini-meta">@suuuumo114514 · 粉丝 234</span>
           </div>
-          <span class="xb-mini-val">31387×</span>
+          <span class="xb-mini-val">31,387×</span>
         </a>
       </li><li>
         <a class="xb-mini-row" href="https://x.com/CHIMKardashian/status/2136450579656249390" target="_blank" rel="noopener noreferrer">
@@ -663,18 +692,18 @@
             <span class="xb-mini-title">英国最搞笑的事情之一，就是我们有一家假装自己是日本品牌的服装公司</span>
             <span class="xb-mini-meta">@CHIMKardashian · 粉丝 94</span>
           </div>
-          <span class="xb-mini-val">23898×</span>
+          <span class="xb-mini-val">23,898×</span>
         </a>
-      </li></ol>
+      </li></ol></div>
           </article>
 
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>6h 上升最快</h3>
+              <h3><a class="xb-board-link" href="/boards/rising/">短时上升榜<span aria-hidden="true"> ↗</span></a></h3>
               <button type="button" class="xb-side-more" data-jump-board="rising">完整榜<svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
-            <p class="xb-mini-sub">近 6–8 小时新帖 · 按每小时曝光增速排序</p>
-            <ol id="xb-mini-rising" class="xb-mini-list"><li>
+            <p class="xb-mini-sub">近期新帖，按每小时曝光排序</p>
+            <div data-nosnippet><ol id="xb-mini-rising" class="xb-mini-list"><li>
         <a class="xb-mini-row" href="https://x.com/Love_riji/status/2136592825383027082" target="_blank" rel="noopener noreferrer">
           <div>
             <span class="xb-mini-title">活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪</span>
@@ -706,16 +735,16 @@
           </div>
           <span class="xb-mini-val">2万/时</span>
         </a>
-      </li></ol>
+      </li></ol></div>
           </article>
 
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>海外热榜</h3>
+              <h3><a class="xb-board-link" href="/boards/overseas/">海外热榜<span aria-hidden="true"> ↗</span></a></h3>
               <button type="button" class="xb-side-more" data-jump-board="overseas">完整榜<svg class="n-icon xb-chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
             <p class="xb-mini-sub">按海外帖子的总曝光排序</p>
-            <ol id="xb-mini-overseas" class="xb-mini-list"><li>
+            <div data-nosnippet><ol id="xb-mini-overseas" class="xb-mini-list"><li>
         <a class="xb-mini-row" href="https://x.com/nhk_kouhaku/status/2136265813602750793" target="_blank" rel="noopener noreferrer">
           <div>
             <span class="xb-mini-title">🔴第77届 #NHK紅白 ⚪️ 出场曲目顺序已确定🎉 详情请见👉 https://www.nhk.or.jp/kouhaku/topics77/topics-20261225_1.html?cid=khhk-x-khhp-261225-07 距离除夕夜还有6天✨</span>
@@ -747,13 +776,13 @@
           </div>
           <span class="xb-mini-val">752.4万 曝光</span>
         </a>
-      </li></ol>
+      </li></ol></div>
           </article>
         </div>
       </div>
     </section>
-    <script id="xb-seed-data" type="application/json">{"at":1798270010712,"updatedAt":"2026-12-26T07:26:50.712Z","source":"xbangdan","lists":{"speed":[{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","metric":"21.3万","url":"https://x.com/Love_riji/status/2136592825383027082","author":"观察日记","handle":"@Love_riji","followers":"10000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","mediaType":"video","duration":"1:30","views":1853100,"bookmarks":240,"likes":1151,"viewsPerHour":213000,"createdAt":1798238676452,"bookmarkRate":"0.02%"},{"title":"抖音果然还是凌晨的时候，审核容易放水，凌晨直播卖男装的不多见，卖男装还能有这么多人看得更不多见，主播拿捏男人心理这一方面真有一套。","metric":"13.4万","url":"https://x.com/limio67637193/status/2136559576170582174","author":"阿淼","handle":"@limio67637193","followers":"11000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136559499410563072/img/-KmO6R88YPAUv1dM.jpg","avatar":"https://pbs.twimg.com/profile_images/1776194256455233537/qgwfoqIb_200x200.jpg","mediaType":"video","duration":"3:22","views":1460600,"bookmarks":333,"likes":931,"viewsPerHour":134000,"createdAt":1798230756452,"bookmarkRate":"0.04%"},{"title":"我到今天才知道东郊到家还有这服务。","metric":"3.0万","url":"https://x.com/wym668/status/2136633735160426959","author":"悟空知识分享","handle":"@wym668","followers":"33426","thumb":"https://pbs.twimg.com/media/HabY2CFaQAA86e-.jpg?name=orig","avatar":"https://pbs.twimg.com/profile_images/2043404264979185664/SIN4L2TF_200x200.jpg","mediaType":"photo","views":166999,"bookmarks":26,"likes":57,"viewsPerHour":30000,"createdAt":1798248153000,"bookmarkRate":"0.02%"},{"title":"刚得到消息！！ 华为许同学的直属领导和导师 已经被火速开除了…","metric":"2.6万","url":"https://x.com/AndyHu44502446/status/2136617739577925969","author":"Andy Woo","handle":"@AndyHu44502446","followers":"10600","avatar":"https://pbs.twimg.com/profile_images/2097965060438265856/BrFyseUn_200x200.jpg","mediaType":"text","views":125520,"bookmarks":20,"likes":332,"viewsPerHour":26000,"createdAt":1798244340000,"bookmarkRate":"0.02%"},{"title":"知道为什么不招母人了吗😁","metric":"2.0万","url":"https://x.com/anblk984/status/2136636822176579746","author":"琵琶牧々","handle":"@anblk984","followers":"19788","thumb":"https://pbs.twimg.com/media/Habb3XabsAApay7.jpg?name=orig","avatar":"https://pbs.twimg.com/profile_images/2091015106889166848/J7fbT7o7_200x200.jpg","mediaType":"photo","views":131587,"bookmarks":77,"likes":797,"viewsPerHour":20000,"createdAt":1798248889000,"bookmarkRate":"0.06%"},{"title":"果然不出所料， 具俊晔， 还是没能守住当初许下的初心，终于在大S的房子卖出去时候显出了原形！ 大S的房子卖出去了，折合人民币6930万元，比当时…","metric":"1.6万","url":"https://x.com/5yNMMShAXi5kYQg/status/2136612958285246902","author":"Hansle🍐🍐(小鸡哥)","handle":"@5yNMMShAXi5kYQg","followers":"11000","thumb":"https://pbs.twimg.com/media/HabFPsabsAAPiH8.jpg?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/1405996558395396101/5w3QDu6h_200x200.jpg","mediaType":"photo","views":116800,"bookmarks":94,"likes":133,"viewsPerHour":16000,"createdAt":1798243716453,"bookmarkRate":"0.03%"},{"title":"24岁四川足球体育生直播。","metric":"1.6万","url":"https://x.com/o88oio/status/2136656256027021315","author":"南知意","handle":"@o88oio","followers":"431000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136656156064194560/img/EqqjijLJrhjfH2yx.jpg","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","mediaType":"video","duration":"1:17","views":70400,"bookmarks":247,"likes":925,"viewsPerHour":16000,"createdAt":1798254156453,"bookmarkRate":"0.61%"},{"title":"陈律问耿星奇上次复习是什么时候？？！","metric":"1.5万","url":"https://x.com/o88oio/status/2136683637655642538","author":"南知意","handle":"@o88oio","followers":"431000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136683592726269952/img/-BiwYGiwqlI7j-4Z.jpg","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","mediaType":"video","duration":"0:26","views":39000,"bookmarks":12,"likes":73,"viewsPerHour":15000,"createdAt":1798260636453,"bookmarkRate":"0.05%"},{"title":"中华文明五千年，至少被按死过5次。每一次，都是真到绝境，差一口气，就彻底断子绝孙，地球多出一个无人区，人类文明直接降级。 但更邪门的是每次，都在最后…","metric":"1.3万","url":"https://x.com/hhp121222/status/2136592461774594203","author":"寂寞的乔丹","handle":"@hhp121222","followers":"22880","avatar":"https://pbs.twimg.com/profile_images/2108968920015405056/9oTIlgPf_200x200.jpg","mediaType":"text","views":59444,"bookmarks":98,"likes":198,"viewsPerHour":13000,"createdAt":1798238313000,"bookmarkRate":"0.16%"},{"title":"欧洲至今仍在运转的帕特诺斯特循环电梯。因没有门且全程不停，乘客必须看准时机跨入敞开的木隔间。 这种电梯诞生于十九世纪末，全靠两根闭合铁链带动隔间循环…","metric":"1.2万","url":"https://x.com/vicky22955256/status/2136619044841435240","author":"Luckylab_Vicky","handle":"@vicky22955256","followers":"56000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136618912087441408/img/YDBRYRay1mpSbRmE.jpg","avatar":"https://pbs.twimg.com/profile_images/1764293321336541184/7XSVK4lx_200x200.jpg","mediaType":"video","duration":"0:48","views":82800,"bookmarks":33,"likes":97,"viewsPerHour":12000,"createdAt":1798245156453,"bookmarkRate":"0.03%"}],"views":[{"title":"刚才经过心斋桥，在一堵墙面前聚了一两百名妹子，我还以为现在流行什么新的我不知道的圣诞仪式… 凑近了一瞧，哦，建筑工地的铁皮外墙能用磁吸固定手机，大家…","metric":"209.1万","url":"https://x.com/qiancaobuzhiqiu/status/2136381913116152130","author":"浅草不知秋～姚远","handle":"@qiancaobuzhiqiu","followers":"49000","thumb":"https://pbs.twimg.com/media/HaXz-EUaoAAFEaZ.jpg?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/1231559248548515840/VC2mRMgx_200x200.jpg","mediaType":"photo","views":2091000,"bookmarks":2274,"likes":23547,"viewsPerHour":92522,"createdAt":1798188636453,"bookmarkRate":"0.11%"},{"title":"华为那个事最简单明显的就是许跳楼前一天给同事买了瑞幸，结果所有人都不要。 是多严重的抱团霸凌才会出现这种情况。","metric":"154.5万","url":"https://x.com/DUBIANCHEOVO/status/2136365704635113805","author":"我需要一张绿卡","handle":"@DUBIANCHEOVO","followers":"14551","avatar":"https://pbs.twimg.com/profile_images/1938921272978624512/kd5q0-B6_200x200.jpg","mediaType":"text","views":1570727,"bookmarks":639,"likes":13308,"viewsPerHour":65190,"createdAt":1798184250000,"bookmarkRate":"0.04%"},{"title":"中国女主播为测试不脱妆粉底液，往自己脸上泼脏水和酱油，这钱真该她挣。","metric":"143.0万","url":"https://x.com/pianhangx/status/2136403396047573195","author":"偏航","handle":"@pianhangx","followers":"27000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136403321867161600/img/yJF9BLeJsyb43l_r.jpg","avatar":"https://pbs.twimg.com/profile_images/2063636162204606464/z7z4MGDe_200x200.jpg","mediaType":"video","duration":"0:25","views":1430000,"bookmarks":352,"likes":1570,"viewsPerHour":67453,"createdAt":1798193676453,"bookmarkRate":"0.02%"},{"title":"12月25日，虾哥日报第597天 今日讲解《股票大作手回忆录》第五章。 大钱不在小波动里，而在大趋势之中。 什么叫赌博？ 每天盯着价格涨跌，试图抓住…","metric":"142.4万","url":"https://x.com/PolskaCebula/status/2136373783917428953","author":"虾哥","handle":"@PolskaCebula","followers":"49000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136373617424531456/img/Zwxe1aHYb0LIjBng.jpg","avatar":"https://pbs.twimg.com/profile_images/1927382723959689216/q2RzKfyN_200x200.jpg","mediaType":"video","duration":"1:06","views":1424000,"bookmarks":11723,"likes":27604,"viewsPerHour":61379,"createdAt":1798186476453,"bookmarkRate":"0.82%"},{"title":"签证官：“你为什么想去美国？” 我：“我女儿在美国读博士六年了，今年终于要毕业，我想去参加她的毕业典礼。” 签证官：“她学的是什么专业？” 我：“生…","metric":"132.3万","url":"https://x.com/ChenYiDream/status/2136387862698279086","author":"辰一","handle":"@ChenYiDream","followers":"12000","views":1323000,"viewsPerHour":59595,"createdAt":1798190076453},{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","metric":"118.9万","url":"https://x.com/Love_riji/status/2136592825383027082","author":"观察日记","handle":"@Love_riji","followers":"10000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","mediaType":"video","duration":"1:30","views":1189000,"bookmarks":240,"likes":1151,"viewsPerHour":136667,"createdAt":1798238676453,"bookmarkRate":"0.02%"}],"rising":[{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","metric":"21.3万","url":"https://x.com/Love_riji/status/2136592825383027082","author":"观察日记","handle":"@Love_riji","followers":"10000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","mediaType":"video","duration":"1:30","views":1853100,"bookmarks":240,"likes":1151,"viewsPerHour":213000,"createdAt":1798238676452,"bookmarkRate":"0.02%"},{"title":"我到今天才知道东郊到家还有这服务。","metric":"3万","url":"https://x.com/wym668/status/2136633735160426959","author":"悟空知识分享","handle":"@wym668","followers":"33000","thumb":"https://pbs.twimg.com/media/HabY2CFaQAA86e-.jpg?name=orig","avatar":"https://pbs.twimg.com/profile_images/2043404264979185664/SIN4L2TF_200x200.jpg","mediaType":"photo","views":177000,"bookmarks":26,"likes":57,"viewsPerHour":30000,"createdAt":1798248756452,"bookmarkRate":"0.02%"},{"title":"刚得到消息！！ 华为许同学的直属领导和导师 已经被火速开除了…","metric":"2.6万","url":"https://x.com/AndyHu44502446/status/2136617739577925969","author":"Andy Woo","handle":"@AndyHu44502446","followers":"11000","avatar":"https://pbs.twimg.com/profile_images/2097965060438265856/BrFyseUn_200x200.jpg","mediaType":"text","views":182000,"bookmarks":20,"likes":332,"viewsPerHour":26000,"createdAt":1798244796452,"bookmarkRate":"0.02%"},{"title":"知道为什么不招母人了吗😁","metric":"2万","url":"https://x.com/anblk984/status/2136636822176579746","author":"琵琶牧々","handle":"@anblk984","followers":"20000","thumb":"https://pbs.twimg.com/media/Habb3XabsAApay7.jpg?name=orig","avatar":"https://pbs.twimg.com/profile_images/2091015106889166848/J7fbT7o7_200x200.jpg","mediaType":"photo","views":114000,"bookmarks":77,"likes":797,"viewsPerHour":20000,"createdAt":1798249476453,"bookmarkRate":"0.06%"},{"title":"24岁四川足球体育生直播。","metric":"1.6万","url":"https://x.com/o88oio/status/2136656256027021315","author":"南知意","handle":"@o88oio","followers":"431000","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136656156064194560/img/EqqjijLJrhjfH2yx.jpg","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","mediaType":"video","duration":"1:17","views":70400,"bookmarks":247,"likes":925,"viewsPerHour":16000,"createdAt":1798254156453,"bookmarkRate":"0.61%"},{"title":"果然不出所料， 具俊晔， 还是没能守住当初许下的初心，终于在大S的房子卖出去时候显出了原形！ 大S的房子卖出去了，折合人民币6930万元，比当时…","metric":"1.6万","url":"https://x.com/5yNMMShAXi5kYQg/status/2136612958285246902","author":"Hansle🍐🍐(小鸡哥)","handle":"@5yNMMShAXi5kYQg","followers":"11000","thumb":"https://pbs.twimg.com/media/HabFPsabsAAPiH8.jpg?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/1405996558395396101/5w3QDu6h_200x200.jpg","mediaType":"photo","views":116800,"bookmarks":94,"likes":133,"viewsPerHour":16000,"createdAt":1798243716453,"bookmarkRate":"0.03%"}],"small":[{"title":"男⇆汉 像这样很帅气的说法，女生版是什么","metric":"706.3万","url":"https://x.com/SNS_difficult31/status/2136299685384180099","author":"サハラ","handle":"@SNS_difficult31","followers":"119","avatar":"https://pbs.twimg.com/profile_images/2121632521779912704/n4kdLEII_200x200.jpg","mediaType":"text","views":7062994,"bookmarks":3196,"likes":68182,"viewsPerHour":164897,"createdAt":1798168510000,"bookmarkRate":"0.05%"},{"title":"耶稣生日快乐，幸福满满，话不多说，懂的都懂","metric":"107.4万","url":"https://x.com/2irdef/status/2136259478513500409","author":"MJ","handle":"@2irdef","followers":"34","avatar":"https://pbs.twimg.com/profile_images/2135926839898243072/6Z4uAGMj_200x200.jpg","mediaType":"text","views":1074276,"bookmarks":1760,"likes":35192,"viewsPerHour":25492,"createdAt":1798158924000,"bookmarkRate":"0.16%"},{"title":"我们公司好像有人向劳动基准监督署举报了上班前5分钟做广播体操的事，结果我拿到了大约10万日元，笑死","metric":"734.4万","url":"https://x.com/suuuumo114514/status/2136401099343139168","author":"しましま\\","handle":"@suuuumo114514","followers":"234","avatar":"https://pbs.twimg.com/profile_images/2033182054301773824/YZSpeDy7_200x200.jpg","mediaType":"text","views":7344469,"bookmarks":3705,"likes":126674,"viewsPerHour":142765,"createdAt":1798192689000,"bookmarkRate":"0.05%"},{"title":"英国最搞笑的事情之一，就是我们有一家假装自己是日本品牌的服装公司","metric":"224.6万","url":"https://x.com/CHIMKardashian/status/2136450579656249390","author":"Divayth She/Hyr","handle":"@CHIMKardashian","followers":"94","avatar":"https://pbs.twimg.com/profile_images/2115487897944051712/BRnSwjIb_200x200.jpg","mediaType":"text","views":2246415,"bookmarks":2371,"likes":49114,"viewsPerHour":68888,"createdAt":1798204486000,"bookmarkRate":"0.11%"},{"title":"说实话，我觉得查理·柯克这个梗能火这么久，是因为品牌方没法把它当成梗来毁掉","metric":"207.5万","url":"https://x.com/JosephTresselt/status/2136293762192035894","author":"joseph","handle":"@JosephTresselt","followers":"88","avatar":"https://pbs.twimg.com/profile_images/2053935958177779712/uTIXzvGk_200x200.jpg","mediaType":"text","views":2074826,"bookmarks":3531,"likes":209147,"viewsPerHour":45931,"createdAt":1798167097000,"bookmarkRate":"0.17%"},{"title":"那些 AI 蓝标账号假装自己在乎速通社区，让 Claude 用 2A06 汇编给他们写了一段歌词几乎狗屁不通的音乐视频，去祝贺一个自己都让 Claude 在《超级马力欧兄弟》里找新 ACE 漏洞的人。你们全都是蹭流量的寄生虫","metric":"6.9万","url":"https://x.com/bunketyjunkety/status/2136347293091557455","author":"bunkety","handle":"@bunketyjunkety","followers":"3","avatar":"https://pbs.twimg.com/profile_images/2079427205176729600/sPC0HjvC_200x200.jpg","mediaType":"text","views":68712,"bookmarks":326,"likes":3649,"viewsPerHour":1837,"createdAt":1798179860000,"bookmarkRate":"0.47%"}],"overseas":[{"title":"🔴第77届 #NHK紅白 ⚪️ 出场曲目顺序已确定🎉 详情请见👉 https://www.nhk.or.jp/kouhaku/topics77/topics-20261225_1.html?cid=khhk-x-khhp-261225-07 距离除夕夜还有6天✨","metric":"1841.2万","url":"https://x.com/nhk_kouhaku/status/2136265813602750793","author":"NHK紅白歌合戦","handle":"@nhk_kouhaku","followers":"847691","thumb":"https://pbs.twimg.com/media/HaWKb1sbYAAiyJ0.jpg","avatar":"https://pbs.twimg.com/profile_images/2100042415021469696/F8RCzzfm_normal.jpg","mediaType":"photo","views":18412046,"bookmarks":44099,"likes":199578,"viewsPerHour":479056,"createdAt":1798131634000,"bookmarkRate":"0.24%"},{"title":"等等，我可以直接用加密货币在大品牌购物吗？ 购物、旅行、科技、游戏、音乐等等都可以。 不需要加密卡，不需要先兑换成法币，不需要 KYC。 只需选好品牌，用 BTC、USDC、USDT 支付，就能立刻拿到礼品卡。 好吧，这确实挺实用的 👇","metric":"1235.2万","url":"https://x.com/Cryptorefills/status/2097287293111316871","author":"Cryptorefills","handle":"@Cryptorefills","followers":"10146","avatar":"https://pbs.twimg.com/profile_images/1691569800835665925/-x-GqoWl_normal.jpg","mediaType":"text","views":12352209,"bookmarks":477,"likes":1669,"viewsPerHour":4715,"createdAt":1788838431000,"bookmarkRate":"0.00%"},{"title":"关注这些账号来学习： ETF：@ProShares 投资：@Wolf_Financial 成长：@SelfTSuccess 商业：@TheXAdsGuy CEO：@GavBlaxberg","metric":"843.5万","url":"https://x.com/SelfTSuccess/status/2113330655786340634","author":"Self Taught Success","handle":"@SelfTSuccess","followers":"450211","avatar":"https://pbs.twimg.com/profile_images/1738928780423450624/mfNPZfoo_normal.jpg","mediaType":"text","views":8435156,"bookmarks":11938,"likes":72689,"viewsPerHour":5416,"createdAt":1792663466000,"bookmarkRate":"0.14%"},{"title":"塔摩利，从 Mステ 毕业 https://www.oricon.co.jp/news/2502465/full/?utm_source=Twitter&utm_medium=social&ref_cd=jstw001 ⠀ 《MUSIC STATION》于1986年10月开播。塔摩利作为继关口宏之后的第2代主持人，从1987年4月起出演。2","metric":"752.4万","url":"https://x.com/oricon/status/2136409158090207305","author":"オリコンニュース","handle":"@oricon","followers":"2008140","thumb":"https://pbs.twimg.com/media/HaYMzgpagAAZEiX.jpg","avatar":"https://pbs.twimg.com/profile_images/1973257109249859584/WFHRjCtC_normal.png","mediaType":"photo","views":7524254,"bookmarks":4456,"likes":124239,"viewsPerHour":259989,"createdAt":1798165810000,"bookmarkRate":"0.06%"},{"title":"连一毫米都没看过《鬼灭之刃》的老公：“我要是鬼的话，肯定先去把锻刀师杀掉啊”","metric":"660.9万","url":"https://x.com/kiss_a_vivino/status/2136317063878836385","author":"桜庭微々乃🥀","handle":"@kiss_a_vivino","followers":"2973","avatar":"https://pbs.twimg.com/profile_images/2037465207921098753/OajFaxQi_normal.jpg","mediaType":"text","views":6608719,"bookmarks":2555,"likes":99841,"viewsPerHour":188606,"createdAt":1798143853000,"bookmarkRate":"0.04%"},{"title":"我觉得任何《哈利·波特》粉丝都不会反对这个对比","metric":"649.7万","url":"https://x.com/yowtfahhh/status/2136410967177109757","author":"Fahhh","handle":"@yowtfahhh","followers":"37289","thumb":"https://pbs.twimg.com/media/HaYOGJxasAAT6Cb.jpg","avatar":"https://pbs.twimg.com/profile_images/2034170082105167872/-hpVk3JK_normal.jpg","mediaType":"photo","views":6496952,"bookmarks":3892,"likes":29755,"viewsPerHour":225425,"createdAt":1798166241000,"bookmarkRate":"0.06%"}],"articles":[{"title":"2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客","metric":"12777","url":"https://x.com/Re7_AI/status/2135545420210466955","author":"睿奇Re7","handle":"@Re7_AI","followers":"14326","thumb":"https://pbs.twimg.com/media/HaLnZlBbQAAFxF9?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/2090831048385101824/d9kCEKJk_200x200.jpg","mediaType":"article","excerpt":"12月15日，抖音小站刚刚开放竖屏作品投稿 没过五天，有人就把短视频里常见的解压捏捏乐，做成了一个刷到就能直接用手戳的小游戏，这个号靠一个借助AI 20分钟就能做出来的小游戏一天涨粉 10 万","region":"cn","views":1278369,"bookmarks":12857,"likes":8160,"viewsPerHour":16545,"createdAt":1797988679000,"bookmarkRate":"1.01%"},{"title":"我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和…","metric":"5201","url":"https://x.com/gelen5_young/status/2134667281716453413","author":"Gelen","handle":"@gelen5_young","followers":"8264","thumb":"https://pbs.twimg.com/media/HZ_bw5MaUAAZpxA?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/2133575239321960448/Gprfgi5h_200x200.png","mediaType":"article","excerpt":"我有一个可能会得罪很多人的观点。 如果你每个月都在给 AI 交钱，却从来没有尝试过让 AI 给你赚钱，那你很可能把这场技术革命用反了。 过去两年，我发现一个特别有意思的现象。","region":"cn","views":1159094,"bookmarks":5278,"likes":2889,"viewsPerHour":8559,"createdAt":1797779314000,"bookmarkRate":"0.46%"},{"title":"【官方｜精译】2026 年最实用的 70 条 Google AI 技巧与提示词","metric":"4977","url":"https://x.com/boss_leo_liu/status/2135941057158500481","author":"刘老板（赛博版）","handle":"@boss_leo_liu","followers":"6022","thumb":"https://pbs.twimg.com/media/HaRiSsZasAAWUmm?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/2122240681322418176/GR_q5aMe_200x200.jpg","mediaType":"article","excerpt":"译者注：本文创译自 News from Google (@NewsFromGoogle) 的英文 X 长文 70 of our most helpful tips and prompts of 202","region":"cn","views":205732,"bookmarks":4980,"likes":2261,"viewsPerHour":4029,"createdAt":1798083006000,"bookmarkRate":"2.42%"},{"title":"不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍","metric":"4174","url":"https://x.com/momo_peggy/status/2135322580060131817","author":"夏林果的出海日记","handle":"@momo_peggy","followers":"11146","thumb":"https://pbs.twimg.com/media/HaIvozvbAAEv-SE?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/2079398487985451008/7ZGDDeEM_200x200.jpg","mediaType":"article","excerpt":"大家好，我是夏林果！最近在研究出海不露脸的视频赛道！～ 如果你想找一个不用露脸、又能轻松跨语言出海的赛道，可以重点看看3D剖面科普视频赛道，比如这个youtube的视频","region":"cn","views":396715,"bookmarks":4176,"likes":2333,"viewsPerHour":4311,"createdAt":1797935550000,"bookmarkRate":"1.05%"},{"title":"分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。","metric":"3142","url":"https://x.com/Khazix0918/status/2135563695250092493","author":"数字生命卡兹克","handle":"@Khazix0918","followers":"172932","thumb":"https://pbs.twimg.com/media/HaMKn8MbMAATssm?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/1756592360367259648/GXJ4Kl6w_200x200.jpg","mediaType":"article","excerpt":"最近，xQc的这个状态的变化，我觉得非常有意思。 可能还有人不知道他和最近的故事，我简单的说一下。 xQc，国外一个人气非常高的游戏主播，也是最近AI圈里的大红人。 这哥们最近一直在直播用AI做游戏。","region":"cn","views":433107,"bookmarks":3143,"likes":2377,"viewsPerHour":5695,"createdAt":1797993036000,"bookmarkRate":"0.73%"},{"title":"微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（…","metric":"2388","url":"https://x.com/AYi_AInotes/status/2135582193573679614","author":"AYi","handle":"@AYi_AInotes","followers":"96526","thumb":"https://pbs.twimg.com/media/HaMTD4iakAAgGE4?format=jpg&name=small","avatar":"https://pbs.twimg.com/profile_images/1989157446829350912/pW828UwK_200x200.jpg","mediaType":"article","excerpt":"先说个实在的：今年 AI 圈最被低估的个人搞钱方向，就是做纯广告变现的微信小游戏。 微信官方披露季度流水超 1,000 万元的小游戏已有 300 多款，而且个人主体走纯广告模式不用等版号就能上架，累计","region":"cn","views":435619,"bookmarks":2389,"likes":1454,"viewsPerHour":5821,"createdAt":1797997446000,"bookmarkRate":"0.55%"}],"creators":[{"title":"曾颖","metric":"+1772","url":"https://x.com/zengying1107","author":"@zengying1107","followers":"228673","avatar":"https://pbs.twimg.com/profile_images/2124409361359581184/cI1d6ATg_normal.jpg"},{"title":"何同学","metric":"+1527","url":"https://x.com/htx8899","author":"@htx8899","followers":"25100"},{"title":"韩泡泡","metric":"+1142","url":"https://x.com/zeusky9","author":"@zeusky9","followers":"21369","avatar":"https://pbs.twimg.com/profile_images/1742404581202747392/U_URIbxS_normal.jpg"},{"title":"南知意","metric":"+1108","url":"https://x.com/o88oio","author":"@o88oio","followers":"431030"},{"title":"0x鸣人","metric":"+1025","url":"https://x.com/LuBtc888","author":"@LuBtc888","followers":"151363"},{"title":"Miles Ma","metric":"+946","url":"https://x.com/miles_mazy","author":"@miles_mazy","followers":"49966","avatar":"https://pbs.twimg.com/profile_images/2087768614258798592/qUW6d1cZ_normal.jpg"},{"title":"乌暗熊🐻","metric":"+934","url":"https://x.com/DTAOWY","author":"@DTAOWY","followers":"28751"},{"title":"区块练习生","metric":"+563","url":"https://x.com/fchn161037","author":"@fchn161037","followers":"24894"},{"title":"曾经是个赌神","metric":"+561","url":"https://x.com/0x_dcgbb","author":"@0x_dcgbb","followers":"34440"}]}}</script>
-    <section class="n-hero" aria-labelledby="nova-headline">
+    <script id="xb-seed-data" type="application/json">{"at":1798270010712,"lists":{"speed":[{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","url":"https://x.com/Love_riji/status/2136592825383027082","metric":"21.3万","author":"观察日记","handle":"@Love_riji","mediaType":"video","duration":"1:30","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","views":1853100,"bookmarks":240,"likes":1151,"viewsPerHour":213000,"createdAt":1798238676452,"followers":"10000","bookmarkRate":"0.02%"},{"title":"抖音果然还是凌晨的时候，审核容易放水，凌晨直播卖男装的不多见，卖男装还能有这么多人看得更不多见，主播拿捏男人心理这一方面真有一套。","url":"https://x.com/limio67637193/status/2136559576170582174","metric":"13.4万","author":"阿淼","handle":"@limio67637193","mediaType":"video","duration":"3:22","avatar":"https://pbs.twimg.com/profile_images/1776194256455233537/qgwfoqIb_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136559499410563072/img/-KmO6R88YPAUv1dM.jpg","views":1460600,"bookmarks":333,"likes":931,"viewsPerHour":134000,"createdAt":1798230756452,"followers":"11000","bookmarkRate":"0.04%"},{"title":"我到今天才知道东郊到家还有这服务。","url":"https://x.com/wym668/status/2136633735160426959","metric":"3.0万","author":"悟空知识分享","handle":"@wym668","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2043404264979185664/SIN4L2TF_200x200.jpg","thumb":"https://pbs.twimg.com/media/HabY2CFaQAA86e-.jpg?name=orig","views":166999,"bookmarks":26,"likes":57,"viewsPerHour":30000,"createdAt":1798248153000,"followers":"33426","bookmarkRate":"0.02%"},{"title":"刚得到消息！！ 华为许同学的直属领导和导师 已经被火速开除了…","url":"https://x.com/AndyHu44502446/status/2136617739577925969","metric":"2.6万","author":"Andy Woo","handle":"@AndyHu44502446","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2097965060438265856/BrFyseUn_200x200.jpg","views":125520,"bookmarks":20,"likes":332,"viewsPerHour":26000,"createdAt":1798244340000,"followers":"10600","bookmarkRate":"0.02%"},{"title":"知道为什么不招母人了吗😁","url":"https://x.com/anblk984/status/2136636822176579746","metric":"2.0万","author":"琵琶牧々","handle":"@anblk984","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2091015106889166848/J7fbT7o7_200x200.jpg","thumb":"https://pbs.twimg.com/media/Habb3XabsAApay7.jpg?name=orig","views":131587,"bookmarks":77,"likes":797,"viewsPerHour":20000,"createdAt":1798248889000,"followers":"19788","bookmarkRate":"0.06%"},{"title":"果然不出所料， 具俊晔， 还是没能守住当初许下的初心，终于在大S的房子卖出去时候显出了原形！ 大S的房子卖出去了，折合人民币6930万元，比当时…","url":"https://x.com/5yNMMShAXi5kYQg/status/2136612958285246902","metric":"1.6万","author":"Hansle🍐🍐(小鸡哥)","handle":"@5yNMMShAXi5kYQg","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/1405996558395396101/5w3QDu6h_200x200.jpg","thumb":"https://pbs.twimg.com/media/HabFPsabsAAPiH8.jpg?format=jpg&name=small","views":116800,"bookmarks":94,"likes":133,"viewsPerHour":16000,"createdAt":1798243716453,"followers":"11000","bookmarkRate":"0.03%"},{"title":"24岁四川足球体育生直播。","url":"https://x.com/o88oio/status/2136656256027021315","metric":"1.6万","author":"南知意","handle":"@o88oio","mediaType":"video","duration":"1:17","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136656156064194560/img/EqqjijLJrhjfH2yx.jpg","views":70400,"bookmarks":247,"likes":925,"viewsPerHour":16000,"createdAt":1798254156453,"followers":"431000","bookmarkRate":"0.61%"},{"title":"陈律问耿星奇上次复习是什么时候？？！","url":"https://x.com/o88oio/status/2136683637655642538","metric":"1.5万","author":"南知意","handle":"@o88oio","mediaType":"video","duration":"0:26","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136683592726269952/img/-BiwYGiwqlI7j-4Z.jpg","views":39000,"bookmarks":12,"likes":73,"viewsPerHour":15000,"createdAt":1798260636453,"followers":"431000","bookmarkRate":"0.05%"},{"title":"中华文明五千年，至少被按死过5次。每一次，都是真到绝境，差一口气，就彻底断子绝孙，地球多出一个无人区，人类文明直接降级。 但更邪门的是每次，都在最后…","url":"https://x.com/hhp121222/status/2136592461774594203","metric":"1.3万","author":"寂寞的乔丹","handle":"@hhp121222","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2108968920015405056/9oTIlgPf_200x200.jpg","views":59444,"bookmarks":98,"likes":198,"viewsPerHour":13000,"createdAt":1798238313000,"followers":"22880","bookmarkRate":"0.16%"},{"title":"欧洲至今仍在运转的帕特诺斯特循环电梯。因没有门且全程不停，乘客必须看准时机跨入敞开的木隔间。 这种电梯诞生于十九世纪末，全靠两根闭合铁链带动隔间循环…","url":"https://x.com/vicky22955256/status/2136619044841435240","metric":"1.2万","author":"Luckylab_Vicky","handle":"@vicky22955256","mediaType":"video","duration":"0:48","avatar":"https://pbs.twimg.com/profile_images/1764293321336541184/7XSVK4lx_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136618912087441408/img/YDBRYRay1mpSbRmE.jpg","views":82800,"bookmarks":33,"likes":97,"viewsPerHour":12000,"createdAt":1798245156453,"followers":"56000","bookmarkRate":"0.03%"}],"views":[{"title":"刚才经过心斋桥，在一堵墙面前聚了一两百名妹子，我还以为现在流行什么新的我不知道的圣诞仪式… 凑近了一瞧，哦，建筑工地的铁皮外墙能用磁吸固定手机，大家…","url":"https://x.com/qiancaobuzhiqiu/status/2136381913116152130","metric":"209.1万","author":"浅草不知秋～姚远","handle":"@qiancaobuzhiqiu","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/1231559248548515840/VC2mRMgx_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaXz-EUaoAAFEaZ.jpg?format=jpg&name=small","views":2091000,"bookmarks":2274,"likes":23547,"viewsPerHour":92522,"createdAt":1798188636453,"followers":"49000","bookmarkRate":"0.11%"},{"title":"华为那个事最简单明显的就是许跳楼前一天给同事买了瑞幸，结果所有人都不要。 是多严重的抱团霸凌才会出现这种情况。","url":"https://x.com/DUBIANCHEOVO/status/2136365704635113805","metric":"154.5万","author":"我需要一张绿卡","handle":"@DUBIANCHEOVO","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/1938921272978624512/kd5q0-B6_200x200.jpg","views":1570727,"bookmarks":639,"likes":13308,"viewsPerHour":65190,"createdAt":1798184250000,"followers":"14551","bookmarkRate":"0.04%"},{"title":"中国女主播为测试不脱妆粉底液，往自己脸上泼脏水和酱油，这钱真该她挣。","url":"https://x.com/pianhangx/status/2136403396047573195","metric":"143.0万","author":"偏航","handle":"@pianhangx","mediaType":"video","duration":"0:25","avatar":"https://pbs.twimg.com/profile_images/2063636162204606464/z7z4MGDe_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136403321867161600/img/yJF9BLeJsyb43l_r.jpg","views":1430000,"bookmarks":352,"likes":1570,"viewsPerHour":67453,"createdAt":1798193676453,"followers":"27000","bookmarkRate":"0.02%"},{"title":"12月25日，虾哥日报第597天 今日讲解《股票大作手回忆录》第五章。 大钱不在小波动里，而在大趋势之中。 什么叫赌博？ 每天盯着价格涨跌，试图抓住…","url":"https://x.com/PolskaCebula/status/2136373783917428953","metric":"142.4万","author":"虾哥","handle":"@PolskaCebula","mediaType":"video","duration":"1:06","avatar":"https://pbs.twimg.com/profile_images/1927382723959689216/q2RzKfyN_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136373617424531456/img/Zwxe1aHYb0LIjBng.jpg","views":1424000,"bookmarks":11723,"likes":27604,"viewsPerHour":61379,"createdAt":1798186476453,"followers":"49000","bookmarkRate":"0.82%"},{"title":"签证官：“你为什么想去美国？” 我：“我女儿在美国读博士六年了，今年终于要毕业，我想去参加她的毕业典礼。” 签证官：“她学的是什么专业？” 我：“生…","url":"https://x.com/ChenYiDream/status/2136387862698279086","metric":"132.3万","author":"辰一","handle":"@ChenYiDream","views":1323000,"viewsPerHour":59595,"createdAt":1798190076453,"followers":"12000"},{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","url":"https://x.com/Love_riji/status/2136592825383027082","metric":"118.9万","author":"观察日记","handle":"@Love_riji","mediaType":"video","duration":"1:30","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","views":1189000,"bookmarks":240,"likes":1151,"viewsPerHour":136667,"createdAt":1798238676453,"followers":"10000","bookmarkRate":"0.02%"}],"rising":[{"title":"活了几十年，现在才知道，原来这才是电竞椅的正确用法。 小朋友的脑袋太聪明了。🫪🫪🫪","url":"https://x.com/Love_riji/status/2136592825383027082","metric":"21.3万","author":"观察日记","handle":"@Love_riji","mediaType":"video","duration":"1:30","avatar":"https://pbs.twimg.com/profile_images/2104689862355853312/pegD9eZW_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136567776664023040/img/61hRBskagzAIUk7u.jpg","views":1853100,"bookmarks":240,"likes":1151,"viewsPerHour":213000,"createdAt":1798238676452,"followers":"10000","bookmarkRate":"0.02%"},{"title":"我到今天才知道东郊到家还有这服务。","url":"https://x.com/wym668/status/2136633735160426959","metric":"3万","author":"悟空知识分享","handle":"@wym668","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2043404264979185664/SIN4L2TF_200x200.jpg","thumb":"https://pbs.twimg.com/media/HabY2CFaQAA86e-.jpg?name=orig","views":177000,"bookmarks":26,"likes":57,"viewsPerHour":30000,"createdAt":1798248756452,"followers":"33000","bookmarkRate":"0.02%"},{"title":"刚得到消息！！ 华为许同学的直属领导和导师 已经被火速开除了…","url":"https://x.com/AndyHu44502446/status/2136617739577925969","metric":"2.6万","author":"Andy Woo","handle":"@AndyHu44502446","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2097965060438265856/BrFyseUn_200x200.jpg","views":182000,"bookmarks":20,"likes":332,"viewsPerHour":26000,"createdAt":1798244796452,"followers":"11000","bookmarkRate":"0.02%"},{"title":"知道为什么不招母人了吗😁","url":"https://x.com/anblk984/status/2136636822176579746","metric":"2万","author":"琵琶牧々","handle":"@anblk984","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2091015106889166848/J7fbT7o7_200x200.jpg","thumb":"https://pbs.twimg.com/media/Habb3XabsAApay7.jpg?name=orig","views":114000,"bookmarks":77,"likes":797,"viewsPerHour":20000,"createdAt":1798249476453,"followers":"20000","bookmarkRate":"0.06%"},{"title":"24岁四川足球体育生直播。","url":"https://x.com/o88oio/status/2136656256027021315","metric":"1.6万","author":"南知意","handle":"@o88oio","mediaType":"video","duration":"1:17","avatar":"https://pbs.twimg.com/profile_images/2114158985263849472/Mpwfpywo_200x200.jpg","thumb":"https://pbs.twimg.com/amplify_video_thumb/2136656156064194560/img/EqqjijLJrhjfH2yx.jpg","views":70400,"bookmarks":247,"likes":925,"viewsPerHour":16000,"createdAt":1798254156453,"followers":"431000","bookmarkRate":"0.61%"},{"title":"果然不出所料， 具俊晔， 还是没能守住当初许下的初心，终于在大S的房子卖出去时候显出了原形！ 大S的房子卖出去了，折合人民币6930万元，比当时…","url":"https://x.com/5yNMMShAXi5kYQg/status/2136612958285246902","metric":"1.6万","author":"Hansle🍐🍐(小鸡哥)","handle":"@5yNMMShAXi5kYQg","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/1405996558395396101/5w3QDu6h_200x200.jpg","thumb":"https://pbs.twimg.com/media/HabFPsabsAAPiH8.jpg?format=jpg&name=small","views":116800,"bookmarks":94,"likes":133,"viewsPerHour":16000,"createdAt":1798243716453,"followers":"11000","bookmarkRate":"0.03%"}],"small":[{"title":"男⇆汉 像这样很帅气的说法，女生版是什么","url":"https://x.com/SNS_difficult31/status/2136299685384180099","metric":"706.3万","author":"サハラ","handle":"@SNS_difficult31","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2121632521779912704/n4kdLEII_200x200.jpg","views":7062994,"bookmarks":3196,"likes":68182,"viewsPerHour":164897,"createdAt":1798168510000,"followers":"119","bookmarkRate":"0.05%"},{"title":"耶稣生日快乐，幸福满满，话不多说，懂的都懂","url":"https://x.com/2irdef/status/2136259478513500409","metric":"107.4万","author":"MJ","handle":"@2irdef","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2135926839898243072/6Z4uAGMj_200x200.jpg","views":1074276,"bookmarks":1760,"likes":35192,"viewsPerHour":25492,"createdAt":1798158924000,"followers":"34","bookmarkRate":"0.16%"},{"title":"我们公司好像有人向劳动基准监督署举报了上班前5分钟做广播体操的事，结果我拿到了大约10万日元，笑死","url":"https://x.com/suuuumo114514/status/2136401099343139168","metric":"734.4万","author":"しましま\\","handle":"@suuuumo114514","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2033182054301773824/YZSpeDy7_200x200.jpg","views":7344469,"bookmarks":3705,"likes":126674,"viewsPerHour":142765,"createdAt":1798192689000,"followers":"234","bookmarkRate":"0.05%"},{"title":"英国最搞笑的事情之一，就是我们有一家假装自己是日本品牌的服装公司","url":"https://x.com/CHIMKardashian/status/2136450579656249390","metric":"224.6万","author":"Divayth She/Hyr","handle":"@CHIMKardashian","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2115487897944051712/BRnSwjIb_200x200.jpg","views":2246415,"bookmarks":2371,"likes":49114,"viewsPerHour":68888,"createdAt":1798204486000,"followers":"94","bookmarkRate":"0.11%"},{"title":"说实话，我觉得查理·柯克这个梗能火这么久，是因为品牌方没法把它当成梗来毁掉","url":"https://x.com/JosephTresselt/status/2136293762192035894","metric":"207.5万","author":"joseph","handle":"@JosephTresselt","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2053935958177779712/uTIXzvGk_200x200.jpg","views":2074826,"bookmarks":3531,"likes":209147,"viewsPerHour":45931,"createdAt":1798167097000,"followers":"88","bookmarkRate":"0.17%"},{"title":"那些 AI 蓝标账号假装自己在乎速通社区，让 Claude 用 2A06 汇编给他们写了一段歌词几乎狗屁不通的音乐视频，去祝贺一个自己都让 Claude 在《超级马力欧兄弟》里找新 ACE 漏洞的人。你们全都是蹭流量的寄生虫","url":"https://x.com/bunketyjunkety/status/2136347293091557455","metric":"6.9万","author":"bunkety","handle":"@bunketyjunkety","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2079427205176729600/sPC0HjvC_200x200.jpg","views":68712,"bookmarks":326,"likes":3649,"viewsPerHour":1837,"createdAt":1798179860000,"followers":"3","bookmarkRate":"0.47%"}],"overseas":[{"title":"🔴第77届 #NHK紅白 ⚪️ 出场曲目顺序已确定🎉 详情请见👉 https://www.nhk.or.jp/kouhaku/topics77/topics-20261225_1.html?cid=khhk-x-khhp-261225-07 距离除夕夜还有6天✨","url":"https://x.com/nhk_kouhaku/status/2136265813602750793","metric":"1841.2万","author":"NHK紅白歌合戦","handle":"@nhk_kouhaku","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2100042415021469696/F8RCzzfm_normal.jpg","thumb":"https://pbs.twimg.com/media/HaWKb1sbYAAiyJ0.jpg","views":18412046,"bookmarks":44099,"likes":199578,"viewsPerHour":479056,"createdAt":1798131634000,"followers":"847691","bookmarkRate":"0.24%"},{"title":"等等，我可以直接用加密货币在大品牌购物吗？ 购物、旅行、科技、游戏、音乐等等都可以。 不需要加密卡，不需要先兑换成法币，不需要 KYC。 只需选好品牌，用 BTC、USDC、USDT 支付，就能立刻拿到礼品卡。 好吧，这确实挺实用的 👇","url":"https://x.com/Cryptorefills/status/2097287293111316871","metric":"1235.2万","author":"Cryptorefills","handle":"@Cryptorefills","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/1691569800835665925/-x-GqoWl_normal.jpg","views":12352209,"bookmarks":477,"likes":1669,"viewsPerHour":4715,"createdAt":1788838431000,"followers":"10146","bookmarkRate":"0.00%"},{"title":"关注这些账号来学习： ETF：@ProShares 投资：@Wolf_Financial 成长：@SelfTSuccess 商业：@TheXAdsGuy CEO：@GavBlaxberg","url":"https://x.com/SelfTSuccess/status/2113330655786340634","metric":"843.5万","author":"Self Taught Success","handle":"@SelfTSuccess","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/1738928780423450624/mfNPZfoo_normal.jpg","views":8435156,"bookmarks":11938,"likes":72689,"viewsPerHour":5416,"createdAt":1792663466000,"followers":"450211","bookmarkRate":"0.14%"},{"title":"塔摩利，从 Mステ 毕业 https://www.oricon.co.jp/news/2502465/full/?utm_source=Twitter&utm_medium=social&ref_cd=jstw001 ⠀ 《MUSIC STATION》于1986年10月开播。塔摩利作为继关口宏之后的第2代主持人，从1987年4月起出演。2","url":"https://x.com/oricon/status/2136409158090207305","metric":"752.4万","author":"オリコンニュース","handle":"@oricon","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/1973257109249859584/WFHRjCtC_normal.png","thumb":"https://pbs.twimg.com/media/HaYMzgpagAAZEiX.jpg","views":7524254,"bookmarks":4456,"likes":124239,"viewsPerHour":259989,"createdAt":1798165810000,"followers":"2008140","bookmarkRate":"0.06%"},{"title":"连一毫米都没看过《鬼灭之刃》的老公：“我要是鬼的话，肯定先去把锻刀师杀掉啊”","url":"https://x.com/kiss_a_vivino/status/2136317063878836385","metric":"660.9万","author":"桜庭微々乃🥀","handle":"@kiss_a_vivino","mediaType":"text","avatar":"https://pbs.twimg.com/profile_images/2037465207921098753/OajFaxQi_normal.jpg","views":6608719,"bookmarks":2555,"likes":99841,"viewsPerHour":188606,"createdAt":1798143853000,"followers":"2973","bookmarkRate":"0.04%"},{"title":"我觉得任何《哈利·波特》粉丝都不会反对这个对比","url":"https://x.com/yowtfahhh/status/2136410967177109757","metric":"649.7万","author":"Fahhh","handle":"@yowtfahhh","mediaType":"photo","avatar":"https://pbs.twimg.com/profile_images/2034170082105167872/-hpVk3JK_normal.jpg","thumb":"https://pbs.twimg.com/media/HaYOGJxasAAT6Cb.jpg","views":6496952,"bookmarks":3892,"likes":29755,"viewsPerHour":225425,"createdAt":1798166241000,"followers":"37289","bookmarkRate":"0.06%"}],"articles":[{"title":"2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客","url":"https://x.com/Re7_AI/status/2135545420210466955","metric":"12777","author":"睿奇Re7","handle":"@Re7_AI","mediaType":"article","region":"cn","excerpt":"12月15日，抖音小站刚刚开放竖屏作品投稿 没过五天，有人就把短视频里常见的解压捏捏乐，做成了一个刷到就能直接用手戳的小游戏，这个号靠一个借助AI 20分钟就能做出来的小游戏一天涨粉 10 万","avatar":"https://pbs.twimg.com/profile_images/2090831048385101824/d9kCEKJk_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaLnZlBbQAAFxF9?format=jpg&name=small","views":1278369,"bookmarks":12857,"likes":8160,"viewsPerHour":16545,"createdAt":1797988679000,"followers":"14326","bookmarkRate":"1.01%"},{"title":"我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和…","url":"https://x.com/gelen5_young/status/2134667281716453413","metric":"5201","author":"Gelen","handle":"@gelen5_young","mediaType":"article","region":"cn","excerpt":"我有一个可能会得罪很多人的观点。 如果你每个月都在给 AI 交钱，却从来没有尝试过让 AI 给你赚钱，那你很可能把这场技术革命用反了。 过去两年，我发现一个特别有意思的现象。","avatar":"https://pbs.twimg.com/profile_images/2133575239321960448/Gprfgi5h_200x200.png","thumb":"https://pbs.twimg.com/media/HZ_bw5MaUAAZpxA?format=jpg&name=small","views":1159094,"bookmarks":5278,"likes":2889,"viewsPerHour":8559,"createdAt":1797779314000,"followers":"8264","bookmarkRate":"0.46%"},{"title":"【官方｜精译】2026 年最实用的 70 条 Google AI 技巧与提示词","url":"https://x.com/boss_leo_liu/status/2135941057158500481","metric":"4977","author":"刘老板（赛博版）","handle":"@boss_leo_liu","mediaType":"article","region":"cn","excerpt":"译者注：本文创译自 News from Google (@NewsFromGoogle) 的英文 X 长文 70 of our most helpful tips and prompts of 202","avatar":"https://pbs.twimg.com/profile_images/2122240681322418176/GR_q5aMe_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaRiSsZasAAWUmm?format=jpg&name=small","views":205732,"bookmarks":4980,"likes":2261,"viewsPerHour":4029,"createdAt":1798083006000,"followers":"6022","bookmarkRate":"2.42%"},{"title":"不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍","url":"https://x.com/momo_peggy/status/2135322580060131817","metric":"4174","author":"夏林果的出海日记","handle":"@momo_peggy","mediaType":"article","region":"cn","excerpt":"大家好，我是夏林果！最近在研究出海不露脸的视频赛道！～ 如果你想找一个不用露脸、又能轻松跨语言出海的赛道，可以重点看看3D剖面科普视频赛道，比如这个youtube的视频","avatar":"https://pbs.twimg.com/profile_images/2079398487985451008/7ZGDDeEM_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaIvozvbAAEv-SE?format=jpg&name=small","views":396715,"bookmarks":4176,"likes":2333,"viewsPerHour":4311,"createdAt":1797935550000,"followers":"11146","bookmarkRate":"1.05%"},{"title":"分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。","url":"https://x.com/Khazix0918/status/2135563695250092493","metric":"3142","author":"数字生命卡兹克","handle":"@Khazix0918","mediaType":"article","region":"cn","excerpt":"最近，xQc的这个状态的变化，我觉得非常有意思。 可能还有人不知道他和最近的故事，我简单的说一下。 xQc，国外一个人气非常高的游戏主播，也是最近AI圈里的大红人。 这哥们最近一直在直播用AI做游戏。","avatar":"https://pbs.twimg.com/profile_images/1756592360367259648/GXJ4Kl6w_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaMKn8MbMAATssm?format=jpg&name=small","views":433107,"bookmarks":3143,"likes":2377,"viewsPerHour":5695,"createdAt":1797993036000,"followers":"172932","bookmarkRate":"0.73%"},{"title":"微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（…","url":"https://x.com/AYi_AInotes/status/2135582193573679614","metric":"2388","author":"AYi","handle":"@AYi_AInotes","mediaType":"article","region":"cn","excerpt":"先说个实在的：今年 AI 圈最被低估的个人搞钱方向，就是做纯广告变现的微信小游戏。 微信官方披露季度流水超 1,000 万元的小游戏已有 300 多款，而且个人主体走纯广告模式不用等版号就能上架，累计","avatar":"https://pbs.twimg.com/profile_images/1989157446829350912/pW828UwK_200x200.jpg","thumb":"https://pbs.twimg.com/media/HaMTD4iakAAgGE4?format=jpg&name=small","views":435619,"bookmarks":2389,"likes":1454,"viewsPerHour":5821,"createdAt":1797997446000,"followers":"96526","bookmarkRate":"0.55%"}],"creators":[{"title":"曾颖","url":"https://x.com/zengying1107","metric":"+1772","author":"@zengying1107","avatar":"https://pbs.twimg.com/profile_images/2124409361359581184/cI1d6ATg_normal.jpg","followers":"228673"},{"title":"何同学","url":"https://x.com/htx8899","metric":"+1527","author":"@htx8899","followers":"25100"},{"title":"韩泡泡","url":"https://x.com/zeusky9","metric":"+1142","author":"@zeusky9","avatar":"https://pbs.twimg.com/profile_images/1742404581202747392/U_URIbxS_normal.jpg","followers":"21369"},{"title":"南知意","url":"https://x.com/o88oio","metric":"+1108","author":"@o88oio","followers":"431030"},{"title":"0x鸣人","url":"https://x.com/LuBtc888","metric":"+1025","author":"@LuBtc888","followers":"151363"},{"title":"Miles Ma","url":"https://x.com/miles_mazy","metric":"+946","author":"@miles_mazy","avatar":"https://pbs.twimg.com/profile_images/2087768614258798592/qUW6d1cZ_normal.jpg","followers":"49966"}]}}</script>
+    <section class="n-hero" id="plugin" aria-labelledby="nova-headline">
       <div class="n-lead">
         <h2 id="nova-headline">把热榜装进 X 侧栏</h2>
         <ul class="n-benefits">
@@ -892,9 +921,24 @@
     <section id="tools-hub" class="xm-section xm-resources" aria-label="指南与对比">
       <div class="xm-resources-head">
         <h2 id="xm-tools-title">指南与对比</h2>
-        <a href="/tools/">全部 38 款工具与插件<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="/tools/">查看全部推特工具<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
       <div class="xm-links">
+          <a class="xm-link" href="/tools/x-search-builder/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9m-7 0h7v7"/></svg>
+            <span>推特高级搜索<small>按作者、日期和点赞数找旧帖</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/tools/x-post-checker/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+            <span>推文字数检查<small>查看中英文、表情和链接占用的字数</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <a class="xm-link" href="/extension/">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-1a7 5 0 0 1 14 0v1M16 7.5a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z"/></svg>
+            <span>XPilot 插件安装指南<small>核对商店 ID，打开侧栏，试用快捷键</small></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
           <a class="xm-link" href="/features/x-trend-finder/">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9m-7 0h7v7"/></svg>
             <span>热点指南<small>怎么看每小时浏览量和 7 天榜</small></span>
@@ -930,12 +974,12 @@
               <a class="tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_3JnJV7jCsgu0lqmbT9KGLU?type=onetime&amp;currency=CNY" aria-label="购买 Pro 月卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             </article>
             <article>
-              <h3>季卡</h3>
+              <h3>季卡<small class="tier-comparison">约 ¥28.17/月</small></h3>
               <div class="cost"><b>¥84.50</b></div>
               <a class="tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_115iBCSaBBFYwtcCREZuI0?type=onetime&amp;currency=CNY" aria-label="购买 Pro 季卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             </article>
             <article>
-              <h3>年卡</h3>
+              <h3>年卡<small class="tier-comparison">约 ¥24.92/月</small></h3>
               <div class="cost"><b>¥299</b></div>
               <a class="tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="https://pancake.waffo.ai/store/xpilot-ke9cr8c1/product/PROD_1VxiWZ2TgQpRJmV4cbcGrb?type=onetime&amp;currency=CNY" aria-label="购买 Pro 年卡">购买<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             </article>
@@ -954,6 +998,10 @@
         <a href="mailto:xiatiantian0809@gmail.com">给开发者写信 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
       <div class="xm-answers">
+        <details>
+          <summary>XPilot（X Pilot）是什么？看推特热榜要装插件吗？</summary>
+          <p>XPilot 是独立的推特数据工具。打开 xpilot.one 就能免费浏览七个 X 榜单、按关键词找推文、收藏长文，不需要登录。想在刷推时查看每小时浏览量、用 AI 写草稿和排期，再安装 Chrome 插件。</p>
+        </details>
         <details>
           <summary>没开蓝 V，能用 XPilot 看热点吗？</summary>
           <p>可以。试用期间和 Pro 有效期内，普通 X 账号也能看热点榜、按浏览量查找博主的热门原创，或跟踪最多 20 个关键词。个人曝光历史和收益数据取决于你的 X 账号权限。</p>
@@ -992,7 +1040,10 @@
 
   <footer>
     <div class="wrap">
-      <a class="n-brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
       <a href="/tools/">工具与插件导航</a>
       <a href="/features/x-trend-finder/">热点指南</a>
       <a href="/tools/#visibility">账号限流检测</a>

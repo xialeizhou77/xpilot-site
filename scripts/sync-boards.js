@@ -5,7 +5,7 @@
  * avatars, views, bookmarks, and save rates via api.fxtwitter.com.
  *
  * Usage:
- *   node scripts/sync-boards.js
+ *   node scripts/sync-boards.js && npm run verify
  */
 
 const fs = require('node:fs');
@@ -633,9 +633,7 @@ async function main() {
     lists,
   };
 
-  const jsonStr = JSON.stringify(payload, null, 2);
-  fs.writeFileSync(OUT_PATH, jsonStr + '\n', 'utf8');
-  console.log('[sync-boards] Saved', OUT_PATH, 'bytes:', Buffer.byteLength(jsonStr), 'counts:', counts);
+  require('./refresh-boards').save(payload, OUT_PATH);
 }
 
 main().catch((err) => {

@@ -67,7 +67,6 @@ function renderTrendFinderPage(lang) {
     description,
     jsonLdGraph: [
       S.organizationNode(),
-      S.softwareApplicationNode(lang),
       S.breadcrumbNode([
         [isZh ? '首页' : 'Home', isZh ? '/' : '/en/'],
         [isZh ? 'X 热点挖掘指南' : 'X trend finder', isZh ? pair.zhPath : pair.enPath],
@@ -122,7 +121,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'feature_trend_finder_nav' })}
       <section class="seo-visual-split trend-lead">
         <div class="seo-hero">
           <span class="seo-kicker">${t('普通 X 账号可用', 'Works with a free X account')}</span>
-          <h1>${t('最近几小时，X 上都在聊什么？', 'What’s picking up on X?')}</h1>
+          <h1>${t('怎么在 X 上找热门推文？', 'How to find trending posts on X')}</h1>
           <p>${t('在 XPilot 侧栏打开「上升最快」，看过去 6 小时每个话题新增了多少条帖子。想读具体的内容，就切换到「24h最火」。', 'Open Rising in the XPilot sidebar to see how many new posts each topic drew in the last six hours. Switch to Top 24h to read the most popular posts.')}</p>
           <div class="tool-btn-row">
             <a class="tool-btn" href="${S.esc(S.cwsUrl('feature_trend_finder_hero'))}">${t('添加到 Chrome ↗', 'Add to Chrome ↗')}</a>
@@ -203,6 +202,16 @@ ${S.renderHeader({ lang, basePath, campaign: 'feature_trend_finder_nav' })}
         ${monitor}
       </section>
 
+      <section class="seo-content-sec" aria-labelledby="more-search">
+        <h2 id="more-search">${t('从热榜追溯到原帖', 'Trace a trend to the original posts')}</h2>
+        <p>${t('想知道热度从哪天开始？记下榜单上的作者和关键词，在高级搜索里把起始日期往前移一周，再切到「最新」逐条核对发布时间。', 'To see when a topic took off, note the author and keyword, move the start date back a week in advanced search, then check timestamps in Latest.')}</p>
+        <div class="tool-btn-row">
+          <a class="tool-link" href="${t('/', '/en/')}boards/speed/">${t('查看推特飙升榜 →', 'See the trend rankings →')}</a>
+          <a class="tool-link" href="${t('/', '/en/')}tools/x-search-builder/">${t('按作者和日期搜索 →', 'Search by author and date →')}</a>
+          <a class="tool-link" href="${t('/', '/en/')}extension/">${t('安装 XPilot 插件 →', 'XPilot setup guide →')}</a>
+        </div>
+      </section>
+
 ${S.renderCtaBanner(lang, 'feature_trend_finder')}
 ${S.renderFaqBox(lang, faqs)}
 ${renderRelatedStrip(lang, basePath)}
@@ -260,7 +269,6 @@ function renderVsTwemexPage(lang) {
     description,
     jsonLdGraph: [
       S.organizationNode(),
-      S.softwareApplicationNode(lang),
       S.breadcrumbNode([
         [isZh ? '首页' : 'Home', isZh ? '/' : '/en/'],
         [isZh ? 'Twemex 替代方案对比' : 'Twemex Alternative', isZh ? pair.zhPath : pair.enPath],
@@ -379,7 +387,6 @@ function renderVsTypefullyTweetHunterPage(lang) {
     description,
     jsonLdGraph: [
       S.organizationNode(),
-      S.softwareApplicationNode(lang),
       S.breadcrumbNode([
         [isZh ? '首页' : 'Home', isZh ? '/' : '/en/'],
         [isZh ? 'Tweet Hunter 关停迁移与选型' : 'Tweet Hunter Migration & Typefully', isZh ? pair.zhPath : pair.enPath],

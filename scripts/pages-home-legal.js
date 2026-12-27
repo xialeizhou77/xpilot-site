@@ -6,15 +6,19 @@ function renderHomePage(lang) {
   const isZh = lang === 'zh';
 
   const title = isZh
-    ? 'XPilot 官网 (xpilot.one) · X 实时热榜、热门文章与 AI 运营插件'
-    : 'XPilot (xpilot.one) — Live X Trends, Top Articles & AI Copilot';
+    ? 'XPilot（X Pilot）官网 | 推特热榜、X 高级搜索与 Chrome 插件'
+    : 'XPilot (X Pilot) | X (Twitter) Trends & Chrome Extension';
 
   const description = isZh
-    ? '浏览 X（Twitter）7 大实时热榜、30 篇高收藏热门文章与精选工具导航。安装 XPilot Chrome 插件，看每小时流速、订阅博主动态、AI 写稿排期，免费试用 7 天。'
-    : 'Browse seven live X viral boards, 30 featured X Articles and curated creator tools on xpilot.one. Try XPilot for Chrome free for 7 days.';
+    ? '在 XPilot 官网免费查推特（X）热榜，比较热门推文的浏览量、收藏率和博主涨粉。用高级搜索找旧帖，检查推文字数，或安装 Chrome 插件在 X 侧栏写稿和排期。'
+    : 'Explore seven X (Twitter) rankings, search posts by date and check tweet length for free. Install XPilot for Chrome to draft and schedule posts on X.';
 
   const faqs = isZh
     ? [
+      [
+        'XPilot（X Pilot）是什么？看推特热榜要装插件吗？',
+        'XPilot 是独立的推特数据工具。打开 xpilot.one 就能免费浏览七个 X 榜单、按关键词找推文、收藏长文，不需要登录。想在刷推时查看每小时浏览量、用 AI 写草稿和排期，再安装 Chrome 插件。',
+      ],
       [
         '没开蓝 V，能用 XPilot 看热点吗？',
         '可以。试用期间和 Pro 有效期内，普通 X 账号也能看热点榜、按浏览量查找博主的热门原创，或跟踪最多 20 个关键词。个人曝光历史和收益数据取决于你的 X 账号权限。',
@@ -49,6 +53,10 @@ function renderHomePage(lang) {
       ],
     ]
     : [
+      [
+        'What is XPilot (X Pilot)? Do I need the extension?',
+        'XPilot is an independent tool for X (formerly Twitter). Browse seven boards, search posts and save articles on xpilot.one for free without signing in. Install the Chrome extension to see views per hour in your feed, draft with AI and schedule posts.',
+      ],
       [
         'Do I need X Premium to see trends?',
         'No. During the trial or with XPilot Pro, a free X account can browse trends, see a creator’s top posts and track up to 20 keywords. Access to your own impression history and earnings depends on your X account.',
@@ -85,16 +93,24 @@ function renderHomePage(lang) {
 
   const hubItems = isZh
     ? [
+      ['X 创作台', '/studio/'],
       ['7 大 X 实时热榜', '/#boards'],
       ['X 账号限流检测', '/tools/#visibility'],
       ['30 篇高收藏 X 热门长文', '/#articles-gallery'],
-      ['38 款 X 工具与插件导航', '/tools/'],
+      ['推特高级搜索', '/tools/x-search-builder/'],
+      ['推文字数检查', '/tools/x-post-checker/'],
+      ['XPilot 插件安装指南', '/extension/'],
+      ['X 工具与插件导航', '/tools/'],
     ]
     : [
+      ['Creator studio', '/en/studio/'],
       ['7 live X boards', '/en/#boards'],
       ['X shadowban check', '/en/tools/#visibility'],
       ['30 featured X articles', '/en/#articles-gallery'],
-      ['38 X tools and extensions', '/en/tools/'],
+      ['X advanced search', '/en/tools/x-search-builder/'],
+      ['Tweet character counter', '/en/tools/x-post-checker/'],
+      ['Install XPilot', '/en/extension/'],
+      ['X tools and extensions', '/en/tools/'],
     ];
 
   const head = S.renderHead({
@@ -107,7 +123,7 @@ function renderHomePage(lang) {
       S.organizationNode(),
       S.softwareApplicationNode(lang),
       S.itemListNode({
-        name: isZh ? 'XPilot 实时榜单与账号限流检测' : 'XPilot Live X Boards & Shadowban Check',
+        name: isZh ? 'XPilot 推特榜单与创作工具' : 'XPilot X rankings and creator tools',
         items: hubItems,
       }),
       S.faqNode(faqs),
@@ -116,7 +132,7 @@ function renderHomePage(lang) {
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">`,
     version: S.ASSET_VER,
-    scripts: ['/app.js', '/auth.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
+    scripts: ['/app.js', '/auth.js', '/board-source.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
     styles: ['/nova.css', '/boards.css', '/home-more.css'],
   });
 
@@ -125,14 +141,14 @@ function renderHomePage(lang) {
   const more = require('./home-more');
   return `${head}
 <body class="nova">
-  ${nova.header}
+  ${S.renderHeader({ lang, basePath: '/' })}
   <main>
     ${renderBoardsHub(lang)}
     ${nova.intro}
     ${more(lang,faqs)}
   </main>
 
-${S.renderFooter(lang).replace(/<a class="brand"[^>]*>.*?<\/a>/, nova.brand)}
+${S.renderFooter(lang)}
 </body>
 </html>
 `.replace(/[ \t]+$/gm, '');
@@ -144,7 +160,7 @@ function renderPricingPage(lang) {
   const cur = isZh ? 'CNY' : 'USD';
 
   const title = isZh
-    ? 'XPilot 价格 · 7 天免费试用与 Pro 月卡、季卡、年卡'
+    ? 'XPilot 推特插件价格 | 7 天免费试用与 Pro 月卡、季卡、年卡'
     : 'XPilot Pricing — 7-Day Free Trial and Pro Passes';
 
   const description = isZh
@@ -193,8 +209,7 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
   <main>
     <section id="pricing" class="plans wrap">
       <div class="pricing-intro">
-        <div class="kicker">XPilot Pro</div>
-        <h1>${isZh ? '免费试用 7 天' : '7-day free trial'}</h1>
+        <h1>XPilot Pro <span>${isZh ? '免费试用 7 天' : '7-day free trial'}</span></h1>
         <p>${isZh
           ? '装好插件，打开 X 就能试用 Pro。无需注册 XPilot 账号，也不用绑卡。'
           : 'Install XPilot and open X to try Pro. You don’t need an XPilot account or a credit card.'}</p>
@@ -207,24 +222,12 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
             ? '一次付清，到期不自动续费。支持支付宝、微信支付和国际银行卡。'
             : 'Pay once with a card, Apple Pay, Alipay or WeChat Pay. Passes don’t renew automatically.'}</p>
           <div class="tiers">
-            <article>
-              <h3>${isZh ? '月卡' : '1 month'}</h3>
-              <div class="cost"><b>${isZh ? '¥29.90' : '$4.49'}</b></div>
-              <p class="tier-note">${isZh ? '有效期 1 个自然月' : 'One calendar month'}</p>
-              <a class="btn ghost tier-btn" data-plan="month" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('month', cur))}"><span>${isZh ? '购买月卡' : 'Buy 1 month'}</span> ↗</a>
-            </article>
-            <article class="tier-featured">
-              <h3>${isZh ? '季卡' : '3 months'}</h3>
-              <div class="cost"><b>${isZh ? '¥84.50' : '$12.49'}</b></div>
-              <p class="tier-note">${isZh ? '有效期 3 个自然月，约 ¥28.17/月' : 'About $4.16 per month'}</p>
-              <a class="btn primary tier-btn" data-plan="quarter" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('quarter', cur))}"><span>${isZh ? '购买季卡' : 'Buy 3 months'}</span> ↗</a>
-            </article>
-            <article>
-              <h3>${isZh ? '年卡' : '1 year'}</h3>
-              <div class="cost"><b>${isZh ? '¥299' : '$44.90'}</b></div>
-              <p class="tier-note">${isZh ? '有效期 12 个自然月，约 ¥24.92/月' : 'About $3.74 per month'}</p>
-              <a class="btn ghost tier-btn" data-plan="year" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl('year', cur))}"><span>${isZh ? '购买年卡' : 'Buy 1 year'}</span> ↗</a>
-            </article>
+            ${S.passes(lang).map(({ plan, label, months, price, monthly, savings }) => `<article${plan === 'quarter' ? ' class="tier-featured"' : ''}>
+              <h3>${label}</h3>
+              <div class="cost"><b>${price}</b></div>
+              <p class="tier-note">${isZh ? `有效期 ${months} 个自然月` : months === 1 ? 'One calendar month' : 'One-time payment'}${months === 1 ? '' : `<span class="tier-comparison"> · ${monthly}<br><strong>${isZh ? '比按月购买省 ' + savings : 'Save ' + savings + ' vs. monthly passes'}</strong></span>`}</p>
+              <a class="btn ${plan === 'quarter' ? 'primary' : 'ghost'} tier-btn" data-plan="${plan}" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl(plan, cur))}"><span>${isZh ? '购买' : 'Buy '}${label}</span> ↗</a>
+            </article>`).join('\n            ')}
           </div>
         </section>
         <div class="fine">
@@ -318,7 +321,10 @@ function renderPrivacyPage(lang) {
         <li><strong>会员与额度</strong>：扩展与 <code>api.xpilot.one</code> 同步会员状态，缓存返回的账号邮箱和昵称。设备绑定使用随机凭证，手动激活时还会提交激活码。额度核验发送请求编号、类型和结果，无需草稿正文。</li>
         <li><strong>邮件提醒</strong>：逐帖开启后，同步时若达到目标，帖子 ID、目标值和事件编号会发给会员服务。Resend 处理订单邮箱和邮件内容以投递提醒。清除目标可停止后续提醒。</li>
         <li><strong>可选本地 CLI 桥接</strong>：仅当你主动开启并在本机启动桥接服务时，统计快照才会发往你本机的 <code>127.0.0.1</code> / <code>localhost</code>，数据不会离开你的电脑。</li>
-        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击、结账步骤和已确认的购买。账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
+        <li><strong>插件可选检测</strong>与上述官网公开查询分开。仅当你在插件里逐次确认请求来源和目标账号后，插件才会通过临时标签页在当前 X 会话内核对公开内容，向请求页面返回有限的可见性证据。</li>
+        <li><strong>创作台</strong>中的搜索条件、已读记录、草稿、参考资料和计划时间保存在当前浏览器。清除本站数据会将它们删除。在插件中确认连接后，本次浏览器会话内打开复盘页会自动读取当前账号近期帖子，也能查询指定公开账号或帖子。插件仅向页面返回作者、帖子 ID、正文、时间、可用的曝光与互动数及样本状态。数据在本页内存中分析，不上传至官网服务器。可在复盘页断开连接。主动选作写作参考的内容会随草稿保存。在 X 上搜索时，你选择的检索词会发送给 X。</li>
+        <li><strong>官网收藏</strong>：你收藏的帖子、博主、工具、标签和笔记只保存在当前浏览器中，登录后也不会同步到其他设备。可在「我的收藏」中移除条目，或清除本站的浏览器数据。导出的文件由你自行保管。</li>
+        <li><strong>官网统计</strong>：公开页面使用 Google Analytics 4 统计访问、工具操作、商店链接点击、结账步骤和已确认的购买。创作台、高级搜索生成器、帖子检查器、账户、管理和支付返回页不加载 GA4。我们不会把搜索词、草稿或扩展本地内容作为统计事件参数发送。</li>
       </ul>
 
       <h2>4. 支付数据处理</h2>
@@ -358,7 +364,10 @@ function renderPrivacyPage(lang) {
         <li><strong>Membership and quotas</strong>: XPilot syncs membership status with <code>api.xpilot.one</code> and caches the returned account email and display name. Device linking uses a random credential. Manual activation also sends your activation code. Usage checks send request IDs, types and outcomes without draft text.</li>
         <li><strong>Email alerts</strong>: If you enable an alert for a post and a sync detects its target has been reached, the membership service receives the post ID, target and event ID. Resend processes the order email address and message for delivery. Clear the target to stop future alerts.</li>
         <li><strong>Optional Local CLI Bridge</strong>: Only when you explicitly enable the bridge and run the local server on your computer, snapshots are sent strictly to <code>127.0.0.1</code> or <code>localhost</code> on your own machine.</li>
-        <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks, checkout steps and verified purchases. Account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
+        <li><strong>Optional extension checks</strong> are separate from public website checks. After you confirm the requester and target for each check, XPilot opens temporary tabs in your signed-in X session and returns limited visibility evidence to the requesting page.</li>
+        <li><strong>Creator studio</strong> keeps saved searches, seen post IDs, drafts, references and planned times in this browser until you clear site data. After you approve the connection in XPilot, Analytics reads recent posts from your signed-in account and can look up public accounts and posts. The extension shares the author, post ID, text, time, available view and engagement counts and sample information with this page for in-memory analysis. The report is not uploaded to our servers. Disconnect in Analytics or end the browser session. A post you choose as a reference stays with its draft. Opening a search on X sends your search terms to X.</li>
+        <li><strong>Saved items on the website</strong>: Saved posts, creators, tools, tags and notes stay in this browser, even when you sign in. Remove entries in Saved or clear site data in your browser. Exported files stay under your control.</li>
+        <li><strong>Website analytics</strong>: Public pages use Google Analytics 4 to measure visits, tool actions, store clicks, checkout steps and verified purchases. Studio, the search builder, the post checker, account, admin and payment return pages do not load GA4. Search terms, drafts and local extension content are excluded from analytics event fields.</li>
       </ul>
 
       <h2>4. Payment Processing</h2>

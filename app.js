@@ -16,12 +16,19 @@
     if (!menu || !nav) return;
     menu.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('open', open);
+    if (open) nav.querySelector('a')?.focus({ preventScroll: true });
   }
   if (menu && nav) {
     menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
     nav.addEventListener('click', () => toggleMenu(false));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') toggleMenu(false);
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        toggleMenu(false);
+        menu.focus();
+      }
+    });
+    for (const event of ['click', 'focusin']) document.addEventListener(event, e => {
+      if (menu.getAttribute('aria-expanded') === 'true' && !menu.contains(e.target) && !nav.contains(e.target)) toggleMenu(false);
     });
   }
 
@@ -37,7 +44,7 @@
   function readSource() {
     const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
     const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh'];
-    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|features[/]x-trend-finder[/]|tools[/]|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
+    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|studio[/]|extension[/]|boards[/](speed|views|small|rising|overseas|articles|creators)[/]|features[/]x-trend-finder[/]|tools[/]((x-search-builder|x-post-checker)[/])?|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
     const storeKey = 'xp_entry_v1';
     let prior;
     try {
@@ -59,6 +66,8 @@
     if (medium === 'organic_social') medium = 'social';
     if (!media.includes(medium)) {
       if (['gemini', 'chatgpt', 'perplexity', 'claude', 'copilot'].includes(source)) medium = 'ai';
+      else if (!utm('source') && !medium && ['google', 'bing'].includes(source)
+          && /^https?:\/\/(?:www\.)?(?:google\.(?:com|cn|co\.uk|co\.jp)|bing\.com)\/$/i.test(page?.page_referrer)) medium = 'organic';
       else if (['direct', 'extension'].includes(source)) medium = source;
       else medium = 'referral';
     }
@@ -230,6 +239,7 @@
       try { campaign = new URL(anyLink.href, location.origin).searchParams.get('utm_campaign') || ''; } catch {}
       track('cws_install_click', {
         utm_campaign: /^[a-z0-9_-]{1,60}$/i.test(campaign) ? campaign : 'unknown',
+        ...(attribution && { first_landing: attribution.landing, first_channel: attribution.source, first_medium: attribution.medium }),
       });
     } else if (anyLink.origin === 'https://pancake.waffo.ai' && !anyLink.hasAttribute('data-guest-checkout')) {
       let plan = 'unknown';

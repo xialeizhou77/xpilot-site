@@ -7,11 +7,10 @@ Disallow: /admin/
 Disallow: /account/
 Disallow: /success.html
 
+# These HTML shells contain no private data. Google must fetch the HTML
+# to see noindex,nofollow on account, admin and order status pages.
 User-agent: Googlebot
 Allow: /
-Disallow: /admin/
-Disallow: /account/
-Disallow: /success.html
 
 User-agent: Bingbot
 Allow: /

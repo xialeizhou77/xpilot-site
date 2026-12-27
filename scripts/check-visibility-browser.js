@@ -17,15 +17,39 @@ const cors = {
   'access-control-allow-headers': 'Content-Type',
 };
 
-function sample() {
-  const at = Date.now();
+function fixtures() {
+  // Keep the report time distinct from the page load and HTTP response time.
+  const report = {
+    handle, source: 'report', score: 25, verdict: 'restricted', tested: 4,
+    checks: [
+      {status: 'clean', confidence: 'high'},
+      {status: 'restricted', confidence: 'medium'},
+      {status: 'restricted', confidence: 'high'},
+      {status: 'restricted', confidence: 'low'},
+    ],
+    at: Date.now() - 8 * 3600000,
+  };
+  return [
+    {status: 429, json: {ok: false, error: 'rate'}},
+    {status: 404, json: {ok: false, error: 'no_report'}},
+    {status: 200, json: {ok: true, report}},
+    {status: 200, json: {ok: true, report: {...report, handle: 'someone_else'}}},
+    {status: 200, json: {ok: true, report: {
+      ...report, score: null, verdict: 'unknown', tested: 0,
+      checks: report.checks.map(() => ({status: 'untested', confidence: null})),
+    }}},
+  ];
+}
+
+function evidenceSample() {
+  const at = Date.now() - 120000;
   const createdAt = at - 3600000;
   const id = String(BigInt(createdAt - 1288834974657) << 22n);
-  return { ok: true, at, evidence: {
+  return { status: 200, json: { ok: true, at, evidence: {
     handle, profile: 'public', profileConfirmed: true,
     posts: [{ id, createdAt }], postConfirmed: [id],
     replies: [], suggestions: null, search: null,
-  } };
+  } } };
 }
 
 async function check(browser, lang, width) {
@@ -33,12 +57,18 @@ async function check(browser, lang, width) {
   const ctx = await browser.newContext({
     locale: lang === 'zh' ? 'zh-CN' : 'en-US',
     viewport: { width, height: mobile ? 844 : 920 },
-    isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', serviceWorkers: 'block',
+    isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', offline: true, serviceWorkers: 'block',
   });
   try {
     const calls = [], errors = [];
-    const url = site + (lang === 'zh' ? '/' : '/en/');
-    const success = sample();
+    // The public checker now lives in Tools. Retain the report flow for builds
+    // that mount the report form on the homepage.
+    const prefix = lang === 'zh' ? '' : 'en/';
+    const home = fs.readFileSync(path.join(root, prefix, 'index.html'), 'utf8');
+    const homeReport = home.includes('id="xv-form"');
+    const url = site + '/' + prefix + (homeReport ? '' : 'tools/');
+    const responses = fixtures();
+    if (!homeReport) responses.push(evidenceSample());
     await ctx.addCookies([{ name: 'fixture', value: 'private', url: endpoint }]);
     await ctx.route('**/*', async route => {
       const req = route.request();
@@ -47,14 +77,12 @@ async function check(browser, lang, width) {
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         const headers = await req.allHeaders();
         calls.push({ method: req.method(), headers, body: req.postData() });
-        const limited = calls.length === 1;
-        return route.fulfill({
-          status: limited ? 429 : 200, headers: cors,
-          json: limited ? { ok: false, error: 'rate' } : success,
-        });
+        const response = responses[calls.length - 1];
+        if (!response) return route.abort('blockedbyclient');
+        return route.fulfill({ ...response, headers: cors });
       }
-      if (/example_1|tracking-private|shadowbanradar|chrome-extension:/.test(req.url()) ||
-          dest.origin === new URL(endpoint).origin || (req.postData() || '').includes(handle)) {
+      if (/example_1|tracking-private|shadowbanradar|chrome-extension:/i.test(req.url()) ||
+          dest.origin === new URL(endpoint).origin || /example_1|tracking-private/i.test(req.postData() || '')) {
         errors.push('Unexpected request to ' + dest.origin);
       }
       if (dest.origin !== site || req.method() !== 'GET') return route.abort('blockedbyclient');
@@ -77,7 +105,16 @@ async function check(browser, lang, width) {
     const submit = page.locator('#xv-form button[type="submit"]');
     const result = page.locator('#xv-result');
     const info = page.locator('#xv-info');
+    const states = () => result.locator('.xv-checks li strong').evaluateAll(items =>
+      items.map(item => item.dataset.state));
     const checkLayout = async () => {
+      assert.equal(page.url(), url);
+      if (homeReport) {
+        assert.equal(await page.locator('#visibility a, #visibility iframe').count(), 0);
+      } else {
+        assert.equal(await page.locator('#visibility iframe, #visibility a:not(#xv-result a)').count(), 0);
+        assert.equal(await page.locator('#xv-profile').count(), 1);
+      }
       assert.equal(await page.locator('#xv-dialog, #xv-guide, dialog[open], [role="dialog"]:visible').count(), 0);
       assert.equal(ctx.pages().length, 1);
       const overflow = await page.evaluate(() => {
@@ -99,26 +136,70 @@ async function check(browser, lang, width) {
     await info.waitFor({ state: 'visible' });
     assert.ok((await info.innerText()).trim());
     assert.equal(calls.length, 0, 'Invalid input must stay on device');
-    await input.fill(mobile ? 'https://x.com/Example_1?s=tracking-private' : '@Example_1');
-    assert.equal(calls.length, 0, 'Typing must not start a scan');
-    await input.press('Enter');
-    await page.waitForFunction(() => /上限|频繁|稍后|limit|later/i.test(document.getElementById('xv-info').textContent));
-    assert.equal(calls.length, 1);
-    assert.equal(await result.isVisible(), false);
-    assert.ok(await submit.isEnabled());
-    await checkLayout();
+    const query = async (value, key = false) => {
+      const before = calls.length;
+      if (value !== undefined) await input.fill(value);
+      assert.equal(calls.length, before, 'Typing must not load a report');
+      const [response] = await Promise.all([
+        page.waitForResponse(r => r.url() === endpoint && r.request().method() === 'POST'),
+        key ? input.press('Enter') : submit.click(),
+      ]);
+      await page.locator('#xv-form:not([aria-busy])').waitFor();
+      assert.equal(calls.length, before + 1, 'Each submit must send exactly one request');
+      assert.equal(response.status(), responses[before].status);
+      assert.ok(await submit.isEnabled());
+      await checkLayout();
+    };
 
-    await submit.click();
-    await result.waitFor({ state: 'visible' });
-    assert.equal((await page.locator('#xv-user').innerText()).trim(), '@' + handle);
-    assert.equal(await page.locator('#xv-profile').getAttribute('href'), 'https://x.com/' + handle);
-    const observations = result.locator('.xv-checks');
-    assert.equal(await observations.locator('a').getAttribute('href'),
-      'https://x.com/i/status/' + success.evidence.postConfirmed[0]);
-    assert.deepEqual(await observations.locator('strong').evaluateAll(items =>
-      items.map(item => item.dataset.state)), ['clear', 'unknown', 'unknown']);
-    assert.doesNotMatch(await result.innerText(), /\d+\s*\/\s*100/);
-    assert.equal(calls.length, 2);
+    await query('@Example_1', true);
+    assert.match(await info.innerText(), /上限|频繁|稍后|limit|later/i);
+    assert.equal(await result.isVisible(), false);
+
+    if (homeReport) {
+      await query(handle);
+      assert.equal((await info.innerText()).trim(), lang === 'zh'
+        ? '暂无该账号的公开报告。' : 'No public report is available for this account.');
+      assert.equal(await result.isVisible(), false);
+
+      await query('https://x.com/Example_1?s=tracking-private');
+      assert.ok(await result.isVisible());
+      assert.equal(await page.locator('#xv-user').innerText(), '@' + handle);
+      assert.equal(await page.locator('#xv-score').innerText(), '25/100');
+      assert.equal(await page.locator('#xv-time').getAttribute('datetime'),
+        new Date(responses[2].json.report.at).toISOString());
+      assert.deepEqual(await states(), ['clear', 'limited', 'limited', 'limited']);
+
+      // Resubmit without editing. A mismatched response must clear the old card.
+      await query();
+      assert.equal(await result.isVisible(), false);
+      assert.ok((await info.innerText()).trim());
+      assert.doesNotMatch(await page.locator('#visibility').innerText(), /someone_else|25\/100/);
+
+      await query(handle);
+      assert.ok(await result.isVisible());
+      assert.equal(await page.locator('#xv-user').innerText(), '@' + handle);
+      assert.equal(await page.locator('#xv-score').innerText(), '—');
+      assert.deepEqual(await states(), ['unknown', 'unknown', 'unknown', 'unknown']);
+      assert.doesNotMatch(await result.innerText(), /\d+\s*\/\s*100/);
+    } else {
+      // None of the report-only fixtures can replace public observations.
+      for (const fixture of responses.slice(1, -1)) {
+        await query('https://x.com/Example_1?s=tracking-private');
+        assert.equal(await result.isVisible(), false, JSON.stringify(fixture));
+        assert.ok((await info.innerText()).trim());
+        assert.doesNotMatch(await page.locator('#visibility').innerText(), /someone_else|25\/100/);
+      }
+      await query(handle);
+      const sample = responses.at(-1).json;
+      assert.ok(await result.isVisible());
+      assert.equal(await page.locator('#xv-user').innerText(), '@' + handle);
+      assert.equal(await page.locator('#xv-profile').getAttribute('href'), 'https://x.com/' + handle);
+      assert.equal(await page.locator('#xv-time').getAttribute('datetime'), new Date(sample.at).toISOString());
+      assert.equal(await result.locator('.xv-checks a').getAttribute('href'),
+        'https://x.com/i/status/' + sample.evidence.postConfirmed[0]);
+      assert.deepEqual(await states(), ['clear', 'unknown', 'unknown']);
+      assert.doesNotMatch(await result.innerText(), /\d+\s*\/\s*100/);
+    }
     for (const { method, headers, body } of calls) {
       assert.equal(method, 'POST');
       assert.match(headers['content-type'], /^application\/json/i);
@@ -130,9 +211,10 @@ async function check(browser, lang, width) {
     await checkLayout();
     await page.locator('#xv-close').click();
     await result.waitFor({ state: 'hidden' });
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, responses.length);
     assert.deepEqual(errors, []);
-    console.log('PASS', lang, width, 'ID-only scan, rate-limit retry, privacy and layout');
+    console.log('PASS', lang, width, homeReport ? 'inline report' : 'public evidence',
+      'retry, missing, mismatched, untested, privacy and layout');
   } finally { await ctx.close(); }
 }
 

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/tools/x-search-builder/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>推特高级搜索生成器 | 按日期和用户名查 X 历史推文 – XPilot</title>
+  <meta name="description" content="按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。">
+  <link rel="canonical" href="https://xpilot.one/tools/x-search-builder/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-search-builder/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-search-builder/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-search-builder/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="推特高级搜索生成器 | 按日期和用户名查 X 历史推文 – XPilot">
+  <meta property="og:description" content="按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。">
+  <meta property="og:url" content="https://xpilot.one/tools/x-search-builder/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="推特高级搜索生成器 | 按日期和用户名查 X 历史推文 – XPilot">
+  <meta name="twitter:description" content="按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/search-builder.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/tools/x-search-builder/#tool","url":"https://xpilot.one/tools/x-search-builder/","name":"X（推特）高级搜索生成器","description":"按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。","inLanguage":"zh-CN","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot 首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"工具导航","item":"https://xpilot.one/tools/"},{"@type":"ListItem","position":3,"name":"高级搜索","item":"https://xpilot.one/tools/x-search-builder/"}],"@id":"https://xpilot.one/tools/x-search-builder/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么查自己以前发过的推文？","acceptedAnswer":{"@type":"Answer","text":"先重置条件，在「作者用户名」里填自己的 @用户名，再选起始和结束日期。记得原文中的几个连续字，可以填进「完整短语」。如果要找的是回复，记得取消「排除回复」。"}},{"@type":"Question","name":"只想找某一天的推文，日期怎么填？","acceptedAnswer":{"@type":"Answer","text":"起始日期 since 包含当天，结束日期 until 不包含当天。查 4 月 8 日就把结束日期填成 4 月 9 日。预设按 UTC 自然日计算，近 7 天包含今天和此前 6 天。查找当地午夜附近的推文时，可以前后各多搜一天。"}},{"@type":"Question","name":"为什么搜不到记得很清楚的推文？","acceptedAnswer":{"@type":"Answer","text":"先移除点赞门槛、语言和内容筛选，只保留作者与日期，再逐项加回关键词。显示名称可能与 @用户名不同。搜索结果还受账号可见性和 X 搜索设置影响。"}},{"@type":"Question","name":"查询内容会保存在哪里？","acceptedAnswer":{"@type":"Answer","text":"生成器在浏览器本地拼接指令，网站不保存你填写的搜索词。点复制会写入系统剪贴板。点「热门」或「最新」时，浏览器才会把指令作为网址参数发给 X，网址可能保留在浏览历史中。"}}]},{"@type":"WebPage","@id":"https://xpilot.one/tools/x-search-builder/#webpage","url":"https://xpilot.one/tools/x-search-builder/","name":"推特高级搜索生成器 | 按日期和用户名查 X 历史推文 – XPilot","description":"按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/tools/x-search-builder/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/tools/x-search-builder/#tool"}}]}</script>
+
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/search-builder.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/#boards">实时热榜</a>
+        <a href="/#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
+        <a href="/tools/">工具导航</a>
+        <a href="/#plugin">插件功能</a>
+        <a href="/pricing/">价格</a>
+        <a href="/#faq">常见问题</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/tools/x-search-builder/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="site-account" href="/account/">会员中心</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_search_builder_nav_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main search-builder" id="xp-search-builder">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="面包屑导航">
+        <a href="/">XPilot 首页</a><span aria-hidden="true">/</span><a href="/tools/">工具导航</a><span aria-hidden="true">/</span>
+        <span aria-current="page">高级搜索</span>
+      </nav>
+      <div class="seo-hero">
+        <h1>X（推特）高级搜索生成器</h1>
+        <p>按用户名、日期和互动数查找历史推文。免费生成指令，复制到搜索框或在 X 打开结果。</p>
+      </div>
+      <noscript><p>启用 JavaScript 即可组合搜索条件。也可以直接复制下方的搜索示例。</p></noscript>
+      <section class="tool-shell" aria-label="生成搜索指令">
+        <div class="tool-presets">
+          <span class="tool-presets-lbl">常用模板</span>
+          <button type="button" class="preset-chip" data-sb-preset="creator_7d" aria-pressed="false">博主近 7 天原创</button>
+          <button type="button" class="preset-chip" data-sb-preset="creator_top" aria-pressed="false">博主千赞帖 · 30 天</button>
+          <button type="button" class="preset-chip" data-sb-preset="ai_viral" aria-pressed="false">AI 热帖 · 7 天</button>
+          <button type="button" class="preset-chip" data-sb-preset="indie_pain" aria-pressed="false">用户求推荐</button>
+          <button type="button" class="preset-chip" data-sb-preset="pure_alpha" aria-pressed="false">无外链复盘帖</button>
+          <button type="button" id="sb-reset">重置</button>
+        </div>
+        <div class="sb-workspace">
+          <div class="tool-grid">
+            <div class="tool-field">
+            <label for="sb-from">作者用户名</label>
+            <input id="sb-from" class="tool-input" type="text" autocomplete="off" placeholder="@NASA">
+          </div>
+            <div class="tool-field">
+            <label for="sb-keywords">关键词（可用 OR）</label>
+            <input id="sb-keywords" class="tool-input" type="text" autocomplete="off" placeholder="火星 OR 月球">
+          </div>
+            <div class="tool-field">
+            <label for="sb-exact">完整短语</label>
+            <input id="sb-exact" class="tool-input" type="text" autocomplete="off" placeholder="独立开发">
+          </div>
+            <div class="tool-field">
+              <label for="sb-lang">推文语言</label>
+              <select id="sb-lang" class="tool-input">
+                <option value="">不限语言</option><option value="zh">中文</option><option value="en">英文</option><option value="ja">日文</option><option value="ko">韩文</option>
+              </select>
+            </div>
+            <div class="tool-field">
+            <label for="sb-since">起始日期（含）</label>
+            <input id="sb-since" class="tool-input" type="date" autocomplete="off">
+          </div>
+            <div class="tool-field">
+            <label for="sb-until">结束日期（不含）</label>
+            <input id="sb-until" class="tool-input" type="date" autocomplete="off">
+          </div>
+            <div class="tool-field">
+            <label for="sb-faves">最低点赞数</label>
+            <input id="sb-faves" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-rts">最低转帖数</label>
+            <input id="sb-rts" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-replies">最低回复数</label>
+            <input id="sb-replies" class="tool-input" type="number" autocomplete="off" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+            <div class="tool-field">
+            <label for="sb-hashtag">话题标签</label>
+            <input id="sb-hashtag" class="tool-input" type="text" autocomplete="off" placeholder="#Aurora">
+          </div>
+            <div class="tool-field">
+            <label for="sb-mention">提及的账号</label>
+            <input id="sb-mention" class="tool-input" type="text" autocomplete="off" placeholder="@NASA">
+          </div>
+            <div class="tool-field">
+            <label for="sb-exclude">排除词（空格分隔）</label>
+            <input id="sb-exclude" class="tool-input" type="text" autocomplete="off" placeholder="抽奖 促销">
+          </div>
+            <fieldset class="sb-checks">
+              <legend class="sr-only">筛选内容</legend>
+              <label><input id="sb-no-replies" type="checkbox"><span>排除回复</span></label>
+              <label><input id="sb-no-retweets" type="checkbox"><span>排除转帖</span></label>
+              <label><input id="sb-no-links" type="checkbox"><span>排除含链接推文</span></label>
+              <label><input id="sb-only-media" type="checkbox"><span>仅图片和视频</span></label>
+            </fieldset>
+          </div>
+          <aside class="tool-output-box" aria-labelledby="sb-result">
+            <h2 id="sb-result">X 搜索指令</h2>
+            <p id="sb-empty">输入作者用户名或关键词，或选择上方的模板，即可预览搜索指令。</p>
+            <code id="sb-query-out" tabindex="-1" aria-live="polite"></code>
+            <p id="sb-author-hint" role="status" hidden></p>
+            <div class="tool-btn-row">
+              <button type="button" class="tool-btn" id="sb-open-top" disabled>在 X 看热门 ↗</button>
+              <button type="button" class="tool-btn secondary" id="sb-open-live" disabled>在 X 看最新 ↗</button>
+              <button type="button" class="tool-btn secondary" id="sb-copy" disabled>复制搜索指令</button>
+            </div>
+            <p id="sb-toast" role="status"></p>
+            <p class="sb-note">指令在本地生成。打开结果时，搜索词会发送给 X，查看结果需登录 X。</p>
+          </aside>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="sb-examples">
+        <h2 id="sb-examples">按日期、短语或标签查找旧推文</h2>
+        <article class="sb-example">
+          <div><h3>找 NASA 在日食当天发的推文</h3><p>用 from 限定作者，起止日期相隔一天。把 NASA 换成自己的用户名，就能查自己当天提到日食的推文。</p></div>
+          <code>eclipse from:NASA since:2024-04-08 until:2024-04-09</code>
+          <button type="button" class="preset-chip" data-sb-preset="eclipse" aria-pressed="false" aria-label="使用示例 · 找 NASA 在日食当天发的推文">使用示例 ↑</button>
+        </article>
+        <article class="sb-example">
+          <div><h3>找至少 100 赞的独立开发帖</h3><p>引号锁定完整短语，减号排除抽奖帖。结果很少时先清空最低点赞数。</p></div>
+          <code>&quot;独立开发&quot; -抽奖 min_faves:100 lang:zh</code>
+          <button type="button" class="preset-chip" data-sb-preset="phrase" aria-pressed="false" aria-label="使用示例 · 找至少 100 赞的独立开发帖">使用示例 ↑</button>
+        </article>
+        <article class="sb-example">
+          <div><h3>只看带极光标签的图片和视频</h3><p>用 filter:media 查带媒体的帖子，用 -filter:retweets 减少重复转帖。</p></div>
+          <code>#Aurora -filter:retweets filter:media</code>
+          <button type="button" class="preset-chip" data-sb-preset="images" aria-pressed="false" aria-label="使用示例 · 只看带极光标签的图片和视频">使用示例 ↑</button>
+        </article>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">推特高级搜索常见问题</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>怎么查自己以前发过的推文？</span></summary>
+            <p>先重置条件，在「作者用户名」里填自己的 @用户名，再选起始和结束日期。记得原文中的几个连续字，可以填进「完整短语」。如果要找的是回复，记得取消「排除回复」。</p>
+          </details>
+          <details>
+            <summary><span>只想找某一天的推文，日期怎么填？</span></summary>
+            <p>起始日期 since 包含当天，结束日期 until 不包含当天。查 4 月 8 日就把结束日期填成 4 月 9 日。预设按 UTC 自然日计算，近 7 天包含今天和此前 6 天。查找当地午夜附近的推文时，可以前后各多搜一天。</p>
+          </details>
+          <details>
+            <summary><span>为什么搜不到记得很清楚的推文？</span></summary>
+            <p>先移除点赞门槛、语言和内容筛选，只保留作者与日期，再逐项加回关键词。显示名称可能与 @用户名不同。搜索结果还受账号可见性和 X 搜索设置影响。</p>
+          </details>
+          <details>
+            <summary><span>查询内容会保存在哪里？</span></summary>
+            <p>生成器在浏览器本地拼接指令，网站不保存你填写的搜索词。点复制会写入系统剪贴板。点「热门」或「最新」时，浏览器才会把指令作为网址参数发给 X，网址可能保留在浏览历史中。</p>
+          </details>
+        </div>
+      </section>
+      <section class="seo-content-sec sb-more" aria-labelledby="sb-next">
+        <h2 id="sb-next">找到推文之后</h2>
+        <p>比较不同发布时间的推文时，可以先看<a href="/features/x-trend-finder/">每小时浏览量</a>。写下自己的观点后，用<a href="/tools/x-post-checker/">推特字数检查器</a>查看折叠位置。经常跟踪同一组关键词，可以<a href="/extension/">安装 XPilot 插件</a>，在 X 侧栏查看匹配的帖子。</p>
+        <a href="https://help.x.com/en/using-x/x-advanced-search" rel="noopener noreferrer" target="_blank">X 帮助中心 · 高级搜索（英文）↗</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
+      <a href="/tools/">工具与插件导航</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/#visibility">账号限流检测</a>
+      <a href="/#faq">常见问题</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
+      <a href="/account/">会员中心</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/refund.html">退款政策</a>
+      <a href="mailto:xiatiantian0809@gmail.com">联系支持 ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

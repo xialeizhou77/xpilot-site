@@ -20,7 +20,10 @@
       }
     }
     url.search = query.toString();
-    if (!/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
@@ -64,8 +67,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <title>X 插件与工具目录 · 账号限流检测 | XPilot</title>
-  <meta name="description" content="在本页免费检测 X 账号可见性与回复限流，按分类和关键词查找 38 款 X 浏览器插件、写作发布、数据分析、设计与阅读工具。">
+  <meta name="robots" content="max-image-preview:large">
+  <title>推特（X）插件与工具目录 | 高级搜索、字数与账号限流检测 | XPilot</title>
+  <meta name="description" content="免费检查推特账号的公开可见性，按作者和日期查找历史推文，计算推文字数。按分类筛选 X 浏览器插件、写作发布、数据分析与阅读工具。">
   <link rel="canonical" href="https://xpilot.one/tools/">
   <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/">
   <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/">
@@ -99,12 +103,10 @@
     return;
   }
 
-  // Preserve both static editions for search, AI crawlers, Google inspection tools, social previews and explicit /en/ links.
-  if (/bot\b|crawl|spider|slurp|google-inspectiontool|googleother|google-extended|google-read-aloud|google-safety|apis-google|mediapartners-google|feedfetcher-google|chrome-lighthouse|headlesschrome|facebookexternalhit|bingpreview|whatsapp|yandex|ChatGPT-User|Claude-User|Perplexity-User/i.test(navigator.userAgent)) return;
-  const current = language(document.documentElement.lang);
-  const target = requested || (current === 'en' ? 'en' : preferredLanguage());
-  if (target === current) return;
-  const hreflang = target === 'zh' ? 'zh-CN' : 'en';
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
   const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
   if (!alternate) return;
   const path = new URL(alternate.href).pathname;
@@ -117,16 +119,16 @@
   <meta property="og:site_name" content="XPilot">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="X 插件与工具目录 · 账号限流检测 | XPilot">
-  <meta property="og:description" content="在本页免费检测 X 账号可见性与回复限流，按分类和关键词查找 38 款 X 浏览器插件、写作发布、数据分析、设计与阅读工具。">
+  <meta property="og:title" content="推特（X）插件与工具目录 | 高级搜索、字数与账号限流检测 | XPilot">
+  <meta property="og:description" content="免费检查推特账号的公开可见性，按作者和日期查找历史推文，计算推文字数。按分类筛选 X 浏览器插件、写作发布、数据分析与阅读工具。">
   <meta property="og:url" content="https://xpilot.one/tools/">
   <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="X 插件与工具目录 · 账号限流检测 | XPilot">
-  <meta name="twitter:description" content="在本页免费检测 X 账号可见性与回复限流，按分类和关键词查找 38 款 X 浏览器插件、写作发布、数据分析、设计与阅读工具。">
+  <meta name="twitter:title" content="推特（X）插件与工具目录 | 高级搜索、字数与账号限流检测 | XPilot">
+  <meta name="twitter:description" content="免费检查推特账号的公开可见性，按作者和日期查找历史推文，计算推文字数。按分类筛选 X 浏览器插件、写作发布、数据分析与阅读工具。">
   <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
   <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
   <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
@@ -134,45 +136,50 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=186">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":"xpilot.one","url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","name":"X 插件与工具目录 · 账号限流检测 | XPilot","url":"https://xpilot.one/tools/","inLanguage":"zh-CN","description":"在本页免费检测 X 账号可见性与回复限流，按分类和关键词查找 38 款 X 浏览器插件、写作发布、数据分析、设计与阅读工具。","isPartOf":{"@id":"https://xpilot.one/#website"}},{"@type":"ItemList","name":"X 插件与工具目录","numberOfItems":38,"itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot（本站官方插件）","url":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&utm_medium=seo&utm_campaign=tools_dir_xpilot"},{"@type":"ListItem","position":2,"name":"X Viral Monitor","url":"https://chromewebstore.google.com/search/X%20Viral%20Monitor"},{"@type":"ListItem","position":3,"name":"互关检测助手 · 取关追踪","url":"https://chromewebstore.google.com/search/twitter%20unfollow%20checker"},{"@type":"ListItem","position":4,"name":"BlueV X/Twitter 助手","url":"https://chromewebstore.google.com/search/BlueV%20Twitter"},{"@type":"ListItem","position":5,"name":"互关检测助手 · 标记与导出","url":"https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv"},{"@type":"ListItem","position":6,"name":"蓝 V 大神 XGuru","url":"https://chromewebstore.google.com/search/XGuru"},{"@type":"ListItem","position":7,"name":"XPilot 账号限流检测","url":"https://xpilot.one/tools/#visibility"},{"@type":"ListItem","position":8,"name":"XCircle 互动头像圈","url":"https://xcircle.io/"},{"@type":"ListItem","position":9,"name":"Thread Reader App","url":"https://threadreaderapp.com/"},{"@type":"ListItem","position":10,"name":"X 帖子截图工具","url":"https://poet.so/"},{"@type":"ListItem","position":11,"name":"Tweet Hunter","url":"https://xpilot.one/vs/typefully-tweethunter/"},{"@type":"ListItem","position":12,"name":"Dewey 书签管理","url":"https://getdewey.co/"},{"@type":"ListItem","position":13,"name":"XCircle 浏览器插件","url":"https://chromewebstore.google.com/search/XCircle"},{"@type":"ListItem","position":14,"name":"TwKit 创作者工具箱","url":"https://twkit.com/"},{"@type":"ListItem","position":15,"name":"Hypefury","url":"https://hypefury.com/"},{"@type":"ListItem","position":16,"name":"X Mosaic 头像拼图","url":"https://chromewebstore.google.com/search/X%20Mosaic"},{"@type":"ListItem","position":17,"name":"Mootmap 关系图谱","url":"https://mootmap.com/"},{"@type":"ListItem","position":18,"name":"X 宝典助手","url":"https://xbaodian.top/tools/"},{"@type":"ListItem","position":19,"name":"取关检测大王","url":"https://chromewebstore.google.com/search/unfollow%20twitter%20csv"},{"@type":"ListItem","position":20,"name":"X Sort 热帖排序","url":"https://chromewebstore.google.com/search/X%20Sort"},{"@type":"ListItem","position":21,"name":"BeyondV","url":"https://chromewebstore.google.com/search/BeyondV"},{"@type":"ListItem","position":22,"name":"Trends24 全球热搜","url":"https://trends24.in/"},{"@type":"ListItem","position":23,"name":"X Follow Tracker","url":"https://chromewebstore.google.com/search/X%20Follow%20Tracker"},{"@type":"ListItem","position":24,"name":"闪电导入 Lightning","url":"https://chromewebstore.google.com/search/Markdown%20X%20Articles"},{"@type":"ListItem","position":25,"name":"X 互关检测助手 · 历史对比","url":"https://chromewebstore.google.com/search/twitter%20follower%20history"},{"@type":"ListItem","position":26,"name":"X History 浏览记录","url":"https://chromewebstore.google.com/search/X%20History"},{"@type":"ListItem","position":27,"name":"Savory 书签整理","url":"https://savory.so/"},{"@type":"ListItem","position":28,"name":"KeepXClean 回复过滤","url":"https://chromewebstore.google.com/search/KeepXClean"},{"@type":"ListItem","position":29,"name":"Media Harvest 媒体保存","url":"https://chromewebstore.google.com/search/Media%20Harvest"},{"@type":"ListItem","position":30,"name":"X Publish 官方嵌入","url":"https://publish.x.com/"},{"@type":"ListItem","position":31,"name":"Control Panel for Twitter","url":"https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom"},{"@type":"ListItem","position":32,"name":"Minimal Theme for X","url":"https://typefully.com/minimal-twitter"},{"@type":"ListItem","position":33,"name":"Old Twitter Layout","url":"https://chromewebstore.google.com/search/Old%20Twitter%20Layout"},{"@type":"ListItem","position":34,"name":"Typefully","url":"https://xpilot.one/vs/typefully-tweethunter/"},{"@type":"ListItem","position":35,"name":"Buffer","url":"https://buffer.com/"},{"@type":"ListItem","position":36,"name":"Fedica 受众分析","url":"https://fedica.com/"},{"@type":"ListItem","position":37,"name":"Canva 可画","url":"https://www.canva.com/"},{"@type":"ListItem","position":38,"name":"X Pro (原 TweetDeck)","url":"https://pro.x.com/"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"X 插件与工具目录","item":"https://xpilot.one/tools/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么查找合适的插件？","acceptedAnswer":{"@type":"Answer","text":"选择分类，再输入工具名或功能关键词。清空搜索框并选择「全部」就能恢复完整目录。"}},{"@type":"Question","name":"目录里的工具都免费吗？","acceptedAnswer":{"@type":"Answer","text":"浏览目录无需付费。第三方工具的定价、试用和账号要求请以各自网站或商店页面为准。"}},{"@type":"Question","name":"账号限流检测能确认 X 是否限制了账号吗？","acceptedAnswer":{"@type":"Answer","text":"检测结果仅供排查可见性问题，不能确认 X 是否采取了限流措施。"}}]}]}</script>
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/tools-directory.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","name":"推特（X）插件与工具目录 | 高级搜索、字数与账号限流检测 | XPilot","url":"https://xpilot.one/tools/","inLanguage":"zh-CN","description":"免费检查推特账号的公开可见性，按作者和日期查找历史推文，计算推文字数。按分类筛选 X 浏览器插件、写作发布、数据分析与阅读工具。","isPartOf":{"@id":"https://xpilot.one/#website"},"@id":"https://xpilot.one/tools/#webpage","publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/tools/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/tools/#content"}},{"@type":"ItemList","name":"推特（X）插件与工具目录","numberOfItems":40,"itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot","url":"https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&utm_medium=seo&utm_campaign=tools_dir_xpilot"},{"@type":"ListItem","position":2,"name":"推特高级搜索","url":"https://xpilot.one/tools/x-search-builder/"},{"@type":"ListItem","position":3,"name":"推文字数检查","url":"https://xpilot.one/tools/x-post-checker/"},{"@type":"ListItem","position":4,"name":"X Viral Monitor","url":"https://chromewebstore.google.com/search/X%20Viral%20Monitor"},{"@type":"ListItem","position":5,"name":"互关检测助手 · 取关追踪","url":"https://chromewebstore.google.com/search/twitter%20unfollow%20checker"},{"@type":"ListItem","position":6,"name":"BlueV X/Twitter 助手","url":"https://chromewebstore.google.com/search/BlueV%20Twitter"},{"@type":"ListItem","position":7,"name":"互关检测助手 · 标记与导出","url":"https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv"},{"@type":"ListItem","position":8,"name":"蓝 V 大神 XGuru","url":"https://chromewebstore.google.com/search/XGuru"},{"@type":"ListItem","position":9,"name":"XPilot 账号限流检测","url":"https://xpilot.one/tools/#visibility"},{"@type":"ListItem","position":10,"name":"XCircle 互动头像圈","url":"https://xcircle.io/"},{"@type":"ListItem","position":11,"name":"Thread Reader App","url":"https://threadreaderapp.com/"},{"@type":"ListItem","position":12,"name":"X 帖子截图工具","url":"https://poet.so/"},{"@type":"ListItem","position":13,"name":"Tweet Hunter","url":"https://xpilot.one/vs/typefully-tweethunter/#th-migration-heading"},{"@type":"ListItem","position":14,"name":"Dewey 书签管理","url":"https://getdewey.co/"},{"@type":"ListItem","position":15,"name":"XCircle 浏览器插件","url":"https://chromewebstore.google.com/search/XCircle"},{"@type":"ListItem","position":16,"name":"TwKit 创作者工具箱","url":"https://twkit.com/"},{"@type":"ListItem","position":17,"name":"Hypefury","url":"https://hypefury.com/"},{"@type":"ListItem","position":18,"name":"X Mosaic 头像拼图","url":"https://chromewebstore.google.com/search/X%20Mosaic"},{"@type":"ListItem","position":19,"name":"Mootmap 关系图谱","url":"https://mootmap.com/"},{"@type":"ListItem","position":20,"name":"X 宝典助手","url":"https://xbaodian.top/tools/"},{"@type":"ListItem","position":21,"name":"取关检测大王","url":"https://chromewebstore.google.com/search/unfollow%20twitter%20csv"},{"@type":"ListItem","position":22,"name":"X Sort 热帖排序","url":"https://chromewebstore.google.com/search/X%20Sort"},{"@type":"ListItem","position":23,"name":"BeyondV","url":"https://chromewebstore.google.com/search/BeyondV"},{"@type":"ListItem","position":24,"name":"Trends24 全球热搜","url":"https://trends24.in/"},{"@type":"ListItem","position":25,"name":"X Follow Tracker","url":"https://chromewebstore.google.com/search/X%20Follow%20Tracker"},{"@type":"ListItem","position":26,"name":"闪电导入 Lightning","url":"https://chromewebstore.google.com/search/Markdown%20X%20Articles"},{"@type":"ListItem","position":27,"name":"X 互关检测助手 · 历史对比","url":"https://chromewebstore.google.com/search/twitter%20follower%20history"},{"@type":"ListItem","position":28,"name":"X History 浏览记录","url":"https://chromewebstore.google.com/search/X%20History"},{"@type":"ListItem","position":29,"name":"Savory 书签整理","url":"https://savory.so/"},{"@type":"ListItem","position":30,"name":"KeepXClean 回复过滤","url":"https://chromewebstore.google.com/search/KeepXClean"},{"@type":"ListItem","position":31,"name":"Media Harvest 媒体保存","url":"https://chromewebstore.google.com/search/Media%20Harvest"},{"@type":"ListItem","position":32,"name":"X Publish 官方嵌入","url":"https://publish.x.com/"},{"@type":"ListItem","position":33,"name":"Control Panel for Twitter","url":"https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom"},{"@type":"ListItem","position":34,"name":"Minimal Theme for X","url":"https://typefully.com/minimal-twitter"},{"@type":"ListItem","position":35,"name":"Old Twitter Layout","url":"https://chromewebstore.google.com/search/Old%20Twitter%20Layout"},{"@type":"ListItem","position":36,"name":"Typefully","url":"https://xpilot.one/vs/typefully-tweethunter/#saas-cmp-caption"},{"@type":"ListItem","position":37,"name":"Buffer","url":"https://buffer.com/"},{"@type":"ListItem","position":38,"name":"Fedica 受众分析","url":"https://fedica.com/"},{"@type":"ListItem","position":39,"name":"Canva 可画","url":"https://www.canva.com/"},{"@type":"ListItem","position":40,"name":"X Pro (原 TweetDeck)","url":"https://pro.x.com/"}],"@id":"https://xpilot.one/tools/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"推特（X）插件与工具目录","item":"https://xpilot.one/tools/"}],"@id":"https://xpilot.one/tools/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么查找合适的插件？","acceptedAnswer":{"@type":"Answer","text":"选择分类，再输入工具名或功能关键词。清空搜索框并选择「全部」就能恢复完整目录。"}},{"@type":"Question","name":"目录里的工具都免费吗？","acceptedAnswer":{"@type":"Answer","text":"浏览目录无需付费。第三方工具的定价、试用和账号要求请以各自网站或商店页面为准。"}},{"@type":"Question","name":"账号限流检测能确认 X 是否限制了账号吗？","acceptedAnswer":{"@type":"Answer","text":"检测结果仅供排查可见性问题，不能确认 X 是否采取了限流措施。"}}]}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
-  <script defer src="/app.js?v=186"></script>
-  <script defer src="/tools-extra.js?v=186"></script>
-  <script defer src="/visibility-core.js?v=186"></script>
-  <script defer src="/visibility.js?v=186"></script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/tools-extra.js?v=191"></script>
+  <script defer src="/visibility-core.js?v=191"></script>
+  <script defer src="/visibility.js?v=191"></script>
 </head>
 <body>
-  <header id="site-header">
+  <header id="site-header" class="site-top">
     <div class="wrap bar">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
       <nav id="nav" aria-label="主导航">
         <a href="/#boards">实时热榜</a>
+        <a href="/#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
         <a href="/tools/" aria-current="page">工具导航</a>
-        <a href="/features/x-trend-finder/">热点指南</a>
+        <a href="/#plugin">插件功能</a>
         <a href="/pricing/">价格</a>
-        <a href="/account/">会员中心</a>
+        <a href="/#faq">常见问题</a>
       </nav>
-      <div class="lang" aria-label="切换语言">
-        <a class="lang-link is-active" href="/tools/" hreflang="zh-CN" aria-current="page">中文</a>
-        <a class="lang-link" href="/en/tools/" hreflang="en">EN</a>
-      </div>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/tools/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="site-account" href="/account/">会员中心</a>
       <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_nav_zh">免费试用 ↗</a>
-      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
   </header>
-  <main class="seo-main">
+  <main class="seo-main tools-directory">
     <div class="wrap">
-      <div class="seo-breadcrumb"><a href="/">首页</a><span>/</span><span>X 插件与工具目录</span></div>
-
-      <section class="seo-hero">
-        <h1>X 插件与工具目录</h1>
-        <p class="seo-lead">免费检测 X 账号公开可见性，或按用途与关键词筛选 38 款精选插件与效率工具。</p>
-      </section>
-
-      <div class="td-visibility-wrap">
-        <section id="visibility" aria-labelledby="xv-title">
+      <h1>推特（X）插件与工具目录</h1>
+      <nav class="studio-links wrap" aria-label="创作台">
+    <a href="/studio/#discover"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM16.6 7.4l-2.8 6.4-6.4 2.8 2.8-6.4Z"/></svg></i><strong>选题库</strong><span>跨榜搜索与对比</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/studio/#write"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M9 15l1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8ZM16 5l3 3"/></svg></i><strong>长帖写作</strong><span>自动分帖与预览</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a href="/studio/#insights"><i><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 4v14a2 2 0 0 0 2 2h16M8 15v-4m5 4V5m5 10V8"/></svg></i><strong>数据复盘</strong><span>分析我的帖子、账号或链接</span><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 6 6 6-6 6"/></svg></a>
+  </nav>
+      <section id="visibility" aria-labelledby="xv-title">
           <div class="xv-intro">
             <svg class="xv-radar" viewBox="0 0 144 112" fill="none" aria-hidden="true">
               <defs>
@@ -242,321 +249,545 @@
             </div>
           </div>
         </section>
-      </div>
-
-      <section id="tools-dir-root" class="seo-content-sec" aria-labelledby="dir-heading">
+      <section id="tools-dir-root" aria-labelledby="dir-heading">
         <div class="td-head">
-          <h2 id="dir-heading">精选工具 (<span id="tools-dir-count">38</span>)</h2>
-          <input id="tools-dir-search" class="td-search" type="search" placeholder="搜索插件或功能关键词…" aria-label="搜索工具目录">
+          <h2 id="dir-heading" aria-live="polite" aria-atomic="true">精选工具 <span id="tools-dir-count">40</span></h2>
+          <div class="td-search">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="tools-dir-search" type="search" autocomplete="off" maxlength="150" placeholder="搜索工具名称或功能" aria-label="搜索工具目录">
+            <button type="button" id="tools-dir-clear" aria-label="清空搜索" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12 M6 18 18 6"/></svg></button>
+          </div>
         </div>
         <div class="td-cats" role="group" aria-label="按分类筛选">
-          <button type="button" class="td-cat" data-dir-cat="all" aria-pressed="true">全部</button><button type="button" class="td-cat" data-dir-cat="extension" aria-pressed="false">浏览器插件</button><button type="button" class="td-cat" data-dir-cat="writing" aria-pressed="false">写作发布</button><button type="button" class="td-cat" data-dir-cat="analytics" aria-pressed="false">数据分析</button><button type="button" class="td-cat" data-dir-cat="design" aria-pressed="false">设计配图</button><button type="button" class="td-cat" data-dir-cat="reading" aria-pressed="false">阅读效率</button>
+          <button type="button" data-dir-cat="all" aria-pressed="true">全部 <span id="td-count-all">40</span></button><button type="button" data-dir-cat="extension" aria-pressed="false">浏览器插件 <span id="td-count-extension">14</span></button><button type="button" data-dir-cat="writing" aria-pressed="false">写作发布 <span id="td-count-writing">7</span></button><button type="button" data-dir-cat="analytics" aria-pressed="false">数据分析 <span id="td-count-analytics">6</span></button><button type="button" data-dir-cat="design" aria-pressed="false">设计配图 <span id="td-count-design">4</span></button><button type="button" data-dir-cat="reading" aria-pressed="false">阅读效率 <span id="td-count-reading">9</span></button>
         </div>
         <div class="td-grid">
-          <a class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot（本站官方插件） XPilot (Official Extension) X 原生右侧栏全自动运营副驾：7 大实时榜单、推文每小时流速、博主 7 天榜、大V小铃铛抢评、多语言关键词巡检与 AI 分身排期。免绑卡试用 7 天。 浏览器插件" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XPilot（本站官方插件）</strong>
-              <span class="td-cat-lbl">官方主力 · 7天免费试用</span>
-            </div>
-            <p>X 原生右侧栏全自动运营副驾：7 大实时榜单、推文每小时流速、博主 7 天榜、大V小铃铛抢评、多语言关键词巡检与 AI 分身排期。免绑卡试用 7 天。</p>
-            <span class="td-go">前往 Chrome 商店免费安装 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor X Viral Monitor X 爆款监测插件，按小时查看帖子曝光增速。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Viral Monitor</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>X 爆款监测插件，按小时查看帖子曝光增速。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 取关追踪 Mutual Follow Tracker 找出取消互关的账号，区分取关与账号受限。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>互关检测助手 · 取关追踪</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>找出取消互关的账号，区分取关与账号受限。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X/Twitter 助手 BlueV X Assistant 发现爆文，用 AI 辅助回复、改写和发布长帖。 浏览器插件" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>BlueV X/Twitter 助手</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>发现爆文，用 AI 辅助回复、改写和发布长帖。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 标记与导出 Non-Follower Marker &amp; CSV Export 在关注列表标记未回关账号，支持导出 CSV。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>互关检测助手 · 标记与导出</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>在关注列表标记未回关账号，支持导出 CSV。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="蓝 V 大神 XGuru XGuru Analytics 估算创作者收益，查看蓝 V 曝光占比和热门帖子。 数据分析" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>蓝 V 大神 XGuru</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>估算创作者收益，查看蓝 V 曝光占比和热门帖子。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="XPilot 账号限流检测 XPilot visibility check 输入用户名，自动核对公开主页、帖子直链与原帖下的回复。 数据分析" href="/tools/#visibility">
-            <div class="td-card-top">
-              <strong>XPilot 账号限流检测</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>输入用户名，自动核对公开主页、帖子直链与原帖下的回复。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="XCircle 互动头像圈 XCircle Interaction Circle 以自己的头像为中心，生成常互动好友的头像圈。 设计配图" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XCircle 互动头像圈</strong>
-              <span class="td-cat-lbl">设计配图</span>
-            </div>
-            <p>以自己的头像为中心，生成常互动好友的头像圈。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App Thread Reader App 把一串连续帖子整理成长文，方便阅读和分享。 阅读效率" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Thread Reader App</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>把一串连续帖子整理成长文，方便阅读和分享。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="X 帖子截图工具 X Post Screenshot 粘贴帖子链接，调整背景和比例，导出高清配图。 设计配图" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X 帖子截图工具</strong>
-              <span class="td-cat-lbl">设计配图</span>
-            </div>
-            <p>粘贴帖子链接，调整背景和比例，导出高清配图。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter Tweet Hunter 查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。 写作发布" href="/vs/typefully-tweethunter/">
-            <div class="td-card-top">
-              <strong>Tweet Hunter</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Dewey 书签管理 Dewey Bookmarks 按标签整理 X 书签，搜索和导出收藏的内容。 阅读效率" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Dewey 书签管理</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>按标签整理 X 书签，搜索和导出收藏的内容。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="XCircle 浏览器插件 XCircle Browser Extension 在 X 页面直接生成互动圈和查看互动关系。 浏览器插件" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>XCircle 浏览器插件</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>在 X 页面直接生成互动圈和查看互动关系。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit 创作者工具箱 TwKit Creator Toolkit 查看中文区账号、帖子和话题榜单。 数据分析" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>TwKit 创作者工具箱</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>查看中文区账号、帖子和话题榜单。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury Hypefury 建立选题库，安排帖子和长帖的发布时间。 写作发布" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Hypefury</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>建立选题库，安排帖子和长帖的发布时间。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic 头像拼图 X Mosaic Avatar Grid 将互动好友的头像按互动排名排成一张拼图。 设计配图" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Mosaic 头像拼图</strong>
-              <span class="td-cat-lbl">设计配图</span>
-            </div>
-            <p>将互动好友的头像按互动排名排成一张拼图。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap 关系图谱 Mootmap 输入公开用户名，按互动频率绘制社交关系图。 数据分析" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Mootmap 关系图谱</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>输入公开用户名，按互动频率绘制社交关系图。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X 宝典助手 X Baodian Assistant 记录互关与疑似取关，查看帖子流速和 500K 进度。 浏览器插件" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X 宝典助手</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>记录互关与疑似取关，查看帖子流速和 500K 进度。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="取关检测大王 Unfollow Inspector 首次扫描建立互关名单，支持白名单与 CSV 导出。 浏览器插件" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>取关检测大王</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>首次扫描建立互关名单，支持白名单与 CSV 导出。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Sort 热帖排序 X Sort Top Posts 按点赞数找出博主的热门帖子。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Sort 热帖排序</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>按点赞数找出博主的热门帖子。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV BeyondV 追踪 X 互关与取关变化，回看刷过的热帖。 浏览器插件" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>BeyondV</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>追踪 X 互关与取关变化，回看刷过的热帖。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 全球热搜 Trends24 分地区回看过去 24 小时的 X 热门话题趋势。 数据分析" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Trends24 全球热搜</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>分地区回看过去 24 小时的 X 热门话题趋势。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker X Follow Tracker 对比两次粉丝名单，查看新增粉丝与疑似取关账号。 浏览器插件" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Follow Tracker</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>对比两次粉丝名单，查看新增粉丝与疑似取关账号。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="闪电导入 Lightning Lightning Markdown Import 把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。 写作发布" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>闪电导入 Lightning</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="X 互关检测助手 · 历史对比 X Mutual History Diff 对比历次扫描，查找掉粉和蓝 V 变化并加备注。 浏览器插件" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X 互关检测助手 · 历史对比</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>对比历次扫描，查找掉粉和蓝 V 变化并加备注。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="X History 浏览记录 X History 记录读过和互动过的帖子，按关键词找回漏存内容。 阅读效率" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X History 浏览记录</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>记录读过和互动过的帖子，按关键词找回漏存内容。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Savory 书签整理 Savory Bookmarks 给 X 书签分组、加笔记和提醒，按语义检索收藏。 阅读效率" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Savory 书签整理</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>给 X 书签分组、加笔记和提醒，按语义检索收藏。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean 回复过滤 KeepXClean 按关键词和域名折叠广告和重复回复，净化评论区。 浏览器插件" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>KeepXClean 回复过滤</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>按关键词和域名折叠广告和重复回复，净化评论区。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest 媒体保存 Media Harvest 保存 X 帖子中的图片和视频，支持自定义文件名。 浏览器插件" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Media Harvest 媒体保存</strong>
-              <span class="td-cat-lbl">浏览器插件</span>
-            </div>
-            <p>保存 X 帖子中的图片和视频，支持自定义文件名。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="X Publish 官方嵌入 X Publish 粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。 写作发布" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Publish 官方嵌入</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter Control Panel for Twitter 管理时间线，隐藏干扰内容与多余界面元素。 阅读效率" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Control Panel for Twitter</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>管理时间线，隐藏干扰内容与多余界面元素。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X Minimal Theme for X 精简 X 界面，自定义侧栏与时间线宽度。 阅读效率" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Minimal Theme for X</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>精简 X 界面，自定义侧栏与时间线宽度。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout Old Twitter Layout 把 X 切换回经典 Twitter 桌面布局。 阅读效率" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Old Twitter Layout</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>把 X 切换回经典 Twitter 桌面布局。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Typefully Typefully 编辑长帖、团队协作写作与定时发布。 写作发布" href="/vs/typefully-tweethunter/">
-            <div class="td-card-top">
-              <strong>Typefully</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>编辑长帖、团队协作写作与定时发布。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="writing" data-hay="Buffer Buffer 规划发布日历，统一管理多社交平台排期。 写作发布" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Buffer</strong>
-              <span class="td-cat-lbl">写作发布</span>
-            </div>
-            <p>规划发布日历，统一管理多社交平台排期。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica 受众分析 Fedica 分析社交受众画像与内容表现，辅助复盘。 数据分析" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Fedica 受众分析</strong>
-              <span class="td-cat-lbl">数据分析</span>
-            </div>
-            <p>分析社交受众画像与内容表现，辅助复盘。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="design" data-hay="Canva 可画 Canva 制作帖子配图、长文封面与社交媒体视觉素材。 设计配图" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>Canva 可画</strong>
-              <span class="td-cat-lbl">设计配图</span>
-            </div>
-            <p>制作帖子配图、长文封面与社交媒体视觉素材。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
-          <a class="td-card" data-tool-card data-cat="reading" data-hay="X Pro (原 TweetDeck) X Pro 官方多列视图，集中查看时间线、列表与实时搜索。 阅读效率" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
-            <div class="td-card-top">
-              <strong>X Pro (原 TweetDeck)</strong>
-              <span class="td-cat-lbl">阅读效率</span>
-            </div>
-            <p>官方多列视图，集中查看时间线、列表与实时搜索。</p>
-            <span class="td-go">查看入口 ↗</span>
-          </a>
+          <article class="td-card is-featured" data-tool-card data-cat="extension" data-hay="XPilot 在 X（推特）侧栏看实时热榜、跟踪博主动态，用 AI 写稿并提交到 X 原生排期。 浏览器插件 官方插件 · 7 天免费试用">
+            <a class="td-link" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tools_dir_xpilot" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg></span>
+                <h3>XPilot</h3>
+              </div>
+              <p>在 X（推特）侧栏看实时热榜、跟踪博主动态，用 AI 写稿并提交到 X 原生排期。</p>
+              <div class="td-card-foot">
+                <span>官方插件 · 7 天免费试用</span>
+                <span class="td-go">前往 Chrome 商店<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="推特高级搜索 X advanced search 按作者、日期、关键词和点赞数生成 X 搜索指令，查找历史推文。 阅读效率">
+            <a class="td-link" href="/tools/x-search-builder/">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>推特高级搜索</h3>
+              </div>
+              <p>按作者、日期、关键词和点赞数生成 X 搜索指令，查找历史推文。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">使用工具<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="推文字数检查 Tweet character counter 在本机预估 X 帖子的加权字数，检查链接和超过 280 的部分。 写作发布">
+            <a class="td-link" href="/tools/x-post-checker/">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>推文字数检查</h3>
+              </div>
+              <p>在本机预估 X 帖子的加权字数，检查链接和超过 280 的部分。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">使用工具<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Viral Monitor X 爆款监测插件，按小时查看帖子曝光增速。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Viral%20Monitor" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 18 7-7 4 4 9-9m-7 0h7v7"/></svg></span>
+                <h3>X Viral Monitor</h3>
+              </div>
+              <p>X 爆款监测插件，按小时查看帖子曝光增速。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 取关追踪 Mutual Follow Tracker 找出取消互关的账号，区分取关与账号受限。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20unfollow%20checker" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>互关检测助手 · 取关追踪</h3>
+              </div>
+              <p>找出取消互关的账号，区分取关与账号受限。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="BlueV X/Twitter 助手 BlueV X Assistant 发现爆文，用 AI 辅助回复、改写和发布长帖。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/BlueV%20Twitter" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H9l-6 4ZM8 9h8m-8 4h5"/></svg></span>
+                <h3>BlueV X/Twitter 助手</h3>
+              </div>
+              <p>发现爆文，用 AI 辅助回复、改写和发布长帖。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="互关检测助手 · 标记与导出 Non-Follower Marker &amp; CSV Export 在关注列表标记未回关账号，支持导出 CSV。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20mutual%20follow%20csv" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12l-5-5m5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg></span>
+                <h3>互关检测助手 · 标记与导出</h3>
+              </div>
+              <p>在关注列表标记未回关账号，支持导出 CSV。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="蓝 V 大神 XGuru XGuru Analytics 估算创作者收益，查看蓝 V 曝光占比和热门帖子。 数据分析">
+            <a class="td-link" href="https://chromewebstore.google.com/search/XGuru" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>蓝 V 大神 XGuru</h3>
+              </div>
+              <p>估算创作者收益，查看蓝 V 曝光占比和热门帖子。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="XPilot 账号限流检测 XPilot visibility check 输入用户名，自动核对公开主页、帖子直链与原帖下的回复。 数据分析">
+            <a class="td-link" href="/tools/#visibility">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <h3>XPilot 账号限流检测</h3>
+              </div>
+              <p>输入用户名，自动核对公开主页、帖子直链与原帖下的回复。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">开始检测<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="XCircle 互动头像圈 XCircle Interaction Circle 以自己的头像为中心，生成常互动好友的头像圈。 设计配图">
+            <a class="td-link" href="https://xcircle.io/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>XCircle 互动头像圈</h3>
+              </div>
+              <p>以自己的头像为中心，生成常互动好友的头像圈。</p>
+              <div class="td-card-foot">
+                <span>设计配图</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Thread Reader App 把一串连续帖子整理成长文，方便阅读和分享。 阅读效率">
+            <a class="td-link" href="https://threadreaderapp.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Thread Reader App</h3>
+              </div>
+              <p>把一串连续帖子整理成长文，方便阅读和分享。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="X 帖子截图工具 X Post Screenshot 粘贴帖子链接，调整背景和比例，导出高清配图。 设计配图">
+            <a class="td-link" href="https://poet.so/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>X 帖子截图工具</h3>
+              </div>
+              <p>粘贴帖子链接，调整背景和比例，导出高清配图。</p>
+              <div class="td-card-foot">
+                <span>设计配图</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Tweet Hunter 查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。 写作发布">
+            <a class="td-link" href="/vs/typefully-tweethunter/#th-migration-heading">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Tweet Hunter</h3>
+              </div>
+              <p>查找选题灵感，撰写和排期发布帖子（注意 2027 年关停迁移提示）。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">迁移指南<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Dewey 书签管理 Dewey Bookmarks 按标签整理 X 书签，搜索和导出收藏的内容。 阅读效率">
+            <a class="td-link" href="https://getdewey.co/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></svg></span>
+                <h3>Dewey 书签管理</h3>
+              </div>
+              <p>按标签整理 X 书签，搜索和导出收藏的内容。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="XCircle 浏览器插件 XCircle Browser Extension 在 X 页面直接生成互动圈和查看互动关系。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/XCircle" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>XCircle 浏览器插件</h3>
+              </div>
+              <p>在 X 页面直接生成互动圈和查看互动关系。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="TwKit 创作者工具箱 TwKit Creator Toolkit 查看中文区账号、帖子和话题榜单。 数据分析">
+            <a class="td-link" href="https://twkit.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>TwKit 创作者工具箱</h3>
+              </div>
+              <p>查看中文区账号、帖子和话题榜单。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Hypefury 建立选题库，安排帖子和长帖的发布时间。 写作发布">
+            <a class="td-link" href="https://hypefury.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></span>
+                <h3>Hypefury</h3>
+              </div>
+              <p>建立选题库，安排帖子和长帖的发布时间。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="X Mosaic 头像拼图 X Mosaic Avatar Grid 将互动好友的头像按互动排名排成一张拼图。 设计配图">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Mosaic" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>X Mosaic 头像拼图</h3>
+              </div>
+              <p>将互动好友的头像按互动排名排成一张拼图。</p>
+              <div class="td-card-foot">
+                <span>设计配图</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Mootmap 关系图谱 Mootmap 输入公开用户名，按互动频率绘制社交关系图。 数据分析">
+            <a class="td-link" href="https://mootmap.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>Mootmap 关系图谱</h3>
+              </div>
+              <p>输入公开用户名，按互动频率绘制社交关系图。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X 宝典助手 X Baodian Assistant 记录互关与疑似取关，查看帖子流速和 500K 进度。 浏览器插件">
+            <a class="td-link" href="https://xbaodian.top/tools/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a3 3 0 0 1 6 0h4a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1h-4a3 3 0 0 0-6 0H5a1 1 0 0 1-1-1v-4a3 3 0 0 1 0-6V5a1 1 0 0 1 1-1Z"/></svg></span>
+                <h3>X 宝典助手</h3>
+              </div>
+              <p>记录互关与疑似取关，查看帖子流速和 500K 进度。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="取关检测大王 Unfollow Inspector 首次扫描建立互关名单，支持白名单与 CSV 导出。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/unfollow%20twitter%20csv" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></span>
+                <h3>取关检测大王</h3>
+              </div>
+              <p>首次扫描建立互关名单，支持白名单与 CSV 导出。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Sort 热帖排序 X Sort Top Posts 按点赞数找出博主的热门帖子。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Sort" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11M4 11h7m-7 6h3M17 9v12l-4-4m4 4 4-4"/></svg></span>
+                <h3>X Sort 热帖排序</h3>
+              </div>
+              <p>按点赞数找出博主的热门帖子。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="BeyondV 追踪 X 互关与取关变化，回看刷过的热帖。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/BeyondV" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a3 3 0 0 1 6 0h4a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1h-4a3 3 0 0 0-6 0H5a1 1 0 0 1-1-1v-4a3 3 0 0 1 0-6V5a1 1 0 0 1 1-1Z"/></svg></span>
+                <h3>BeyondV</h3>
+              </div>
+              <p>追踪 X 互关与取关变化，回看刷过的热帖。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Trends24 全球热搜 Trends24 分地区回看过去 24 小时的 X 热门话题趋势。 数据分析">
+            <a class="td-link" href="https://trends24.in/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 18 7-7 4 4 9-9m-7 0h7v7"/></svg></span>
+                <h3>Trends24 全球热搜</h3>
+              </div>
+              <p>分地区回看过去 24 小时的 X 热门话题趋势。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X Follow Tracker 对比两次粉丝名单，查看新增粉丝与疑似取关账号。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20Follow%20Tracker" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1q0-4 4-4h6q4 0 4 4v1M16 4a4 4 0 0 1 0 8m2 3q4 0 4 4v1"/></svg></span>
+                <h3>X Follow Tracker</h3>
+              </div>
+              <p>对比两次粉丝名单，查看新增粉丝与疑似取关账号。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="闪电导入 Lightning Lightning Markdown Import 把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。 写作发布">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Markdown%20X%20Articles" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>闪电导入 Lightning</h3>
+              </div>
+              <p>把 Markdown 正文导入 X 长文编辑器，保留标题、粗体和列表。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="X 互关检测助手 · 历史对比 X Mutual History Diff 对比历次扫描，查找掉粉和蓝 V 变化并加备注。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/twitter%20follower%20history" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2"/></svg></span>
+                <h3>X 互关检测助手 · 历史对比</h3>
+              </div>
+              <p>对比历次扫描，查找掉粉和蓝 V 变化并加备注。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="X History 浏览记录 X History 记录读过和互动过的帖子，按关键词找回漏存内容。 阅读效率">
+            <a class="td-link" href="https://chromewebstore.google.com/search/X%20History" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2"/></svg></span>
+                <h3>X History 浏览记录</h3>
+              </div>
+              <p>记录读过和互动过的帖子，按关键词找回漏存内容。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Savory 书签整理 Savory Bookmarks 给 X 书签分组、加笔记和提醒，按语义检索收藏。 阅读效率">
+            <a class="td-link" href="https://savory.so/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></svg></span>
+                <h3>Savory 书签整理</h3>
+              </div>
+              <p>给 X 书签分组、加笔记和提醒，按语义检索收藏。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="KeepXClean 回复过滤 KeepXClean 按关键词和域名折叠广告和重复回复，净化评论区。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/KeepXClean" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H9l-6 4ZM8 9h8m-8 4h5"/></svg></span>
+                <h3>KeepXClean 回复过滤</h3>
+              </div>
+              <p>按关键词和域名折叠广告和重复回复，净化评论区。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="extension" data-hay="Media Harvest 媒体保存 Media Harvest 保存 X 帖子中的图片和视频，支持自定义文件名。 浏览器插件">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Media%20Harvest" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12l-5-5m5 5 5-5M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></svg></span>
+                <h3>Media Harvest 媒体保存</h3>
+              </div>
+              <p>保存 X 帖子中的图片和视频，支持自定义文件名。</p>
+              <div class="td-card-foot">
+                <span>浏览器插件</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="X Publish 官方嵌入 X Publish 粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。 写作发布">
+            <a class="td-link" href="https://publish.x.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>X Publish 官方嵌入</h3>
+              </div>
+              <p>粘贴公开帖子链接，生成可用于博客或网站的官方嵌入代码。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Control Panel for Twitter 管理时间线，隐藏干扰内容与多余界面元素。 阅读效率">
+            <a class="td-link" href="https://chromewebstore.google.com/detail/control-panel-for-twitter/kpmjjdhbcfebcggdnlagcndoelnidfom" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11M4 11h7m-7 6h3M17 9v12l-4-4m4 4 4-4"/></svg></span>
+                <h3>Control Panel for Twitter</h3>
+              </div>
+              <p>管理时间线，隐藏干扰内容与多余界面元素。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">前往 Chrome 商店<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Minimal Theme for X 精简 X 界面，自定义侧栏与时间线宽度。 阅读效率">
+            <a class="td-link" href="https://typefully.com/minimal-twitter" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Minimal Theme for X</h3>
+              </div>
+              <p>精简 X 界面，自定义侧栏与时间线宽度。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="Old Twitter Layout 把 X 切换回经典 Twitter 桌面布局。 阅读效率">
+            <a class="td-link" href="https://chromewebstore.google.com/search/Old%20Twitter%20Layout" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>Old Twitter Layout</h3>
+              </div>
+              <p>把 X 切换回经典 Twitter 桌面布局。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">在商店中搜索<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Typefully 编辑长帖、团队协作写作与定时发布。 写作发布">
+            <a class="td-link" href="/vs/typefully-tweethunter/#saas-cmp-caption">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15-1 6 6-1L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0L4 15Zm9-9 5 5"/></svg></span>
+                <h3>Typefully</h3>
+              </div>
+              <p>编辑长帖、团队协作写作与定时发布。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">查看对比<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="writing" data-hay="Buffer 规划发布日历，统一管理多社交平台排期。 写作发布">
+            <a class="td-link" href="https://buffer.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></span>
+                <h3>Buffer</h3>
+              </div>
+              <p>规划发布日历，统一管理多社交平台排期。</p>
+              <div class="td-card-foot">
+                <span>写作发布</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="analytics" data-hay="Fedica 受众分析 Fedica 分析社交受众画像与内容表现，辅助复盘。 数据分析">
+            <a class="td-link" href="https://fedica.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15a2 2 0 0 0 2 2h15M8 15v-4m5 4V5m5 10V8"/></svg></span>
+                <h3>Fedica 受众分析</h3>
+              </div>
+              <p>分析社交受众画像与内容表现，辅助复盘。</p>
+              <div class="td-card-foot">
+                <span>数据分析</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="design" data-hay="Canva 可画 Canva 制作帖子配图、长文封面与社交媒体视觉素材。 设计配图">
+            <a class="td-link" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-4L6 21"/></svg></span>
+                <h3>Canva 可画</h3>
+              </div>
+              <p>制作帖子配图、长文封面与社交媒体视觉素材。</p>
+              <div class="td-card-foot">
+                <span>设计配图</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+          <article class="td-card" data-tool-card data-cat="reading" data-hay="X Pro (原 TweetDeck) X Pro 官方多列视图，集中查看时间线、列表与实时搜索。 阅读效率">
+            <a class="td-link" href="https://pro.x.com/" target="_blank" rel="noopener noreferrer">
+              <div class="td-card-top">
+                <span class="td-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg></span>
+                <h3>X Pro (原 TweetDeck)</h3>
+              </div>
+              <p>官方多列视图，集中查看时间线、列表与实时搜索。</p>
+              <div class="td-card-foot">
+                <span>阅读效率</span>
+                <span class="td-go">访问网站<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></span>
+              </div>
+            </a>
+          </article>
+        </div>
+        <div id="tools-dir-empty" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <h3>没有找到匹配的工具</h3>
+          <p>试试更短的关键词，或切换分类。</p>
+          <button type="button" id="tools-dir-reset">清空筛选</button>
         </div>
       </section>
 
@@ -587,6 +818,9 @@
   <footer>
     <div class="wrap">
       <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
       <a href="/tools/">工具与插件导航</a>
       <a href="/features/x-trend-finder/">热点指南</a>
       <a href="/tools/#visibility">账号限流检测</a>

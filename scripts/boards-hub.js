@@ -4,14 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { esc, cwsUrl, logo } = require('./seo-shared');
 
-const { pageSize } = require('../boards');
+const { pageSize, parseCount, metricValue, fmtCompact, fmtRatio } = require('../boards');
+const { cleanPayload } = require('../board-source');
+const englishTopics = require('../data/board-topics-en.json');
 const DATA_PATH = path.join(__dirname, '../data/boards.json');
 
 const icons = {
   chrome: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 3.8 6M15.5 14l-4.6 7.8',
   play: 'M9.6 7.6 16.6 12l-7 4.4Z',
   hot: 'M12 1c1 5-4 6-3 11-1.9-.9-2.6-2.5-2.6-4.2C-1 17 6.3 22 10.3 22c-2.8-2.5-.8-5.5 1.5-8.1.7 3.2 5 4.3 1.9 8.1C19 21.5 22 17 20 11c-.9 1-1.7 1.7-2.6 2C18 7.4 15.5 4.1 12 1Z',
-  users: 'M2 20v-1.5C2 16 4 14 6.5 14h5c2.5 0 4.5 2 4.5 4.5V20M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM22 20v-1.5c0-2.2-1.5-4-3.5-4.4M16.5 3.2a4 4 0 0 1 0 7.6',
+  pie: 'M21 14A9 9 0 1 1 10 3v11ZM14 2v8h8a9 9 0 0 0-8-8Z',
+  trend: 'M3 17 10 10l4 4 8-9M15 5h7v7',
+  copy: 'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1',
   chevron: 'm9 6 6 6-6 6',
   filter: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   search: 'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5',
@@ -23,50 +27,76 @@ function ico(name) {
   return `<svg class="n-icon xb-${name}-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 }
 
-function loadBoardsData() {
-  try {
-    return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
-  } catch {
-    return { at: Date.now(), lists: { speed: [], views: [], rising: [], small: [], overseas: [], articles: [], creators: [] } };
+function topicFor(row) {
+  const path = new URL(row.url).pathname;
+  // X also serves author-neutral permalinks for the same numeric status ID.
+  const neutral = /^\/i\/(?:web\/)?status\/(\d+)\/?$/.exec(path);
+  if (neutral) return englishTopics['post-' + neutral[1]];
+  const match = /^\/(\w{1,15})\/status\/(\d+)\/?$/.exec(path);
+  if (match && ('@' + match[1]).toLowerCase() === row.handle?.toLowerCase()) {
+    return englishTopics['post-' + match[2]];
   }
 }
 
-function parseCount(raw) {
-  const s = String(raw || '').replace(/[+,，\s]/g, '');
-  const m = s.match(/^([\d.]+)\s*(亿|万|M|K)?$/i);
-  if (!m) return NaN;
-  const n = Number(m[1]);
-  const u = (m[2] || '').toLowerCase();
-  if (u === '亿') return n * 1e8;
-  if (u === '万') return n * 1e4;
-  if (u === 'm') return n * 1e6;
-  if (u === 'k') return n * 1e3;
-  return n;
+function englishPreview(row, key) {
+  // A translated headline is not available for every post. Describe the actual
+  // media and author rather than guessing a translation or changing the ranks.
+  const { title, author, handle, mediaType, duration, region, excerpt, metric, followers, ...item } = row;
+  const latin = value => value && /[A-Za-z]/.test(value) &&
+    /^[\p{Script=Latin}\p{N}\p{M}\p{P}\p{S}\s]+$/u.test(value) && !/^https?:\/\/\S+$/.test(value);
+  const account = row.url.match(/^https:\/\/x\.com\/(?!i\/)([A-Za-z0-9_]{1,15})\/status\/\d+/i)?.[1];
+  const tag = [handle, author].find(text => /^@[A-Za-z0-9_]{1,15}$/.test(text || '')) || (account && '@' + account);
+  const media = { video: 'Video', photo: 'Photo', text: 'Post', article: 'Article' };
+  if (Object.hasOwn(media, mediaType)) item.mediaType = mediaType;
+  if (item.mediaType === 'video' && /^\d{1,3}:\d\d(?::\d\d)?$/.test(duration)) item.duration = duration;
+  if (['cn', 'trans', 'gl'].includes(region)) item.region = region;
+  if (latin(excerpt)) item.excerpt = excerpt;
+  item.metric = parseCount(metric);
+  if (followers != null) item.followers = parseCount(followers);
+
+  const topic = topicFor(row);
+  if (topic) {
+    item.title = topic;
+    item.author = tag;
+  } else if (latin(title)) {
+    item.title = title;
+    if (tag && title !== tag) item.author = tag;
+  } else if (key === 'creators') {
+    item.title = tag || 'X creator';
+  } else {
+    const kind = row.search ? 'X search' : media[item.mediaType] || 'Post';
+    item.title = kind + (tag ? ' by ' + tag : '') + (item.duration ? ' · ' + item.duration : '');
+  }
+  return item;
 }
 
-function breakoutRatio(row) {
-  const v = Number(row.views) || parseCount(row.metric);
-  const f = parseCount(row.followers);
-  if (!Number.isFinite(v) || !Number.isFinite(f) || f <= 0) return '';
-  const r = v / f;
-  return (r >= 100 ? r.toFixed(0) : r.toFixed(1)) + '×';
-}
-
-function formatStampZh(ms) {
-  const d = new Date(ms || Date.now());
-  const bj = new Date(d.getTime() + 8 * 3600 * 1000);
-  const mm = String(bj.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(bj.getUTCDate()).padStart(2, '0');
-  const hh = String(bj.getUTCHours()).padStart(2, '0');
-  const mi = String(bj.getUTCMinutes()).padStart(2, '0');
-  return `${mm}/${dd} ${hh}:${mi} 更新`;
-}
-
-function renderBoardsHub(lang) {
+function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'))) {
   const zh = lang === 'zh';
   const t = (a, b) => (zh ? a : b);
-  const data = loadBoardsData();
-  const lists = data.lists || {};
+  const data = cleanPayload(snapshot);
+  if (!data) throw new Error('Invalid or incomplete rankings in data/boards.json');
+  // Serve the very same rows as static HTML and as a small interactive fallback.
+  const lists = {};
+  for (const [key, rows] of Object.entries(data.lists)) {
+    const preview = rows.slice(0, key === 'speed' ? pageSize : 6);
+    lists[key] = zh ? preview : preview.map(row => englishPreview(row, key));
+  }
+  // Include English summaries only for posts in this snapshot. Never ship the
+  // full historical translation table or use the position as an identifier.
+  const topics = {};
+  if (!zh) {
+    for (const row of Object.values(data.lists).flat()) {
+      const topic = topicFor(row);
+      if (topic) topics[new URL(row.url).pathname] = topic;
+    }
+  }
+  const seed = JSON.stringify({ at: data.at, lists, ...(!zh && { topics }) }).replace(/</g, '\\u003c');
+  const seedScript = `<script id="xb-seed-data" type="application/json">${seed}</script>`;
+  const timestamp = new Date(data.at).toISOString();
+  const snapshotTime = new Date(data.at + (zh ? 8 * 3600000 : 0)).toISOString().slice(5, 16).replace('T', ' ');
+  const compact = n => fmtCompact(n, zh) || '—';
+  const prefix = zh ? '' : '/en';
+  const boardLink = (key, label) => `<a class="xb-board-link" href="${prefix}/boards/${key}/">${esc(label)}<span aria-hidden="true"> ↗</span></a>`;
   const installHero = esc(cwsUrl('home_spotlight_' + lang));
   const installRail = esc(cwsUrl('home_rail_plugin_' + lang));
   const installFoot = esc(cwsUrl('home_board_footer_' + lang));
@@ -75,85 +105,83 @@ function renderBoardsHub(lang) {
     ['speed', t('24h 飙升榜', 'Trending 24h')],
     ['views', t('24h 曝光榜', 'Most viewed')],
     ['small', t('低粉爆款', 'Breakouts')],
-    ['rising', t('6h 上升榜', 'Rising 6h')],
+    ['rising', t('短时上升', 'Rising')],
     ['overseas', t('海外热榜', 'Global')],
     ['articles', t('热门长文', 'Articles')],
     ['creators', t('涨粉博主', 'Creators')],
   ];
   const tabsHtml = tabsDef.map(([key, label], i) =>
-    `<button type="button" class="xb-tab" role="tab" id="xb-tab-${key}" aria-controls="xb-panel" data-board="${key}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(label)}</button>`
+    `<button type="button" class="xb-tab" role="tab" id="xb-tab-${key}" aria-controls="xb-panel" data-board="${key}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(label)}<span hidden></span></button>`
   ).join('');
 
-  // Serve the first page immediately, with the same columns as the interactive board.
-  const initialSpeedRows = zh
-    ? (lists.speed || []).slice(0, pageSize).map((row, idx) => {
+  // Keep the first page in source order, with the same columns as the interactive board.
+  const initialSpeedRows = lists.speed.map((row, idx) => {
       const rank = idx + 1;
+      const rate = metricValue(row, 'bookmark');
+      const byline = [row.handle || row.author, row.createdAt && new Date(row.createdAt).toISOString().slice(0, 10)].filter(Boolean).join(' · ');
       return `<tr>
         <th scope="row" class="xb-rank"><span data-rank="${rank}">${rank}</span></th>
         <td class="xb-post-cell">
           <div class="xb-row-flex">
-            <span class="xb-thumb"><span class="xb-thumb-ph">${row.mediaType === 'video' ? '▶' : row.mediaType === 'photo' ? '图' : '文'}</span></span>
+            <span class="xb-thumb"><span class="xb-thumb-ph">${row.mediaType === 'video' ? '▶' : t(row.mediaType === 'photo' ? '图' : '文', 'X')}</span></span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.title)}</a>
-              <div class="xb-post-sub"><span>${esc(row.handle || row.author || '')}</span></div>
+              ${byline ? `<div class="xb-post-sub"><span>${esc(byline)}</span></div>` : ''}
             </div>
           </div>
         </td>
-        <td class="is-num xb-metric" data-label="每小时曝光">${esc(row.metric)}</td>
-        <td class="is-num" data-label="总曝光">${row.views > 0 ? esc((row.views / 1e4).toFixed(1) + '万') : '—'}</td>
-        <td class="is-num" data-label="收藏率">${esc(row.bookmarkRate || '—')}</td>
+        <td class="is-num xb-metric" data-label="${t('每小时曝光', 'Views / hr')}">${compact(row.viewsPerHour ?? parseCount(row.metric))}</td>
+        <td class="is-num" data-label="${t('总曝光', 'Total views')}">${compact(row.views)}</td>
+        <td class="is-num" data-label="${t('收藏率', 'Save rate')}">${Number.isFinite(rate) ? rate.toFixed(2) + '%' : '—'}</td>
+        <td class="xb-action"></td>
       </tr>`;
-    }).join('')
-    : `<tr><td class="xb-empty" colspan="5">Loading live X board rankings…</td></tr>`;
+    }).join('');
 
-  const initialCreatorsRail = zh
-    ? (lists.creators || []).slice(0, 9).map((row, idx) => `<li>
+  const initialCreatorsRail = lists.creators.map((row, idx) => `<li>
         <a class="xb-creator-row" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">
           <span class="xb-creator-rank" data-rank="${idx + 1}">${idx + 1}</span>
-          <span class="xb-creator-av">${esc([...(row.title || 'X')][0])}</span>
+          <span class="xb-creator-av">${esc([...(row.title.replace(/^@/, '') || 'X')][0])}</span>
           <span class="xb-creator-info">
             <span class="xb-creator-name">${esc(row.title)}</span>
-            <span class="xb-creator-handle">${esc(row.author || '')}</span>
+            ${row.author ? `<span class="xb-creator-handle">${esc(row.author)}</span>` : ''}
           </span>
-          <span class="xb-creator-gain">+${esc(String(row.metric || '').replace(/^\+/, ''))}</span>
+          <span class="xb-creator-gain">+${metricValue(row, 'growth').toLocaleString('en-US')}</span>
         </a>
-      </li>`).join('')
-    : `<li><div class="xb-empty">Loading top creators…</div></li>`;
+      </li>`).join('');
 
-  // SSR Chinese featured articles gallery
-  const articlesCount = (lists.articles || []).length;
-  const initialArticlesHtml = zh
-    ? (lists.articles || []).slice(0, 6).map((row, idx) => {
+  const articlesCount = data.lists.articles.length;
+  const initialArticlesHtml = lists.articles.map((row, idx) => {
       const rank = idx + 1;
+      const cover = row.createdAt ? new Date(row.createdAt).toISOString().slice(0, 10) : t('X 长文', 'X Article');
       return `<a class="xb-art-card" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>${esc(row.title.slice(0, 26))}</span></div>
+          <div class="xb-art-cover-ph"><span>${cover}</span></div>
           <span class="xb-art-rank" data-rank="${rank}">${rank}</span>
         </div>
         <div class="xb-art-body">
           <h3>${esc(row.title)}</h3>
           ${row.excerpt ? `<p class="xb-art-excerpt">${esc(row.excerpt)}</p>` : ''}
-          <div class="xb-art-author">
-            <span class="xb-art-who"><span class="xb-art-av">${esc([...(row.author || 'X')][0])}</span><span>${esc(row.author || row.handle || '')}</span></span>
-          </div>
+          <div class="xb-art-author">${esc(row.author || row.handle || '')}</div>
           <div class="xb-art-metrics">
-            <span class="xb-art-metrics-left"><strong>${esc(row.metric)} 收藏</strong></span>
+            <span class="xb-art-metrics-left">
+              ${Number.isFinite(row.views) ? `<span>${compact(row.views)}${t(' 曝光', ' views')}</span>` : ''}
+              <strong>${compact(metricValue(row, 'saves'))}${t(' 收藏', ' saves')}</strong>
+            </span>
             <span>↗</span>
           </div>
         </div>
       </a>`;
-    }).join('')
-    : `<div class="xb-empty">Loading featured X articles…</div>`;
+    }).join('');
 
   const miniListHtml = (key, limit) => {
-    if (!zh) return `<li><div class="xb-empty">Loading live rankings…</div></li>`;
-    return (lists[key] || []).slice(0, limit).map((row) => {
+    return lists[key].slice(0, limit).map((row) => {
       const val = key === 'small'
-        ? (breakoutRatio(row) || `${row.metric} 曝光`)
+        ? fmtRatio(metricValue(row, 'ratio'))
         : key === 'rising'
-          ? `${row.metric}/时`
-          : `${row.metric} 曝光`;
-      const meta = [row.handle || row.author, key === 'small' && row.followers ? `粉丝 ${row.followers}` : ''].filter(Boolean).join(' · ');
+          ? compact(parseCount(row.metric)) + t('/时', '/h')
+          : compact(parseCount(row.metric)) + t(' 曝光', ' views');
+      const followers = compact(parseCount(row.followers));
+      const meta = [row.handle || row.author, key === 'small' && row.followers ? t(`粉丝 ${followers}`, `${followers} followers`) : ''].filter(Boolean).join(' · ');
       return `<li>
         <a class="xb-mini-row" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">
           <div>
@@ -166,40 +194,35 @@ function renderBoardsHub(lang) {
     }).join('');
   };
 
-  // Keep a complete first page on first paint while fetching the remaining rankings.
-  const slimSeed = zh ? {
-    at: data.at,
-    updatedAt: data.updatedAt,
-    source: data.source,
-    lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, (v || []).slice(0, k === 'speed' ? pageSize : k === 'creators' ? 9 : 6)])),
-  } : null;
-  const seedScript = zh
-    ? `<script id="xb-seed-data" type="application/json">${JSON.stringify(slimSeed).replace(/</g, '\\u003c')}</script>`
-    : '';
-
   return `
     <section class="xb-banner" aria-labelledby="xb-headline">
       <img class="xb-banner-bg" src="/assets/hero-flight.jpg" width="2172" height="724" alt="${t('蓝色纸飞机飞过雪山', 'A blue paper plane over snow-capped peaks')}" aria-hidden="true" fetchpriority="high">
       <div class="xb-banner-inner">
-        <p class="xb-banner-sub">${t('7 大爆款榜<span> · 博主动态提醒</span> · AI 写稿排期 · 免费试用 7 天', '7 boards<span> · Creator alerts</span> · AI scheduling · 7-day trial')}</p>
+        <h1 id="xb-headline">${t('用 XPilot 看<span>推特热榜</span>', 'XPilot <span>for X (Twitter)</span>')}</h1>
+        <p class="xb-banner-sub">${t('免费查 X 热门推文。用 Chrome 插件跟踪博主、写稿和排期。', 'Explore seven free boards. Draft and schedule posts in Chrome.')}</p>
         <div class="xb-banner-actions">
           <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
+          <button id="xb-copy-install" type="button" class="xb-banner-cta" hidden>${ico('copy')}${t('复制安装链接', 'Copy install link')}</button>
           <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
+          <small>${t('免费试用 7 天 · 无需绑卡','7 days free · No card needed')}</small>
         </div>
+        <div id="xb-install-hint" role="status" hidden></div>
       </div>
     </section>
 
+    ${require('./studio').shortcuts(lang)}
     <section class="xb-hub" aria-labelledby="xb-hub-title">
       <div class="xb-wrap xb-grid">
         <div id="boards" class="xb-main-card">
           <div class="xb-toolbar">
             <div class="xb-toolbar-meta">
               <h2 id="xb-hub-title">${ico('hot')}${t('实时热榜', 'Live boards')}</h2>
-              <span id="xb-board-stamp" class="xb-toolbar-stamp" role="status">${zh ? esc(formatStampZh(data.at)) : 'Syncing…'}</span>
+              <span id="xb-board-stamp" class="xb-toolbar-stamp is-offline" role="status"><time datetime="${timestamp}">${t('快照', 'Snapshot')} · ${snapshotTime} ${t('北京时间', 'UTC')}</time></span>
               <button id="xb-refresh" type="button" aria-label="${t('刷新榜单', 'Refresh boards')}" title="${t('刷新榜单', 'Refresh boards')}">${ico('refresh')}</button>
             </div>
             <div class="xb-toolbar-controls">
-              <label class="xb-query">${ico('search')}<input id="xb-search" class="xb-search" type="search" placeholder="${t('搜索标题或作者', 'Search this board')}" aria-label="${t('搜索当前榜单', 'Search current board')}"></label>
+              <label class="xb-query">${ico('search')}<input id="xb-search" class="xb-search" type="search" placeholder="${t('搜索推文或博主', 'Search boards')}" aria-label="${t('在七个榜单中搜索推文或博主', 'Search posts or creators across boards')}"></label>
+              <button type="button" id="xb-mix-toggle" aria-expanded="false" aria-controls="xb-insights" aria-label="${t('内容分布','Post mix')}" hidden>${ico('pie')}</button>
               <details id="xb-filter-menu">
                 <summary>${ico('filter')}${t('筛选', 'Filters')}<span id="xb-filter-count" hidden></span></summary>
                 <div class="xb-filters">
@@ -210,10 +233,12 @@ function renderBoardsHub(lang) {
                     <button type="button" data-media-filter="video" aria-pressed="false">${t('视频', 'Video')}</button>
                     <button type="button" data-media-filter="article" aria-pressed="false">${t('长文', 'Article')}</button>
                     <button type="button" data-media-filter="text" aria-pressed="false">${t('文字', 'Text')}</button>
+                    <button type="button" data-media-filter="unknown" aria-pressed="false" hidden>${t('未分类', 'Other')}</button>
                   </div>
                   <div class="xb-filter-group" role="group" aria-label="${t('排序方式', 'Sort order')}">
                     <strong>${t('排序方式', 'Sort by')}</strong>
                     <button type="button" data-sort-by="default" aria-pressed="true">${t('默认', 'Default')}</button>
+                    <button type="button" data-sort-by="speed" aria-pressed="false">${t('每小时曝光', 'Views / hr')}</button>
                     <button type="button" data-sort-by="views" aria-pressed="false">${t('曝光', 'Views')}</button>
                     <button type="button" data-sort-by="ratio" aria-pressed="false">${t('曝光倍数', 'Ratio')}</button>
                     <button type="button" data-sort-by="bookmark" aria-pressed="false">${t('收藏率', 'Save rate')}</button>
@@ -231,7 +256,11 @@ function renderBoardsHub(lang) {
             <div class="xb-tablist" role="tablist" aria-label="${t('切换 X 实时榜单', 'Switch live X boards')}">${tabsHtml}</div>
             <button class="xb-step" type="button" id="xb-next" aria-label="${t('向右滚动榜单', 'Scroll boards right')}" hidden>${ico('chevron')}</button>
           </div>
-          <div id="xb-panel" role="tabpanel" aria-labelledby="xb-tab-speed" tabindex="0">
+          <div class="xb-active-filters" hidden>
+            <span id="xb-results" role="status"></span>
+            <button type="button" id="xb-clear">${t('清除筛选', 'Clear filters')}</button>
+          </div>
+          <div id="xb-panel" role="tabpanel" aria-labelledby="xb-tab-speed" tabindex="0" data-nosnippet>
             <table class="xb-table" aria-describedby="xb-board-note">
               <caption class="sr-only"><span id="xb-board-title">${t('24h 飙升最快', 'Trending 24h')}</span>
                 <span id="xb-board-note">${t('近 24 小时，按每小时曝光排序', 'Last 24h, ranked by views per hour')}</span>
@@ -243,6 +272,7 @@ function renderBoardsHub(lang) {
                   <th scope="col" class="is-num" aria-sort="descending">${t('每小时曝光', 'Views / hr')}</th>
                   <th scope="col" class="is-num">${t('总曝光', 'Total views')}</th>
                   <th scope="col" class="is-num">${t('收藏率', 'Save rate')}</th>
+                  <th scope="col" class="xb-action"><span class="sr-only">${t('收藏', 'Save')}</span></th>
                 </tr>
               </thead>
               <tbody id="xb-tbody">${initialSpeedRows}</tbody>
@@ -253,18 +283,32 @@ function renderBoardsHub(lang) {
             <nav id="xb-pages" aria-label="${t('榜单分页', 'Board pages')}"></nav>
           </div>
           <div class="xb-table-foot">
-            <span>${t('把榜单装进 X，随时收藏选题、起草推文。', 'Browse these boards and draft posts inside X.')}</span>
+            <span>${t('数据来自 xbangdan.com', 'Data from xbangdan.com')} · <a href="${prefix}/features/x-trend-finder/">${t('指标说明', 'Metrics guide')}</a></span>
+            <a id="xb-full-board" href="${prefix}/boards/speed/">${t('完整榜单与数据', 'Full rankings and data')} ↗</a>
             <a href="${installFoot}">${t('免费安装 XPilot ↗', 'Install XPilot for Chrome ↗')}</a>
           </div>
         </div>
 
-        <aside class="xb-aside" aria-label="${t('涨粉榜与 XPilot 插件', 'Top creators and XPilot extension')}">
+        <aside class="xb-aside" aria-label="${t('榜单分析、涨粉榜与 XPilot 插件', 'Board insights, top creators and XPilot extension')}">
+          <section class="xb-side-card xb-insights" id="xb-insights" aria-labelledby="xb-insight-title" hidden>
+            <div class="xb-side-head">
+              <h2 id="xb-insight-title">${ico('pie')}${t('内容分布', 'Post mix')}</h2>
+              <div class="xb-modes" role="group" aria-label="${t('统计方式','Measure by')}">
+                <button type="button" data-measure="count" aria-pressed="true">${t('数量', 'Posts')}</button>
+                <button type="button" data-measure="views" aria-pressed="false">${t('曝光', 'Views')}</button>
+              </div>
+            </div>
+            <div class="xb-mix">
+              <div class="xb-donut" aria-hidden="true"><svg viewBox="0 0 100 100"></svg><strong></strong><span></span></div>
+              <div class="xb-legend" role="group" aria-label="${t('按推文类型筛选', 'Filter by post type')}"></div>
+            </div>
+          </section>
           <div class="xb-side-card">
             <div class="xb-side-head">
-              <h2>${ico('users')}${t('昨日涨粉榜', 'Top creators')}</h2>
+              <h2>${ico('trend')}${boardLink('creators', t('昨日涨粉榜', 'Top creators'))}</h2>
               <button type="button" class="xb-side-more" data-jump-board="creators">${t('查看全部', 'See all')}${ico('chevron')}</button>
             </div>
-            <ol id="xb-creators-rail" class="xb-creator-list">${initialCreatorsRail}</ol>
+            <div data-nosnippet><ol id="xb-creators-rail" class="xb-creator-list">${initialCreatorsRail}</ol></div>
           </div>
           <div class="xb-plugin-card">
             <div class="xb-plugin-head">${logo}XPilot</div>
@@ -285,7 +329,7 @@ function renderBoardsHub(lang) {
       <div class="xb-wrap">
         <div class="xb-art-head">
           <div class="xb-art-title-wrap">
-            <h2 id="xb-art-heading">${t('热门文章', 'Featured X Articles')}</h2>
+            <h2 id="xb-art-heading">${boardLink('articles', t('热门文章', 'Featured X Articles'))}</h2>
             <span id="xb-art-count" class="xb-art-count">${t(`${articlesCount} 篇`, `${articlesCount} articles`)}</span>
           </div>
           <label class="xb-query">${ico('search')}<input id="xb-art-search" class="xb-search" type="search" placeholder="${t('搜索文章或作者', 'Search articles')}" aria-label="${t('搜索热门文章', 'Search featured articles')}"></label>
@@ -296,7 +340,7 @@ function renderBoardsHub(lang) {
           <button type="button" class="xb-art-tab" role="tab" aria-controls="xb-art-grid" id="xb-region-trans" tabindex="-1" data-art-region="trans" aria-selected="false">${t('海外精译', 'Translated')}</button>
           <button type="button" class="xb-art-tab" role="tab" aria-controls="xb-art-grid" id="xb-region-gl" tabindex="-1" data-art-region="gl" aria-selected="false">${t('全球英文', 'Global English')}</button>
         </div>
-        <div id="xb-art-grid" class="xb-art-grid" role="tabpanel" aria-labelledby="xb-region-all">${initialArticlesHtml}</div>
+        <div id="xb-art-grid" class="xb-art-grid" role="tabpanel" aria-labelledby="xb-region-all" data-nosnippet>${initialArticlesHtml}</div>
         <div class="xb-art-more-wrap">
           <button id="xb-art-more" type="button" class="xb-art-more">${t(`展开全部 ${articlesCount} 篇热门文章`, `Show all ${articlesCount} articles`)}</button>
         </div>
@@ -307,34 +351,34 @@ function renderBoardsHub(lang) {
       <div class="xb-wrap">
         <div class="xb-ov-head">
           <h2 id="xb-ov-title">${t('细分爆款速览', 'Board Highlights')}</h2>
-          <p>${t('从小号爆款、短时增长和海外热帖中找选题', 'Small-account breakouts, 6h rising spikes and early global topics at a glance')}</p>
+          <p>${t('想按总浏览量找热门推文？查看', 'Looking for the most viewed posts? See the ')}${boardLink('views', t('24 小时曝光榜', '24-hour views ranking'))}</p>
         </div>
         <div class="xb-ov-grid">
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>${t('低粉爆款榜', 'Small-Account Breakouts')}</h3>
+              <h3>${boardLink('small', t('低粉爆款榜', 'Small-Account Breakouts'))}</h3>
               <button type="button" class="xb-side-more" data-jump-board="small">${t('完整榜', 'Full board')}${ico('chevron')}</button>
             </div>
-            <p class="xb-mini-sub">${t('单帖曝光量与作者粉丝数的比值', 'Under 10K followers · Breakout multiplier shown')}</p>
-            <ol id="xb-mini-small" class="xb-mini-list">${miniListHtml('small', 4)}</ol>
+            <p class="xb-mini-sub">${t('单帖曝光量与作者粉丝数的比值', 'Post views divided by the author’s follower count')}</p>
+            <div data-nosnippet><ol id="xb-mini-small" class="xb-mini-list">${miniListHtml('small', 4)}</ol></div>
           </article>
 
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>${t('6h 上升最快', 'Rising in 6 Hours')}</h3>
+              <h3>${boardLink('rising', t('短时上升榜', 'Rising posts'))}</h3>
               <button type="button" class="xb-side-more" data-jump-board="rising">${t('完整榜', 'Full board')}${ico('chevron')}</button>
             </div>
-            <p class="xb-mini-sub">${t('近 6–8 小时新帖 · 按每小时曝光增速排序', 'Fresh posts (last 6–8h) ranked by views/hour')}</p>
-            <ol id="xb-mini-rising" class="xb-mini-list">${miniListHtml('rising', 4)}</ol>
+            <p class="xb-mini-sub">${t('近期新帖，按每小时曝光排序', 'Recent posts by views per hour')}</p>
+            <div data-nosnippet><ol id="xb-mini-rising" class="xb-mini-list">${miniListHtml('rising', 4)}</ol></div>
           </article>
 
           <article class="xb-mini-board">
             <div class="xb-mini-head">
-              <h3>${t('海外热榜', 'Global Radar')}</h3>
+              <h3>${boardLink('overseas', t('海外热榜', 'Global Radar'))}</h3>
               <button type="button" class="xb-side-more" data-jump-board="overseas">${t('完整榜', 'Full board')}${ico('chevron')}</button>
             </div>
             <p class="xb-mini-sub">${t('按海外帖子的总曝光排序', 'Surging global topics before local saturation')}</p>
-            <ol id="xb-mini-overseas" class="xb-mini-list">${miniListHtml('overseas', 4)}</ol>
+            <div data-nosnippet><ol id="xb-mini-overseas" class="xb-mini-list">${miniListHtml('overseas', 4)}</ol></div>
           </article>
         </div>
       </div>
@@ -342,4 +386,4 @@ function renderBoardsHub(lang) {
     ${seedScript}`;
 }
 
-module.exports = { renderBoardsHub };
+module.exports = { renderBoardsHub, englishPreview };

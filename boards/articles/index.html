@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/boards/articles/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>推特热门长文榜 · X Articles 文章与收藏数据 | XPilot</title>
+  <meta name="description" content="2026-12-26「热门长文榜」共收录 30 项。第 18 篇来自 @NewsFromGoogle，收藏数为本期最高，约为全部入榜长文中位数的 30.7 倍。">
+  <link rel="canonical" href="https://xpilot.one/boards/articles/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/boards/articles/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/boards/articles/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/boards/articles/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="推特热门长文榜 · X Articles 文章与收藏数据 | XPilot">
+  <meta property="og:description" content="2026-12-26「热门长文榜」共收录 30 项。第 18 篇来自 @NewsFromGoogle，收藏数为本期最高，约为全部入榜长文中位数的 30.7 倍。">
+  <meta property="og:url" content="https://xpilot.one/boards/articles/">
+  <meta property="og:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="推特热门长文榜 · X Articles 文章与收藏数据 | XPilot">
+  <meta name="twitter:description" content="2026-12-26「热门长文榜」共收录 30 项。第 18 篇来自 @NewsFromGoogle，收藏数为本期最高，约为全部入榜长文中位数的 30.7 倍。">
+  <meta name="twitter:image" content="https://xpilot.one/assets/og-zh.png?v=alpine1">
+  <meta name="twitter:image:alt" content="XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/board-report.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"CollectionPage","dateModified":"2026-12-26T07:26:50.712Z","@id":"https://xpilot.one/boards/articles/#webpage","url":"https://xpilot.one/boards/articles/","name":"推特热门长文榜 · X Articles 文章与收藏数据 | XPilot","description":"2026-12-26「热门长文榜」共收录 30 项。第 18 篇来自 @NewsFromGoogle，收藏数为本期最高，约为全部入榜长文中位数的 30.7 倍。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/boards/articles/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/boards/articles/#content"}},{"@type":"ItemList","name":"推特热门长文榜 · X Articles 文章与收藏数据","numberOfItems":30,"itemListElement":[{"@type":"ListItem","position":1,"name":"@Re7_AI · 2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客","url":"https://xpilot.one/boards/articles/#post-2135545420210466955"},{"@type":"ListItem","position":2,"name":"@gelen5_young · 我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和…","url":"https://xpilot.one/boards/articles/#post-2134667281716453413"},{"@type":"ListItem","position":3,"name":"@boss_leo_liu · 【官方｜精译】2026 年最实用的 70 条 Google AI 技巧与提示词","url":"https://xpilot.one/boards/articles/#post-2135941057158500481"},{"@type":"ListItem","position":4,"name":"@momo_peggy · 不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍","url":"https://xpilot.one/boards/articles/#post-2135322580060131817"},{"@type":"ListItem","position":5,"name":"@Khazix0918 · 分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。","url":"https://xpilot.one/boards/articles/#post-2135563695250092493"},{"@type":"ListItem","position":6,"name":"@AYi_AInotes · 微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（…","url":"https://xpilot.one/boards/articles/#post-2135582193573679614"},{"@type":"ListItem","position":7,"name":"@yan5xu · 从 CLI 回到 MCP：今天我们该如何为 Agent 设计工具","url":"https://xpilot.one/boards/articles/#post-2134976432480944478"},{"@type":"ListItem","position":8,"name":"@404jsh · 开源！！全球家宽普世2.0版！ 日韩美加越泰墨等 13 国实测跑通！不碰 VPS…","url":"https://xpilot.one/boards/articles/#post-2134516093717029242"},{"@type":"ListItem","position":9,"name":"@tanglele0318 · 如何稳定做出高质量 AI 短片？拆解我的 Orca 视频工作流","url":"https://xpilot.one/boards/articles/#post-2135341961313927418"},{"@type":"ListItem","position":10,"name":"@dotey · 常驻型 AI 智能体如何运转：斯坦福 CS146S 完整讲稿实录","url":"https://xpilot.one/boards/articles/#post-2135489243652686265"},{"@type":"ListItem","position":11,"name":"@dotey · Claude Code 创造者 Boris 如今如何使用 Claude Code","url":"https://xpilot.one/boards/articles/#post-2135871874693206425"},{"@type":"ListItem","position":12,"name":"@boss_leo_liu · 2027 年，如何重启自己的人生","url":"https://xpilot.one/boards/articles/#post-2135228918982672527"},{"@type":"ListItem","position":13,"name":"@izhewv · 【Google 官方清单】从提示词到 AI 智能体：Google 盘点 2026…","url":"https://xpilot.one/boards/articles/#post-2135992978099322942"},{"@type":"ListItem","position":14,"name":"@ChrisHKAI · 战略思维的艺术：如何戒掉战术瘾，取得近乎离谱的成功 － Dan Koe 中文翻译…","url":"https://xpilot.one/boards/articles/#post-2134277065772028077"},{"@type":"ListItem","position":15,"name":"@Hamburgerai · [译] 我的一人小生意净赚超 100 万美元，这 7 步你可以直接抄","url":"https://xpilot.one/boards/articles/#post-2136405745411481757"},{"@type":"ListItem","position":16,"name":"@ChrisHKAI · 如何像按开关一样，随时进入极致专注状态 － Dan Koe 中文翻译 + 读后感","url":"https://xpilot.one/boards/articles/#post-2135001023039283223"},{"@type":"ListItem","position":17,"name":"@boss_leo_liu · 【深度好文 · 精译】没人认识你时，如何在 X 上起号涨粉","url":"https://xpilot.one/boards/articles/#post-2134310307468284154"},{"@type":"ListItem","position":18,"name":"@NewsFromGoogle · 2026年我们最实用的70个技巧与提示词","url":"https://xpilot.one/boards/articles/#post-2135763894199050439"},{"@type":"ListItem","position":19,"name":"@densancar · 2027年如何用Claude赚到真正让你财务自由的钱（完整指南）","url":"https://xpilot.one/boards/articles/#post-2135043503075835908"},{"@type":"ListItem","position":20,"name":"@dravenip · 2027年人们将如何用AI赚钱","url":"https://xpilot.one/boards/articles/#post-2134307388383453326"},{"@type":"ListItem","position":21,"name":"@digiii · 如何在2027年实现1000倍成长","url":"https://xpilot.one/boards/articles/#post-2135354696713773264"},{"@type":"ListItem","position":22,"name":"@satyanadella · 火的不对称性与网络空间的新物理法则","url":"https://xpilot.one/boards/articles/#post-2134674194805731805"},{"@type":"ListItem","position":23,"name":"@IAmPascio · 如何在2027年彻底改变你的生活","url":"https://xpilot.one/boards/articles/#post-2134341479715713151"},{"@type":"ListItem","position":24,"name":"@billelxyz · 使用Muse 2实现AI写实效果（完整指南）","url":"https://xpilot.one/boards/articles/#post-2134231591895322866"},{"@type":"ListItem","position":25,"name":"@MichaelHewitt23 · 如何像顶尖0.01%的人那样清晰表达你的想法","url":"https://xpilot.one/boards/articles/#post-2135420433373761861"},{"@type":"ListItem","position":26,"name":"@nabe_ai_dev_pt · 以物理治疗师视角制作 3D 角色的走与跑：从骨盆、脊柱到脚趾","url":"https://xpilot.one/boards/articles/#post-2134499594671366246"},{"@type":"ListItem","position":27,"name":"@MaximLevoshin · 13 years on X: 100 followers. The next 9 weeks: 136,000. And $16,127.90 from X. I went back through all 1,722 po…","url":"https://xpilot.one/boards/articles/#post-2134111191274328459"},{"@type":"ListItem","position":28,"name":"@0xAMargheriti · I use AI to teach my kid math and writing. He got the best grades in his class. All it took was 15 minutes a day…","url":"https://xpilot.one/boards/articles/#post-2135676651614667105"},{"@type":"ListItem","position":29,"name":"@jeiting · spicy headline but seriously, if you haven't realized it yet, this thing of ours is changing fundamentally there…","url":"https://xpilot.one/boards/articles/#post-2135076783011815555"},{"@type":"ListItem","position":30,"name":"@addyosmani","url":"https://xpilot.one/boards/articles/#post-2135271682311168394"}],"@id":"https://xpilot.one/boards/articles/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot 首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"热门长文榜","item":"https://xpilot.one/boards/articles/"}],"@id":"https://xpilot.one/boards/articles/#breadcrumbs"}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/board-report.js?v=191"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/#boards">实时热榜</a>
+        <a href="/#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
+        <a href="/tools/">工具导航</a>
+        <a href="/#plugin">插件功能</a>
+        <a href="/pricing/">价格</a>
+        <a href="/#faq">常见问题</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/boards/articles/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="site-account" href="/account/">会员中心</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=board_articles_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main br-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="面包屑导航"><a href="/">XPilot</a> / <span aria-current="page">热门长文榜</span></nav>
+      <header class="seo-hero">
+        <span class="seo-kicker">榜单快照 · <time datetime="2026-12-26T07:26:50.712Z">2026-12-26 15:26 北京时间</time></span>
+        <h1>推特热门长文榜 · X Articles 文章与收藏数据</h1>
+        <p>长文按中文原创、译文和全球文章分组展示。比较不同流量的文章时，除了看收藏总数，也可以看收藏率，也就是收藏数占浏览量的比例。</p>
+      </header>
+      <nav class="br-nav" aria-label="切换榜单">
+        <a href="/boards/speed/">24 小时飙升榜</a>
+        <a href="/boards/views/">24 小时曝光榜</a>
+        <a href="/boards/small/">低粉爆款榜</a>
+        <a href="/boards/rising/">短时上升榜</a>
+        <a href="/boards/overseas/">海外热榜</a>
+        <a href="/boards/articles/" aria-current="page">热门长文榜</a>
+        <a href="/boards/creators/">涨粉博主榜</a>
+      </nav>
+      <dl class="br-summary"><div><dt>入榜数量</dt><dd>30</dd></div><div><dt>收藏数 · 中位数</dt><dd>5,129</dd></div><div><dt>收藏数 · 最高值</dt><dd>157,681</dd></div><div><dt>同时上其他榜</dt><dd>0</dd></div></dl>
+      <p class="br-insight">第 18 篇来自 @NewsFromGoogle，收藏数为本期最高，约为全部入榜长文中位数的 30.7 倍。</p>
+      <section class="br-list" aria-labelledby="br-title">
+        <div class="br-heading">
+          <h2 id="br-title">热门长文榜 <span id="br-count" role="status">30</span></h2>
+          <input type="search" id="br-search" hidden autocomplete="off" maxlength="120" placeholder="搜索本榜标题或作者" aria-label="搜索本榜标题或作者">
+        </div>
+        <p id="br-empty" hidden>没有匹配项，请换个关键词或清空搜索。</p>
+        <ol><li id="post-2135545420210466955" class="br-row">
+          <a class="br-rank" href="#post-2135545420210466955" aria-label="第 1">01</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Re7_AI/status/2135545420210466955" target="_blank" rel="noopener noreferrer" dir="auto">2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客 <span aria-hidden="true">↗</span></a></h3>
+            <p>12月15日，抖音小站刚刚开放竖屏作品投稿 没过五天，有人就把短视频里常见的解压捏捏乐，做成了一个刷到就能直接用手戳的小游戏，这个号靠一个借助AI 20分钟就能…</p>
+            <div class="br-details"><span>@Re7_AI</span><span>睿奇Re7</span><span>中文原创</span><span>2026-12-23</span><span>浏览量 1,278,369</span><span>收藏率 1.01%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>12,857</strong>
+            <span aria-hidden="true"><i style="width:8.15%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@Re7_AI"></div>
+        </li>
+        <li id="post-2134667281716453413" class="br-row">
+          <a class="br-rank" href="#post-2134667281716453413" aria-label="第 2">02</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/gelen5_young/status/2134667281716453413" target="_blank" rel="noopener noreferrer" dir="auto">我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和… <span aria-hidden="true">↗</span></a></h3>
+            <p>我有一个可能会得罪很多人的观点。 如果你每个月都在给 AI 交钱，却从来没有尝试过让 AI 给你赚钱，那你很可能把这场技术革命用反了。 过去两年，我发现一个特别…</p>
+            <div class="br-details"><span>@gelen5_young</span><span>Gelen</span><span>中文原创</span><span>2026-12-20</span><span>浏览量 1,159,094</span><span>收藏率 0.46%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>5,278</strong>
+            <span aria-hidden="true"><i style="width:3.35%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@gelen5_young"></div>
+        </li>
+        <li id="post-2135941057158500481" class="br-row">
+          <a class="br-rank" href="#post-2135941057158500481" aria-label="第 3">03</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/boss_leo_liu/status/2135941057158500481" target="_blank" rel="noopener noreferrer" dir="auto">【官方｜精译】2026 年最实用的 70 条 Google AI 技巧与提示词 <span aria-hidden="true">↗</span></a></h3>
+            <p>译者注：本文创译自 News from Google (@NewsFromGoogle) 的英文 X 长文 70 of our most helpful tip…</p>
+            <div class="br-details"><span>@boss_leo_liu</span><span>刘老板（赛博版）</span><span>中文原创</span><span>2026-12-24</span><span>浏览量 205,732</span><span>收藏率 2.42%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,980</strong>
+            <span aria-hidden="true"><i style="width:3.16%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@boss_leo_liu"></div>
+        </li>
+        <li id="post-2135322580060131817" class="br-row">
+          <a class="br-rank" href="#post-2135322580060131817" aria-label="第 4">04</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/momo_peggy/status/2135322580060131817" target="_blank" rel="noopener noreferrer" dir="auto">不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍 <span aria-hidden="true">↗</span></a></h3>
+            <p>大家好，我是夏林果！最近在研究出海不露脸的视频赛道！～ 如果你想找一个不用露脸、又能轻松跨语言出海的赛道，可以重点看看3D剖面科普视频赛道，比如这个youtub…</p>
+            <div class="br-details"><span>@momo_peggy</span><span>夏林果的出海日记</span><span>中文原创</span><span>2026-12-22</span><span>浏览量 396,715</span><span>收藏率 1.05%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>4,176</strong>
+            <span aria-hidden="true"><i style="width:2.65%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@momo_peggy"></div>
+        </li>
+        <li id="post-2135563695250092493" class="br-row">
+          <a class="br-rank" href="#post-2135563695250092493" aria-label="第 5">05</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Khazix0918/status/2135563695250092493" target="_blank" rel="noopener noreferrer" dir="auto">分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。 <span aria-hidden="true">↗</span></a></h3>
+            <p>最近，xQc的这个状态的变化，我觉得非常有意思。 可能还有人不知道他和最近的故事，我简单的说一下。 xQc，国外一个人气非常高的游戏主播，也是最近AI圈里的大红…</p>
+            <div class="br-details"><span>@Khazix0918</span><span>数字生命卡兹克</span><span>中文原创</span><span>2026-12-23</span><span>浏览量 433,107</span><span>收藏率 0.73%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>3,143</strong>
+            <span aria-hidden="true"><i style="width:1.99%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@Khazix0918"></div>
+        </li>
+        <li id="post-2135582193573679614" class="br-row">
+          <a class="br-rank" href="#post-2135582193573679614" aria-label="第 6">06</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/AYi_AInotes/status/2135582193573679614" target="_blank" rel="noopener noreferrer" dir="auto">微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（… <span aria-hidden="true">↗</span></a></h3>
+            <p>先说个实在的：今年 AI 圈最被低估的个人搞钱方向，就是做纯广告变现的微信小游戏。 微信官方披露季度流水超 1,000 万元的小游戏已有 300 多款，而且个人…</p>
+            <div class="br-details"><span>@AYi_AInotes</span><span>AYi</span><span>中文原创</span><span>2026-12-23</span><span>浏览量 435,619</span><span>收藏率 0.55%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,389</strong>
+            <span aria-hidden="true"><i style="width:1.52%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@AYi_AInotes"></div>
+        </li>
+        <li id="post-2134976432480944478" class="br-row">
+          <a class="br-rank" href="#post-2134976432480944478" aria-label="第 7">07</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/yan5xu/status/2134976432480944478" target="_blank" rel="noopener noreferrer" dir="auto">从 CLI 回到 MCP：今天我们该如何为 Agent 设计工具 <span aria-hidden="true">↗</span></a></h3>
+            <p>引言：《CLI is All Agents Need》之后，为什么又回头看 MCP 2026 年 2 月，全世界都还沉浸在小龙虾🦞（OpenClaw）带来的 A…</p>
+            <div class="br-details"><span>@yan5xu</span><span>yan5xu</span><span>中文原创</span><span>2026-12-21</span><span>浏览量 138,811</span><span>收藏率 1.45%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>2,007</strong>
+            <span aria-hidden="true"><i style="width:1.27%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@yan5xu"></div>
+        </li>
+        <li id="post-2134516093717029242" class="br-row">
+          <a class="br-rank" href="#post-2134516093717029242" aria-label="第 8">08</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/404jsh/status/2134516093717029242" target="_blank" rel="noopener noreferrer" dir="auto">开源！！全球家宽普世2.0版！ 日韩美加越泰墨等 13 国实测跑通！不碰 VPS… <span aria-hidden="true">↗</span></a></h3>
+            <p>真家宽IP这事，已经得算零门槛了！不用买 VPS，不碰C，零费用。 不用懂代码，不用懂服务器，不用自己配一行文件。 也不用去注册一堆域名邮箱天天抽卡。</p>
+            <div class="br-details"><span>@404jsh</span><span>思索者</span><span>中文原创</span><span>2026-12-20</span><span>浏览量 194,273</span><span>收藏率 0.89%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,725</strong>
+            <span aria-hidden="true"><i style="width:1.09%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@404jsh"></div>
+        </li>
+        <li id="post-2135341961313927418" class="br-row">
+          <a class="br-rank" href="#post-2135341961313927418" aria-label="第 9">09</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/tanglele0318/status/2135341961313927418" target="_blank" rel="noopener noreferrer" dir="auto">如何稳定做出高质量 AI 短片？拆解我的 Orca 视频工作流 <span aria-hidden="true">↗</span></a></h3>
+            <p>最近，我在 Orca 里搭建了一套视频工作流，陆续完成了 6 部不同题材短片的制作：《节气》《湖山藏器》《西湖争标》《断桥斗鸢》《杭州》和《山海经·异兽特展》，…</p>
+            <div class="br-details"><span>@tanglele0318</span><span>木渡川</span><span>中文原创</span><span>2026-12-22</span><span>浏览量 140,353</span><span>收藏率 1.18%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,656</strong>
+            <span aria-hidden="true"><i style="width:1.05%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@tanglele0318"></div>
+        </li>
+        <li id="post-2135489243652686265" class="br-row">
+          <a class="br-rank" href="#post-2135489243652686265" aria-label="第 10">10</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/dotey/status/2135489243652686265" target="_blank" rel="noopener noreferrer" dir="auto">常驻型 AI 智能体如何运转：斯坦福 CS146S 完整讲稿实录 <span aria-hidden="true">↗</span></a></h3>
+            <p>原视频：Stanford CS146S: How always-on agents work（YouTube · 45:17） · 录制于 2026-10-08…</p>
+            <div class="br-details"><span>@dotey</span><span>宝玉</span><span>译文</span><span>2026-12-23</span><span>浏览量 64,939</span><span>收藏率 1.88%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>1,218</strong>
+            <span aria-hidden="true"><i style="width:0.77%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@dotey"></div>
+        </li>
+        <li id="post-2135871874693206425" class="br-row">
+          <a class="br-rank" href="#post-2135871874693206425" aria-label="第 11">11</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/dotey/status/2135871874693206425" target="_blank" rel="noopener noreferrer" dir="auto">Claude Code 创造者 Boris 如今如何使用 Claude Code <span aria-hidden="true">↗</span></a></h3>
+            <p>原文：This is how I use Claude Code today（X 长帖，共 14 条） · 作者：Boris Cherny（@bcherny） …</p>
+            <div class="br-details"><span>@dotey</span><span>宝玉</span><span>译文</span><span>2026-12-24</span><span>浏览量 52,135</span><span>收藏率 1.42%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>741</strong>
+            <span aria-hidden="true"><i style="width:0.47%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@dotey"></div>
+        </li>
+        <li id="post-2135228918982672527" class="br-row">
+          <a class="br-rank" href="#post-2135228918982672527" aria-label="第 12">12</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/boss_leo_liu/status/2135228918982672527" target="_blank" rel="noopener noreferrer" dir="auto">2027 年，如何重启自己的人生 <span aria-hidden="true">↗</span></a></h3>
+            <p>译者注：本文创译自 Pascio (@IAmPascio) 的英文 X 长文 How to unfuck your life in 2027（发布于 2026-…</p>
+            <div class="br-details"><span>@boss_leo_liu</span><span>刘老板（赛博版）</span><span>译文</span><span>2026-12-22</span><span>浏览量 82,482</span><span>收藏率 0.88%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>723</strong>
+            <span aria-hidden="true"><i style="width:0.46%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@boss_leo_liu"></div>
+        </li>
+        <li id="post-2135992978099322942" class="br-row">
+          <a class="br-rank" href="#post-2135992978099322942" aria-label="第 13">13</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/izhewv/status/2135992978099322942" target="_blank" rel="noopener noreferrer" dir="auto">【Google 官方清单】从提示词到 AI 智能体：Google 盘点 2026… <span aria-hidden="true">↗</span></a></h3>
+            <p>是的，没错，这是 Google 官方整理发布的 2026 年度实用技巧与提示词合集，原文是英文版。 我把这份清单整理成了全中文版，并保留了原文超链接，点击就能直…</p>
+            <div class="br-details"><span>@izhewv</span><span>观察者</span><span>译文</span><span>2026-12-24</span><span>浏览量 96,583</span><span>收藏率 0.74%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>710</strong>
+            <span aria-hidden="true"><i style="width:0.45%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@izhewv"></div>
+        </li>
+        <li id="post-2134277065772028077" class="br-row">
+          <a class="br-rank" href="#post-2134277065772028077" aria-label="第 14">14</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ChrisHKAI/status/2134277065772028077" target="_blank" rel="noopener noreferrer" dir="auto">战略思维的艺术：如何戒掉战术瘾，取得近乎离谱的成功 － Dan Koe 中文翻译… <span aria-hidden="true">↗</span></a></h3>
+            <p>原文作者：Dan Koe（@thedankoe） 眼下所有人都在拼命往“成功”两个字上狂奔 结局你大概也能猜到：其中 99.99% 的人，最后根本成不了事 原因…</p>
+            <div class="br-details"><span>@ChrisHKAI</span><span>Chris</span><span>译文</span><span>2026-12-19</span><span>浏览量 41,478</span><span>收藏率 1.56%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>649</strong>
+            <span aria-hidden="true"><i style="width:0.41%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@ChrisHKAI"></div>
+        </li>
+        <li id="post-2136405745411481757" class="br-row">
+          <a class="br-rank" href="#post-2136405745411481757" aria-label="第 15">15</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/Hamburgerai/status/2136405745411481757" target="_blank" rel="noopener noreferrer" dir="auto">[译] 我的一人小生意净赚超 100 万美元，这 7 步你可以直接抄 <span aria-hidden="true">↗</span></a></h3>
+            <p>原文作者：Pascio（@IAmPascio）｜查看原文 2021 年底，我大概花了 4 个小时，做出人生中第一个产品。 一个 Notion 模板。 当时我对 …</p>
+            <div class="br-details"><span>@Hamburgerai</span><span>蛋黄堡</span><span>译文</span><span>2026-12-25</span><span>浏览量 26,073</span><span>收藏率 2.43%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>633</strong>
+            <span aria-hidden="true"><i style="width:0.40%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@Hamburgerai"></div>
+        </li>
+        <li id="post-2135001023039283223" class="br-row">
+          <a class="br-rank" href="#post-2135001023039283223" aria-label="第 16">16</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/ChrisHKAI/status/2135001023039283223" target="_blank" rel="noopener noreferrer" dir="auto">如何像按开关一样，随时进入极致专注状态 － Dan Koe 中文翻译 + 读后感 <span aria-hidden="true">↗</span></a></h3>
+            <p>原文作者：Dan Koe（@thedankoe） 你到现在为止体验过的状态，连你真正潜能的零头都还不到 一旦你摸透了怎么把这股力量解锁出来，绝大多数人眼里“根本…</p>
+            <div class="br-details"><span>@ChrisHKAI</span><span>Chris</span><span>译文</span><span>2026-12-21</span><span>浏览量 39,902</span><span>收藏率 1.32%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>525</strong>
+            <span aria-hidden="true"><i style="width:0.33%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@ChrisHKAI"></div>
+        </li>
+        <li id="post-2134310307468284154" class="br-row">
+          <a class="br-rank" href="#post-2134310307468284154" aria-label="第 17">17</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/boss_leo_liu/status/2134310307468284154" target="_blank" rel="noopener noreferrer" dir="auto">【深度好文 · 精译】没人认识你时，如何在 X 上起号涨粉 <span aria-hidden="true">↗</span></a></h3>
+            <p>译者注：本文创译自 Max | The Chart Guy (@MaximLevoshin) 的万字英文 X 长文 How to grow on X when …</p>
+            <div class="br-details"><span>@boss_leo_liu</span><span>刘老板（赛博版）</span><span>译文</span><span>2026-12-19</span><span>浏览量 30,345</span><span>收藏率 1.19%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>362</strong>
+            <span aria-hidden="true"><i style="width:0.23%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@boss_leo_liu"></div>
+        </li>
+        <li id="post-2135763894199050439" class="br-row">
+          <a class="br-rank" href="#post-2135763894199050439" aria-label="第 18">18</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/NewsFromGoogle/status/2135763894199050439" target="_blank" rel="noopener noreferrer" dir="auto">2026年我们最实用的70个技巧与提示词 <span aria-hidden="true">↗</span></a></h3>
+            <p>可以把这看作一整年技巧的合集。2026年我们分享了许多方法，帮助大家更好地使用最新Gemini模型、搜索中的AI模式、Ask Maps、Chrome中的Gemi…</p>
+            <div class="br-details"><span>@NewsFromGoogle</span><span>News from Google</span><span>全球文章</span><span>2026-12-23</span><span>浏览量 18,792,407</span><span>收藏率 0.84%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>157,681</strong>
+            <span aria-hidden="true"><i style="width:100.00%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@NewsFromGoogle"></div>
+        </li>
+        <li id="post-2135043503075835908" class="br-row">
+          <a class="br-rank" href="#post-2135043503075835908" aria-label="第 19">19</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/densancar/status/2135043503075835908" target="_blank" rel="noopener noreferrer" dir="auto">2027年如何用Claude赚到真正让你财务自由的钱（完整指南） <span aria-hidden="true">↗</span></a></h3>
+            <p>今年4月以来赚了514453.62美元。这就是我自从注册Claude以来，我的业务所创造的收入，其中一种方式赚了超过30万美元，而另一种只让我赚了97美元。我是…</p>
+            <div class="br-details"><span>@densancar</span><span>Deniz Sancar</span><span>全球文章</span><span>2026-12-22</span><span>浏览量 18,494,054</span><span>收藏率 0.44%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>81,139</strong>
+            <span aria-hidden="true"><i style="width:51.46%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@densancar"></div>
+        </li>
+        <li id="post-2134307388383453326" class="br-row">
+          <a class="br-rank" href="#post-2134307388383453326" aria-label="第 20">20</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/dravenip/status/2134307388383453326" target="_blank" rel="noopener noreferrer" dir="auto">2027年人们将如何用AI赚钱 <span aria-hidden="true">↗</span></a></h3>
+            <p>关于金钱和AI，存在两种截然不同的讨论。一种是手握风投基金的人争论哪家公司会价值万亿美元；另一种是有人给你看一张收入截图并向你兜售</p>
+            <div class="br-details"><span>@dravenip</span><span>draven</span><span>全球文章</span><span>2026-12-19</span><span>浏览量 19,714,990</span><span>收藏率 0.25%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>49,158</strong>
+            <span aria-hidden="true"><i style="width:31.18%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@dravenip"></div>
+        </li>
+        <li id="post-2135354696713773264" class="br-row">
+          <a class="br-rank" href="#post-2135354696713773264" aria-label="第 21">21</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/digiii/status/2135354696713773264" target="_blank" rel="noopener noreferrer" dir="auto">如何在2027年实现1000倍成长 <span aria-hidden="true">↗</span></a></h3>
+            <p>不要再浪费你又一年的潜力了。内卷是个谎言。你唯一的竞争对手就是你自己。屏蔽噪音。多找点乐子。随他们去吧。保持近乎疯狂的乐观。</p>
+            <div class="br-details"><span>@digiii</span><span>Digi</span><span>全球文章</span><span>2026-12-22</span><span>浏览量 17,201,821</span><span>收藏率 0.14%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>23,835</strong>
+            <span aria-hidden="true"><i style="width:15.12%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@digiii"></div>
+        </li>
+        <li id="post-2134674194805731805" class="br-row">
+          <a class="br-rank" href="#post-2134674194805731805" aria-label="第 22">22</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/satyanadella/status/2134674194805731805" target="_blank" rel="noopener noreferrer" dir="auto">火的不对称性与网络空间的新物理法则 <span aria-hidden="true">↗</span></a></h3>
+            <p>杰米·戴蒙最近将向人工智能前沿实验室购买网络防御服务比作“向纵火犯购买灭火器”。我一直在思考这句话，也理解他的沮丧。事实上，这</p>
+            <div class="br-details"><span>@satyanadella</span><span>Satya Nadella</span><span>全球文章</span><span>2026-12-20</span><span>浏览量 4,599,905</span><span>收藏率 0.31%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>14,282</strong>
+            <span aria-hidden="true"><i style="width:9.06%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@satyanadella"></div>
+        </li>
+        <li id="post-2134341479715713151" class="br-row">
+          <a class="br-rank" href="#post-2134341479715713151" aria-label="第 23">23</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/IAmPascio/status/2134341479715713151" target="_blank" rel="noopener noreferrer" dir="auto">如何在2027年彻底改变你的生活 <span aria-hidden="true">↗</span></a></h3>
+            <p>对生活感到不快最可怕的地方，在于你很容易习惯这种状态。你从讨厌的工作回到家，打开最喜欢的剧，点份外卖，突然间生活似乎也没那么糟</p>
+            <div class="br-details"><span>@IAmPascio</span><span>Pascio</span><span>全球文章</span><span>2026-12-20</span><span>浏览量 12,032,790</span><span>收藏率 0.11%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>13,150</strong>
+            <span aria-hidden="true"><i style="width:8.34%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@IAmPascio"></div>
+        </li>
+        <li id="post-2134231591895322866" class="br-row">
+          <a class="br-rank" href="#post-2134231591895322866" aria-label="第 24">24</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/billelxyz/status/2134231591895322866" target="_blank" rel="noopener noreferrer" dir="auto">使用Muse 2实现AI写实效果（完整指南） <span aria-hidden="true">↗</span></a></h3>
+            <p>先收藏起来以后看。完整提示词在第4步，随时可复制。这个女孩并不存在。她的客厅、她的毛衣，还有她身后闪烁的圣诞树也都不存在。只有那只熊</p>
+            <div class="br-details"><span>@billelxyz</span><span>Billel</span><span>全球文章</span><span>2026-12-19</span><span>浏览量 595,948</span><span>收藏率 1.53%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>9,132</strong>
+            <span aria-hidden="true"><i style="width:5.79%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@billelxyz"></div>
+        </li>
+        <li id="post-2135420433373761861" class="br-row">
+          <a class="br-rank" href="#post-2135420433373761861" aria-label="第 25">25</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/MichaelHewitt23/status/2135420433373761861" target="_blank" rel="noopener noreferrer" dir="auto">如何像顶尖0.01%的人那样清晰表达你的想法 <span aria-hidden="true">↗</span></a></h3>
+            <p>“我从来不缺答案，但我总是缺一个简短到能让人听进去的答案。”一位连续创业者在准备融资时这样对我说。他说他</p>
+            <div class="br-details"><span>@MichaelHewitt23</span><span>Michael Hewitt | Command a Room</span><span>全球文章</span><span>2026-12-23</span><span>浏览量 441,035</span><span>收藏率 1.74%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>7,667</strong>
+            <span aria-hidden="true"><i style="width:4.86%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@MichaelHewitt23"></div>
+        </li>
+        <li id="post-2134499594671366246" class="br-row">
+          <a class="br-rank" href="#post-2134499594671366246" aria-label="第 26">26</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/nabe_ai_dev_pt/status/2134499594671366246" target="_blank" rel="noopener noreferrer" dir="auto">以物理治疗师视角制作 3D 角色的走与跑：从骨盆、脊柱到脚趾 <span aria-hidden="true">↗</span></a></h3>
+            <p>在 Blender 里制作了原创角色“锅子”，试着让她走起来。或许是物理治疗师的职业病，总觉得走路姿势有点在意。</p>
+            <div class="br-details"><span>@nabe_ai_dev_pt</span><span>なべ</span><span>全球文章</span><span>2026-12-20</span><span>浏览量 706,827</span><span>收藏率 0.97%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,844</strong>
+            <span aria-hidden="true"><i style="width:4.34%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@nabe_ai_dev_pt"></div>
+        </li>
+        <li id="post-2134111191274328459" class="br-row">
+          <a class="br-rank" href="#post-2134111191274328459" aria-label="第 27">27</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/MaximLevoshin/status/2134111191274328459" target="_blank" rel="noopener noreferrer" dir="auto">13 years on X: 100 followers. The next 9 weeks: 136,000. And $16,127.90 from X. I went back through all 1,722 po… <span aria-hidden="true">↗</span></a></h3>
+            <p>13 years on X: 100 followers. The next 9 weeks: 136,000. And $16,127.90 from X. …</p>
+            <div class="br-details"><span>@MaximLevoshin</span><span>Max | Lifemaxxing</span><span>全球文章</span><span>2026-12-19</span><span>浏览量 5,512,156</span><span>收藏率 0.60%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>33,255</strong>
+            <span aria-hidden="true"><i style="width:21.09%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@MaximLevoshin"></div>
+        </li>
+        <li id="post-2135676651614667105" class="br-row">
+          <a class="br-rank" href="#post-2135676651614667105" aria-label="第 28">28</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/0xAMargheriti/status/2135676651614667105" target="_blank" rel="noopener noreferrer" dir="auto">I use AI to teach my kid math and writing. He got the best grades in his class. All it took was 15 minutes a day… <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@0xAMargheriti</span><span>Antonio Margheriti</span><span>全球文章</span><span>2026-12-23</span><span>浏览量 986,075</span><span>收藏率 0.83%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>8,169</strong>
+            <span aria-hidden="true"><i style="width:5.18%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@0xAMargheriti"></div>
+        </li>
+        <li id="post-2135076783011815555" class="br-row">
+          <a class="br-rank" href="#post-2135076783011815555" aria-label="第 29">29</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/jeiting/status/2135076783011815555" target="_blank" rel="noopener noreferrer" dir="auto">spicy headline but seriously, if you haven't realized it yet, this thing of ours is changing fundamentally there… <span aria-hidden="true">↗</span></a></h3>
+            <p>spicy headline but seriously, if you haven't realized it yet, this thing of ours…</p>
+            <div class="br-details"><span>@jeiting</span><span>Jacob Eiting</span><span>全球文章</span><span>2026-12-22</span><span>浏览量 636,832</span><span>收藏率 0.97%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,180</strong>
+            <span aria-hidden="true"><i style="width:3.92%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@jeiting"></div>
+        </li>
+        <li id="post-2135271682311168394" class="br-row">
+          <a class="br-rank" href="#post-2135271682311168394" aria-label="第 30">30</a>
+          <div class="br-body">
+            <h3><a href="https://x.com/addyosmani/status/2135271682311168394" target="_blank" rel="noopener noreferrer" dir="auto">@addyosmani <span aria-hidden="true">↗</span></a></h3>
+
+            <div class="br-details"><span>@addyosmani</span><span>Addy Osmani</span><span>全球文章</span><span>2026-12-22</span><span>浏览量 760,946</span><span>收藏率 0.81%</span></div>
+
+          </div>
+          <div class="br-metric"><strong>6,144</strong>
+            <span aria-hidden="true"><i style="width:3.90%"></i></span>
+            <small>收藏数</small>
+          </div>
+          <div class="br-save" data-kind="article" data-author="@addyosmani"></div>
+        </li></ol>
+      </section>
+      <section class="br-notes" aria-labelledby="br-source">
+        <h2 id="br-source">X 榜单来源与统计方法</h2>
+        <p>来源为 <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">X 榜单</a>。XPilot 保留采集时的榜单顺序，按本榜可用数据计算中位数，蓝条表示相对本榜最高值的比例。各项数据采集时间可能略有不同，个别数值与名次可能不完全一致。</p>
+        <p>榜单只覆盖样本，不能代表全站排名。点击标题即可回到 X 核对原文。</p>
+        <div class="tool-btn-row">
+          <a href="/#boards">查看最新热榜 →</a>
+          <a href="/features/x-trend-finder/">比较两条推文的流速 →</a>
+          <a href="/tools/x-search-builder/">按博主和日期查推文 →</a>
+          <a href="/extension/">安装 XPilot 插件 →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
+      <a href="/tools/">工具与插件导航</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/#visibility">账号限流检测</a>
+      <a href="/#faq">常见问题</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
+      <a href="/account/">会员中心</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/refund.html">退款政策</a>
+      <a href="mailto:xiatiantian0809@gmail.com">联系支持 ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

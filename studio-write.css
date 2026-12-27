@@ -1,0 +1,118 @@
+/* Studio thread composer */
+.xw-layout {
+  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:start;
+  --xw-line:#dfe7f2; --xw-note:#5a6d89; --xw-blue:#1763fa;
+  color:#101d34; font:400 14px/1.55 var(--sans);
+}
+.xw-layout svg { width:17px; height:17px; flex:none }
+.xw-layout button,.xw-layout select,.xw-layout input[type=datetime-local] {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none;
+  border-radius:9px; padding:0 12px; font:550 14px/1.4 var(--sans);
+  min-height:38px; min-width:0; max-width:100%; color:#405779;
+  background:white; border:1px solid #d6e1ef; transition:background-color .15s,color .15s;
+}
+.xw-layout button:hover:not(:disabled) { color:var(--xw-blue); background:#f3f8ff; border-color:#b7cefa }
+.xw-layout :is(input,textarea,select,button,summary):focus-visible { outline:2px solid #1763faa8; outline-offset:2px }
+.xw-card { min-width:0; background:white; border:1px solid var(--xw-line); border-radius:16px; padding:22px; box-shadow:var(--shadow) }
+.xw-top,.xw-top h2,.xw-list,.xw-actions,.xw-actions label,.xw-save,#xw-reference>div,.xw-calendar summary,.xw-calendar>div,.xw-row {
+  display:flex; align-items:center; gap:10px;
+}
+.xw-top { justify-content:space-between; flex-wrap:wrap; margin-bottom:18px }
+.xw-top h2 { font:680 18px/1.4 var(--sans); letter-spacing:-.015em; gap:8px; margin:0 }
+.xw-top h2 svg { color:var(--xw-blue); width:21px; height:21px }
+.xw-top #xw-saved { margin-left:auto; border-color:transparent; padding:0 5px }
+.xw-top #xw-new { border-color:#dce9ff; color:var(--xw-blue); background:#f4f8ff }
+.xw-top #xw-new:hover { background:#eaf2ff; border-color:#b7cefa }
+.xw-list { margin-bottom:14px }
+.xw-list #xw-drafts { flex:1; width:0; text-overflow:ellipsis; cursor:pointer; font-weight:500; background:#f8fafe; padding-right:6px }
+.xw-list #xw-delete { width:38px; padding:0; color:var(--xw-note) }
+.xw-list #xw-delete:hover:not(:disabled) { color:#c73535; border-color:#f7cdcd; background:#fff7f7 }
+#xw-reference { padding:10px 13px; background:#f2f7ff; border-left:3px solid #83adfb; border-radius:5px 10px 10px 5px; margin:0 0 14px; font-size:13px; color:#305182; overflow-wrap:anywhere }
+#xw-reference>div { gap:6px; flex-wrap:wrap }
+#xw-reference a { display:inline-flex; align-items:center; gap:3px; color:var(--xw-blue); padding:4px }
+#xw-reference a svg { width:14px; height:14px }
+#xw-reference p { font-size:13px; color:#3b5377; margin:4px 0; white-space:pre-wrap; max-height:7em; overflow:auto }
+#xw-reference button { width:32px; min-height:32px; margin-left:auto; border:none; background:transparent; padding:0 }
+.xw-body { border:1px solid #cddbed; border-radius:12px }
+.xw-body:focus-within { border-color:#76a5ff; box-shadow:0 0 0 3px #1763fa10 }
+.xw-body #xw-editor {
+  display:block; padding:16px; margin:0; width:100%; max-width:100%; min-height:170px; resize:vertical;
+  border:none; background:none; outline:none; color:#182840; font:400 16px/1.72 var(--sans);
+}
+.xw-body #xw-editor::placeholder { color:#73849f; opacity:1 }
+.xw-actions { margin:0 10px; padding:6px 0; border-top:1px solid #edf0f5; justify-content:space-between; gap:5px; flex-wrap:wrap }
+.xw-actions #xw-split { border-color:transparent; padding:0 5px; font-size:13px }
+.xw-actions label { font-size:13px; font-weight:500; min-height:38px; color:#405779; gap:6px; padding-right:6px; margin-left:auto }
+.xw-actions #xw-limit { flex:none; width:auto; font-size:13px; padding:0 4px; cursor:pointer; background:#f6f9fd; border-color:transparent }
+.xw-actions input { width:16px; height:16px; margin:0; accent-color:var(--xw-blue) }
+.xw-save { gap:4px 12px; flex-wrap:wrap; justify-content:space-between; color:var(--xw-note); font-size:12px; margin:10px 0 18px }
+#xw-state::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#19ab7b; margin-right:6px; vertical-align:middle }
+.xw-layout .xw-warning { color:#b52d2d }
+#xw-state.xw-warning::before { background:currentColor }
+.xw-calendar { border-top:1px solid var(--xw-line); padding-top:10px; margin-bottom:-9px }
+.xw-calendar summary { list-style:none; min-height:40px; gap:8px; font-weight:600; color:#334968; flex-wrap:wrap }
+.xw-calendar summary::-webkit-details-marker { display:none }
+.xw-calendar summary svg:first-child { color:var(--xw-blue) }
+.xw-calendar summary svg:last-child { color:var(--xw-note); margin-left:auto }
+.xw-calendar[open] summary svg:last-child { transform:rotate(180deg) }
+#xw-when { font-size:12px; font-weight:500; color:var(--xw-blue) }
+.xw-calendar p,.xw-notes,#xw-empty p { font-size:13px; color:var(--xw-note); line-height:1.6 }
+.xw-calendar>div { margin:12px 0 10px; flex-wrap:wrap }
+.xw-calendar input[type=datetime-local] { flex:1 1 210px; font-weight:500; appearance:none }
+.xw-calendar button { color:var(--xw-blue) }
+.xw-right { min-width:0; display:flex; flex-direction:column; align-self:stretch }
+.xw-right .xw-top { border-bottom:1px solid #edf0f5; padding-bottom:16px; margin:0 }
+#xw-size { font:550 12px/1.7 var(--sans); letter-spacing:0; color:var(--xw-blue); border-radius:6px; padding:1px 7px; background:#edf4ff }
+#xw-size:empty { display:none }
+#xw-copy { color:white; background:var(--xw-blue); border-color:var(--xw-blue) }
+#xw-copy:hover:not(:disabled) { background:#0953dc }
+#xw-empty { flex:1; display:grid; justify-items:center; align-content:center; gap:10px; text-align:center; padding:32px 0; min-height:300px }
+.xw-mark { background:#eaf3ff; display:grid; place-items:center; width:52px; height:52px; color:var(--xw-blue); border-radius:16px; margin-bottom:6px }
+.xw-mark svg { width:24px; height:24px }
+#xw-empty strong { font-size:16px; font-weight:650 }
+#xw-empty p { max-width:330px }
+.xw-templates { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px }
+.xw-templates button { color:var(--xw-blue); border-color:#d4e2f9; font-size:13px }
+.xw-notes { padding-top:14px; border-top:1px solid #edf0f5; margin-top:auto }
+#xw-preview { overflow:auto; max-height:min(67vh,640px); padding:14px 4px 22px 0; margin-right:-4px }
+.xw-post { display:grid; grid-template-columns:38px minmax(0,1fr); column-gap:12px; position:relative; padding-bottom:24px }
+.xw-post:last-child { padding-bottom:0 }
+.xw-post:not(:last-child)::before { content:''; position:absolute; left:18px; top:44px; bottom:5px; width:2px; border-radius:3px; background:#d9e4f3 }
+.xw-avatar { background:#eaf2ff; color:#427cee; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; grid-row:1/3 }
+.xw-avatar svg { width:21px; height:21px }
+.xw-row { font-size:13px; color:var(--xw-note); gap:6px; flex-wrap:wrap }
+.xw-row b { color:#16253d; font-size:14px }
+.xw-length { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums }
+.xw-row button { padding:0; width:38px; border-color:transparent; color:var(--xw-note) }
+.xw-text { white-space:pre-wrap; overflow-wrap:anywhere; font:400 15px/1.6 var(--sans) }
+@media (max-width:850px) {
+  .xw-layout { grid-template-columns:minmax(0,1fr); gap:14px }
+  .xw-body #xw-editor { height:220px }
+  #xw-empty { min-height:0 }
+}
+@media (max-width:540px) {
+  .xw-card { padding:16px }
+  .xw-row button { width:32px }
+  .xw-top { gap:5px; margin-bottom:12px }
+  .xw-top h2 { font-size:16px; gap:6px }
+  .xw-top h2 svg { width:18px; height:18px }
+  .xw-top #xw-saved,.xw-top #xw-new { font-size:13px; padding:0 6px; gap:3px }
+  #xw-copy { font-size:13px; gap:5px; padding:0 9px }
+  .xw-calendar input[type=datetime-local],.xw-list #xw-drafts { font-size:16px }
+  .xw-calendar button { width:100% }
+  .xw-templates { gap:6px }
+  .xw-templates button { padding:0 8px }
+  .xw-post { column-gap:8px }
+  .xw-actions { margin:0 6px }
+  .xw-actions label { margin:0; padding:0; gap:4px }
+  .xw-actions #xw-split { padding:0 3px }
+  #xw-size { padding:1px 4px }
+}
+@media (max-width:360px) {
+  .xw-card { padding:12px }
+  .xw-top h2 svg,#xw-copy svg,#xw-split svg,#xw-saved svg,#xw-new svg { display:none }
+  .xw-layout #xw-drafts { font-size:14px }
+  .xw-actions { margin:0 4px }
+  .xw-actions label,.xw-actions #xw-limit,.xw-actions #xw-split { font-size:12px }
+  .xw-actions #xw-limit { padding:0 1px }
+}
