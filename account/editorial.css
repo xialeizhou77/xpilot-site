@@ -8,7 +8,7 @@
 }
 .acc-login-wrap::before,.acc-login-wrap::after {content:"";position:absolute;z-index:-1;border-radius:6px}
 .acc-login-wrap::before {inset:56% 43% 0 5%;background:var(--contours)}
-.acc-login-wrap::after {inset:0 0 3% 41%;background:#ead8c1 var(--engraving) 86% top/cover no-repeat}
+.acc-login-wrap::after {inset:0 0 3% 41%;background:var(--wash) var(--engraving) 84% center/cover no-repeat}
 .acc-login-wrap>* {grid-column:1;min-width:0}
 .acc-login-wrap .auth-toast {margin:0 0 16px}
 .acc-login-card {background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shadow);border-radius:18px;padding:clamp(24px,3vw,40px)}
@@ -37,7 +37,7 @@
 }
 .acc-hero-head::before,.acc-hero-head::after {content:"";position:absolute;z-index:-1;border-radius:6px}
 .acc-hero-head::before {inset:40% 30% 0 4%;background:var(--contours)}
-.acc-hero-head::after {inset:0 0 4% 48%;background:#e4d1b9 var(--engraving) 92% 13%/cover no-repeat}
+.acc-hero-head::after {inset:0 0 4% 48%;background:var(--wash) var(--engraving) 84% center/cover no-repeat}
 .acc-hero-head>div {
   grid-column:1;background:var(--sheet);border:1px solid var(--rule);
   border-radius:15px;box-shadow:var(--shadow);padding:clamp(22px,2.4vw,34px);

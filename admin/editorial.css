@@ -34,7 +34,7 @@
 }
 .admin-page .adm-gate::after {
   inset: 0 0 3% 49%;
-  background: #e7d2bb var(--engraving) 82% top / cover no-repeat;
+  background: var(--wash) var(--engraving) 84% center / cover no-repeat;
 }
 .admin-page .adm-gate-sheet {
   padding: clamp(32px, 4.5vw, 60px);

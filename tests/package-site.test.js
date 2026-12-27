@@ -18,12 +18,18 @@ test('static release includes both locales and all runtime entry points without 
   }
 });
 
-test('site releases include the website share cards and exclude retired extension images', () => {
+test('site releases keep only the latest active brand, hero, share-card and demo-audio assets', () => {
   const files = publicFiles();
-  for (const lang of ['zh', 'en']) {
-    assert.ok(files.includes('assets/site-' + lang + '.png'));
-  }
-  for (const file of files) {
-    assert.doesNotMatch(file, /^assets\/(?:(?:batch|boards|creator|dashboard|inbox|keyword|likes|outreach|thread|viral)-(?:zh|en)\.webp|og-(?:zh|en)\.png|media\/xpilot-cover\.png)$/i);
-  }
+  const assetFiles = files.filter(file => file.startsWith('assets/')).sort();
+  assert.deepEqual(assetFiles, [
+    'assets/apple-touch-icon.png',
+    'assets/brand.png',
+    'assets/favicon.png',
+    'assets/favicon.svg',
+    'assets/hero-flight.jpg',
+    'assets/icon.png',
+    'assets/site-en.png',
+    'assets/site-zh.png',
+    'assets/xpilot-score.m4a',
+  ]);
 });
