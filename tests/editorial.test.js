@@ -37,7 +37,7 @@ test('The favicon and bilingual share images match the header artwork and declar
   assert.ok(read('assets/favicon.svg').includes(logo.match(/<path (d="[^"]+")/)[1]));
   for (const [image, w, h] of [
     ['favicon', 48, 48], ['brand', 128, 128], ['apple-touch-icon', 180, 180],
-    ['icon', 512, 512], ['og-zh', 1200, 630], ['og-en', 1200, 630],
+    ['icon', 512, 512], ['site-zh', 1200, 630], ['site-en', 1200, 630],
   ]) {
     const png = fs.readFileSync(path.join(root, 'assets', image + '.png'));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [w, h], image);

@@ -7,7 +7,7 @@ const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
 const ASSET_VER = '191';
-const shareImage = lang => `${SITE_ORIGIN}/assets/og-${lang === 'zh' ? 'zh' : 'en'}.png?v=alpine1`;
+const shareImage = lang => `${SITE_ORIGIN}/assets/site-${lang === 'zh' ? 'zh' : 'en'}.png?v=boards1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 
 const WAFFO_PRODUCTS = {
@@ -261,8 +261,8 @@ function renderHead({
   const canonical = isZh ? pair.zhUrl : pair.enUrl;
   const ogImage = shareImage(lang);
   const ogImageAlt = isZh
-    ? 'XPilot 在 X 侧栏展示近 7 天的曝光趋势与净涨粉'
-    : 'XPilot sidebar for X showing seven days of views and net follower growth';
+    ? 'XPilot 网站的七个 X 热榜、高级搜索与推文字数检查工具'
+    : 'XPilot web tools for X — seven trend boards, advanced search and a post length checker';
   const ogLocale = isZh ? 'zh_CN' : 'en_US';
   const ogAltLocale = isZh ? 'en_US' : 'zh_CN';
 

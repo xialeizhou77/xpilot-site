@@ -17,3 +17,13 @@ test('static release includes both locales and all runtime entry points without 
     assert.doesNotMatch(file, /^(?:studio-local\.json|package|scripts\/|services\/|tests\/|node_modules\/|dist\/|\.(?!nojekyll$))/);
   }
 });
+
+test('site releases include the website share cards and exclude retired extension images', () => {
+  const files = publicFiles();
+  for (const lang of ['zh', 'en']) {
+    assert.ok(files.includes('assets/site-' + lang + '.png'));
+  }
+  for (const file of files) {
+    assert.doesNotMatch(file, /^assets\/(?:(?:batch|boards|creator|dashboard|inbox|keyword|likes|outreach|thread|viral)-(?:zh|en)\.webp|og-(?:zh|en)\.png|media\/xpilot-cover\.png)$/i);
+  }
+});

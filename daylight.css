@@ -242,7 +242,6 @@ footer .brand {color:var(--text)}
 @media(min-width:801px) and (max-width:1024px){
   .hero-message .actions .btn {font-size:14px;padding:0 12px;white-space:nowrap}
 }
-#zoom img[src$="dashboard-zh.webp"],#zoom img[src$="dashboard-en.webp"] {width:min(94vw,600px);max-height:none}
 
 .workspace:has(.thread-demo:not([hidden])) {grid-template-columns:100%}
 .workspace:has(.thread-demo:not([hidden])) .timeline {display:none}

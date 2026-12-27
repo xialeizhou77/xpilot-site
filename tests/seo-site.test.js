@@ -55,7 +55,7 @@ test('1. Crawler infrastructure: robots.txt, sitemap.xml, llms.txt, favicon.ico,
   assert.equal(ico.readUInt8(6), 48);
   assert.equal(ico.readUInt8(7), 48);
 
-  for (const asset of ['assets/og-zh.png', 'assets/og-en.png', 'assets/apple-touch-icon.png', 'assets/favicon.png']) {
+  for (const asset of ['assets/site-zh.png', 'assets/site-en.png', 'assets/apple-touch-icon.png', 'assets/favicon.png']) {
     assert.ok(fs.existsSync(path.join(ROOT, asset)), `missing required asset ${asset}`);
   }
 
@@ -146,8 +146,8 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
       }
     }
 
-    assert.ok(zhHtml.includes('https://xpilot.one/assets/og-zh.png'));
-    assert.ok(enHtml.includes('https://xpilot.one/assets/og-en.png'));
+    assert.ok(zhHtml.includes('https://xpilot.one/assets/site-zh.png'));
+    assert.ok(enHtml.includes('https://xpilot.one/assets/site-en.png'));
 
     // English pages must contain zero Chinese characters outside the "中文" language link and "¥" currency table on Terms
     const enStripped = enHtml.replace(/>中文<\/a>/g, '>ZH</a>');
