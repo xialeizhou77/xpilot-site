@@ -154,7 +154,7 @@
   function renderSignedOut() {
     clearInterval(state.timer);
     const mode = state.authMode || 'login';
-    const nextUrl = new URLSearchParams(location.search).get('next') === '/admin/' ? '/admin/' : '';
+    const nextUrl = new URLSearchParams(location.search).get('next') === '/admin/' ? '/admin/?lang=' + lang() : '';
     const title = mode === 'register'
       ? t('注册 XPilot', 'Create account')
       : mode === 'reset'
@@ -227,7 +227,7 @@
       <div class="acc-login-wrap">
         ${toastHtml}
         <div class="acc-login-card">
-          <div class="auth-kicker">XPILOT ACCOUNT</div>
+          <div class="auth-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>${t('会员中心','Member center')}</div>
           <h2>${esc(title)}</h2>
           <p class="acc-login-sub">${esc(sub)}</p>
           ${tabsHtml}
@@ -389,7 +389,7 @@
         <div class="acc-hero is-pro">
           <div class="acc-hero-head">
             <div>
-              <div class="acc-kicker">XPILOT PRO</div>
+              <div class="acc-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l4.5 5L12 3l4.5 7L21 5l-2 12H5L3 5Zm3 16h12"/></svg>XPILOT PRO</div>
               <h3>${esc(planLabel)} <span class="auth-badge ${st.cls}">${esc(t(st.zh, st.en))}</span></h3>
               <p>${esc(t(`有效期至 ${fmtDate(s.expires)}，到期不自动续费`, `Valid until ${fmtDate(s.expires)} · No auto-renewal`))}</p>
               <a class="btn ghost" href="/pricing/">${esc(t('续购 / 升级', 'Extend pass'))} →</a>
@@ -410,7 +410,7 @@
       <div class="acc-hero">
         <div class="acc-hero-head">
           <div>
-            <div class="acc-kicker">XPILOT PRO</div>
+            <div class="acc-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l4.5 5L12 3l4.5 7L21 5l-2 12H5L3 5Zm3 16h12"/></svg>XPILOT PRO</div>
             <h3>${esc(t('升级 XPilot Pro', 'Upgrade to XPilot Pro'))}</h3>
             <p>${esc(t('解锁自动巡检、批量回复、评论一键点赞、写作分身与批量排期。每天 100 次 AI 请求，3 个 Chrome 配置共享。', 'Unlock automatic scans, batch replies, batch likes on your posts, writing styles and batch scheduling. Share 100 daily AI requests across 3 Chrome profiles.'))}</p>
             <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
@@ -437,7 +437,7 @@
           <button type="button" class="btn ghost acc-buy" data-plan="year">${esc(t('立即购买', 'Buy Yearly'))} ↗</button>
         </article>
       </div>
-      <p class="acc-note">${esc(t(`下单后将自动跳过邮箱填写，激活码直接发送至 ${state.user.email}。`, `Checkout skips email entry and delivers your code directly to ${state.user.email}.`))}</p>
+      <p class="acc-note"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>${t('购买后，激活码将发送至','After checkout, your activation code will be sent to')} <bdi>${esc(state.user.email)}</bdi></span></p>
     `;
   }
 
@@ -585,12 +585,12 @@
               <small>${esc(u.email)}</small>
             </div>
           </div>
-          <div class="acc-nav">
+          <nav class="acc-nav" aria-label="${t('账号设置','Account settings')}">
             ${memberTabs()}
-            ${u.isAdmin ? `<a class="acc-nav-admin" href="/admin/">${esc(t('管理员后台', 'Admin dashboard'))} ↗</a>` : ''}
-          </div>
+            ${u.isAdmin ? `<a class="acc-nav-admin" href="/admin/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6L12 2Zm-4 10 3 3 5-6"/></svg>${esc(t('管理员后台', 'Admin dashboard'))} ↗</a>` : ''}
+          </nav>
           <div class="acc-side-foot">
-            <button type="button" class="acc-logout" id="acc-logout">${esc(t('退出登录', 'Sign out'))}</button>
+            <button type="button" class="acc-logout" id="acc-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg>${esc(t('退出登录', 'Sign out'))}</button>
           </div>
         </aside>
         <section class="acc-content">

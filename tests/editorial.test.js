@@ -10,7 +10,7 @@ const { logo } = require('../scripts/seo-shared');
 const root = path.resolve(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 
-test('Every published document has the same icon, header mark and paper theme', () => {
+test('Every published document has the same icon and header mark', () => {
   const pages = new Set(ROUTES.flatMap(r => [r.zhOut, r.enOut]));
   for (const file of ['account/index.html', 'admin/index.html', 'success.html', '404.html']) pages.add(file);
   // Catch new standalone entry points even when they are outside the SEO manifest.
@@ -71,5 +71,21 @@ test('Admin sign-in and access denied stay localized without requesting stats', 
     assert.match(surface.innerHTML, user ? /Admins only/ : /Admin sign-in/);
     assert.ok(surface.innerHTML.includes(user ? 'href="/account/"' : 'href="/account/?next=/admin/"'));
     assert.equal(requests, 0);
+  }
+});
+
+test('Account and admin use the public header and theme without loading public analytics', () => {
+  const home = read('index.html');
+  const bundle = home.match(/href="(\/site\.bundle\.css[^"]*)"/)[1];
+  for (const section of ['account', 'admin']) {
+    const html = read(section + '/index.html');
+    assert.ok(html.includes('href="' + bundle + '"'));
+    assert.match(html, /<header id="site-header" class="site-top">/);
+    assert.match(html, /href="\/console\.css\?v=/);
+    assert.match(html, /<meta name="theme-color" content="#ffffff">/);
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
+    assert.match(html, /<meta name="referrer" content="no-referrer">/);
+    assert.doesNotMatch(html, /googletagmanager|gtag\(|href="\/editorial\.css/);
+    assert.deepEqual([...html.matchAll(/<script defer src="\/(.+?)\.js\?/g)].map(m => m[1]), ['locale','app','auth',section]);
   }
 });

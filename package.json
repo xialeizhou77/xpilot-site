@@ -10,6 +10,7 @@
     "pack:site": "npm run verify && node scripts/package-site.js",
     "test": "node --test tests/*.test.js",
     "verify": "npm run build && npm test",
+    "check:console": "node scripts/check-console-browser.js",
     "check:site": "node scripts/check-site-browser.js",
     "check:seo": "node scripts/check-seo-browser.js",
     "refresh:boards": "node scripts/refresh-boards.js && npm run verify",

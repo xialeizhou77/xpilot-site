@@ -9,7 +9,6 @@
     days: 30,
     stats: null,
     user: null,
-    activeChartTip: null,
     selectedEmails: new Set(),
     userSearch: '',
     userFilter: 'all',
@@ -101,7 +100,7 @@
   }
 
   function fmtCurrency(cur, cents) {
-    const n = ((cents || 0) / 100).toFixed(2);
+    const n = ((cents || 0) / 100).toLocaleString(t('zh-CN', 'en-US'), { minimumFractionDigits:2, maximumFractionDigits:2 });
     if (cur === 'CNY') return `¥${n}`;
     if (cur === 'USD') return `$${n}`;
     return `${cur} ${n}`;
@@ -111,6 +110,8 @@
     if (!ms) return '—';
     return new Date(ms).toLocaleString(t('zh-CN', 'en-US'), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
+
+  const icon = path => `<svg class="adm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
   function buildLineChart({ id, title, subtitle, series, primaryKey, primaryLabel, primaryColor, secondaryKey, secondaryLabel, secondaryColor, formatVal }) {
     if (!series.length) {
@@ -155,13 +156,15 @@
     const labelIdxs = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
     const xLabels = labelIdxs.map(i => `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" fill="var(--muted)" font-size="11">${esc(series[i].day.slice(5))}</text>`).join('');
 
-    const slotW = innerW / Math.max(n, 1);
+    const slotW = innerW / Math.max(n - 1, 1);
     const hitBars = series.map((d, i) => {
       const x = xAt(i);
+      const left = Math.max(padL - 5, x - slotW / 2);
+      const right = Math.min(W - padR + 5, x + slotW / 2);
       const v1 = Number(d[primaryKey] || 0);
       const v2 = secondaryKey ? Number(d[secondaryKey] || 0) : null;
       return `<g class="adm-hit" data-day="${esc(d.day)}" data-v1="${esc(formatVal(v1, false))}" data-l1="${esc(primaryLabel)}" ${secondaryKey ? `data-v2="${esc(formatVal(v2, false))}" data-l2="${esc(secondaryLabel)}"` : ''}>
-        <rect x="${(x - slotW / 2).toFixed(1)}" y="${padT}" width="${Math.max(slotW, 8).toFixed(1)}" height="${innerH}" fill="transparent"/>
+        <rect x="${left.toFixed(1)}" y="${padT}" width="${(right - left).toFixed(1)}" height="${innerH}" fill="transparent"/>
         <circle class="adm-dot" cx="${x.toFixed(1)}" cy="${yAt(v1).toFixed(1)}" r="4" fill="${primaryColor}" stroke="var(--sheet)" stroke-width="2"/>
       </g>`;
     }).join('');
@@ -182,9 +185,10 @@
         <div class="adm-chart-legend">
           <span><i style="background:${primaryColor}"></i>${esc(primaryLabel)}</span>
           ${secondaryKey ? `<span><i style="background:${secondaryColor}"></i>${esc(secondaryLabel)}</span>` : ''}
-          <span class="adm-tip-readout" data-tip>${t('悬停查看每日明细', 'Hover for daily figures')}</span>
+          <span class="adm-tip-readout" data-tip></span>
         </div>
-        <svg class="adm-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <svg class="adm-svg" tabindex="0" role="slider" aria-label="${esc(title)}"
+             aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
           <defs>
             <linearGradient id="grad-${id}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${primaryColor}" stop-opacity="0.16"/>
@@ -257,54 +261,61 @@
 
     root.innerHTML = `
       <div class="adm-header">
-        <div>
-          <div class="adm-eyebrow">XPILOT OPERATIONS · ${esc(st.today)} ${t('(北京时间)', '(UTC+8)')}</div>
+        <div class="adm-title">
           <h1>${t('运营数据后台', 'Admin dashboard')}</h1>
+          <span class="adm-date">
+            ${icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18')}
+            ${esc(st.today)} ${t('北京时间', 'UTC+8')}
+          </span>
         </div>
-        <div class="adm-controls">
-          <div class="adm-ranges">
-            ${[7, 14, 30, 90].map(d => `<button type="button" class="${state.days === d ? 'is-active' : ''}" data-days="${d}">${t(`${d} 天`, `${d} days`)}</button>`).join('')}
-          </div>
-          <button type="button" class="btn ghost" id="adm-refresh">${t('刷新数据', 'Refresh')}</button>
-        </div>
+        <button type="button" class="btn primary" id="adm-refresh">
+          ${icon('M21 3v6h-6M3 21v-6h6M4 9a8.4 8.4 0 0 1 14-3l3 3M3 15l3 3a8.4 8.4 0 0 0 14-3')}
+          ${t('刷新数据', 'Refresh')}
+        </button>
       </div>
 
       <section class="adm-kpis">
         <article class="adm-kpi">
-          <small>${t('部分页面访问量 (PV / UV)', 'Tracked pages (PV / UV)')}</small>
-          <div class="adm-kpi-val">${s.todayPv.toLocaleString()} <span class="adm-kpi-sub">/ ${s.todayUv.toLocaleString()} UV</span></div>
-          <div class="adm-kpi-foot">${t('累计访客日合计：', 'Cumulative daily sum · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
+          <small>${icon('M3 12q9-15 18 0-9 15-18 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}${t('今日访问（部分页面）', 'Today · tracked pages')}</small>
+          <div class="adm-kpi-val">${s.todayPv.toLocaleString()} <span class="adm-kpi-sub">PV / ${s.todayUv.toLocaleString()} UV</span></div>
+          <div class="adm-kpi-foot">${t('逐日累加 · ', 'Daily totals · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
         </article>
         <article class="adm-kpi">
-          <small>${t('累计注册用户数', 'Registered users')}</small>
+          <small>${icon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 7-4t7 4v2M16 5a3.5 3.5 0 0 1 0 7m2 3q4 1 4 4v2')}${t('累计注册用户', 'Registered users')}</small>
           <div class="adm-kpi-val">${s.totalUsers.toLocaleString()}</div>
           <div class="adm-kpi-foot"><span class="is-ok">+${s.todayUsers}</span> ${t('今日新增注册', 'today')}</div>
         </article>
         <article class="adm-kpi">
-          <small>${t('累计支付买家数', 'Paying customers')}</small>
+          <small>${icon('M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M3 9h18M7 15h4')}${t('累计付费用户', 'Paying customers')}</small>
           <div class="adm-kpi-val">${s.totalPaidUsers.toLocaleString()}</div>
-          <div class="adm-kpi-foot"><span class="is-ok">+${s.todayPaidUsers}</span> ${t('今日新增 · 买家/注册比 ', 'today · Paid/users ratio ')}${s.conversionRate}% · ${s.paidOrdersCount}${t(' 笔实付', ' orders')}</div>
+          <div class="adm-kpi-foot"><span class="is-ok">+${s.todayPaidUsers}</span> ${t('今日新增', 'today')} · ${s.paidOrdersCount}${t(' 笔实付', ' orders')}<br>${t('付费用户占注册用户 ', 'Paid / registered ')}${s.conversionRate}%</div>
         </article>
         <article class="adm-kpi is-accent">
-          <small>${t('当前累计实收金额（扣退款）', 'Net revenue')}</small>
+          <small>${icon('M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v10H6q-3 0-3-3V7m18 6h-5a2 2 0 0 0 0 4h5m-5-2h.1')}${t('累计实收（已扣退款）', 'Net revenue')}</small>
           <div class="adm-kpi-val">${esc(fmtCny(s.totalRevenueCnyCents))}</div>
-          <div class="adm-kpi-foot">${t('人民币 ', 'CNY ')}${esc(fmtCurrency('CNY', curCny))}${t(' + 美元 ', ' + USD ')}${esc(fmtCurrency('USD', curUsd))}${t(' · 今日 ', ' · Today ')}${esc(fmtCny(s.todayRevenueCnyCents))}</div>
+          <div class="adm-kpi-foot">${t('今日 ', 'Today ')}${esc(fmtCny(s.todayRevenueCnyCents))}<br>${esc(fmtCurrency('CNY', curCny))} + ${esc(fmtCurrency('USD', curUsd))}</div>
         </article>
       </section>
 
-      <section class="adm-charts">
+      <div class="adm-trend-head">
+        <h2 id="adm-trend-title">${t('数据趋势', 'Trends')}</h2>
+        <div class="adm-ranges" role="group" aria-label="${t('统计周期', 'Date range')}">
+          ${[7, 14, 30, 90].map(d => `<button type="button" class="${state.days === d ? 'is-active' : ''}" data-days="${d}" aria-pressed="${state.days === d}">${t(`${d} 天`, `${d} days`)}</button>`).join('')}
+        </div>
+      </div>
+      <section class="adm-charts" aria-labelledby="adm-trend-title">
         ${buildLineChart({
           id: 'visits',
-          title: t('每日访问量趋势', 'Daily traffic'),
+          title: t('每日访问量', 'Daily traffic'),
           subtitle: t('页面浏览量 (PV) 与独立访客数 (UV)', 'Page views and unique visitors'),
           series: st.series,
           primaryKey: 'pv',
           primaryLabel: t('PV 访问量', 'Page views'),
-          primaryColor: 'var(--olive)',
+          primaryColor: 'var(--blue)',
           secondaryKey: 'uv',
           secondaryLabel: t('UV 独立访客', 'Unique visitors'),
-          secondaryColor: 'var(--rust)',
-          formatVal: v => String(v),
+          secondaryColor: 'var(--chart-teal)',
+          formatVal: v => v.toLocaleString(t('zh-CN', 'en-US')),
         })}
         ${buildLineChart({
           id: 'users',
@@ -313,8 +324,8 @@
           series: st.series,
           primaryKey: 'newUsers',
           primaryLabel: t('新增注册', 'Sign-ups'),
-          primaryColor: 'var(--rust)',
-          formatVal: v => String(v),
+          primaryColor: 'var(--chart-violet)',
+          formatVal: v => v.toLocaleString(t('zh-CN', 'en-US')),
         })}
         ${buildLineChart({
           id: 'paid',
@@ -323,8 +334,8 @@
           series: st.series,
           primaryKey: 'newPaidUsers',
           primaryLabel: t('新增付费用户', 'First purchases'),
-          primaryColor: 'var(--rust)',
-          formatVal: v => String(v),
+          primaryColor: 'var(--chart-teal)',
+          formatVal: v => v.toLocaleString(t('zh-CN', 'en-US')),
         })}
         ${buildLineChart({
           id: 'revenue',
@@ -333,7 +344,7 @@
           series: st.series,
           primaryKey: 'revenueCnyCents',
           primaryLabel: t('实收金额', 'Net revenue'),
-          primaryColor: 'var(--olive)',
+          primaryColor: 'var(--blue)',
           formatVal: (v, compact) => compact ? '¥' + Math.round(v / 100) : fmtCny(v),
         })}
       </section>
@@ -342,8 +353,8 @@
         <div class="adm-panel adm-disc-panel">
           <div class="adm-disc-head">
             <div>
-              <h3>${t('批量用户打折（专属折后价，自动锁定收银台）', 'Account discounts')}</h3>
-              <small class="acc-muted">${t('勾选下方用户表或粘贴任意邮箱（支持未注册邮箱预分配）。用户登录官网后自动看到折后价，Waffo 结账页直接按折后金额收费且不泄露优惠码。', 'Select accounts below or paste emails, including addresses that haven’t signed up yet. Customers see their price after sign-in and pay it at checkout without a code.')}</small>
+              <h3>${t('批量设置用户折扣', 'Account discounts')}</h3>
+              <small class="acc-muted">${t('从下方用户列表勾选或直接粘贴邮箱，也可为未注册邮箱预留折扣。用户登录后可查看折后价，结账时自动生效。', 'Select accounts below or paste emails, including addresses that haven’t signed up yet. Customers see their price after sign-in and pay it at checkout without a code.')}</small>
             </div>
             <span class="auth-badge is-ok" id="adm-disc-count">${selectionLabel()}</span>
           </div>
@@ -415,7 +426,7 @@
         </div>
 
         <div class="adm-panel">
-          <h3>${t('快捷手动发码（内部体验 / 售后补发）', 'Issue an activation code')}</h3>
+          <h3>${t('签发激活码', 'Issue an activation code')}</h3>
           <form class="adm-issue-form" id="adm-issue-form">
             <input type="email" id="adm-issue-email" class="auth-input" placeholder="${t('接收邮箱（选填，填后可自动发邮件）', 'Recipient email (optional)')}">
             <select id="adm-issue-plan" class="auth-input">
@@ -481,13 +492,13 @@
             <h3>${t(`注册用户列表（${filteredUsers.length} / ${st.recentUsers.length}）`, `Accounts (${filteredUsers.length} / ${st.recentUsers.length})`)}</h3>
             <div class="adm-users-filter">
               <input type="search" id="adm-user-search" class="auth-input adm-search" placeholder="${t('搜索邮箱或昵称…', 'Search email or name…')}" value="${esc(state.userSearch)}">
-              <div class="adm-ranges">
+              <div class="adm-ranges" role="group" aria-label="${t('筛选用户', 'Filter users')}">
                 ${[
                   ['all', t('全部', 'All')],
                   ['unpaid', t('未付费', 'Unpaid')],
                   ['paid', t('已付费', 'Paid')],
                   ['discounted', t('有折扣', 'Discounted')],
-                ].map(([k, lbl]) => `<button type="button" class="${state.userFilter === k ? 'is-active' : ''}" data-user-filter="${k}">${lbl}</button>`).join('')}
+                ].map(([k, lbl]) => `<button type="button" class="${state.userFilter === k ? 'is-active' : ''}" data-user-filter="${k}" aria-pressed="${state.userFilter === k}">${lbl}</button>`).join('')}
               </div>
             </div>
           </div>
@@ -570,17 +581,33 @@
 
     root.querySelector('#adm-refresh')?.addEventListener('click', loadStats);
 
-    // Interactive chart hover tooltips
+    // One focus stop per plot. The latest observation is visible even without hover.
     root.querySelectorAll('[data-chart-card]').forEach(card => {
+      const plot = card.querySelector('.adm-svg');
       const readout = card.querySelector('[data-tip]');
-      card.querySelectorAll('.adm-hit').forEach(hit => {
-        hit.addEventListener('mouseenter', () => {
-          const d = hit.dataset;
-          readout.textContent = d.v2 !== undefined
-            ? `${d.day} · ${d.l1}: ${d.v1} / ${d.l2}: ${d.v2}`
-            : `${d.day} · ${d.l1}: ${d.v1}`;
-        });
+      const points = [...plot.querySelectorAll('.adm-hit')];
+      let active;
+      const select = index => {
+        const next = Math.min(points.length - 1, Math.max(0, index));
+        if (next === active) return;
+        points[active]?.classList.remove('is-current');
+        active = next;
+        const point = points[active];
+        point.classList.add('is-current');
+        const d = point.dataset;
+        readout.textContent = d.day + ' · ' + d.l1 + ' ' + d.v1 + (d.v2 === undefined ? '' : ' / ' + d.l2 + ' ' + d.v2);
+        plot.setAttribute('aria-valuenow', active + 1);
+        plot.setAttribute('aria-valuetext', readout.textContent);
+      };
+      points.forEach((hit, i) => hit.addEventListener('pointerenter', () => select(i)));
+      plot.addEventListener('keydown', event => {
+        const move = { ArrowLeft:active - 1, ArrowDown:active - 1, ArrowRight:active + 1,
+          ArrowUp:active + 1, Home:0, End:points.length - 1 };
+        if (!Object.hasOwn(move, event.key)) return;
+        event.preventDefault();
+        select(move[event.key]);
       });
+      select(points.length - 1);
     });
 
     // Batch discount controls & live sync

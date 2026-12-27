@@ -296,7 +296,7 @@ footer .brand {grid-row:span 3;color:var(--ink)}
 }
 
 /* === seo-tools.css === */
-/* Only the public pages load this bundle. Account and admin load editorial.css directly. */
+/* Shared theme and navigation for public pages, member accounts and the admin dashboard. */
 :root {
   --paper:#f5f8fc; --sheet:#fff; --ink:#101d34; --muted:#63738c;
   --blue:#1763fa; --olive:var(--blue); --rust:#d4511b; --rule:#e5ebf3; --wash:#edf5ff;
