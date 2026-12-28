@@ -1,0 +1,59 @@
+name: Sync Live X Boards
+
+on:
+  schedule:
+    # Run every 2 hours at :15 UTC to avoid top-of-hour runner queues.
+    - cron: '15 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-boards
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout xpilot-site
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch latest 7 X boards
+        run: node scripts/sync-boards.js
+
+      - name: Rebuild static pages and run test suite
+        run: npm run verify
+
+      - name: Push fresh boards to api.xpilot.one (optional)
+        continue-on-error: true
+        env:
+          BOARDS_INGEST_TOKEN: ${{ secrets.BOARDS_INGEST_TOKEN }}
+        run: node scripts/push-boards.js
+
+      - name: Commit and push updated snapshot
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "No board updates to commit."
+            exit 0
+          fi
+          UPDATED_AT="$(node -e "console.log(require('./data/boards.json').updatedAt)")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/boards.json index.html en/index.html boards/ en/boards/ sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No tracked board files changed."
+            exit 0
+          fi
+          git commit -m "chore(boards): sync live boards (${UPDATED_AT})"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
