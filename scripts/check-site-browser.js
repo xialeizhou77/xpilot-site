@@ -9,6 +9,7 @@ const snapshot = require('../data/boards.json');
 const root = path.resolve(__dirname, '..');
 const site = 'https://xpilot.one';
 const api = 'https://api.xpilot.one/boards';
+const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 async function exercise(browser, lang, width) {
   const phone = width < 600;
@@ -55,6 +56,9 @@ async function exercise(browser, lang, width) {
       if (dest.href === api && live) return route.fulfill({
         headers:{'Access-Control-Allow-Origin':site}, json:{ ok:true, data:source },
       });
+      if (dest.origin === 'https://pbs.twimg.com' && request.method() === 'GET') {
+        return route.fulfill({ status:200, contentType:'image/png', body:tinyPng });
+      }
       if (dest.origin !== site || request.method() !== 'GET') return route.abort();
       const filename = path.resolve(root, '.' + dest.pathname + (dest.pathname.endsWith('/') ? 'index.html' : ''));
       if (!filename.startsWith(root + path.sep) || !fs.existsSync(filename)) return route.abort();
@@ -88,6 +92,31 @@ async function exercise(browser, lang, width) {
     await refresh();
     assert.match(await page.innerText('#xb-board-stamp'), /更新|Updated/);
     assert.equal(await page.innerText('.xb-donut strong'), String(source.lists.speed.length));
+    if (!phone) {
+      await page.waitForSelector('.xb-thumb img.is-loaded');
+      const thumbState = await page.evaluate(() => {
+        const thumbImg = document.querySelector('.xb-thumb img.is-loaded');
+        const avImg = document.querySelector('#xb-creators-rail .xb-creator-av img.is-loaded');
+        return {
+          thumbW: thumbImg ? thumbImg.naturalWidth : 0,
+          thumbOpacity: thumbImg ? getComputedStyle(thumbImg).opacity : '0',
+          thumbRectW: thumbImg ? thumbImg.getBoundingClientRect().width : 0,
+          avW: avImg ? avImg.naturalWidth : 0,
+          avOpacity: avImg ? getComputedStyle(avImg).opacity : '0',
+        };
+      });
+      assert.ok(thumbState.thumbW > 0, 'thumb image naturalWidth > 0');
+      assert.equal(thumbState.thumbOpacity, '1');
+      assert.ok(thumbState.thumbRectW >= 50, 'thumb bounding box >= 50px');
+      assert.ok(thumbState.avW > 0, 'creator avatar naturalWidth > 0');
+      assert.equal(thumbState.avOpacity, '1');
+      await page.click('#xb-tbody .xb-peek');
+      await page.waitForSelector('#xp-inspector[open]');
+      await page.waitForSelector('#xp-insp-av img.is-loaded');
+      const inspAvW = await page.evaluate(() => document.querySelector('#xp-insp-av img.is-loaded')?.naturalWidth || 0);
+      assert.ok(inspAvW > 0, 'inspector avatar naturalWidth > 0');
+      await page.click('#xp-insp-close');
+    }
     await page.click('.xb-legend [data-type="video"]');
     assert.equal(await page.getAttribute('[data-media-filter="video"]','aria-pressed'), 'true');
     await page.click('#xb-clear');

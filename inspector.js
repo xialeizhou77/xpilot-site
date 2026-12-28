@@ -283,11 +283,19 @@
     if (info.avatar) {
       const img = document.createElement('img');
       img.alt = '';
+      img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
-      img.hidden = true;
-      img.onload = () => { img.hidden = false; avSpan.hidden = true; };
-      img.onerror = () => { img.remove(); };
+      const show = () => {
+        img.classList.add('is-loaded');
+        avSpan.hidden = true;
+      };
+      img.onload = show;
+      img.onerror = () => {
+        img.remove();
+        avSpan.hidden = false;
+      };
       img.src = info.avatar;
+      if (img.complete && img.naturalWidth > 0) show();
       avBox.appendChild(img);
     }
 

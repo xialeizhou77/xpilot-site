@@ -162,6 +162,21 @@
     return '';
   }
 
+  function safeTwimgThumb(raw) {
+    try {
+      const u = new URL(String(raw ?? ''));
+      if (u.origin !== 'https://pbs.twimg.com') return '';
+      if (u.pathname.startsWith('/media/')) {
+        const name = u.searchParams.get('name');
+        if (!name || name === 'orig' || name === 'large' || name === 'medium') {
+          u.searchParams.set('name', 'small');
+        }
+      }
+      return u.href;
+    } catch {}
+    return '';
+  }
+
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -181,7 +196,7 @@
         onInspect();
       });
     }
-    const imgSrc = isCreator ? safeTwimg(row.avatar) : (safeTwimg(row.thumb) || safeTwimg(row.avatar));
+    const imgSrc = isCreator ? safeTwimg(row.avatar) : (safeTwimgThumb(row.thumb) || safeTwimg(row.avatar));
     const fallbackText = isCreator
       ? ([...(row.title || 'X')][0] || 'X')
       : row.mediaType === 'video' ? '▶' : row.mediaType === 'article' ? (isZh ? '长文' : 'Art') : (isZh ? '推文' : 'X');
@@ -190,12 +205,19 @@
     if (imgSrc) {
       const img = document.createElement('img');
       img.alt = '';
-      img.loading = 'lazy';
+      img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
-      img.hidden = true;
-      img.onload = () => { img.hidden = false; ph.hidden = true; };
-      img.onerror = () => { img.remove(); };
+      const show = () => {
+        img.classList.add('is-loaded');
+        ph.hidden = true;
+      };
+      img.onload = show;
+      img.onerror = () => {
+        img.remove();
+        ph.hidden = false;
+      };
       img.src = imgSrc;
+      if (img.complete && img.naturalWidth > 0) show();
       wrap.appendChild(img);
     }
     if (!isCreator && row.mediaType === 'video') {
@@ -715,7 +737,7 @@
       }
       const who = row.handle || row.author || '';
       if (who) sub.appendChild(el('span', '', who));
-      if (row.createdAt) sub.appendChild(el('span', '', fmtRelativeTime(row.createdAt)));
+      if (row.createdAt) sub.appendChild(el('span', 'xb-post-time', fmtRelativeTime(row.createdAt)));
       try {
         const cc = crossCounts.get(new URL(row.url).pathname) || 0;
         if (cc >= 2) sub.appendChild(el('span', 'xb-cross-pill', isZh ? `跨 ${cc} 榜` : `${cc} boards`));
@@ -792,12 +814,19 @@
       if (avUrl) {
         const img = document.createElement('img');
         img.alt = '';
-        img.loading = 'lazy';
+        img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
-        img.hidden = true;
-        img.onload = () => { img.hidden = false; initSpan.hidden = true; };
-        img.onerror = () => { img.remove(); };
+        const show = () => {
+          img.classList.add('is-loaded');
+          initSpan.hidden = true;
+        };
+        img.onload = show;
+        img.onerror = () => {
+          img.remove();
+          initSpan.hidden = false;
+        };
         img.src = avUrl;
+        if (img.complete && img.naturalWidth > 0) show();
         av.appendChild(img);
       }
       a.appendChild(av);
