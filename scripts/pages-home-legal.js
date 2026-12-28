@@ -99,6 +99,7 @@ function renderHomePage(lang) {
       ['30 篇高收藏 X 热门长文', '/#articles-gallery'],
       ['推特高级搜索', '/tools/x-search-builder/'],
       ['推文字数检查', '/tools/x-post-checker/'],
+      ['X 收益计算器', '/tools/x-payout-calculator/'],
       ['XPilot 插件安装指南', '/extension/'],
       ['X 工具与插件导航', '/tools/'],
     ]
@@ -109,6 +110,7 @@ function renderHomePage(lang) {
       ['30 featured X articles', '/en/#articles-gallery'],
       ['X advanced search', '/en/tools/x-search-builder/'],
       ['Tweet character counter', '/en/tools/x-post-checker/'],
+      ['X payout calculator', '/en/tools/x-payout-calculator/'],
       ['Install XPilot', '/en/extension/'],
       ['X tools and extensions', '/en/tools/'],
     ];

@@ -1,6 +1,6 @@
 # XPilot (X Pilot) · X (Twitter) rankings, creator tools and Chrome extension
 
-> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 40-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
+> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 41-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
@@ -28,10 +28,12 @@
   - Free local browser builder for X advanced search operators (`from:`, `"exact phrase"`, `OR`, `-word`, `since:` inclusive, `until:` exclusive, `min_faves:`, `min_retweets:`, `min_replies:`, `filter:media`, `-filter:replies`, `-filter:retweets`, `-filter:links`, `lang:zh`/`lang:en`) with 7-day/30-day presets and one-click Top/Latest links.
 - [推文字数检查](https://xpilot.one/tools/x-post-checker/) · [Tweet character counter](https://xpilot.one/en/tools/x-post-checker/)
   - Free local browser counter implementing X's 280 weighted character rules: ASCII letters/digits/spaces = 1 (max 280), CJK/Chinese characters = 2 (max 140 Chinese chars), emoji sequences = 2, and every recognized URL = 23 via `t.co`. Highlights overflow beyond 280 and removes external links in one click.
+- [X 原创内容奖励计算器](https://xpilot.one/tools/x-payout-calculator/) · [X Original Content Rewards Calculator](https://xpilot.one/en/tools/x-payout-calculator/)
+  - Free local browser calculator for X Original Content Rewards: forecasts when rolling 90-day verified Home Timeline impressions (excluding replies) reach 500,000 using uniform or exact 90-day daily history, checks the 500 verified followers threshold, and models 14-day / 30-day payouts against X's $30 minimum.
 - [安装 XPilot 插件](https://xpilot.one/extension/) · [Chrome setup and troubleshooting](https://xpilot.one/en/extension/)
 - **X account visibility check** https://xpilot.one/tools/#visibility | https://xpilot.one/en/tools/#visibility
   - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.
-- **Curated Directory of 40 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
+- **Curated Directory of 41 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
 ## XPilot Chrome Extension Capabilities
 

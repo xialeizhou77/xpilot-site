@@ -90,7 +90,6 @@ function renderRedirectPage(lang, r) {
 const RETIRED_REDIRECTS = [
   redirectRoute('/tools/ai-watermark-cleaner/', '/tools/'),
   redirectRoute('/tools/x-bio-studio/', '/tools/'),
-  redirectRoute('/tools/x-payout-calculator/', '/tools/'),
   redirectRoute('/tools/x-topic-cards/', '/tools/'),
 ];
 
@@ -102,6 +101,7 @@ const ROUTES = [
   route('/tools/', ToolsExtra.renderToolsDirectoryPage, '2026-12-28'),
   route('/tools/x-search-builder/', require('./pages-search-builder').renderSearchBuilderPage, '2026-12-28'),
   route('/tools/x-post-checker/', require('./pages-post-checker').renderPostCheckerPage, '2026-12-28'),
+  route('/tools/x-payout-calculator/', require('./pages-payout-calculator').renderPayoutCalculatorPage, '2026-12-28'),
   ...Reports.keys.map(key => route(Reports.boardPath(key), lang => Reports.renderBoardPage(lang, key, snapshot), reportDate)),
   route('/vs/twemex/', ToolsVs.renderVsTwemexPage, '2026-12-26'),
   route('/vs/typefully-tweethunter/', ToolsVs.renderVsTypefullyTweetHunterPage, '2026-12-26'),

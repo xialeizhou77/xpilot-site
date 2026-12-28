@@ -241,13 +241,12 @@ test('3. Asset integrity, zero CLS dimensions, zero dead anchors, UTM attributio
 
 test('4. Retired standalone tools emit clean permanent redirect stubs to /tools/ without public links or discovery entries', () => {
   const retired = [
-    'x-payout-calculator',
     'ai-watermark-cleaner', 'x-bio-studio', 'x-topic-cards',
   ];
   assert.equal(RETIRED_REDIRECTS.length, retired.length);
   const publicPages = [...ROUTES.flatMap((r) => [r.zhOut, r.enOut]), '404.html'];
-  assert.equal(publicPages.length, 41, 'expected 20 bilingual routes and the 404 page');
-  for (const slug of ['x-search-builder','x-post-checker']) {
+  assert.equal(publicPages.length, 43, 'expected 21 bilingual routes and the 404 page');
+  for (const slug of ['x-search-builder', 'x-post-checker', 'x-payout-calculator']) {
     for (const prefix of ['/', '/en/']) {
       const url = prefix + 'tools/' + slug + '/';
       assert.ok(fs.existsSync(resolveRouteToFile(url)), url);

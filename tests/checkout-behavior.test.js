@@ -386,7 +386,7 @@ test('Backlink directories and board CWS CTA clicks preserve attribution without
   }
 
   // Retired tool redirect stub preserves safe UTMs and strips PII query params
-  const stub = read('tools/x-payout-calculator/index.html');
+  const stub = read('tools/x-bio-studio/index.html');
   const script = stub.match(/<script>([\s\S]*?)<\/script>/)[1];
   let replaced = '';
   const ctx = vm.createContext({

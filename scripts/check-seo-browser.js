@@ -20,7 +20,7 @@ const rowId = (key, row) => key === 'creators'
 async function checkLayout(page) {
   const overflow = await page.evaluate(() => [
     document.documentElement,
-    ...document.querySelectorAll('.bar,main,.br-nav,.br-summary,.br-heading,.br-list,.br-row,.br-body,.br-details,.br-related,.br-metric,.br-notes,.xp-drawer,.install-id,.install-steps,.install-sample,.pc-grid,#pc-summary,.sb-workspace,.tool-output-box'),
+    ...document.querySelectorAll('.bar,main,.br-nav,.br-summary,.br-heading,.br-list,.br-row,.br-body,.br-details,.br-related,.br-metric,.br-notes,.xp-drawer,.install-id,.install-steps,.install-sample,.pc-grid,#pc-summary,.sb-workspace,.tool-output-box,#xp-payout-calc,.kpi-grid,.kpi-card'),
   ].filter(el => el.scrollWidth > el.clientWidth + 2).map(el =>
     [el.id || el.className || el.tagName, el.scrollWidth, el.clientWidth]));
   assert.deepEqual(overflow, [], page.url() + ' at ' + page.viewportSize().width + 'px');
@@ -160,6 +160,16 @@ async function tools(page, home, zh) {
   assert.ok(!page.url().includes(marker));
   assert.ok(!await page.evaluate(value => JSON.stringify(window.dataLayer || []).includes(value), marker));
   await checkLayout(page);
+
+  await open(page, home + 'tools/x-payout-calculator/', zh);
+  assert.equal(await page.innerText('#py-kpi-progress'), '90%');
+  assert.match(await page.innerText('#py-kpi-eta'), zh ? /第 50 天/ : /day 50/);
+  await page.click('[data-py-preset="plateau"]');
+  assert.match(await page.innerText('#py-kpi-eta'), zh ? /无法/ : /Out of reach/);
+  await page.fill('#py-qualified', '30000');
+  await page.fill('#py-rpm', '1');
+  assert.equal(await page.innerText('#py-kpi-biweekly'), '$30.00');
+  await checkLayout(page);
 }
 
 async function run(browser, lang, width, enabled) {
@@ -190,9 +200,9 @@ async function run(browser, lang, width, enabled) {
     if (enabled) {
       await interactiveBoard(page, home, zh);
       await tools(page, home, zh);
-      summary = 'filter, saves, cross-board anchors, draft reference, install guide, character count and search builder';
+      summary = 'filter, saves, cross-board anchors, draft reference, install guide, character count, search builder and payout calculator';
     } else {
-      await page.goto(home + 'tools/x-payout-calculator/');
+      await page.goto(home + 'tools/x-bio-studio/');
       await page.waitForURL(home + 'tools/');
       summary = 'without JS, retired-tool redirect and ' + await staticBoards(page, home, zh) + ' ranked entries on seven boards';
     }

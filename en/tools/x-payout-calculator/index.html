@@ -3,16 +3,350 @@
 <head>
   <meta charset="utf-8">
   <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/x-payout-calculator/");</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Redirecting to XPilot Tools Directory…</title>
-  <link rel="canonical" href="https://xpilot.one/en/tools/">
-  <meta http-equiv="refresh" content="0; url=https://xpilot.one/en/tools/">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>X Original Content Rewards Calculator · 90-Day Forecast | XPilot</title>
+  <meta name="description" content="Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/x-payout-calculator/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-payout-calculator/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-payout-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-payout-calculator/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="X Original Content Rewards Calculator · 90-Day Forecast | XPilot">
+  <meta property="og:description" content="Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/x-payout-calculator/">
+  <meta property="og:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X Original Content Rewards Calculator · 90-Day Forecast | XPilot">
+  <meta name="twitter:description" content="Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta name="twitter:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
   <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
-  <script>(function(){var u="/en/tools/";try{var s=new URLSearchParams(location.search),k=new URLSearchParams();s.forEach(function(v,p){if(/^utm_(source|medium|campaign|content|id)$/.test(p)&&/^[a-z][a-z0-9 _.-]{0,39}$/i.test(v)&&!/\d{8}/.test(v))k.set(p,v)});if(k.toString())u+='?'+k.toString()}catch(e){}location.replace(u);})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=191">
+  <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/payout-calculator.css?v=191">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-payout-calculator/#tool","url":"https://xpilot.one/en/tools/x-payout-calculator/","name":"X Original Content Rewards Calculator","description":"Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"X Original Content Rewards Calculator","item":"https://xpilot.one/en/tools/x-payout-calculator/"}],"@id":"https://xpilot.one/en/tools/x-payout-calculator/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"X rules · Do both counts guarantee entry?","acceptedAnswer":{"@type":"Answer","text":"You need at least 500,000 Home Timeline impressions from verified users over 90 days, excluding replies, and 500 verified followers. Applicants must be 18 or older, in a supported country, with an eligible subscription and a personal or business account in good standing that actively publishes original work. Political and government organizations are excluded. X reviews applications."}},{"@type":"Question","name":"X rules · Which impressions can earn rewards?","acceptedAnswer":{"@type":"Answer","text":"A Premium viewer must see at least half of an eligible original post in the Home Timeline. Each account counts once per post. Paid, promoted, artificial and fraudulent impressions are excluded. Content created or posted through automation is ineligible."}},{"@type":"Question","name":"XPilot estimate · Why can a gap of 50,000 take 50 days at 6,000 per day?","acceptedAnswer":{"@type":"Answer","text":"With 450,000 impressions spread evenly over 90 days, 5,000 expire daily. The net gain is 1,000 per day. With daily history, we remove the actual oldest day instead. New daily volume stays constant, so the total stabilizes on day 90. The forecast covers impressions only. Followers are checked separately."}},{"@type":"Question","name":"XPilot estimate · How should I set the rate?","acceptedAnswer":{"@type":"Answer","text":"Divide earnings by qualified impressions for the same period and multiply by 1,000. Avoid mixing payments covering multiple periods with a single period of impressions. X publishes no fixed rate. We extrapolate 30 days at the same pace, ignoring balances, fees and taxes. X currently processes payouts every two weeks with a $30 minimum. Actual amounts and dates can vary."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-payout-calculator/#webpage","url":"https://xpilot.one/en/tools/x-payout-calculator/","name":"X Original Content Rewards Calculator · 90-Day Forecast | XPilot","description":"Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-payout-calculator/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-payout-calculator/#tool"}}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
+  <script defer src="/library.js?v=191"></script>
+  <script defer src="/app.js?v=191"></script>
+  <script defer src="/payout-calculator.js?v=191"></script>
 </head>
-<body>
-  <p>This standalone tool has moved. Redirecting to <a href="/en/tools/">XPilot X Tools &amp; Extensions Directory</a>…</p>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/tools/x-payout-calculator/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_payout_calc_nav_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main py-page">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">XPilot Home</a><span aria-hidden="true">/</span>
+        <a href="/en/tools/">X tools</a><span aria-hidden="true">/</span>
+        <span aria-current="page">X Original Content Rewards Calculator</span>
+      </nav>
+
+      <div class="seo-hero">
+        <span class="seo-kicker">Free tool · X Original Content Rewards</span>
+        <h1>When could you reach 500,000 impressions?</h1>
+        <p>For entry, X counts Home Timeline impressions from verified users over the last 90 days, excluding replies. Use the matching metric in Creator Studio. X reviews all applications.</p>
+      </div>
+
+      <section class="tool-shell" id="xp-payout-calc" aria-label="X Original Content Rewards Calculator">
+        <div class="tool-presets">
+          <span class="tool-presets-lbl">Entry examples · replace history</span>
+          <button type="button" class="preset-chip" data-py-preset="climbing">Growing</button>
+          <button type="button" class="preset-chip" data-py-preset="plateau">Plateau</button>
+          <button type="button" class="preset-chip" data-py-preset="met">At target</button>
+        </div>
+        <div class="tool-grid cols-3">
+          <div class="tool-field">
+            <label for="py-cur90">90-day entry impressions</label>
+            <input id="py-cur90" class="tool-input" type="number" min="0" required value="450000">
+            <small>Target 500,000. Exclude other views.</small>
+          </div>
+          <div class="tool-field">
+            <label for="py-daily">Expected new entry impressions per day</label>
+            <input id="py-daily" class="tool-input" type="number" min="0" required value="6000">
+            <small>A steady 5,556 per day sustains the target.</small>
+          </div>
+          <div class="tool-field">
+            <label for="py-vfol">Verified followers today</label>
+            <input id="py-vfol" class="tool-input" type="number" min="0" required value="420">
+            <small>Target 500. Checked separately.</small>
+          </div>
+        </div>
+        <details class="tool-fold">
+          <summary>Add daily impression counts (optional)</summary>
+          <div class="tool-field">
+            <label for="py-history">Paste 90 integers from oldest to newest. Use spaces, line breaks or commas. Omit thousands separators.</label>
+            <textarea id="py-history" class="tool-textarea" spellcheck="false"></textarea>
+            <small>Daily counts override the total until cleared.</small>
+          </div>
+        </details>
+        <div class="kpi-sub py-model-note">XPilot keeps future daily volume constant and removes the oldest day. Without daily counts, we spread the total evenly over 90 days. Calculations stay in your browser.</div>
+
+        <div class="tool-output-box py-scenario-box">
+          <strong>Earnings after approval · optional</strong>
+          <p class="kpi-sub">Use eligible original posts only. Premium viewers must see at least half the post in the Home Timeline. Count each viewer once per post. Exclude content created or posted through automation.</p>
+          <div class="tool-grid cols-3">
+            <div class="tool-field">
+              <label for="py-qualified">Qualified impressions in 14 days</label>
+              <input id="py-qualified" class="tool-input" type="number" min="0">
+            </div>
+            <div class="tool-field">
+              <label for="py-rpm">Assumed USD per 1,000</label>
+              <input id="py-rpm" class="tool-input" type="number" min="0" step="0.000001">
+            </div>
+            <div class="tool-field">
+              <small>Estimate = qualified impressions ÷ 1,000 × assumed rate. X publishes no fixed rate. Payouts are processed every two weeks with a $30 minimum. Actual transfers may differ.</small>
+            </div>
+          </div>
+        </div>
+        <div id="py-error" role="alert"></div>
+        <div id="py-results" aria-live="polite" hidden>
+          <div class="kpi-grid">
+            <div class="kpi-card highlight">
+              <div class="kpi-lbl">Entry impressions</div>
+              <div class="kpi-val" id="py-kpi-progress"></div>
+              <div class="kpi-meter" aria-hidden="true"><span id="py-progress-bar"></span></div>
+              <div class="kpi-sub" id="py-kpi-eta"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Verified followers</div>
+              <div class="kpi-val" id="py-kpi-followers"></div>
+              <div class="kpi-sub" id="py-kpi-status"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">14-day scenario after approval</div>
+              <div class="kpi-val" id="py-kpi-biweekly"></div>
+              <div class="kpi-sub" id="py-kpi-biweekly-sub"></div>
+            </div>
+          </div>
+        </div>
+        <noscript><p>Enable JavaScript to calculate.</p></noscript>
+      </section>
+
+      <p class="kpi-sub py-sources">Official sources · checked 2026-12-28 ·
+        <a class="tool-link" href="https://help.x.com/en/using-x/original-content-rewards" rel="noopener noreferrer" target="_blank">X program rules ↗</a> ·
+        <a class="tool-link" href="https://legal.x.com/en/original-content-rewards-terms.html" rel="noopener noreferrer" target="_blank">Terms (§5) ↗</a> ·
+        <a class="tool-link" href="https://help.x.com/en/using-x/creator-revenue-sharing" rel="noopener noreferrer" target="_blank">Previous program ended 2026-09-07 ↗</a>
+      </p>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>X rules · Do both counts guarantee entry?</span></summary>
+            <p>You need at least 500,000 Home Timeline impressions from verified users over 90 days, excluding replies, and 500 verified followers. Applicants must be 18 or older, in a supported country, with an eligible subscription and a personal or business account in good standing that actively publishes original work. Political and government organizations are excluded. X reviews applications.</p>
+          </details>
+          <details>
+            <summary><span>X rules · Which impressions can earn rewards?</span></summary>
+            <p>A Premium viewer must see at least half of an eligible original post in the Home Timeline. Each account counts once per post. Paid, promoted, artificial and fraudulent impressions are excluded. Content created or posted through automation is ineligible.</p>
+          </details>
+          <details>
+            <summary><span>XPilot estimate · Why can a gap of 50,000 take 50 days at 6,000 per day?</span></summary>
+            <p>With 450,000 impressions spread evenly over 90 days, 5,000 expire daily. The net gain is 1,000 per day. With daily history, we remove the actual oldest day instead. New daily volume stays constant, so the total stabilizes on day 90. The forecast covers impressions only. Followers are checked separately.</p>
+          </details>
+          <details>
+            <summary><span>XPilot estimate · How should I set the rate?</span></summary>
+            <p>Divide earnings by qualified impressions for the same period and multiply by 1,000. Avoid mixing payments covering multiple periods with a single period of impressions. X publishes no fixed rate. We extrapolate 30 days at the same pace, ignoring balances, fees and taxes. X currently processes payouts every two weeks with a $30 minimum. Actual amounts and dates can vary.</p>
+          </details>
+        </div>
+      </section>
+      <section class="seo-cta-banner">
+        <h2>Follow your growth in the X sidebar</h2>
+        <p>Review impression and follower trends with XPilot. Check X Creator Studio for application status and actual earnings.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_payout_calculator_en">Add to Chrome ↗</a>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="related-heading">
+        <h2 id="related-heading">More free tools and guides</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/en/tools/x-search-builder/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>X advanced search builder</h3>
+              <p>Combine author, date, phrase and likes to find older posts on X.</p>
+            </div>
+            <span class="hub-go">Open →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-post-checker/">
+            <div>
+              <span class="hub-tag">Free tool</span>
+              <h3>X character counter</h3>
+              <p>Check weighted characters, t.co links and the 280-character limit locally.</p>
+            </div>
+            <span class="hub-go">Open →</span>
+          </a>
+          <a class="hub-card" href="/en/features/x-trend-finder/">
+            <div>
+              <span class="hub-tag guide">Guide</span>
+              <h3>Find trends on X</h3>
+              <p>Compare views per hour and see a creator’s top posts this week.</p>
+            </div>
+            <span class="hub-go">Open →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/tools/x-payout-calculator/">X payout calculator</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
 </body>
 </html>

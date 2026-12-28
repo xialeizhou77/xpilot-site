@@ -1,0 +1,138 @@
+/* X Original Content Rewards Calculator styles */
+.py-page .seo-crumb { flex-wrap:wrap; }
+.py-page .tool-field small { font-size:13px; line-height:1.48; color:var(--muted); }
+.py-page .tool-input:disabled { background:var(--paper); color:var(--muted); cursor:not-allowed; }
+.py-page .tool-textarea {
+  background:var(--sheet);
+  color:var(--ink);
+  font:400 15px/1.65 var(--sans);
+  min-width:0;
+  width:100%;
+  min-height:128px;
+  resize:vertical;
+  border:1px solid var(--field-line);
+  border-radius:8px;
+  padding:12px 14px;
+}
+.py-page .tool-textarea:focus {
+  border-color:var(--blue);
+  outline:2px solid var(--focus-ring);
+  outline-offset:1px;
+}
+
+.py-page .tool-fold {
+  margin-top:22px;
+  padding:14px 16px;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  background:var(--paper);
+}
+.py-page .tool-fold summary {
+  cursor:pointer;
+  font-size:14px;
+  font-weight:550;
+  color:var(--ink);
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.py-page .tool-fold summary::-webkit-details-marker { display:none; }
+.py-page .tool-fold summary::after { content:"+"; font-size:18px; line-height:1; color:var(--blue); }
+.py-page .tool-fold[open] summary::after { content:"−"; }
+.py-page .tool-fold[open] .tool-field { margin-top:14px; }
+
+.py-model-note { margin-top:14px; }
+
+.py-scenario-box > strong {
+  display:block;
+  font-size:15px;
+  font-weight:600;
+  color:var(--ink);
+}
+.py-scenario-box > .kpi-sub { margin:6px 0 18px; }
+.py-scenario-box .tool-field small { margin-top:auto; }
+
+#py-error {
+  margin-top:18px;
+  color:#a43912;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.55;
+}
+#py-error:empty { display:none; }
+
+.kpi-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:20px 24px;
+  align-items:stretch;
+  margin-top:26px;
+  padding-top:24px;
+  border-top:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;
+}
+.kpi-card {
+  min-width:0;
+  padding:18px 20px;
+  border:1px solid var(--rule);
+  border-radius:12px;
+  background:var(--paper);
+  display:flex;
+  flex-direction:column;
+}
+.kpi-card.highlight {
+  background:var(--wash);
+  border-color:#c6defd;
+}
+.kpi-lbl {
+  color:var(--text-note);
+  font-size:13.5px;
+  font-weight:550;
+}
+.kpi-val {
+  margin:10px 0 8px;
+  font:700 clamp(28px,2.8vw,38px)/1.12 var(--sans);
+  letter-spacing:-.035em;
+  color:var(--ink);
+}
+.kpi-card.highlight .kpi-val { color:var(--blue); }
+.kpi-meter {
+  height:7px;
+  max-width:220px;
+  width:100%;
+  background:#d2e2f8;
+  border-radius:6px;
+  overflow:hidden;
+  margin:4px 0 12px;
+}
+.kpi-meter span {
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--blue);
+  border-radius:6px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .kpi-meter span { transition:width .16s ease; }
+}
+
+.py-sources {
+  margin-top:18px;
+  line-height:1.75;
+}
+.py-sources a {
+  color:var(--accent-hover);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+@media (max-width:960px) {
+  #xp-payout-calc .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kpi-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+}
+@media (max-width:600px) {
+  #xp-payout-calc .tool-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .kpi-card { padding:16px; }
+}

@@ -411,6 +411,7 @@ function renderFooter(lang) {
       <a href="${pfx}/boards/speed/">${isZh ? '推特热榜数据' : 'X trend rankings'}</a>
       <a href="${pfx}/studio/">${isZh ? '创作台' : 'Creator studio'}</a>
       <a href="${pfx}/tools/">${isZh ? '工具与插件导航' : 'Tools & Directory'}</a>
+      <a href="${pfx}/tools/x-payout-calculator/">${isZh ? 'X 收益计算器' : 'X payout calculator'}</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
       <a href="${pfx}/tools/#visibility">${isZh ? '账号限流检测' : 'Shadowban check'}</a>
       <a href="${pfx}/#faq">${isZh ? '常见问题' : 'FAQ'}</a>
