@@ -35,6 +35,7 @@ function renderExtensionPage(lang) {
     description: t('核对 XPilot 的 Chrome 应用商店扩展 ID，安装后在 X（推特）首页找到侧栏。用一条示例草稿检查快捷键、字数与外链，排查面板不显示和网站权限问题。',
       'Verify the XPilot Chrome Web Store ID, open the sidebar on X, test the draft checker with a sample post and fix missing panels or site access issues.'),
     styles: ['/extension.css'],
+    scripts: ['/app.js', '/extension.js'],
     jsonLdGraph: [S.organizationNode(), S.softwareApplicationNode(lang), S.breadcrumbNode(crumbs), S.faqNode(faqs)],
   });
 
@@ -89,6 +90,24 @@ ${S.renderHeader({ lang, basePath, campaign: 'extension_nav_' + lang })}
             <p>${t('打开', 'Open ')}<a href="https://x.com/home" target="_blank" rel="noopener noreferrer">${t('X 主页 ↗', 'X Home ↗')}</a>${t('并登录。如果之前已经打开 X，请刷新页面。看右侧搜索框下方，窗口较窄时请看页面右下角。', ' and sign in. Refresh any X tabs you already had open. Look below the search box on the right, or in the lower-right corner if the window is narrow.')}</p>
           </li>
         </ol>
+        <div class="ext-diagram" aria-label="${t('XPilot 在 X 网页中的显示位置示意', 'Where XPilot appears inside X.com')}">
+          <div class="ext-diag-feed">
+            <div class="ext-diag-bar"><span>x.com/home</span><span>${t('中间时间线', 'Main timeline')}</span></div>
+            <div class="ext-diag-post">
+              <div class="ext-diag-row"><strong>@creator</strong><span class="ext-pill-vph">14.2K/h</span><span class="ext-pill-7d">${t('7天榜', '7d top')}</span></div>
+              <div class="ext-diag-lines"><i></i><i></i></div>
+            </div>
+            <div class="ext-diag-composer">
+              <span>${t('发帖框 / 回复框', 'X Composer')}</span>
+              <kbd>Option+P</kbd>
+            </div>
+          </div>
+          <div class="ext-diag-rail">
+            <div class="ext-diag-rail-head">${S.logo}<strong>XPilot</strong><span>${t('右侧栏面板', 'Right sidebar')}</span></div>
+            <div class="ext-diag-tabs"><span>${t('24h 热榜', '24h Trends')}</span><span>${t('分身写稿', 'AI Drafts')}</span><span>${t('巡检', 'Patrol')}</span></div>
+            <div class="ext-diag-lines"><i></i><i></i><i></i></div>
+          </div>
+        </div>
         <p class="install-mobile"><strong>${t('复盘自己的帖子', 'Review your posts')}</strong> · ${t('在同一个 Chrome 窗口打开', 'In the same Chrome window, open ')}<a href="${home}studio/#insights">${t('创作台 → 数据复盘', 'Studio → Analytics')}</a>${t('，点搜索框下方的「连接 XPilot 插件」，核对账号后点「允许连接」。已连接时会自动显示近期帖子。需 XPilot 1.3.28 或以上版本和有效试用或 Pro 通行证。', '. Select “Connect XPilot” below the search field, check your handle and choose “Connect”. Your recent posts load automatically once connected. Requires XPilot 1.3.28 or later and an active trial or Pro pass.')}</p>
         <p class="install-mobile">${t('正在用手机？可以直接', 'On your phone? ')}<a href="${home}#boards">${t('浏览网页版推特热榜', 'Browse X trends on the web')}</a>${t('，无需安装插件。', ' without installing the extension.')}</p>
       </section>
@@ -107,12 +126,24 @@ ${S.renderHeader({ lang, basePath, campaign: 'extension_nav_' + lang })}
           <samp>${t('周五见', 'See you Friday')} https://example.com</samp>
           <strong>${t('发帖体检 · 权值 30/280', 'Pre-Flight · Weighted 38/280')}</strong>
           <p>${t('3 个汉字各计 2，空格计 1，网址计 23。', 'The text and spaces count as 15 characters. XPilot counts the URL as 23.')}</p>
+          <div class="ext-sim-actions">
+            <button type="button" id="ext-sim-btn" class="preset-chip" aria-expanded="false" aria-controls="ext-sim-hud">${t('点此模拟按下 Option+P', 'Simulate Option+P check')}</button>
+          </div>
+          <div id="ext-sim-hud" class="ext-sim-hud" hidden role="status">
+            <div class="ext-hud-head"><span>${S.logo}XPilot ${t('离线发帖体检', 'Local Pre-Flight')}</span><b>0ms</b></div>
+            <ul>
+              <li>${t('加权长度：30 / 280（剩余 250，单帖完整展示）', 'Weighted length: 38 / 280 (242 left, no fold cutoff)')}</li>
+              <li>${t('站外链接：检测到 1 条网址（经 t.co 固定计 23 字符）', 'External URL: 1 link detected (counted as 23 via t.co)')}</li>
+              <li>${t('文风扫描：0 处高频 AI 套话，0 个冗余标签', 'Style scan: 0 stock AI phrases, 0 excess hashtags')}</li>
+            </ul>
+          </div>
         </figure>
       </section>
 
 ${S.renderFaqBox(lang, faqs, t('安装与使用问题', 'Setup and troubleshooting'))}
       <p class="install-help">
         <a href="https://support.google.com/chrome/answer/2664769?hl=${t('zh-Hans', 'en')}">${t('Chrome 帮助 · 管理扩展程序和网站权限 ↗', 'Chrome Help · Manage extensions and site access ↗')}</a>
+        <a href="${home}changelog/#permissions">${t('查看 XPilot 扩展权限与本地安全架构 →', 'Review XPilot permissions & local-first security →')}</a>
         <a href="${home}features/x-trend-finder/">${t('下一步，比较两条推文的每小时浏览量 →', 'Next, compare views per hour for two posts →')}</a>
       </p>
     </div>

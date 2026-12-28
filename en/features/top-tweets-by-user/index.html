@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/features/top-tweets-by-user/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>Find Most Popular Tweets by User on X (7d &amp; 30d) | XPilot</title>
+  <meta name="description" content="Enter any X (Twitter) @handle to match live ranked breakout posts, generate 7-day and 30-day zero-reply search queries, or rank a creator’s top originals by views in XPilot.">
+  <link rel="canonical" href="https://xpilot.one/en/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/features/top-tweets-by-user/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Find Most Popular Tweets by User on X (7d &amp; 30d) | XPilot">
+  <meta property="og:description" content="Enter any X (Twitter) @handle to match live ranked breakout posts, generate 7-day and 30-day zero-reply search queries, or rank a creator’s top originals by views in XPilot.">
+  <meta property="og:url" content="https://xpilot.one/en/features/top-tweets-by-user/">
+  <meta property="og:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Find Most Popular Tweets by User on X (7d &amp; 30d) | XPilot">
+  <meta name="twitter:description" content="Enter any X (Twitter) @handle to match live ranked breakout posts, generate 7-day and 30-day zero-reply search queries, or rank a creator’s top originals by views in XPilot.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta name="twitter:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=192">
+  <link rel="stylesheet" href="/library.css?v=192">
+  <link rel="stylesheet" href="/command-palette.css?v=192">
+  <link rel="stylesheet" href="/creator-lookup.css?v=192">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/features/top-tweets-by-user/#tool","url":"https://xpilot.one/en/features/top-tweets-by-user/","name":"XPilot Creator Top Posts Finder","description":"Enter any X (Twitter) @handle to match live ranked breakout posts, generate 7-day and 30-day zero-reply search queries, or rank a creator’s top originals by views in XPilot.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"Top Posts by User","item":"https://xpilot.one/en/features/top-tweets-by-user/"}],"@id":"https://xpilot.one/en/features/top-tweets-by-user/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does XPilot’s “7d top” differ from X native advanced search?","acceptedAnswer":{"@type":"Answer","text":"X search supports min_faves: to filter by minimum likes, and Top sorting blends recency and engagement, so high-view bookmark-heavy posts with modest likes can be buried. XPilot’s “7d top” excludes replies and reposts and ranks a creator’s available originals from the past 7 days strictly by public view counts, plus a separate 30-day top 10 in the writing workspace."}},{"@type":"Question","name":"Can I check a creator’s top posts with a free X account?","acceptedAnswer":{"@type":"Answer","text":"Yes. The lookup builder on this page runs in your browser with no sign-in. Inside X, free X accounts can open “7d top” on any creator during XPilot’s 7-day trial or with an active Pro pass."}},{"@type":"Question","name":"Why might a brand-new post rank lower on a 7-day views list?","acceptedAnswer":{"@type":"Answer","text":"A 7-day ranking sorts by cumulative views, giving older posts more hours to accumulate reach. Check the hourly velocity badge (such as 10k/h) beside a post to spot new posts gaining momentum fastest."}},{"@type":"Question","name":"Does XPilot log the @handles I type into this lookup tool?","acceptedAnswer":{"@type":"Answer","text":"No. This tool omits third-party analytics and matches handles locally against the public board snapshot in your browser. Nothing is sent to X unless you click “Top on X” or “Latest on X”."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/features/top-tweets-by-user/#webpage","url":"https://xpilot.one/en/features/top-tweets-by-user/","name":"Find Most Popular Tweets by User on X (7d & 30d) | XPilot","description":"Enter any X (Twitter) @handle to match live ranked breakout posts, generate 7-day and 30-day zero-reply search queries, or rank a creator’s top originals by views in XPilot.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/features/top-tweets-by-user/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/features/top-tweets-by-user/#tool"}}]}</script>
+
+  <script defer src="/library.js?v=192"></script>
+  <script defer src="/command-palette.js?v=192"></script>
+  <script defer src="/app.js?v=192"></script>
+  <script defer src="/creator-lookup.js?v=192"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="Quick search & jump (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/features/top-tweets-by-user/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_creator_top_nav_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">XPilot Home</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Top Posts by User</span>
+      </nav>
+
+      <div class="seo-hero">
+        <h1>Find any X creator’s most popular original posts</h1>
+        <p>Enter any @handle or profile URL to check live appearances across seven X rankings and build a zero-reply 7-day or 30-day search query in one click.</p>
+      </div>
+
+      <section class="tool-shell cl-shell" id="xp-creator-lookup" aria-label="Creator top posts lookup">
+        <div class="cl-samples">
+          <span class="cl-samples-lbl">Try live ranked handles</span>
+          <button type="button" class="preset-chip" data-cl-sample="LuBtc888">@LuBtc888</button>
+          <button type="button" class="preset-chip" data-cl-sample="_FORAB">@_FORAB</button>
+          <button type="button" class="preset-chip" data-cl-sample="jinanni2024">@jinanni2024</button>
+          <button type="button" class="preset-chip" data-cl-sample="fxtrader">@fxtrader</button>
+          <button type="button" class="preset-chip" data-cl-sample="0427SMtieshou">@0427SMtieshou</button>
+        </div>
+
+        <div class="cl-grid">
+          <div class="cl-controls">
+            <div class="tool-field">
+              <label for="cl-handle">Creator @handle or X profile URL</label>
+              <div class="cl-handle-wrap">
+                <span class="cl-handle-at" aria-hidden="true">@</span>
+                <input id="cl-handle" type="text" autocomplete="off" spellcheck="false" maxlength="120" placeholder="LuBtc888">
+              </div>
+            </div>
+
+            <div class="tool-field">
+              <label>Time window (replies & reposts excluded)</label>
+              <div class="cl-window-pills" role="group" aria-label="Select time window">
+                <button type="button" data-cl-window="7" aria-pressed="true">Last 7 days</button>
+                <button type="button" data-cl-window="30" aria-pressed="false">Last 30 days</button>
+                <button type="button" data-cl-window="90" aria-pressed="false">Last 90 days</button>
+                <button type="button" data-cl-window="0" aria-pressed="false">All time</button>
+              </div>
+            </div>
+
+            <div class="cl-sub-filters">
+              <div class="tool-field">
+                <label for="cl-min-faves">Minimum likes (optional)</label>
+                <select id="cl-min-faves" class="tool-input">
+                  <option value="0">No minimum (all originals)</option>
+                  <option value="50">50+ likes</option>
+                  <option value="200">200+ likes</option>
+                  <option value="1000">1,000+ likes</option>
+                </select>
+              </div>
+              <div class="cl-checks">
+                <label><input id="cl-media-only" type="checkbox"><span>Media only</span></label>
+                <label><input id="cl-no-links" type="checkbox"><span>Exclude external links</span></label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="cl-output" aria-labelledby="cl-out-heading">
+            <h2 id="cl-out-heading">Ready-to-run X original query</h2>
+            <code id="cl-query-out" class="is-placeholder" aria-live="polite">from:LuBtc888 since:2026-12-22 -filter:replies -filter:retweets</code>
+            <div class="tool-btn-row">
+              <button type="button" class="tool-btn" id="cl-open-top" disabled>Top on X ↗</button>
+              <button type="button" class="tool-btn secondary" id="cl-open-latest" disabled>Latest on X ↗</button>
+              <button type="button" class="tool-btn secondary" id="cl-copy" disabled>Copy query</button>
+            </div>
+            <div id="cl-toast" role="status"></div>
+            <small class="kpi-sub">Note: Viewing search results on x.com requires signing in to X. To sort strictly by total public views, open XPilot’s “7d top” inside X.</small>
+          </aside>
+        </div>
+
+        <div id="cl-live-matches" hidden aria-live="polite">
+          <h3 id="cl-matches-title"></h3>
+          <div id="cl-matches-list"></div>
+        </div>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="cl-cmp-heading">
+        <h2 id="cl-cmp-heading">Sorting by total views vs. X minimum-likes search</h2>
+        <p>Deep tutorials and bookmark-heavy threads often earn massive views with modest like counts. Here is how X search operators compare with XPilot’s in-sidebar creator rankings:</p>
+        <div tabindex="0" role="region" aria-labelledby="cl-cmp-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: 'XPilot Sidebar (7d / 30d)'; --col-3: 'X Advanced Search'; --col-4: 'When to use'">
+            <caption id="cl-cmp-caption">Comparing two ways to find a creator’s top original posts on X</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col" class="is-xp">XPilot Sidebar (7d / 30d)</th>
+                <th scope="col">X Advanced Search</th>
+                <th scope="col">Practical impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Ranking metric</th>
+                <td class="is-xp">Sorted strictly by cumulative public views, alongside views-per-hour pace</td>
+                <td>Blended “Top” relevance or manual min_faves: minimum like thresholds</td>
+                <td>Surfaces high-reach, high-bookmark posts even when like counts are modest</td>
+              </tr>
+              <tr>
+                <th scope="row">Reply &amp; repost noise</th>
+                <td class="is-xp">Automatically excludes replies, pure reposts and entries missing view counts</td>
+                <td>Requires -filter:replies -filter:retweets operators (pre-filled above)</td>
+                <td>Keeps casual replies from burying a creator’s flagship original posts</td>
+              </tr>
+              <tr>
+                <th scope="row">Time windows</th>
+                <td class="is-xp">1-click “7d top” beside any post + “30-day top 10” inside the writing workspace</td>
+                <td>Manual UTC calendar dates via since:YYYY-MM-DD and until:</td>
+                <td>Separates this week’s breakout angle from proven 30-day pillar topics</td>
+              </tr>
+              <tr>
+                <th scope="row">Drafting workflow</th>
+                <td class="is-xp">Extract a reusable 3-line voice style card or draft directly into X’s native queue</td>
+                <td>Manual reading and copy-pasting across tabs</td>
+                <td>Moves from creator research to scheduled draft without leaving X</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="cl-workflow-heading">
+        <h2 id="cl-workflow-heading">A 3-step workflow for studying benchmark creators</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/en/boards/creators/">
+            <div>
+              <span class="hub-tag">Step 1 · Spot rising accounts</span>
+              <h3>Check Top Creators & Breakouts</h3>
+              <p>Mega-accounts get views on anything. Study peers on the Breakouts and Top Creators boards whose topics carry the reach.</p>
+            </div>
+            <span class="hub-go">Open Top Creators →</span>
+          </a>
+          <a class="hub-card" href="/en/features/x-trend-finder/">
+            <div>
+              <span class="hub-tag guide">Step 2 · Compare pace & totals</span>
+              <h3>Separate fresh velocity from weekly totals</h3>
+              <p>Use 7-day total views to learn proven pillar topics, and hourly views to catch angles taking off right now.</p>
+            </div>
+            <span class="hub-go">Compare post velocity →</span>
+          </a>
+          <a class="hub-card" href="/en/tools/x-viral-hooks/">
+            <div>
+              <span class="hub-tag">Step 3 · Draft with your own proof</span>
+              <h3>Adapt the hook, keep your own voice</h3>
+              <p>Borrow the structural pacing—never the text—and pair it with a 3-line persona card in the Viral Hooks Lab.</p>
+            </div>
+            <span class="hub-go">Open Viral Hooks Lab →</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="seo-cta-banner">
+        <h2>Click “7d top” beside any creator directly inside X</h2>
+        <p>Install XPilot for Chrome to rank any author’s 7-day original posts by views right beside their tweet, plus inspect their 30-day top 10 in the writing workspace. 7-day free trial, no card required.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_creator_top_cta_en">Add to Chrome ↗</a>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Creator top posts FAQ</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>How does XPilot’s “7d top” differ from X native advanced search?</span></summary>
+            <p>X search supports min_faves: to filter by minimum likes, and Top sorting blends recency and engagement, so high-view bookmark-heavy posts with modest likes can be buried. XPilot’s “7d top” excludes replies and reposts and ranks a creator’s available originals from the past 7 days strictly by public view counts, plus a separate 30-day top 10 in the writing workspace.</p>
+          </details>
+          <details>
+            <summary><span>Can I check a creator’s top posts with a free X account?</span></summary>
+            <p>Yes. The lookup builder on this page runs in your browser with no sign-in. Inside X, free X accounts can open “7d top” on any creator during XPilot’s 7-day trial or with an active Pro pass.</p>
+          </details>
+          <details>
+            <summary><span>Why might a brand-new post rank lower on a 7-day views list?</span></summary>
+            <p>A 7-day ranking sorts by cumulative views, giving older posts more hours to accumulate reach. Check the hourly velocity badge (such as 10k/h) beside a post to spot new posts gaining momentum fastest.</p>
+          </details>
+          <details>
+            <summary><span>Does XPilot log the @handles I type into this lookup tool?</span></summary>
+            <p>No. This tool omits third-party analytics and matches handles locally against the public board snapshot in your browser. Nothing is sent to X unless you click “Top on X” or “Latest on X”.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+    <script id="cl-en-topics" type="application/json">{"post-2137398138033909999":"A user speculates that domestic media silence signals a major upcoming event","post-2137399503586275500":"A satirical clip depicts an exclusive MVP settlement room out of reach for ordinary people","post-2137449344706154923":"A poster reacts angrily and questions the motive behind the Hangzhou car crash","post-2137497990491480466":"Concerns over who will cover hospital and recovery costs for Hangzhou crash victims","post-2137403843134816604":"A user jokes about how quickly Marvel might file a takedown for a video","post-2137447483857051682":"A user reacts to reported US military strikes on Cuba and questions the timeline","post-2137462710631800961":"Hangzhou traffic police report injuries and rule out drunk driving in Yan'an Road crash","post-2137490899537965546":"A ride-hailing driver responds after Zhang Xue reportedly vomited in his car and offered compensation","post-2137480928373174526":"A look back at a 2009 UK DNA paternity case involving a 13-year-old boy","post-2137385389837234385":"An anecdote about MiniMax founder Yan Junjie first meeting DeepSeek founder Liang Wenfeng","post-2137449746222756068":"A developer inspects Anthropic desktop update 20.3155.2 after a hidden module controversy","post-2137375250337890705":"A developer reverse-engineers the Claude desktop client after two accounts were unexpectedly banned","post-2137483695733027084":"Health struggles of popular Inner Mongolian mukbang creator Enke after extreme weight gain","post-2137448294913905058":"Report on Trump announcing precision US strikes against Cuban military sites in Havana Harbor","post-2137496281153163348":"A user lists several violent incidents and industrial accidents in China in late December 2026","post-2137475912958701748":"A user expresses unease that current social pressures feel close to a boiling point","post-2137395633959145717":"Discussion on which content platform new independent creators should choose in 2027","post-2137446450720051214":"A retelling of how hikers discovered Otzi the Iceman in the Alps in 1991","post-2137388621611360365":"A comedic post about mistaking a coworker's loss of appetite for pregnancy symptoms","post-2137447664942010585":"Justin Sun comments on online dating tropes and internet relationship discourse","post-2137470304813285481":"China's National Immigration Administration announces online renewal for expired passports from January 2027","post-2137485506867048712":"Commentary claiming Cuba quietly sought talks with Marco Rubio after US strikes","post-2137412981403340954":"Commentary on internal competition between legacy teams and AI hires at Tencent","post-2137374626959523993":"A user jokes about making their dog study seriously","post-2137452993721127373":"Historical account of the 1795 death of Louis-Charles, son of King Louis XVI","post-2137418515992691035":"A poster warns that a shared article or video may face domestic removal","post-2137413734905848222":"A user asks why China Merchants Bank Mastercard cards ran out during GPT subscription rush","post-2137441435813040164":"A user questions whether a crowd rushing forward in a video clip was deliberate","post-2137447494082781228":"Summary of Trump's statement ordering US Southern Command strikes on Havana Harbor","post-2137469603156774914":"Historical anecdote about poet W. B. Yeats undergoing a 1934 medical procedure in London","post-2137187946600305117":"A user shares a GIF saved to post for the New Year countdown","post-2137330185234162006":"A report on the traditional practice of force-feeding young girls in Mauritania","post-2137220461251510523":"A joking video caption asking who said there is no perfect crime","post-2137219109603717420":"A user tests breaking X auto-translation by inserting punctuation between Chinese characters","post-2137339860746740025":"A short video clip showing a remarkably large or aggressive fish","post-2137227533636825244":"Connecting an MCP dataset of 14,022 character poses and outfits to Muse","post-2137293662736232808":"A clip admiring the relaxed everyday lifestyle of people overseas","post-2137188441091960992":"Archival 2013 footage of the Philippine Coast Guard shooting at a Taiwanese fishing boat","post-2137211529632301211":"Explainer on how medieval French villagers used double-fenced traps to catch wolves alive","post-2137182206380642488":"Clip of Marco Rubio explaining US presidential war powers without prior congressional approval","post-2137322637273837637":"Pre-strike commentary arguing the US would likely avoid military action against Cuba","post-2137340122496704851":"A brief post asking whether a major breaking event is imminent","post-2137341006270128439":"A user shares a 9:16 stylized 3D image generation prompt for GPT 6","post-2137223570438893675":"A video criticizes extreme wedding pranks played on a groom","post-2137232831462113325":"Summary of Microsoft CEO Satya Nadella's essay comparing the AI era to the Renaissance","post-2137212576891384107":"A humorous video clip featuring a memorable self-introduction after an interview","post-2137213163078869108":"A post commenting on a female motorcyclist who lost her legs in a crash","post-2137183801185075253":"A post questions traditional expectations placed on married women in Japan","post-2137183984669053403":"A clip celebrating a gesture of loyalty between close friends","post-2137198001940726252":"A short reaction post asking how a surprising situation happened","post-2137207235466109232":"A satirical joke about college graduates split between livestreaming and food delivery","post-2137191056559182129":"A Chinese user asks whether Europeans feel anxious watching US and China tech advances","post-2137201358248054997":"A clip contrasting the upbeat spirit of older factory workers with today","post-2137191808098779428":"A user laughs over a post's entertaining comment section","post-2137265402560577665":"A dangerous encounter in which a bear grabs a woman's clothes","post-2137446690634547643":"Report that the US military launched precision strikes against Cuba","post-2137449038140322055":"A user asks what happened following reports of new military strikes","post-2137447536617230383":"A user asks Grok to verify whether the US struck Cuba","post-2137448189934579933":"A post notes three vehicle collision incidents reported in Hangzhou this month","post-2137449019328856571":"Nasdaq futures drop 1 percent as Trump announces US strikes on Havana Harbor","post-2137448453773169062":"Markets dip across assets after Trump confirms US strikes on Cuban military sites","post-2136997939709112775":"A user shares unexpected AI output after issuing a single command","post-2137136276608557186":"A warm post celebrating being born in the era of electric blankets","post-2137001613365809525":"A light exchange about Akafuku mochi sweets and a husband's good taste","post-2137113644492058987":"A user criticizes the Life360 location-tracking app as unhealthy","post-2137211324127940978":"A customer cancels Disney Plus after travel login blocks and missing verification codes","post-2137061979499974995":"A fan wishes an actor had starred in more romantic comedies","post-2137147433700458943":"A brief post expressing frustration with the Sunday afternoon slump","post-2137024397022212378":"A flight attendant's humorous temperature announcement comparing Haneda and minus 25C Obihiro","post-2137222490665504801":"A clinic worker recounts an armed patient asking for a sick note","post-2137192614336327850":"A worker reacts when a manager is shocked by an 8 AM shift they scheduled","post-2137119454140191213":"Why recasting Bellatrix Lestrange after Helena Bonham Carter will be difficult","post-2137034499955556653":"Japanese users learn that Japanese cream stew is largely unique to Japan","post-2137010494355693903":"A user reacts to finding an unexpected post hilarious","post-2137068361247019122":"Why Japanese readers get excited recognizing famous classical Chinese poems taught in school","post-2137025826956931190":"A joke about an X-Men comic panel involving Logan and Scott","post-2137249915206095167":"A user pokes fun at screenshots of Felipe Neto repeating lines to partners","post-2137226591188980180":"A viewer notes that one character's perspective makes a show feel like horror","post-2136988588999074040":"Warning about a prompt asking ChatGPT or Claude to diagnose your mental blind spots","post-2137094055419064435":"A family cleans faster while playing the TV drama VIVANT theme song","post-2136988861062607087":"A joke about a Jujutsu Kaisen fan's reaction to Megumi character headcanon","post-2137034527734460679":"A Japanese user jokes about Japan's polytheistic tradition accepting any deity","post-2136983753889382619":"A gamer spots something rare after 209 hours of play","post-2137034764825796804":"Commentary explaining the Japanese Emperor's Shinto religious role amid an online controversy","post-2097723338135306373":"A market screener supporting Binance, Bybit, OKX and Bitget","post-2137205924381290940":"Users chat about AI fashion image generation and historical anecdotes","post-2137212673435803930":"Users discuss past Elon Musk and Amber Heard news alongside late Qing trivia","post-2137432972941013039":"Discussion surrounding severe vehicle crashes reported in Hangzhou and Xi'an","post-2137359279308890429":"Open-source figure criticizes Anthropic alongside discussion of an older case","post-2129941636931375397":"Nasdaq introduces 23-hour five-day trading for global access to US equities","post-2137011081398628791":"Comedian Sunshine Ikezaki announces his marriage in an energetic post","post-2137084316454986037":"YouTuber Dekakin wins 18.93 million yen betting on the 2026 Arima Kinen horse race","post-2137074143153836140":"Cricketer Virat Kohli urges fans not to stop his car when traveling with his children","post-2092964296104034543":"MicroSectors launches MNGU, a 3x leveraged ETN tracking the NYSE MaNGoS Plus Index","post-2136182342825963541":"Three APIs for market research on TikTok, Reddit and YouTube","post-2137146115917328861":"Former AKB48 member Minami Minegishi shares a personal announcement with followers","post-2137115044479414677":"Idol Uta Shimamura announces her departure from her group and talent agency","post-2137022909558534611":"A Japanese user laughs at a quirky naming choice","post-2137055430492987555":"A post claims HBO fixed a detail that the Harry Potter films got wrong","post-2137009519335182585":"Elon Musk says SpaceX will transfer two shares to claimed US children's accounts","post-2137083754195644885":"Elon Musk comments on the future trajectory of digital superintelligence and humanoid robots","post-2130729769779994654":"Midnight marks the first anniversary of its NIGHT token launch and mainnet rollout","post-2137012898077856210":"Report on Monta Mino's eldest son facing steep inheritance taxes on a Kamakura estate","post-2099993640168776010":"Perp promotes leveraged perpetual prediction markets for NFL game outcomes","post-2134408634662531452":"eToro Builders shows how one API call returns portfolio holdings for donut charts","post-2100590735733195240":"1kx highlights 14 percent August growth in onchain fees on its protocol revenue dashboard","post-2137267151421767708":"Bernie Sanders questions why Sam Altman and other billionaires are preparing for doomsday","post-2137247553167282351":"Kanye West shares a brief post captioned Our wedding","post-2137079672521543840":"Streamer xQc builds a virtual office to watch AI agents working on his game","post-2137192583315206317":"Ian Rapoport reports Bears running back Kyle Monangai suffered an MCL sprain, sparing his ACL","post-2136994158564803021":"A memorial post about a woman killed in a December 25 traffic accident","post-2137246492700094800":"Elon Musk announces that Grok Bot can use Grok Build","post-2137044587659284915":"Sanae Takaichi shares Japan's holiday and nighttime emergency medical care options","post-2137252013918572985":"Social media dispute involving Pastor Bolaji after clips emerge online in Nigeria","post-2137092710020555234":"A Japanese user argues that comments about the Emperor crossed a cultural red line","post-2135545420210466955":"How indie developers can attract users with interactive mini games on Douyin Xiaozhan","post-2136802299020472450":"Breakdown of making a viral 45-second cel-shaded 3D AI animated short film","post-2135941057158500481":"A Chinese translation of Google's 70 AI tips and prompts for 2026","post-2135322580060131817":"An AI workflow for making 3D science explainers without Blender","post-2135958034560291222":"Unpacking MiniMax Bunny and harness engineering designed around human attention","post-2135563695250092493":"A daily AI prompt for spotting blind spots, tested over 20 days","post-2137183809544319305":"An essay examining what defines real design versus generic AI aesthetics","post-2136693407183487265":"Creator open-sources a Kling 4.5 anime director skill workflow","post-2135582193573679614":"Building a 3D WeChat mini game with GPT-6.3 Astra and earning ad revenue","post-2136405745411481757":"Pascio's seven steps for growing a solo business from a Notion template","post-2135489243652686265":"Stanford CS146S lecture transcript on how always-on AI agents work","post-2135992978099322942":"Google's 2026 AI checklist in Chinese, from prompts to agents","post-2135871874693206425":"How Claude Code creator Boris Cherny uses the tool today","post-2135228918982672527":"A Chinese adaptation of Pascio's guide to starting over in 2027","post-2137128972932760006":"Chinese translation on metacognition as a core skill for learning and decisions","post-2136702063337935106":"Chinese translation of three lessons from reaching 500,000 dollars as a solo founder","post-2135684585497427989":"A guide to solving problems using first-principles thinking","post-2135763894199050439":"Google shares 70 tips for Gemini, AI Mode in Search, Maps and Chrome","post-2135043503075835908":"Deniz compares revenue from different ways of using Claude in business","post-2135354696713773264":"A case for tuning out competition and focusing on personal growth in 2027","post-2136994379936256395":"Andrew Wilkinson writes on going from billionaire to broke","post-2136723307953262903":"How to delegate larger engineering tasks to Claude Code","post-2137211713187713495":"Satya Nadella's essay on what he calls a golden age for the living","post-2135676651614667105":"A parent's 15-minute daily AI routine for practicing math and writing","post-2135420433373761861":"How to make a pitch concise enough for investors to follow","post-2135770157330919452":"How Nic Mauro used Claude to reach one million Instagram followers in four months","post-2135076783011815555":"Jacob Eiting reflects on changing rules and the options still open"}</script>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/top-tweets-by-user/">Top posts by user</a>
+      <a href="/en/tools/x-viral-hooks/">Viral hooks & voice lab</a>
+      <a href="/en/tools/x-post-checker/">Character counter</a>
+      <a href="/en/tools/x-payout-calculator/">X payout calculator</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/changelog/">Changelog & security</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -43,5 +43,7 @@
       });
       grid.append(button);
     });
+    const firstBtn = grid.querySelector('button');
+    if (firstBtn) firstBtn.click();
   }
 })();

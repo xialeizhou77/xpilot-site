@@ -205,8 +205,10 @@ function renderBoardPage(lang, key, data) {
     const main = values[i];
     const percentage = max && Number.isFinite(main) ? (main * 100 / max).toFixed(2) : 0;
     const posted = row.createdAt ? new Date(row.createdAt + (zh ? 28800000 : 0)).toISOString().slice(0,10) : '';
+    const mediaMap = { video: t('视频', 'Video'), photo: t('图文', 'Photo'), article: t('长文', 'Article'), text: t('文字', 'Post') };
+    const mediaTag = key !== 'creators' && key !== 'articles' && mediaMap[row.mediaType] ? mediaMap[row.mediaType] : '';
     const group = key === 'articles' && groups.get(row.region);
-    const byline = [handle, (zh && row.author !== handle ? row.author : ''), group, posted, ...extra.map(col => {
+    const byline = [handle, (zh && row.author !== handle ? row.author : ''), mediaTag, group, posted, ...extra.map(col => {
       const n = metricValue(row, col);
       return Number.isFinite(n) ? tr(labels[col]) + ' ' + display(n, col) : '';
     })].filter(Boolean);
@@ -222,7 +224,7 @@ function renderBoardPage(lang, key, data) {
             <span aria-hidden="true"><i style="width:${percentage}%"></i></span>
             <small>${tr(labels[primary])}</small>
           </div>
-          <div class="br-save" data-kind="${key === 'creators' ? 'creator' : key === 'articles' ? 'article' : 'post'}" data-author="${S.esc(handle)}"></div>
+          <div class="br-save" data-kind="${key === 'creators' ? 'creator' : key === 'articles' ? 'article' : 'post'}" data-media="${S.esc(row.mediaType || 'text')}" data-author="${S.esc(handle)}"></div>
         </li>`;
   }).join('\n        ');
   const head = S.renderHead({
@@ -268,7 +270,8 @@ ${S.renderHeader({ lang, basePath, campaign:'board_' + key + '_' + lang })}
           <a href="${prefix}/#boards">${t('查看最新热榜', 'Browse live boards')} →</a>
           <a href="${prefix}/features/x-trend-finder/">${t('比较两条推文的流速', 'Compare hourly views')} →</a>
           <a href="${prefix}/tools/x-search-builder/">${t('按博主和日期查推文', 'Search by author and date')} →</a>
-          <a href="${prefix}/tools/">${t('41 款 X 工具导航', '41 X tools directory')} →</a>
+          <a href="${prefix}/features/top-tweets-by-user/">${t('查指定博主 7 天热门帖', 'Lookup creator top posts')} →</a>
+          <a href="${prefix}/tools/">${t('43 款 X 工具导航', '43 X tools directory')} →</a>
           <a href="${prefix}/extension/">${t('插件安装指南', 'Extension setup guide')} →</a>
         </div>
       </section>

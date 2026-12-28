@@ -249,6 +249,44 @@
 }
 
 
+/* 4-step workflow strip above the interactive walkthrough */
+.nova .xm-wf-grid {
+  list-style:none; margin:24px 0 0; padding:0;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px;
+}
+.nova .xm-wf-card {
+  display:flex; flex-direction:column; gap:10px; padding:22px 20px;
+  background:#fff; border:1px solid var(--rule); border-radius:15px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.nova .xm-wf-card:hover {
+  border-color:#b2ceff; box-shadow:var(--shadow);
+}
+.nova .xm-wf-num {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:24px; border-radius:7px;
+  background:var(--wash); color:var(--blue);
+  font:700 12.5px/1 var(--sans); font-variant-numeric:tabular-nums;
+}
+.nova .xm-wf-card h3 {
+  margin:2px 0 0; font:680 17.5px/1.35 var(--sans); letter-spacing:-.015em; color:var(--ink);
+}
+.nova .xm-wf-card p {
+  flex:1; font-size:14px; line-height:1.62; color:#4f6380;
+}
+.nova .xm-wf-card a {
+  margin-top:4px; font-size:13.5px; font-weight:600; color:var(--blue); width:fit-content;
+}
+.nova .xm-wf-card a:hover { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width: 1020px) {
+  .nova .xm-wf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .nova .xm-wf-grid { grid-template-columns:minmax(0,1fr); gap:12px; margin-top:18px; }
+  .nova .xm-wf-card { padding:18px; }
+}
+
 /* A directory grid with the guides in the same reading order on small screens. */
 .nova .xm-resources-head {
   display:flex;

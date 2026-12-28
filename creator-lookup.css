@@ -1,0 +1,95 @@
+/* Creator Top Posts Lookup & Views-vs-Likes Comparison (/creator-lookup.css) */
+.cl-shell { display:grid; gap:20px; }
+.cl-samples {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding-bottom:18px; border-bottom:1px solid var(--rule);
+}
+.cl-samples-lbl { font-size:13.5px; color:var(--muted); margin-right:4px; }
+.cl-grid {
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:24px; align-items:start;
+}
+.cl-controls { display:grid; gap:16px; }
+.cl-handle-wrap {
+  display:flex; align-items:center; gap:8px; padding:0 14px; height:48px;
+  border:1px solid var(--field-line); border-radius:10px; background:var(--sheet);
+}
+.cl-handle-wrap:focus-within {
+  border-color:var(--blue); outline:2px solid var(--focus-ring); outline-offset:1px;
+}
+.cl-handle-at { font-weight:650; color:var(--muted); font-size:16px; user-select:none; }
+#cl-handle {
+  border:0; outline:0; width:100%; min-width:0; height:100%; background:transparent;
+  color:var(--ink); font:500 16px/1.4 var(--sans);
+}
+.cl-window-pills { display:flex; flex-wrap:wrap; gap:8px; }
+.cl-window-pills button {
+  padding:8px 14px; border-radius:8px; border:1px solid var(--rule); background:var(--paper);
+  color:var(--text-note); font:550 13.5px/1.3 var(--sans);
+  transition:background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.cl-window-pills button:hover { border-color:#9fc2ff; color:var(--blue); background:var(--wash); }
+.cl-window-pills button[aria-pressed="true"] {
+  background:var(--blue); border-color:var(--blue); color:#fff;
+}
+.cl-sub-filters {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 18px; align-items:end;
+}
+.cl-checks { display:flex; flex-wrap:wrap; gap:10px 16px; padding-bottom:10px; font-size:14px; color:var(--text-note); }
+.cl-checks label { display:inline-flex; align-items:center; gap:7px; }
+.cl-output {
+  margin:0; padding:22px; border-radius:14px; background:var(--wash); border:1px solid #d5e5fc;
+  display:grid; gap:12px;
+}
+.cl-output h2 { font-size:17px; margin:0; }
+#cl-query-out {
+  display:block; padding:13px 14px; border-radius:9px; background:#fff; border:1px solid #cadef8;
+  font:500 13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#0f2e6b; overflow-wrap:anywhere;
+}
+#cl-query-out.is-placeholder { color:#7a8ca8; }
+.cl-output .tool-btn-row { margin-top:4px; gap:8px; }
+.cl-output .tool-btn.secondary {
+  background:#fff; color:var(--blue); border:1px solid #c5daf9;
+}
+.cl-output .tool-btn.secondary:hover:not(:disabled) {
+  background:#edf4ff; border-color:var(--blue);
+}
+#cl-toast { min-height:18px; font-size:13px; color:var(--blue); font-weight:550; }
+#cl-live-matches {
+  padding:20px 22px; border-radius:14px; background:#f8fbff; border:1px solid #dbe8fa;
+}
+#cl-matches-title { font-size:16px; font-weight:660; color:var(--ink); margin:0 0 12px; }
+#cl-matches-list { display:grid; gap:10px; }
+.cl-match-empty { margin:0; font-size:14px; color:var(--text-note); }
+.cl-creator-hit {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  padding:10px 14px; border-radius:9px; background:#e7f6f0; color:#08664b; font-size:13.5px;
+}
+.cl-hit-card {
+  padding:14px 16px; border-radius:11px; background:#fff; border:1px solid var(--rule);
+  display:grid; gap:7px;
+}
+.cl-hit-badges { display:flex; flex-wrap:wrap; gap:6px; }
+.cl-hit-pill {
+  padding:2px 8px; border-radius:6px; background:var(--wash); color:var(--blue);
+  font-size:12px; font-weight:600;
+}
+.cl-hit-pill:hover { background:var(--blue); color:#fff; }
+.cl-hit-title { font-size:15px; font-weight:600; color:var(--ink); line-height:1.45; }
+.cl-hit-title:hover { color:var(--blue); }
+.cl-hit-meta {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums;
+}
+.cl-hit-draft { margin-left:auto; color:var(--blue); font-weight:600; }
+.cl-hit-draft:hover { text-decoration:underline; }
+
+@media (max-width: 860px) {
+  .cl-grid, .cl-sub-filters { grid-template-columns:minmax(0,1fr); }
+  .cl-checks { padding-bottom:0; }
+}
+@media (max-width: 520px) {
+  .cl-output { padding:16px; }
+  #cl-live-matches { padding:16px; }
+  .cl-hit-draft { margin-left:0; width:100%; }
+}

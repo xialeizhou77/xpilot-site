@@ -1,6 +1,6 @@
 # XPilot (X Pilot) · X (Twitter) rankings, creator tools and Chrome extension
 
-> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), an X account visibility check, and a curated 41-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
+> XPilot (`https://xpilot.one/`) combines a free public web hub of 7 live X (formerly Twitter) viral boards (30 items each = 210 live ranked posts, articles & growing creators), a Creator Top Posts Finder, an X Viral Hook & Anti-AI Persona Lab, an X account visibility check, and a curated 43-tool X directory with the local-first XPilot Chrome extension (`dejfhjbmonpjnpiifeepkhhbjjaklmgn`) embedded natively inside the X right sidebar.
 
 ## Entity Disambiguation
 - **Official Domain**: `https://xpilot.one/` (Chinese) and `https://xpilot.one/en/` (English)
@@ -27,13 +27,19 @@
 - [推特高级搜索生成器](https://xpilot.one/tools/x-search-builder/) · [X advanced search builder](https://xpilot.one/en/tools/x-search-builder/)
   - Free local browser builder for X advanced search operators (`from:`, `"exact phrase"`, `OR`, `-word`, `since:` inclusive, `until:` exclusive, `min_faves:`, `min_retweets:`, `min_replies:`, `filter:media`, `-filter:replies`, `-filter:retweets`, `-filter:links`, `lang:zh`/`lang:en`) with 7-day/30-day presets and one-click Top/Latest links.
 - [推文字数检查](https://xpilot.one/tools/x-post-checker/) · [Tweet character counter](https://xpilot.one/en/tools/x-post-checker/)
-  - Free local browser counter implementing X's 280 weighted character rules: ASCII letters/digits/spaces = 1 (max 280), CJK/Chinese characters = 2 (max 140 Chinese chars), emoji sequences = 2, and every recognized URL = 23 via `t.co`. Highlights overflow beyond 280 and removes external links in one click.
+  - Free local browser counter implementing X's 280 weighted character rules: ASCII letters/digits/spaces = 1 (max 280), CJK/Chinese characters = 2 (max 140 Chinese chars), emoji sequences = 2, and every recognized URL = 23 via `t.co`. Includes a live simulated X feed card & cutoff preview, highlights overflow beyond 280, and removes external links in one click.
+- [X 爆款开头钩子与写作分身模板库](https://xpilot.one/tools/x-viral-hooks/) · [X Viral Hook Templates & Anti-AI Persona Builder](https://xpilot.one/en/tools/x-viral-hooks/)
+  - Free local browser workbench with 24 customizable bilingual opening hook templates across 6 creator categories, live 280 weighted character tracking, and a 3-line anti-AI writing persona prompt generator.
+- [查任意 X 博主热门原创推文](https://xpilot.one/features/top-tweets-by-user/) · [Find Most Popular Tweets by User (7d & 30d)](https://xpilot.one/en/features/top-tweets-by-user/)
+  - Match any X `@handle` against 210 live ranked posts across 7 boards and generate zero-reply, zero-repost 7-day / 30-day original post queries locally.
 - [X 原创内容奖励计算器](https://xpilot.one/tools/x-payout-calculator/) · [X Original Content Rewards Calculator](https://xpilot.one/en/tools/x-payout-calculator/)
   - Free local browser calculator for X Original Content Rewards: forecasts when rolling 90-day verified Home Timeline impressions (excluding replies) reach 500,000 using uniform or exact 90-day daily history, checks the 500 verified followers threshold, and models 14-day / 30-day payouts against X's $30 minimum.
 - [安装 XPilot 插件](https://xpilot.one/extension/) · [Chrome setup and troubleshooting](https://xpilot.one/en/extension/)
+- [XPilot 更新日志与安全架构](https://xpilot.one/changelog/) · [Changelog & Local-First Security Architecture](https://xpilot.one/en/changelog/)
+  - Full release history through v1.3.29 and a transparent Chrome Manifest V3 permission & local-storage boundary matrix.
 - **X account visibility check** https://xpilot.one/tools/#visibility | https://xpilot.one/en/tools/#visibility
   - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.
-- **Curated Directory of 41 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
+- **Curated Directory of 43 X Extensions & Utilities**: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 
 ## XPilot Chrome Extension Capabilities
 
@@ -64,6 +70,9 @@
 - English Home: https://xpilot.one/en/
 - Free tools and extension directory: https://xpilot.one/tools/ | https://xpilot.one/en/tools/
 - Feature Deep Dive — X Trend Finder & Creator Top Posts: https://xpilot.one/features/x-trend-finder/ | https://xpilot.one/en/features/x-trend-finder/
+- Feature Deep Dive — Find Most Popular Tweets by User (7d & 30d): https://xpilot.one/features/top-tweets-by-user/ | https://xpilot.one/en/features/top-tweets-by-user/
+- Free Tool — X Viral Hook Templates & Persona Builder: https://xpilot.one/tools/x-viral-hooks/ | https://xpilot.one/en/tools/x-viral-hooks/
+- Changelog & Security Architecture: https://xpilot.one/changelog/ | https://xpilot.one/en/changelog/
 - Comparisons & Migration Guides:
   - XPilot vs. Twemex: https://xpilot.one/vs/twemex/ | https://xpilot.one/en/vs/twemex/
   - Tweet Hunter (Closing Jan 31, 2027) Migration & XPilot vs. Typefully: https://xpilot.one/vs/typefully-tweethunter/ | https://xpilot.one/en/vs/typefully-tweethunter/

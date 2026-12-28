@@ -41,8 +41,12 @@ The timestamp on each board refers to data collection. If the public API is unav
 ## X tools and account visibility
 
 - [XPilot setup guide](https://xpilot.one/en/extension/) ([Chrome 插件安装指南](https://xpilot.one/extension/))
+- [XPilot changelog & security architecture](https://xpilot.one/en/changelog/) ([更新日志与本地安全架构](https://xpilot.one/changelog/))
+- [Find most popular tweets by user (7d & 30d)](https://xpilot.one/en/features/top-tweets-by-user/) ([查博主热门原创推文](https://xpilot.one/features/top-tweets-by-user/))
+- [X viral hook templates & anti-AI persona lab](https://xpilot.one/en/tools/x-viral-hooks/) ([X 爆款开头钩子与写作分身库](https://xpilot.one/tools/x-viral-hooks/))
 - [X advanced search builder](https://xpilot.one/en/tools/x-search-builder/) ([推特高级搜索](https://xpilot.one/tools/x-search-builder/))
 - [Tweet character counter](https://xpilot.one/en/tools/x-post-checker/) ([推文字数检查](https://xpilot.one/tools/x-post-checker/))
+- [X Original Content Rewards calculator](https://xpilot.one/en/tools/x-payout-calculator/) ([X 收益计算器](https://xpilot.one/tools/x-payout-calculator/))
 - [Tools and extensions directory](https://xpilot.one/en/tools/) ([插件与工具目录](https://xpilot.one/tools/))
 - [Account visibility check](https://xpilot.one/en/tools/#visibility) ([账号限流检测](https://xpilot.one/tools/#visibility)) helps investigate visibility issues. The results cannot confirm whether X has restricted an account.
 

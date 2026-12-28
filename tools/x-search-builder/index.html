@@ -143,16 +143,16 @@
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
-  <link rel="stylesheet" href="/site.bundle.css?v=191">
-  <link rel="stylesheet" href="/library.css?v=191">
-  <link rel="stylesheet" href="/command-palette.css?v=191">
-  <link rel="stylesheet" href="/search-builder.css?v=191">
+  <link rel="stylesheet" href="/site.bundle.css?v=192">
+  <link rel="stylesheet" href="/library.css?v=192">
+  <link rel="stylesheet" href="/command-palette.css?v=192">
+  <link rel="stylesheet" href="/search-builder.css?v=192">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/tools/x-search-builder/#tool","url":"https://xpilot.one/tools/x-search-builder/","name":"X（推特）高级搜索生成器","description":"按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。","inLanguage":"zh-CN","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot 首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"工具导航","item":"https://xpilot.one/tools/"},{"@type":"ListItem","position":3,"name":"高级搜索","item":"https://xpilot.one/tools/x-search-builder/"}],"@id":"https://xpilot.one/tools/x-search-builder/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么查自己以前发过的推文？","acceptedAnswer":{"@type":"Answer","text":"先重置条件，在「作者用户名」里填自己的 @用户名，再选起始和结束日期。记得原文中的几个连续字，可以填进「完整短语」。如果要找的是回复，记得取消「排除回复」。"}},{"@type":"Question","name":"只想找某一天的推文，日期怎么填？","acceptedAnswer":{"@type":"Answer","text":"起始日期 since 包含当天，结束日期 until 不包含当天。查 4 月 8 日就把结束日期填成 4 月 9 日。预设按 UTC 自然日计算，近 7 天包含今天和此前 6 天。查找当地午夜附近的推文时，可以前后各多搜一天。"}},{"@type":"Question","name":"为什么搜不到记得很清楚的推文？","acceptedAnswer":{"@type":"Answer","text":"先移除点赞门槛、语言和内容筛选，只保留作者与日期，再逐项加回关键词。显示名称可能与 @用户名不同。搜索结果还受账号可见性和 X 搜索设置影响。"}},{"@type":"Question","name":"查询内容会保存在哪里？","acceptedAnswer":{"@type":"Answer","text":"生成器在浏览器本地拼接指令，网站不保存你填写的搜索词。点复制会写入系统剪贴板。点「热门」或「最新」时，浏览器才会把指令作为网址参数发给 X，网址可能保留在浏览历史中。"}}]},{"@type":"WebPage","@id":"https://xpilot.one/tools/x-search-builder/#webpage","url":"https://xpilot.one/tools/x-search-builder/","name":"推特高级搜索生成器 | 按日期和用户名查 X 历史推文 – XPilot","description":"按推特用户名、日期、关键词、点赞数和语言组合 X 高级搜索指令，找回旧推文或筛选热门帖子。提供 7 天和 30 天模板、日期示例，免费在浏览器内生成。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/tools/x-search-builder/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/tools/x-search-builder/#tool"}}]}</script>
 
-  <script defer src="/library.js?v=191"></script>
-  <script defer src="/command-palette.js?v=191"></script>
-  <script defer src="/app.js?v=191"></script>
-  <script defer src="/search-builder.js?v=191"></script>
+  <script defer src="/library.js?v=192"></script>
+  <script defer src="/command-palette.js?v=192"></script>
+  <script defer src="/app.js?v=192"></script>
+  <script defer src="/search-builder.js?v=192"></script>
 </head>
 <body class="seo-page">
   <header id="site-header" class="site-top">
@@ -200,7 +200,7 @@
           <button type="button" class="preset-chip" data-sb-preset="ai_viral" aria-pressed="false">AI 热帖 · 7 天</button>
           <button type="button" class="preset-chip" data-sb-preset="indie_pain" aria-pressed="false">用户求推荐</button>
           <button type="button" class="preset-chip" data-sb-preset="pure_alpha" aria-pressed="false">无外链复盘帖</button>
-          <button type="button" id="sb-reset">重置</button>
+          <button type="button" class="preset-chip is-subtle" id="sb-reset">重置</button>
         </div>
         <div class="sb-workspace">
           <div class="tool-grid">
@@ -383,10 +383,13 @@
       <a href="/boards/speed/">推特热榜数据</a>
       <a href="/studio/">创作台</a>
       <a href="/tools/">工具与插件导航</a>
+      <a href="/features/top-tweets-by-user/">查博主热门推文</a>
+      <a href="/tools/x-viral-hooks/">爆款钩子与分身库</a>
+      <a href="/tools/x-post-checker/">推文字数检查</a>
       <a href="/tools/x-payout-calculator/">X 收益计算器</a>
       <a href="/features/x-trend-finder/">热点指南</a>
       <a href="/tools/#visibility">账号限流检测</a>
-      <a href="/#faq">常见问题</a>
+      <a href="/changelog/">更新日志与安全</a>
       <a href="/vs/twemex/">对比 Twemex</a>
       <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
       <a href="/pricing/">价格</a>

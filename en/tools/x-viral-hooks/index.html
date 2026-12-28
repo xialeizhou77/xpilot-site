@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/en/tools/x-viral-hooks/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>X (Twitter) Viral Hook Templates &amp; Persona Builder | XPilot</title>
+  <meta name="description" content="Customize 24 high-retention X (Twitter) opening hook templates with a live 280 weighted character counter, and generate a 3-line anti-AI writing persona prompt in your browser.">
+  <link rel="canonical" href="https://xpilot.one/en/tools/x-viral-hooks/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/tools/x-viral-hooks/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/tools/x-viral-hooks/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/tools/x-viral-hooks/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="X (Twitter) Viral Hook Templates &amp; Persona Builder | XPilot">
+  <meta property="og:description" content="Customize 24 high-retention X (Twitter) opening hook templates with a live 280 weighted character counter, and generate a 3-line anti-AI writing persona prompt in your browser.">
+  <meta property="og:url" content="https://xpilot.one/en/tools/x-viral-hooks/">
+  <meta property="og:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X (Twitter) Viral Hook Templates &amp; Persona Builder | XPilot">
+  <meta name="twitter:description" content="Customize 24 high-retention X (Twitter) opening hook templates with a live 280 weighted character counter, and generate a 3-line anti-AI writing persona prompt in your browser.">
+  <meta name="twitter:image" content="https://xpilot.one/assets/site-en.png?v=boards1">
+  <meta name="twitter:image:alt" content="XPilot web tools for X — seven trend boards, advanced search and a post length checker">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=192">
+  <link rel="stylesheet" href="/library.css?v=192">
+  <link rel="stylesheet" href="/command-palette.css?v=192">
+  <link rel="stylesheet" href="/viral-hooks.css?v=192">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-viral-hooks/#tool","url":"https://xpilot.one/en/tools/x-viral-hooks/","name":"X (Twitter) viral hook templates & persona builder","description":"Customize 24 high-retention X (Twitter) opening hook templates with a live 280 weighted character counter, and generate a 3-line anti-AI writing persona prompt in your browser.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"ItemList","name":"24 X Viral Opening Hook Templates","numberOfItems":24,"itemListElement":[{"@type":"ListItem","position":1,"name":"The first paying customer question","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-indie-first-user"},{"@type":"ListItem","position":2,"name":"Cutting friction before the value moment","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-indie-cut-feature"},{"@type":"ListItem","position":3,"name":"Pricing experiment and buyer feedback","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-indie-pricing-mistake"},{"@type":"ListItem","position":4,"name":"Weekend scratch-your-own-itch script","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-indie-weekend-tool"},{"@type":"ListItem","position":5,"name":"Real-world task test vs. leaderboard hype","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-ai-benchmark-trap"},{"@type":"ListItem","position":6,"name":"Two-line prompt constraint that fixes output","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-ai-prompt-diff"},{"@type":"ListItem","position":7,"name":"Slashing monthly AI API spend with local pre-filtering","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-ai-workflow-cost"},{"@type":"ListItem","position":8,"name":"Why human-in-the-loop beats blind automation","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-ai-agent-guardrail"},{"@type":"ListItem","position":9,"name":"Why high-like posts rarely drive the most followers","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-con-likes-vs-views"},{"@type":"ListItem","position":10,"name":"Total views vs. hourly velocity rank reversal","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-con-velocity-reversal"},{"@type":"ListItem","position":11,"name":"Stop copying how 100K-follower accounts write","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-con-small-account"},{"@type":"ListItem","position":12,"name":"How to share external links without killing readership","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-con-link-placement"},{"@type":"ListItem","position":13,"name":"Why your 90-day verified impressions drop overnight","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-data-90d-rolling"},{"@type":"ListItem","position":14,"name":"Patterns from 30 most-bookmarked X Articles","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-data-teardown-30"},{"@type":"ListItem","position":15,"name":"Matching native X schedule slots to reader active hours","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-data-posting-window"},{"@type":"ListItem","position":16,"name":" thoughtful replies on rising posts vs. shouting into the void","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-data-reply-roi"},{"@type":"ListItem","position":17,"name":"Owning a production mistake and the recovery steps","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-story-wrong-email"},{"@type":"ListItem","position":18,"name":"The two-pen editing test for cutting fluff","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-story-print-edit"},{"@type":"ListItem","position":19,"name":"Obsessing over one tiny craft detail users feel","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-story-font-1li"},{"@type":"ListItem","position":20,"name":"Moving workflows before a tool shuts down","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-story-migration"},{"@type":"ListItem","position":21,"name":"Five X search operator combos worth bookmarking","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-play-search-ops"},{"@type":"ListItem","position":22,"name":"The 15-second pre-flight check before hitting Post","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-play-preflight-5"},{"@type":"ListItem","position":23,"name":"How to pace a 5-post X thread without losing readers","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-play-thread-structure"},{"@type":"ListItem","position":24,"name":"A 20-minute Sunday X review routine","url":"https://xpilot.one/en/tools/x-viral-hooks/#hook-play-weekly-review"}],"@id":"https://xpilot.one/en/tools/x-viral-hooks/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"Viral hooks & voice lab","item":"https://xpilot.one/en/tools/x-viral-hooks/"}],"@id":"https://xpilot.one/en/tools/x-viral-hooks/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will using hook templates make my posts sound generic or AI-generated?","acceptedAnswer":{"@type":"Answer","text":"Posts sound robotic when they rely on vague clichés (\"In today's fast-paced world\", \"game-changer\") instead of lived specifics. Every template here uses `[brackets]` for your own metrics, verbatim customer quotes, and edge cases so the structure hooks readers while the proof stays 100% yours."}},{"@type":"Question","name":"How do I use the 3-line Writing Persona Card inside XPilot?","acceptedAnswer":{"@type":"Answer","text":"Pick your opening style, sentence pacing, and anti-cliché guardrails on the right, copy the 3-line card, and paste it into a custom persona in XPilot’s sidebar writing workspace—or directly into your Grok, Claude, or ChatGPT system instructions."}},{"@type":"Question","name":"Does XPilot upload or track the drafts I edit on this page?","acceptedAnswer":{"@type":"Answer","text":"No. This tool omits third-party analytics scripts and processes everything locally inside your browser tab without writing text to URLs or external servers."}},{"@type":"Question","name":"What if my customized draft exceeds 280 weighted characters?","acceptedAnswer":{"@type":"Answer","text":"Standard X posts cap at 280 weighted characters (CJK and emoji count as 2; any URL counts as 23). Copy your draft and open XPilot Creator Studio to split longer notes cleanly into a numbered thread."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-viral-hooks/#webpage","url":"https://xpilot.one/en/tools/x-viral-hooks/","name":"X (Twitter) Viral Hook Templates & Persona Builder | XPilot","description":"Customize 24 high-retention X (Twitter) opening hook templates with a live 280 weighted character counter, and generate a 3-line anti-AI writing persona prompt in your browser.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-viral-hooks/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-viral-hooks/#content"}}]}</script>
+
+  <script defer src="/library.js?v=192"></script>
+  <script defer src="/command-palette.js?v=192"></script>
+  <script defer src="/app.js?v=192"></script>
+  <script defer src="/viral-hooks.js?v=192"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/en/#boards">Live boards</a>
+        <a href="/en/#articles-gallery">Articles</a>
+        <a href="/en/studio/">Studio</a>
+        <a href="/en/tools/">Tools</a>
+        <a href="/en/#plugin">Extension</a>
+        <a href="/en/pricing/">Pricing</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="Quick search & jump (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>Saved</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/tools/x-viral-hooks/" hreflang="zh-CN"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>中文</a>
+      <a class="site-account" href="/account/">Account</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_viral_hooks_nav_en">Free trial ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main" id="xp-viral-hooks">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="Breadcrumb">
+        <a href="/en/">XPilot Home</a><span aria-hidden="true">/</span>
+        <a href="/en/tools/">X tools</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Viral hooks & voice lab</span>
+      </nav>
+
+      <div class="seo-hero">
+        <h1>X (Twitter) viral hook templates & anti-AI persona lab</h1>
+        <p>Pick a proven opening structure, replace the `[bracketed]` slots with your own numbers and proof while tracking the 280 weighted limit, and build a 3-line anti-AI persona prompt.</p>
+      </div>
+
+      <section class="tool-shell" aria-label="Hook editor and persona builder">
+        <div class="vh-workbench">
+          <div class="vh-editor-pane">
+            <div class="vh-editor-head">
+              <label for="vh-editor">Interactive hook workbench</label>
+              <span id="vh-weight" aria-live="polite">0 / 280</span>
+            </div>
+            <textarea id="vh-editor" autocomplete="off" spellcheck="false" dir="auto">Day [3] after launching [Product]: my first paying customer asked just one question before checkout: &quot;[Can I export this to CSV]?&quot;
+
+I spent two weeks building [the dashboard], yet a button I almost cut closed the sale. Three takeaways from that conversation:</textarea>
+            <div id="vh-firstline"></div>
+            <div id="vh-slots" hidden></div>
+            <div class="vh-actions">
+              <button type="button" class="tool-btn" id="vh-copy">Copy draft</button>
+              <button type="button" class="preset-chip" id="vh-reset">Reset template</button>
+              <a class="preset-chip" id="vh-to-studio" href="/en/studio/#write">Expand into thread in Studio →</a>
+              <a class="preset-chip" href="/en/tools/x-post-checker/">Full post pre-flight →</a>
+            </div>
+            <div id="vh-toast" role="status"></div>
+          </div>
+
+          <aside class="vh-persona-box" id="vh-persona" aria-labelledby="vh-p-title">
+            <h2 id="vh-p-title">3-line anti-AI persona builder</h2>
+            <p>Lock your opening move, sentence rhythm and banned clichés into a reusable 3-line prompt card.</p>
+            <div class="vh-persona-fields">
+              <div>
+                <label for="vh-p-domain">Your niche (optional)</label>
+                <input id="vh-p-domain" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Indie SaaS / AI engineering / Product design">
+              </div>
+              <div>
+                <label for="vh-p-opening">1. Opening move</label>
+                <select id="vh-p-opening">
+                  <option value="scene">Concrete scene, user quote or tested metric</option>
+                  <option value="contrarian">Counter-intuitive finding + immediate proof</option>
+                  <option value="mistake">Candid mistake & recovery post-mortem</option>
+                </select>
+              </div>
+              <div>
+                <label for="vh-p-rhythm">2. Sentence pacing</label>
+                <select id="vh-p-rhythm">
+                  <option value="crisp">Short crisp paragraphs · built for mobile scan</option>
+                  <option value="engineer">Calm engineering notes · specs over adjectives</option>
+                  <option value="friend">Candid peer debrief · plain active voice</option>
+                </select>
+              </div>
+              <div>
+                <label for="vh-p-guard">3. Anti-cliché guardrails</label>
+                <select id="vh-p-guard">
+                  <option value="strict">No grand wrap-ups + ban "game-changer / delve" clichés</option>
+                  <option value="clean">Zero hype or exclamation walls + actionable steps only</option>
+                </select>
+              </div>
+            </div>
+            <textarea id="vh-persona-out" readonly aria-label="Generated 3-line persona card"></textarea>
+            <div class="vh-actions">
+              <button type="button" class="tool-btn" id="vh-persona-copy">Copy persona card</button>
+            </div>
+            <div id="vh-persona-toast" role="status"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="vh-cat-heading">
+        <div class="vh-catalog-bar">
+          <h2 id="vh-cat-heading">Curated opening hook frameworks <span id="vh-count">24</span></h2>
+          <label class="vh-search-wrap">
+            <input id="vh-search" type="search" autocomplete="off" maxlength="100" placeholder="Search hooks (e.g. launch, pricing, metrics)" aria-label="Search hook templates">
+          </label>
+        </div>
+
+        <div class="vh-cats" role="group" aria-label="Filter by creator scenario">
+          <button type="button" data-vh-cat="all" aria-pressed="true">All</button>
+          <button type="button" data-vh-cat="indie" aria-pressed="false">Build in public</button>
+          <button type="button" data-vh-cat="ai" aria-pressed="false">AI &amp; engineering</button>
+          <button type="button" data-vh-cat="contrarian" aria-pressed="false">Contrarian &amp; pitfalls</button>
+          <button type="button" data-vh-cat="data" aria-pressed="false">Metrics &amp; teardowns</button>
+          <button type="button" data-vh-cat="story" aria-pressed="false">First-hand stories</button>
+          <button type="button" data-vh-cat="playbook" aria-pressed="false">Playbooks &amp; steps</button>
+        </div>
+
+        <div class="vh-grid">
+          <article class="vh-card" id="hook-indie-first-user" data-vh-id="indie-first-user">
+            <div>
+              <span class="vh-card-cat">Build in public</span>
+              <h3>The first paying customer question</h3>
+              <blockquote>Day [3] after launching [Product]: my first paying customer asked just one question before checkout: &quot;[Can I export this to CSV]?&quot;
+
+I spent two weeks building [the dashboard], yet a button I almost cut closed the sale. Three takeaways from that conversation:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Opens with a verbatim customer quote instead of a generic launch announcement.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="indie-first-user">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-indie-cut-feature" data-vh-id="indie-cut-feature">
+            <div>
+              <span class="vh-card-cat">Build in public</span>
+              <h3>Cutting friction before the value moment</h3>
+              <blockquote>Last week I deleted the [email sign-up gate] on [Product] so visitors could test it immediately.
+
+Seven days later, trial completion rose from [14%] to [41%]. If you build utility software, audit these [3] friction points first:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Pairs one concrete product change with a clear before-and-after metric.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="indie-cut-feature">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-indie-pricing-mistake" data-vh-id="indie-pricing-mistake">
+            <div>
+              <span class="vh-card-cat">Build in public</span>
+              <h3>Pricing experiment and buyer feedback</h3>
+              <blockquote>After getting a [5th] email asking &quot;Can I pay for one month without auto-renewal?&quot;, I rewrote our pricing page.
+
+Buyers were not resisting [$4.49] - they hated surprise renewals. What changed after switching to one-time passes:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Taps directly into subscription fatigue and sparks buyer replies.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="indie-pricing-mistake">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-indie-weekend-tool" data-vh-id="indie-weekend-tool">
+            <div>
+              <span class="vh-card-cat">Build in public</span>
+              <h3>Weekend scratch-your-own-itch script</h3>
+              <blockquote>Tired of manually [checking 280 weighted chars and t.co links], I spent [4] hours on Saturday building a local tool.
+
+Zero external database, runs inside the browser in [0ms]. Here is how it works and where to try it:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Combines a relatable annoyance, tight build time, and instant utility.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="indie-weekend-tool">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-ai-benchmark-trap" data-vh-id="ai-benchmark-trap">
+            <div>
+              <span class="vh-card-cat">AI &amp; engineering</span>
+              <h3>Real-world task test vs. leaderboard hype</h3>
+              <blockquote>Tested [3] frontier models on the same messy job: not riddles, just [refactoring 200 lines of broken JSON with zero regressions].
+
+The leaderboard winner failed on step [2], while [Model B] passed first try. Exact prompt and failure log below:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Replaces generic AI hype with a reproducible, messy engineering benchmark.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="ai-benchmark-trap">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-ai-prompt-diff" data-vh-id="ai-prompt-diff">
+            <div>
+              <span class="vh-card-cat">AI &amp; engineering</span>
+              <h3>Two-line prompt constraint that fixes output</h3>
+              <blockquote>Why do AI drafts sound robotic on X? Usually the model lacks negative constraints.
+
+Adding these [3] banned-phrase rules to my system prompt cut editing time in half. Copy the exact block I use:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">High save-rate structure: clear diagnosis plus a copy-ready constraint block.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="ai-prompt-diff">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-ai-workflow-cost" data-vh-id="ai-workflow-cost">
+            <div>
+              <span class="vh-card-cat">AI &amp; engineering</span>
+              <h3>Slashing monthly AI API spend with local pre-filtering</h3>
+              <blockquote>Our AI API bill hit [$180] last month. Auditing the logs showed [65%] of tokens went to noisy inputs a local filter could reject.
+
+One pre-filter later, spend dropped to [$28] and latency fell [3x]. How we split the pipeline:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Concrete cost reduction paired with latency gains attracts technical shares.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="ai-workflow-cost">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-ai-agent-guardrail" data-vh-id="ai-agent-guardrail">
+            <div>
+              <span class="vh-card-cat">AI &amp; engineering</span>
+              <h3>Why human-in-the-loop beats blind automation</h3>
+              <blockquote>Never let an unattended bot auto-publish to your X account. One tone-deaf reply during breaking news erases months of trust.
+
+Let AI handle scanning and first drafts, keep final confirmation human. Here is my 15-minute daily setup:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Builds immediate credibility with experienced creators who value account safety.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="ai-agent-guardrail">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-con-likes-vs-views" data-vh-id="con-likes-vs-views">
+            <div>
+              <span class="vh-card-cat">Contrarian &amp; pitfalls</span>
+              <h3>Why high-like posts rarely drive the most followers</h3>
+              <blockquote>Reviewed my last [42] posts on X: the tweet with [1,800] likes brought [9] followers, while a tactical post with [160] likes brought [110].
+
+Likes measure entertainment; bookmark rate measures utility. What separated the two posts:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Challenges vanity metrics with a sharp numerical contrast.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="con-likes-vs-views">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-con-velocity-reversal" data-vh-id="con-velocity-reversal">
+            <div>
+              <span class="vh-card-cat">Contrarian &amp; pitfalls</span>
+              <h3>Total views vs. hourly velocity rank reversal</h3>
+              <blockquote>Chasing total view counts usually puts you at the tail end of a trend.
+
+Post A has 20K views after 10 hours (2K/h). Post B hit 5K views in 30 minutes (10K/h) - moving 5x faster. How to spot breakout topics in the first hour:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Explains a high-leverage growth metric in two crisp sentences.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="con-velocity-reversal">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-con-small-account" data-vh-id="con-small-account">
+            <div>
+              <span class="vh-card-cat">Contrarian &amp; pitfalls</span>
+              <h3>Stop copying how 100K-follower accounts write</h3>
+              <blockquote>Under [1,000] followers, copying one-liner tweets from 100K accounts is a trap. Big accounts ride authority; small accounts break out on density.
+
+Study posts reaching [20x] more views than the author’s follower count. They share three traits:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Directly addresses small creators and redirects them to breakout ratios.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="con-small-account">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-con-link-placement" data-vh-id="con-link-placement">
+            <div>
+              <span class="vh-card-cat">Contrarian &amp; pitfalls</span>
+              <h3>How to share external links without killing readership</h3>
+              <blockquote>Creators blame external links whenever a launch post flops, yet the post itself is just a slogan plus a bare URL.
+
+Give the full takeaway or worked example inside the post first so it stands on its own. Compare these two drafts:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Replaces algorithm superstition with actionable editorial craft.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="con-link-placement">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-data-90d-rolling" data-vh-id="data-90d-rolling">
+            <div>
+              <span class="vh-card-cat">Metrics &amp; teardowns</span>
+              <h3>Why your 90-day verified impressions drop overnight</h3>
+              <blockquote>A creator asked yesterday: &quot;I posted all week - why did my 90-day verified impressions drop by [8,000] overnight?&quot;
+
+Because day 91 just rolled off the window. Unless today beats the day expiring 90 days ago, your total falls. How to model your pace:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Answers an exact point of confusion for creators chasing the 500K threshold.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="data-90d-rolling">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-data-teardown-30" data-vh-id="data-teardown-30">
+            <div>
+              <span class="vh-card-cat">Metrics &amp; teardowns</span>
+              <h3>Patterns from 30 most-bookmarked X Articles</h3>
+              <blockquote>I pulled the [30] most-bookmarked X Articles this week into a sheet. Every top-[5] piece opened with a concrete claim in line one - zero throat-clearing introductions.
+
+Four structural patterns across the highest-save articles:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Synthesizing a concrete sample of 30 winners saves readers hours of research.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="data-teardown-30">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-data-posting-window" data-vh-id="data-posting-window">
+            <div>
+              <span class="vh-card-cat">Metrics &amp; teardowns</span>
+              <h3>Matching native X schedule slots to reader active hours</h3>
+              <blockquote>Publishing a thread at [11:30 PM] impulsively vs. scheduling it for [9:15 AM] changed first-hour velocity by [3.4x] on my account.
+
+After reviewing a [60]-post timing heatmap, here are three rules I use when queuing drafts:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Concrete timing multiplier makes scheduling discipline tangible.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="data-posting-window">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-data-reply-roi" data-vh-id="data-reply-roi">
+            <div>
+              <span class="vh-card-cat">Metrics &amp; teardowns</span>
+              <h3> thoughtful replies on rising posts vs. shouting into the void</h3>
+              <blockquote>From 0 to [500] followers, five solo posts a day lose to [10] substantive replies on rising niche posts under an hour old.
+
+Skip &quot;Great post!&quot; - add a missing edge case, number, or screenshot. My two-week log:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Gives early accounts a repeatable daily action with clear quality bars.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="data-reply-roi">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-story-wrong-email" data-vh-id="story-wrong-email">
+            <div>
+              <span class="vh-card-cat">First-hand stories</span>
+              <h3>Owning a production mistake and the recovery steps</h3>
+              <blockquote>Thursday afternoon I shipped a dumb bug: [an unthrottled refresh handler] went live and triggered [3] user reports in ten minutes.
+
+Rolled back in [25] minutes, wrote a regression test, and replied to every report. Full post-mortem so you skip this trap:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Candid engineering post-mortems earn deep trust and bookmarks.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="story-wrong-email">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-story-print-edit" data-vh-id="story-print-edit">
+            <div>
+              <span class="vh-card-cat">First-hand stories</span>
+              <h3>The two-pen editing test for cutting fluff</h3>
+              <blockquote>I printed a week of drafts with two pens: blue for details only I lived through, red for steps a reader could try today.
+
+My opening three paragraphs had zero ink on them. Deleting them and starting at line four changed everything:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Memorable visual editing technique anyone can apply immediately.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="story-print-edit">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-story-font-1li" data-vh-id="story-font-1li">
+            <div>
+              <span class="vh-card-cat">First-hand stories</span>
+              <h3>Obsessing over one tiny craft detail users feel</h3>
+              <blockquote>Spent last evening testing typefaces on a [320px] screen until `1`, `l`, `I` and tabular columns aligned cleanly without jitter.
+
+Most visitors never name `tabular-nums`, yet they feel it scanning a ranking table. Four tiny CSS details worth sweating:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Craft-focused storytelling resonates strongly with builders and designers.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="story-font-1li">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-story-migration" data-vh-id="story-migration">
+            <div>
+              <span class="vh-card-cat">First-hand stories</span>
+              <h3>Moving workflows before a tool shuts down</h3>
+              <blockquote>After seeing the [January 31 shutdown] notice on our old tool, I spent [40] minutes tonight backing up drafts, saved lists and queued posts.
+
+Heads-up: CSV exports miss scheduled time zones unless checked separately. My 5-step backup checklist:</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Timely, helpful migration checklist readers share with teammates.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="story-migration">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-play-search-ops" data-vh-id="play-search-ops">
+            <div>
+              <span class="vh-card-cat">Playbooks &amp; steps</span>
+              <h3>Five X search operator combos worth bookmarking</h3>
+              <blockquote>The native X search bar is a goldmine once you stop typing bare keywords.
+
+Combine these [4] operators to surface any creator’s highest-signal original posts in ten seconds:
+
+1. `from:handle -filter:replies -filter:retweets`</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Delivers value inside the hook itself by revealing the first operator immediately.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="play-search-ops">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-play-preflight-5" data-vh-id="play-preflight-5">
+            <div>
+              <span class="vh-card-cat">Playbooks &amp; steps</span>
+              <h3>The 15-second pre-flight check before hitting Post</h3>
+              <blockquote>Before clicking Post on X, I run a 15-second pre-flight check:
+
+- Do lines 1-2 state a concrete outcome or observation?
+- Is weighted length within 280 (CJK/emoji = 2, any URL = 23)?
+- At most 1-2 hashtags?
+- Zero filler transitions?</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Crisp bullet checklist readers save and revisit.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="play-preflight-5">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-play-thread-structure" data-vh-id="play-thread-structure">
+            <div>
+              <span class="vh-card-cat">Playbooks &amp; steps</span>
+              <h3>How to pace a 5-post X thread without losing readers</h3>
+              <blockquote>Most [5]-post threads lose readers on post #2 because it backtracks into background exposition.
+
+Use this pacing instead:
+- Post 1: Final result or sharpest contrast
+- Post 2: Strongest proof or step one
+- Posts 3-4: Edge cases &amp; fixes
+- Last post: Verifiable link or summary</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Demonstrates clean formatting while teaching thread pacing.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="play-thread-structure">Load into editor ↑</button>
+            </div>
+          </article>
+          <article class="vh-card" id="hook-play-weekly-review" data-vh-id="play-weekly-review">
+            <div>
+              <span class="vh-card-cat">Playbooks &amp; steps</span>
+              <h3>A 20-minute Sunday X review routine</h3>
+              <blockquote>Every Sunday I spend 20 minutes checking just three signals for next week’s X queue:
+
+1. Which post converted the most followers per 1,000 views?
+2. Which post cleared a [0.5%] save rate, and why?
+3. What new pain point broke out on small accounts this week?</blockquote>
+            </div>
+            <div>
+              <p class="vh-card-why">Calm, sustainable system that serious creators adopt and share.</p>
+              <button type="button" class="vh-use-btn" data-vh-use="play-weekly-review">Load into editor ↑</button>
+            </div>
+          </article>
+        </div>
+        <p id="vh-empty" hidden>No matching templates. Try a shorter keyword or select All.</p>
+      </section>
+
+      <section class="seo-cta-banner">
+        <h2>Clone creator writing voices directly inside the X sidebar</h2>
+        <p>Install XPilot for Chrome to extract reusable style cards from your own top posts or any benchmark creator, batch-draft with built-in X Grok ($0 extra model fee), and schedule natively on X.</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=tool_viral_hooks_cta_en">Add to Chrome ↗</a>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">Viral hooks &amp; persona FAQ</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>Will using hook templates make my posts sound generic or AI-generated?</span></summary>
+            <p>Posts sound robotic when they rely on vague clichés (&quot;In today's fast-paced world&quot;, &quot;game-changer&quot;) instead of lived specifics. Every template here uses `[brackets]` for your own metrics, verbatim customer quotes, and edge cases so the structure hooks readers while the proof stays 100% yours.</p>
+          </details>
+          <details>
+            <summary><span>How do I use the 3-line Writing Persona Card inside XPilot?</span></summary>
+            <p>Pick your opening style, sentence pacing, and anti-cliché guardrails on the right, copy the 3-line card, and paste it into a custom persona in XPilot’s sidebar writing workspace—or directly into your Grok, Claude, or ChatGPT system instructions.</p>
+          </details>
+          <details>
+            <summary><span>Does XPilot upload or track the drafts I edit on this page?</span></summary>
+            <p>No. This tool omits third-party analytics scripts and processes everything locally inside your browser tab without writing text to URLs or external servers.</p>
+          </details>
+          <details>
+            <summary><span>What if my customized draft exceeds 280 weighted characters?</span></summary>
+            <p>Standard X posts cap at 280 weighted characters (CJK and emoji count as 2; any URL counts as 23). Copy your draft and open XPilot Creator Studio to split longer notes cleanly into a numbered thread.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/en/extension/">Install XPilot</a>
+      <a href="/en/boards/speed/">X trend rankings</a>
+      <a href="/en/studio/">Creator studio</a>
+      <a href="/en/tools/">Tools & Directory</a>
+      <a href="/en/features/top-tweets-by-user/">Top posts by user</a>
+      <a href="/en/tools/x-viral-hooks/">Viral hooks & voice lab</a>
+      <a href="/en/tools/x-post-checker/">Character counter</a>
+      <a href="/en/tools/x-payout-calculator/">X payout calculator</a>
+      <a href="/en/features/x-trend-finder/">X Trend Finder</a>
+      <a href="/en/tools/#visibility">Shadowban check</a>
+      <a href="/en/changelog/">Changelog & security</a>
+      <a href="/en/vs/twemex/">vs. Twemex</a>
+      <a href="/en/vs/typefully-tweethunter/">vs. Tweet Hunter</a>
+      <a href="/en/pricing/">Pricing</a>
+      <a href="/account/">Account</a>
+      <a href="/en/terms.html">Terms</a>
+      <a href="/en/privacy.html">Privacy</a>
+      <a href="/en/refund.html">Refunds</a>
+      <a href="mailto:xiatiantian0809@gmail.com">Support ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

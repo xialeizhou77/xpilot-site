@@ -18,7 +18,9 @@ const DIRECTORY_TOOLS = [
     tagEn: 'Official · 7-day free trial',
   },
   { cat: 'reading', nameZh: '推特高级搜索', nameEn: 'X advanced search', descZh: '按作者、日期、关键词和点赞数生成 X 搜索指令，查找历史推文。', descEn: 'Find older Twitter posts by author, date, keyword and minimum likes.', url: '/tools/x-search-builder/', internal: true },
-  { cat: 'writing', nameZh: '推文字数检查', nameEn: 'Tweet character counter', descZh: '在本机预估 X 帖子的加权字数，检查链接和超过 280 的部分。', descEn: 'Estimate the weighted length of an X post and check links and text beyond 280.', url: '/tools/x-post-checker/', internal: true },
+  { cat: 'analytics', nameZh: '查博主热门原创推文', icon: 'people', nameEn: 'Creator top posts finder', descZh: '输入 @用户名匹配跨榜爆款，一键生成排除回复的近 7 天、30 天原创查询。', descEn: 'Match any @handle against live rankings and generate 7d/30d zero-reply queries.', url: '/features/top-tweets-by-user/', internal: true },
+  { cat: 'writing', nameZh: 'X 爆款钩子与分身库', nameEn: 'X viral hooks & persona lab', descZh: '24 套去 AI 味开头填空工作台，实时测算 280 字数并生成 3 行写作分身提示词。', descEn: 'Customize 24 high-retention opening hooks and build a 3-line anti-AI persona card.', url: '/tools/x-viral-hooks/', internal: true },
+  { cat: 'writing', nameZh: '推文字数检查', nameEn: 'Tweet character counter', descZh: '在本机预估 X 帖子的加权字数，预览信息流折叠线、检查链接与超长部分。', descEn: 'Estimate weighted X post length, preview feed fold cutoff and strip external links.', url: '/tools/x-post-checker/', internal: true },
   { cat: 'analytics', nameZh: 'X 收益计算器', nameEn: 'X payout calculator', descZh: '按近 90 天认证用户首页曝光估算 50 万次达标天数，模拟获批后的双周收益。', descEn: 'Forecast when 90-day verified Home impressions reach 500,000 and model 14-day payouts.', url: '/tools/x-payout-calculator/', internal: true },
   { cat: 'extension', nameZh: 'X Viral Monitor', icon: 'trend', nameEn: 'X Viral Monitor', descZh: 'X 爆款监测插件，按小时查看帖子曝光增速。', descEn: 'Track viral posts on X and view hourly impression velocity.', url: 'https://chromewebstore.google.com/search/X%20Viral%20Monitor' },
   { cat: 'extension', nameZh: '互关检测助手 · 取关追踪', icon: 'people', nameEn: 'Mutual Follow Tracker', descZh: '找出取消互关的账号，区分取关与账号受限。', descEn: 'Detect unfollowed accounts and distinguish unfollows from restricted profiles.', url: 'https://chromewebstore.google.com/search/twitter%20unfollow%20checker' },
@@ -115,8 +117,10 @@ function renderToolsDirectoryPage(lang) {
 
   const taskRows = isZh
     ? [
+      ['查某位博主近 7 天或 30 天最火的原创推文', '博主热门原创查询器', '输入 @用户名即时核对 7 大实时热榜在榜记录，并生成自动剔除回复与转推的原创检索指令。', `${pfx}/features/top-tweets-by-user/`, '打开博主查询器 →'],
+      ['解决第一句卡壳与提炼去 AI 味写作分身', 'X 爆款钩子与分身模板库', '内置 24 套跨赛道开头填空模板与 3 行写作分身生成器，纯本地测算 280 加权字数。', `${pfx}/tools/x-viral-hooks/`, '打开钩子与分身库 →'],
       ['按作者、日期或点赞数找旧推文', '推特高级搜索生成器', '免登录本地拼接 from:、since:、until:、min_faves: 与 -filter:replies 指令，一键打开 X 热门或最新结果。', `${pfx}/tools/x-search-builder/`, '打开搜索生成器 →'],
-      ['检查中英文、表情与外链是否超 280 字', '推文 280 字数计算器', '按 X 加权规则（英文 1、汉字与表情 2、链接固定 23）在浏览器本地标出超长部分并支持一键移除站外链接。', `${pfx}/tools/x-post-checker/`, '打开字数计算器 →'],
+      ['检查中英文、表情与外链是否超 280 字', '推文 280 字数计算器', '按 X 加权规则（英文 1、汉字与表情 2、链接固定 23）实时预览信息流卡片并支持一键移除站外链接。', `${pfx}/tools/x-post-checker/`, '打开字数计算器 →'],
       ['估算何时达到 90 天 50 万曝光与收益门槛', 'X 原创内容奖励计算器', '按近 90 天已认证用户首页时间线曝光（不含回复）与 500 认证粉丝核对达标天数，并可模拟获批后的 14 天收益。', `${pfx}/tools/x-payout-calculator/`, '打开奖励计算器 →'],
       ['核对公开主页、帖子与回复是否可见', 'X 账号公开可见性检测', '输入 @用户名即可核查主页公开状态、近期帖子直链与原帖下可见回复，无需登录 X。', `${pfx}/tools/#visibility`, '开始检测 →'],
       ['发现近 24 小时飙升帖与低粉黑马', '7 大 X 实时热榜', '按每小时浏览量、曝光倍数、收藏率和单日涨粉对比热门推文、X Articles 长文与成长博主。', `${pfx}/boards/speed/`, '查看 24h 飙升榜 →'],
@@ -124,8 +128,10 @@ function renderToolsDirectoryPage(lang) {
       ['在 X 信息流直接看每小时流速与博主 7 天榜', 'XPilot Chrome 插件', '刷推时在帖子旁查看每小时浏览量、博主 7 天热门原创、关键词巡检、Option+P 字数检查与原生排期。', `${pfx}/extension/`, '查看插件指南 →'],
     ]
     : [
+      ['Find any creator’s top originals from 7 or 30 days', 'Creator top posts finder', 'Match any @handle across seven live rankings and generate zero-reply 7-day or 30-day search queries locally.', `${pfx}/features/top-tweets-by-user/`, 'Open creator lookup →'],
+      ['Fix weak first lines & build an anti-AI persona', 'X viral hooks & persona lab', 'Customize 24 opening hook templates with a live 280-char meter and generate a 3-line writing persona prompt.', `${pfx}/tools/x-viral-hooks/`, 'Open hooks & voice lab →'],
       ['Find old tweets by author, date or likes', 'X advanced search builder', 'Combine from:, since:, until:, min_faves: and -filter:replies locally, then copy or open Top and Latest results on X.', `${pfx}/tools/x-search-builder/`, 'Open search builder →'],
-      ['Check 280 weighted characters & t.co links', 'Tweet character counter', 'Count English (1), CJK and emoji (2) and links (23) locally in your browser, highlight overflow and strip external links.', `${pfx}/tools/x-post-checker/`, 'Open character counter →'],
+      ['Check 280 weighted characters & t.co links', 'Tweet character counter', 'Count English (1), CJK and emoji (2) and links (23) with a live X feed preview, highlight overflow and strip external links.', `${pfx}/tools/x-post-checker/`, 'Open character counter →'],
       ['Forecast 90-day 500k impressions & rewards', 'X Original Content Rewards calculator', 'Project when rolling 90-day verified Home Timeline impressions (excluding replies) hit 500,000, track 500 verified followers and model 14-day payouts.', `${pfx}/tools/x-payout-calculator/`, 'Open rewards calculator →'],
       ['Inspect public profile & reply visibility', 'X account visibility check', 'Enter any public @handle to inspect profile availability, post permalinks and matching replies without signing in to X.', `${pfx}/tools/#visibility`, 'Run visibility check →'],
       ['Spot fast-moving posts & small-account breakouts', 'Seven live X boards', 'Compare hourly views, views-to-followers breakout ratios, bookmark rates and daily creator gains across seven boards.', `${pfx}/boards/speed/`, 'Browse 24h trending →'],
@@ -142,7 +148,7 @@ function renderToolsDirectoryPage(lang) {
 
   function actionLabel(item) {
     if (item.url === '/tools/#visibility') return t('开始检测', 'Check visibility');
-    if (item.url.startsWith('/tools/')) return t('使用工具', 'Open tool');
+    if (item.url === '/features/top-tweets-by-user/' || item.url.startsWith('/tools/')) return t('使用工具', 'Open tool');
     if (item.url.includes('#th-migration-heading')) return t('迁移指南', 'Migration guide');
     if (item.internal) return t('查看对比', 'Compare tools');
     if (item.url.startsWith('https://chromewebstore.google.com/search/')) return t('在商店中搜索', 'Search Chrome Web Store');

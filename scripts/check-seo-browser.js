@@ -171,6 +171,26 @@ async function tools(page, home, zh) {
   assert.equal(await page.innerText('#py-kpi-biweekly'), '$30.00');
   await checkLayout(page);
 
+  await open(page, home + 'features/top-tweets-by-user/', zh);
+  await page.locator('[data-cl-sample]').first().click();
+  assert.ok(await page.isEnabled('#cl-open-top'));
+  assert.match(await page.innerText('#cl-query-out'), /^from:[A-Za-z0-9_]+ since:\d{4}-\d{2}-\d{2} -filter:replies -filter:retweets$/);
+  await checkLayout(page);
+
+  await open(page, home + 'tools/x-viral-hooks/', zh);
+  assert.equal(await page.innerText('#vh-count'), '24');
+  await page.click('[data-vh-cat="indie"]');
+  assert.equal(await page.innerText('#vh-count'), '4');
+  await page.locator('[data-vh-use]').first().click();
+  assert.ok(await page.isEnabled('#vh-copy'));
+  assert.ok((await page.inputValue('#vh-persona-out')).includes('1. '));
+  await checkLayout(page);
+
+  await open(page, home + 'changelog/', zh);
+  await page.click('[data-clg-filter="studio"]');
+  assert.ok(await page.locator('.clg-entry:visible').count() >= 2);
+  await checkLayout(page);
+
   await open(page, home, zh);
   await page.locator('.xb-peek').first().click();
   await page.waitForSelector('#xp-inspector[open]');

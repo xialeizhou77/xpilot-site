@@ -184,7 +184,7 @@ async function exercise(browser, lang, width) {
         getComputedStyle(document.querySelector('.brand .n-mark')).color,
         getComputedStyle(document.querySelector('#site-header')).backgroundColor
       ]);
-      assert.deepEqual(theme, ['rgb(245, 248, 252)', 'rgb(23, 99, 250)', 'rgb(255, 255, 255)']);
+      assert.deepEqual(theme, ['rgb(244, 247, 252)', 'rgb(19, 88, 242)', 'rgba(255, 255, 255, 0.86)']);
     };
     await visit('admin');
     await visible('#admin-root[data-view=login]');

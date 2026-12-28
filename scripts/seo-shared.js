@@ -6,7 +6,7 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '191';
+const ASSET_VER = '192';
 const shareImage = lang => `${SITE_ORIGIN}/assets/site-${lang === 'zh' ? 'zh' : 'en'}.png?v=boards1`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 
@@ -322,7 +322,7 @@ function renderHead({
 
   const publicPath = noindex ? '/404.html' : new URL(canonical).pathname;
   // Search terms, drafts and post analytics stay out of third-party analytics.
-  const localTool = ['/studio/', '/tools/x-search-builder/', '/tools/x-post-checker/'].includes(basePath);
+  const localTool = ['/studio/', '/tools/x-search-builder/', '/tools/x-post-checker/', '/tools/x-viral-hooks/', '/features/top-tweets-by-user/'].includes(basePath);
   const ga4Tags = localTool ? '' : `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}',window.xpAnalyticsPage);}</script>`;
 
@@ -415,10 +415,13 @@ function renderFooter(lang) {
       <a href="${pfx}/boards/speed/">${isZh ? '推特热榜数据' : 'X trend rankings'}</a>
       <a href="${pfx}/studio/">${isZh ? '创作台' : 'Creator studio'}</a>
       <a href="${pfx}/tools/">${isZh ? '工具与插件导航' : 'Tools & Directory'}</a>
+      <a href="${pfx}/features/top-tweets-by-user/">${isZh ? '查博主热门推文' : 'Top posts by user'}</a>
+      <a href="${pfx}/tools/x-viral-hooks/">${isZh ? '爆款钩子与分身库' : 'Viral hooks & voice lab'}</a>
+      <a href="${pfx}/tools/x-post-checker/">${isZh ? '推文字数检查' : 'Character counter'}</a>
       <a href="${pfx}/tools/x-payout-calculator/">${isZh ? 'X 收益计算器' : 'X payout calculator'}</a>
       <a href="${pfx}/features/x-trend-finder/">${isZh ? '热点指南' : 'X Trend Finder'}</a>
       <a href="${pfx}/tools/#visibility">${isZh ? '账号限流检测' : 'Shadowban check'}</a>
-      <a href="${pfx}/#faq">${isZh ? '常见问题' : 'FAQ'}</a>
+      <a href="${pfx}/changelog/">${isZh ? '更新日志与安全' : 'Changelog & security'}</a>
       <a href="${pfx}/vs/twemex/">${isZh ? '对比 Twemex' : 'vs. Twemex'}</a>
       <a href="${pfx}/vs/typefully-tweethunter/">${isZh ? '对比 Tweet Hunter' : 'vs. Tweet Hunter'}</a>
       <a href="${pfx}/pricing/">${isZh ? '价格' : 'Pricing'}</a>

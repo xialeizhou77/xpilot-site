@@ -101,6 +101,10 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
   const installRail = esc(cwsUrl('home_rail_plugin_' + lang));
   const installFoot = esc(cwsUrl('home_board_footer_' + lang));
 
+  const totalBoardEntries = Object.values(data.lists).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+  const topSpeedVal = Math.max(0, ...data.lists.speed.map(r => Number(r.viewsPerHour ?? parseCount(r.metric)) || 0));
+  const topSpeedLabel = topSpeedVal > 0 ? compact(topSpeedVal) + t('/时', '/h') : '—';
+
   const tabsDef = [
     ['speed', t('24h 飙升榜', 'Trending 24h')],
     ['views', t('24h 曝光榜', 'Most viewed')],
@@ -152,12 +156,23 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
       </li>`).join('');
 
   const articlesCount = data.lists.articles.length;
+  const regionNames = {
+    cn: t('中文原创', 'Chinese Original'),
+    trans: t('海外精译', 'Translated'),
+    gl: t('全球长文', 'Global Essay'),
+  };
   const initialArticlesHtml = lists.articles.map((row, idx) => {
       const rank = idx + 1;
-      const cover = row.createdAt ? new Date(row.createdAt).toISOString().slice(0, 10) : t('X 长文', 'X Article');
+      const dateLabel = row.createdAt ? new Date(row.createdAt).toISOString().slice(5, 10).replace('-', '/') : '';
+      const regLabel = regionNames[row.region] || t('X 深度长文', 'X Longform');
+      const whoLabel = row.handle || row.author || 'X Article';
       return `<a class="xb-art-card" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">
         <div class="xb-art-cover">
-          <div class="xb-art-cover-ph"><span>${cover}</span></div>
+          <div class="xb-art-cover-ph">
+            <span class="xb-art-ph-meta"><b>${esc(regLabel)}</b>${dateLabel ? `<i>${esc(dateLabel)}</i>` : ''}</span>
+            <span class="xb-art-ph-quote">${esc(row.title)}</span>
+            <span class="xb-art-ph-foot">${esc(whoLabel)}</span>
+          </div>
           <span class="xb-art-rank" data-rank="${rank}">${rank}</span>
         </div>
         <div class="xb-art-body">
@@ -200,13 +215,19 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
     <section class="xb-banner" aria-labelledby="xb-headline">
       <img class="xb-banner-bg" src="/assets/hero-flight.jpg" width="2172" height="724" alt="${t('蓝色纸飞机飞过雪山', 'A blue paper plane over snow-capped peaks')}" aria-hidden="true" fetchpriority="high">
       <div class="xb-banner-inner">
-        <h1 id="xb-headline">${t('用 XPilot 看<span>推特热榜</span>', 'XPilot <span>for X (Twitter)</span>')}</h1>
-        <p class="xb-banner-sub">${t('免费查 X 热门推文。用 Chrome 插件跟踪博主、写稿和排期。', 'Explore seven free boards. Draft and schedule posts in Chrome.')}</p>
+        <h1 id="xb-headline">${t('用 XPilot 看<span>推特热榜与爆款流速</span>', 'XPilot <span>for X (Twitter)</span>')}</h1>
+        <p class="xb-banner-sub">${t('免登录浏览 7 大 X 实时榜单与长文库；装入 Chrome 侧栏即可看每小时浏览量、查博主 7 天爆款、AI 分身写稿与原生排期。', 'Explore seven live X rankings and top articles for free. Add the Chrome sidebar for hourly views, 7-day creator tops, AI voice drafting and native scheduling.')}</p>
         <div class="xb-banner-actions">
           <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
           <button id="xb-copy-install" type="button" class="xb-banner-cta" hidden>${ico('copy')}${t('复制安装链接', 'Copy install link')}</button>
           <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
-          <small>${t('免费试用 7 天 · 无需绑卡','7 days free · No card needed')}</small>
+          <small>${t('免费试用 7 天 · 无需绑卡 · 普通 X 账号可用','7 days free · No card needed · Works on free X')}</small>
+        </div>
+        <div class="xb-banner-telemetry" aria-label="${t('榜单实时概况', 'Live board overview')}">
+          <a href="#boards"><strong>7</strong> ${t(`大榜单 · ${totalBoardEntries} 条样本`, `live boards · ${totalBoardEntries} ranked entries`)}</a>
+          <a href="${prefix}/boards/speed/">${t('榜首流速', 'Peak pace')} <strong>${esc(topSpeedLabel)}</strong></a>
+          <a href="#articles-gallery"><strong>${articlesCount}</strong> ${t('篇高收藏长文', 'featured X Articles')}</a>
+          <a href="${prefix}/features/top-tweets-by-user/">${t('查任意博主 7 天热门帖 →', 'Find top posts by @handle →')}</a>
         </div>
         <div id="xb-install-hint" role="status" hidden></div>
       </div>
@@ -286,8 +307,11 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
           </div>
           <div class="xb-table-foot">
             <span>${t('数据来自 xbangdan.com', 'Data from xbangdan.com')} · <a href="${prefix}/features/x-trend-finder/">${t('指标说明', 'Metrics guide')}</a></span>
-            <a id="xb-full-board" href="${prefix}/boards/speed/">${t('完整榜单与数据', 'Full rankings and data')} ↗</a>
-            <a href="${installFoot}">${t('免费安装 XPilot ↗', 'Install XPilot for Chrome ↗')}</a>
+            <span class="xb-foot-actions">
+              <button type="button" id="xb-export-csv" class="xb-export-btn" hidden>${t('导出当前榜单 CSV', 'Export board CSV')}</button>
+              <a id="xb-full-board" href="${prefix}/boards/speed/">${t('完整榜单与数据', 'Full rankings and data')} ↗</a>
+              <a href="${installFoot}">${t('免费安装 XPilot ↗', 'Install XPilot for Chrome ↗')}</a>
+            </span>
           </div>
         </div>
 

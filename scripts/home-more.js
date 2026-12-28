@@ -8,10 +8,42 @@ const symbols = {
   finder: 'M3 17l6-6 4 4 8-9m-7 0h7v7',
   creator: 'M5 20v-1a7 5 0 0 1 14 0v1M16 7.5a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z',
   compare: 'M3 7h17l-4-4m5 14H4l4 4',
+  spark: 'M12 3l2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3Z',
+  shield: 'M12 3 4 6.5v5.3c0 4.8 3.4 8.8 8 10.2 4.6-1.4 8-5.4 8-10.2V6.5Z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2',
 };
 
 function icon(name) {
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[name]}"/></svg>`;
+}
+
+function renderWorkflow(zh, base) {
+  const steps = zh ? [
+    ['01', '发现起量信号', '免蓝 V 刷 24h 热榜，或在 X 信息流看每小时曝光流速（如 12.4K/h），第一时间锁定破圈选题。', `${base}/boards/speed/`, '看 24h 飙升榜'],
+    ['02', '拆解博主代表作', '点帖子旁「7天榜」按浏览量排该博主近一周原创，或在分身写稿页查看近 30 天曝光前 10。', `${base}/features/top-tweets-by-user/`, '查博主热门原创'],
+    ['03', '去 AI 味分身拟稿', '复用爆款开头钩子与 3 行写作分身卡，调用内置免费 X Grok 或自有 API 批量生成多角度草稿。', `${base}/tools/x-viral-hooks/`, '打开爆款钩子库'],
+    ['04', '体检并入原生排期', '按 Option+P 离线核对 280 加权字数与外链，逐条确认时间后写入 X 原生定时队列。', `${base}/tools/x-post-checker/`, '试推文字数体检'],
+  ] : [
+    ['01', 'Catch early velocity', 'Spot posts surging in views per hour (e.g. 12.4K/h) across seven live boards or right inside your X feed—no X Premium required.', `${base}/boards/speed/`, 'Browse 24h speed'],
+    ['02', 'Rank creator winners', 'Click “7d top” beside any post to rank that creator’s weekly originals by views, or inspect their 30-day top 10 in the workspace.', `${base}/features/top-tweets-by-user/`, 'Lookup creator tops'],
+    ['03', 'Draft in your voice', 'Pair proven opening hooks with a 3-line persona card, then draft with built-in X Grok ($0 extra model fee) or your own API key.', `${base}/tools/x-viral-hooks/`, 'Open hook & voice lab'],
+    ['04', 'Audit & native queue', 'Press Option+P to check 280 weighted chars and t.co links offline, then review timing before adding to X’s native scheduler.', `${base}/tools/x-post-checker/`, 'Try post pre-flight'],
+  ];
+  return `
+    <section id="workflow" class="xm-section xm-workflow" aria-labelledby="xm-wf-title">
+      <div class="xm-resources-head">
+        <h2 id="xm-wf-title">${zh ? '从发现热点到排期发布，四步闭环' : 'From early signal to scheduled post in four steps'}</h2>
+        <a href="${base}/changelog/">${zh ? '查看 v1.3.29 更新与本地安全架构' : 'See v1.3.29 changelog & local-first architecture'}${icon('arrow')}</a>
+      </div>
+      <ol class="xm-wf-grid">
+        ${steps.map(([num, h3, desc, href, cta]) => `<li class="xm-wf-card">
+          <span class="xm-wf-num">${num}</span>
+          <h3>${esc(h3)}</h3>
+          <p>${esc(desc)}</p>
+          <a href="${href}">${esc(cta)} →</a>
+        </li>`).join('\n        ')}
+      </ol>
+    </section>`;
 }
 
 function renderWalkthrough(zh) {
@@ -86,12 +118,15 @@ function renderWalkthrough(zh) {
 
 function renderResources(zh, base) {
   const guides = [
-    ['finder', '/tools/x-search-builder/', '推特高级搜索', 'X advanced search', '按作者、日期和点赞数找旧帖', 'Find posts by author, date and likes'],
-    ['compare', '/tools/x-post-checker/', '推文字数检查', 'Tweet character counter', '查看中英文、表情和链接占用的字数', 'Check text, emoji and links'],
-    ['creator', '/extension/', 'XPilot 插件安装指南', 'Install XPilot for Chrome', '核对商店 ID，打开侧栏，试用快捷键', 'Verify the listing and test the sidebar'],
-    ['finder', '/features/x-trend-finder/', '热点指南', 'Trend discovery guide', '怎么看每小时浏览量和 7 天榜', 'Read hourly views and creator rankings'],
-    ['creator', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主分析功能', 'Compare creator analytics on X'],
-    ['compare', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移指南', 'Migrating from Tweet Hunter', '数据备份清单，XPilot 与 Typefully 对比', 'Backups and a Typefully comparison'],
+    ['creator', '/features/top-tweets-by-user/', '查博主热门原创推文', 'Find top posts by user', '按 @用户名匹配跨榜爆款与 7/30 天原创检索', 'Match live ranked posts & 7d/30d original queries'],
+    ['spark', '/tools/x-viral-hooks/', 'X 爆款钩子与分身模板库', 'Viral hooks & voice lab', '24 套去 AI 味开头填空与 3 行写作分身生成', '24 hook templates & 3-line writing persona builder'],
+    ['finder', '/tools/x-search-builder/', '推特高级搜索生成器', 'X advanced search', '按作者、日期和点赞数找历史推文', 'Find posts by author, date and likes'],
+    ['compare', '/tools/x-post-checker/', '推文字数与折叠预览', 'Tweet character counter', '280 加权计数、外链清理与 X 信息流卡片预览', 'Weighted count, links & live X card preview'],
+    ['clock', '/tools/x-payout-calculator/', 'X 原创内容奖励计算器', 'X rewards calculator', '测算 90 天 50 万认证曝光达标天数与双周收益', 'Forecast 90-day 500K impressions & 14d payouts'],
+    ['creator', '/extension/', 'XPilot 插件安装指南', 'Install XPilot for Chrome', '核对商店 ID，打开侧栏，实测 Option+P 快捷键', 'Verify Store ID, open sidebar & test Option+P'],
+    ['finder', '/features/x-trend-finder/', '热点流速对比指南', 'Trend discovery guide', '双帖每小时浏览量计算器与 6 分钟保底算法', 'Two-post views/hr comparator & 7d workflow'],
+    ['compare', '/vs/twemex/', 'XPilot 与 Twemex', 'XPilot vs. Twemex', '对比两款侧栏工具的博主代表作与搜索时间窗', 'Compare sidebar creator rankings & time windows'],
+    ['shield', '/vs/typefully-tweethunter/', 'Tweet Hunter 迁移指南', 'Migrating from Tweet Hunter', '2027-01-31 停服备份清单与 Typefully 选型对比', 'Pre-shutdown CSV checklist & Typefully comparison'],
   ];
   const list = links => links.map(([key, path, title, englishTitle, desc, englishDesc]) => `
           <a class="xm-link" href="${base}${path}">
@@ -148,7 +183,8 @@ function renderPasses(zh, base) {
 module.exports = function more(lang, faqs) {
   const zh = lang === 'zh';
   const base = zh ? '' : '/en';
-  return `${renderWalkthrough(zh)}
+  return `${renderWorkflow(zh, base)}
+    ${renderWalkthrough(zh)}
     ${renderResources(zh, base)}
     ${renderPasses(zh, base)}
     <section id="faq" class="xm-section xm-split" aria-labelledby="xm-faq-title">

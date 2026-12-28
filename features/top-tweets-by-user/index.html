@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <script>(function cleanPublicLocation(route) {
+  try {
+    const url = new URL(location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    const page = new URL(route, url.origin);
+    const query = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (query.has(key)) continue;
+      if (key === 'lang' && /^(zh|en)([-_][a-z]{2})?$/i.test(value)) query.set(key, value);
+      if (key === 'demo' && /^(boards|viral|creator|voice|batch|plan|keyword|outreach|inbox|thread|likes|dashboard)$/.test(value)) query.set(key, value);
+      if (/^utm_(source|medium|campaign|content|id)$/.test(key)
+          && /^[a-z][a-z0-9 _.-]{0,39}$/i.test(value) && !/\d{8}/.test(value)) {
+        query.set(key, value);
+        page.searchParams.set(key, value);
+      }
+    }
+    url.search = query.toString();
+    // The studio only accepts an X status ID in a local draft handoff.
+    const reference = /^\/(en\/)?studio\/$/.test(route) &&
+      /^#write\?(?:saved=status(?:%3A|:)|post=)\d{1,22}$/i.test(url.hash);
+    if (!reference && !/^#[a-z][a-z0-9_-]{0,48}$/i.test(url.hash)) url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    const sources = {
+      v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
+      x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
+      bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
+      claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
+      producthunt: ['producthunt.com'], hackernews: ['news.ycombinator.com'], indiehackers: ['indiehackers.com'],
+      extension: [], direct: [], other: [],
+    };
+    const classify = (host) => {
+      if (!host) return '';
+      if (Object.hasOwn(sources, host)) return host;
+      // Prefer a specific service (gemini.google.com) over its parent domain.
+      const exact = Object.keys(sources).find(key => sources[key].includes(host));
+      return exact || Object.keys(sources).find(key => sources[key].some(domain => host.endsWith('.' + domain))) || '';
+    };
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (/^https?:$/.test(ref.protocol)) referrer = ref.origin + '/';
+    } catch {}
+    // This runs before locale.js. Its automatic navigation can replace the
+    // external referrer with xpilot.one. Carry only a known source label.
+    const tag = (query.get('utm_source') || '').toLowerCase();
+    const host = referrer && referrer !== url.origin + '/' ? new URL(referrer).hostname : '';
+    const source = classify(tag) || classify(host);
+    window.xpRefSource = source || (tag || host ? 'other' : 'direct');
+    if (route !== '/404.html') {
+      try {
+        const key = 'xp_redirect_source';
+        const prior = sessionStorage.getItem(key);
+        if (prior && Object.hasOwn(sources, prior) && !host && !tag) window.xpRefSource = prior;
+        if (source) sessionStorage.setItem(key, source);
+      } catch {}
+    }
+    window.xpAnalyticsPage = { page_location: page.href, page_referrer: referrer, page_path: route };
+  } catch {
+    // No configuration or collection when URL scrubbing is unavailable.
+  }
+})("/features/top-tweets-by-user/");</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="max-image-preview:large">
+  <title>怎么查推特博主热门推文？按浏览量排近 7 天与 30 天原创 | XPilot</title>
+  <meta name="description" content="输入任意 X（推特）@用户名，立即匹配当前 7 大热榜在榜推文，一键生成排除回复与转推的近 7 天、30 天原创检索指令，或用 XPilot 侧栏按浏览量直出博主 7 天榜与 30 天前 10。">
+  <link rel="canonical" href="https://xpilot.one/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xpilot.one/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="en" href="https://xpilot.one/en/features/top-tweets-by-user/">
+  <link rel="alternate" hreflang="x-default" href="https://xpilot.one/en/features/top-tweets-by-user/">
+  <link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt" title="XPilot LLMs Guide">
+  <script>// Inlined in the public <head> before paint. Utility pages defer this until
+// their language controls exist, ahead of app.js and auth.js.
+(() => {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+
+  const language = tag => /^(zh|en)(?:[-_]|$)/i.exec(tag || '')?.[1].toLowerCase();
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem('xpilot_site_lang_manual');
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {}
+    const tags = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    if (!tags.length) {
+      try { tags.push(Intl.DateTimeFormat().resolvedOptions().locale); } catch {}
+    }
+    return tags.map(language).find(Boolean) || 'en';
+  }
+
+  const requested = language(new URLSearchParams(location.search).get('lang'));
+  const noindex = document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    if (document.querySelector('[name="site-lang"]')) {
+      document.documentElement.lang = (requested || preferredLanguage()) === 'zh' ? 'zh-CN' : 'en';
+    }
+    return;
+  }
+
+  // Each public language has a permanent URL. Only explicit language choices
+  // may change it, regardless of browser locale, user agent or previous visits.
+  if (!requested || requested === language(document.documentElement.lang)) return;
+  const hreflang = requested === 'zh' ? 'zh-CN' : 'en';
+  const alternate = document.querySelector('link[rel="alternate"][hreflang="' + hreflang + '"]');
+  if (!alternate) return;
+  const path = new URL(alternate.href).pathname;
+  if (path !== location.pathname && !path.startsWith('//')) {
+    location.replace(path + location.search + location.hash);
+  }
+})();
+</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XPilot">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="怎么查推特博主热门推文？按浏览量排近 7 天与 30 天原创 | XPilot">
+  <meta property="og:description" content="输入任意 X（推特）@用户名，立即匹配当前 7 大热榜在榜推文，一键生成排除回复与转推的近 7 天、30 天原创检索指令，或用 XPilot 侧栏按浏览量直出博主 7 天榜与 30 天前 10。">
+  <meta property="og:url" content="https://xpilot.one/features/top-tweets-by-user/">
+  <meta property="og:image" content="https://xpilot.one/assets/site-zh.png?v=boards1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="XPilot 网站的七个 X 热榜、高级搜索与推文字数检查工具">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="怎么查推特博主热门推文？按浏览量排近 7 天与 30 天原创 | XPilot">
+  <meta name="twitter:description" content="输入任意 X（推特）@用户名，立即匹配当前 7 大热榜在榜推文，一键生成排除回复与转推的近 7 天、30 天原创检索指令，或用 XPilot 侧栏按浏览量直出博主 7 天榜与 30 天前 10。">
+  <meta name="twitter:image" content="https://xpilot.one/assets/site-zh.png?v=boards1">
+  <meta name="twitter:image:alt" content="XPilot 网站的七个 X 热榜、高级搜索与推文字数检查工具">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="stylesheet" href="/site.bundle.css?v=192">
+  <link rel="stylesheet" href="/library.css?v=192">
+  <link rel="stylesheet" href="/command-palette.css?v=192">
+  <link rel="stylesheet" href="/creator-lookup.css?v=192">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/features/top-tweets-by-user/#tool","url":"https://xpilot.one/features/top-tweets-by-user/","name":"XPilot 推特博主热门原创查询器","description":"输入任意 X（推特）@用户名，立即匹配当前 7 大热榜在榜推文，一键生成排除回复与转推的近 7 天、30 天原创检索指令，或用 XPilot 侧栏按浏览量直出博主 7 天榜与 30 天前 10。","inLanguage":"zh-CN","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot 首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"查博主热门原创","item":"https://xpilot.one/features/top-tweets-by-user/"}],"@id":"https://xpilot.one/features/top-tweets-by-user/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"X 自带高级搜索和 XPilot「7天榜」有什么区别？","acceptedAnswer":{"@type":"Answer","text":"X 搜索框支持 min_faves: 按点赞门槛筛选，但无法直接把某位博主近 7 天的原创推文按真实总浏览量（Views）从高到低排列。XPilot 侧栏的「7天榜」会自动剔除回复和转推，直接按公开浏览量列出该博主过去一周最受关注的原创帖；在分身写稿页选中该博主，还可查看近 30 天曝光前 10。"}},{"@type":"Question","name":"没有开通 X Premium 蓝 V，也能查别人的热门推文吗？","acceptedAnswer":{"@type":"Answer","text":"可以。本页在线查询工具无需登录即可拼接搜索指令并核对 24h 在榜样本；在 Chrome 安装 XPilot 后，7 天免费试用期及 Pro 有效期内，普通免费 X 账号也能直接点开任意帖子旁的「7天榜」。"}},{"@type":"Question","name":"为什么有些刚发的推文没出现在博主 7 天榜顶部？","acceptedAnswer":{"@type":"Answer","text":"「7天榜」按累计总浏览量排序，发布已满一两天的帖子有更长时间积累曝光。如果你想判断哪条新帖起势更快，请同时对照帖子旁的每小时平均浏览量（如 10k/h）。"}},{"@type":"Question","name":"在上方输入框填写的 @用户名 会被记录吗？","acceptedAnswer":{"@type":"Answer","text":"不会。本页为免统计本地工具页，不加载第三方分析脚本，输入内容仅在你的浏览器本地匹配静态榜单快照并生成指令；只有当你主动点击「在 X 看热门/最新」时，浏览器才会打开 X 搜索结果页。"}}]},{"@type":"WebPage","@id":"https://xpilot.one/features/top-tweets-by-user/#webpage","url":"https://xpilot.one/features/top-tweets-by-user/","name":"怎么查推特博主热门推文？按浏览量排近 7 天与 30 天原创 | XPilot","description":"输入任意 X（推特）@用户名，立即匹配当前 7 大热榜在榜推文，一键生成排除回复与转推的近 7 天、30 天原创检索指令，或用 XPilot 侧栏按浏览量直出博主 7 天榜与 30 天前 10。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/features/top-tweets-by-user/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/features/top-tweets-by-user/#tool"}}]}</script>
+
+  <script defer src="/library.js?v=192"></script>
+  <script defer src="/command-palette.js?v=192"></script>
+  <script defer src="/app.js?v=192"></script>
+  <script defer src="/creator-lookup.js?v=192"></script>
+</head>
+<body class="seo-page">
+  <header id="site-header" class="site-top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/#boards">实时热榜</a>
+        <a href="/#articles-gallery">热门文章</a>
+        <a href="/studio/">创作台</a>
+        <a href="/tools/">工具导航</a>
+        <a href="/#plugin">插件功能</a>
+        <a href="/pricing/">价格</a>
+        <a href="/#faq">常见问题</a>
+      </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="快速搜索与跳转 (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>搜索</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
+      <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
+        <span>我的收藏</span><b data-library-count hidden></b>
+      </button>
+      <a class="lang-link n-language" href="/en/features/top-tweets-by-user/" hreflang="en"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12H22M12 2Q3 12 12 22Q21 12 12 2"/></svg>EN</a>
+      <a class="site-account" href="/account/">会员中心</a>
+      <a class="btn nav-cta" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_creator_top_nav_zh">免费试用 ↗</a>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <main class="seo-main">
+    <div class="wrap">
+      <nav class="seo-crumb" aria-label="面包屑导航">
+        <a href="/">XPilot 首页</a><span aria-hidden="true">/</span>
+        <span aria-current="page">查博主热门原创</span>
+      </nav>
+
+      <div class="seo-hero">
+        <h1>查任意 X 博主近 7 天与 30 天最火的原创推文</h1>
+        <p>输入 @用户名或主页链接，先在本地核对该博主是否登上了当前 7 大实时热榜，同时一键生成自动剔除回复与转推的 7 天 / 30 天原创检索指令。</p>
+      </div>
+
+      <section class="tool-shell cl-shell" id="xp-creator-lookup" aria-label="博主热门推文查询器">
+        <div class="cl-samples">
+          <span class="cl-samples-lbl">试试当前在榜博主</span>
+          <button type="button" class="preset-chip" data-cl-sample="LuBtc888">@LuBtc888</button>
+          <button type="button" class="preset-chip" data-cl-sample="_FORAB">@_FORAB</button>
+          <button type="button" class="preset-chip" data-cl-sample="jinanni2024">@jinanni2024</button>
+          <button type="button" class="preset-chip" data-cl-sample="fxtrader">@fxtrader</button>
+          <button type="button" class="preset-chip" data-cl-sample="0427SMtieshou">@0427SMtieshou</button>
+        </div>
+
+        <div class="cl-grid">
+          <div class="cl-controls">
+            <div class="tool-field">
+              <label for="cl-handle">博主 @用户名 或 X 主页链接</label>
+              <div class="cl-handle-wrap">
+                <span class="cl-handle-at" aria-hidden="true">@</span>
+                <input id="cl-handle" type="text" autocomplete="off" spellcheck="false" maxlength="120" placeholder="LuBtc888">
+              </div>
+            </div>
+
+            <div class="tool-field">
+              <label>统计时间范围（自动排除回复与转推）</label>
+              <div class="cl-window-pills" role="group" aria-label="选择时间窗">
+                <button type="button" data-cl-window="7" aria-pressed="true">近 7 天原创</button>
+                <button type="button" data-cl-window="30" aria-pressed="false">近 30 天原创</button>
+                <button type="button" data-cl-window="90" aria-pressed="false">近 90 天代表作</button>
+                <button type="button" data-cl-window="0" aria-pressed="false">不限时间（历史高赞）</button>
+              </div>
+            </div>
+
+            <div class="cl-sub-filters">
+              <div class="tool-field">
+                <label for="cl-min-faves">最低点赞门槛（可选）</label>
+                <select id="cl-min-faves" class="tool-input">
+                  <option value="0">不设门槛（看全部原创，适合新号/周复盘）</option>
+                  <option value="50">至少 50 赞（过滤日常帖）</option>
+                  <option value="200">至少 200 赞（小爆款）</option>
+                  <option value="1000">至少 1,000 赞（破圈代表作）</option>
+                </select>
+              </div>
+              <div class="cl-checks">
+                <label><input id="cl-media-only" type="checkbox"><span>仅图文/视频</span></label>
+                <label><input id="cl-no-links" type="checkbox"><span>排除站外链接</span></label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="cl-output" aria-labelledby="cl-out-heading">
+            <h2 id="cl-out-heading">生成的精准原创检索指令</h2>
+            <code id="cl-query-out" class="is-placeholder" aria-live="polite">from:LuBtc888 since:2026-12-22 -filter:replies -filter:retweets</code>
+            <div class="tool-btn-row">
+              <button type="button" class="tool-btn" id="cl-open-top" disabled>在 X 看热门 ↗</button>
+              <button type="button" class="tool-btn secondary" id="cl-open-latest" disabled>在 X 看最新 ↗</button>
+              <button type="button" class="tool-btn secondary" id="cl-copy" disabled>复制指令</button>
+            </div>
+            <div id="cl-toast" role="status"></div>
+            <small class="kpi-sub">提示：X 网页查看搜索结果需已登录 X 账号。想按真实总浏览量而非混合热度排序，可在 X 侧栏直接点开 XPilot「7天榜」。</small>
+          </aside>
+        </div>
+
+        <div id="cl-live-matches" hidden aria-live="polite">
+          <h3 id="cl-matches-title"></h3>
+          <div id="cl-matches-list"></div>
+        </div>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="cl-cmp-heading">
+        <h2 id="cl-cmp-heading">按浏览量排代表作 vs. 用 X 搜索卡点赞门槛</h2>
+        <p>很多深度复盘帖、工具清单或长推的「收藏数与总浏览量」极高，但点赞数未必排第一。下表对比网页搜索语法与 XPilot 浏览器侧栏在拆解对标博主时的差异：</p>
+        <div tabindex="0" role="region" aria-labelledby="cl-cmp-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: 'XPilot 侧栏（7天榜 / 30天前10）'; --col-3: 'X 高级搜索指令'; --col-4: '实战选型建议'">
+            <caption id="cl-cmp-caption">查找指定 X 博主热门原创推文的两种方式对比</caption>
+            <thead>
+              <tr>
+                <th scope="col">对比维度</th>
+                <th scope="col" class="is-xp">XPilot 侧栏（7天榜 / 30天前10）</th>
+                <th scope="col">X 高级搜索指令</th>
+                <th scope="col">实战意义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">排序核心口径</th>
+                <td class="is-xp">按公开总浏览量（Views）从高到低严格排序，同时展示每小时均速</td>
+                <td>Top 综合热度与时效混合排序，仅能靠 min_faves: 卡点赞下限</td>
+                <td>高收藏长帖或干货帖点赞未必最高，按浏览量排不易漏掉破圈选题</td>
+              </tr>
+              <tr>
+                <th scope="row">排除回复与转推</th>
+                <td class="is-xp">自动剔除所有回复帖、纯转推与无浏览数据的条目</td>
+                <td>需手动拼接 -filter:replies -filter:retweets（本页生成器已默认勾选）</td>
+                <td>避免博主日常碎碎念回复淹没真正的主线原创</td>
+              </tr>
+              <tr>
+                <th scope="row">时间窗口切换</th>
+                <td class="is-xp">帖子旁一键看「近 7 天榜」；分身写稿台支持看「近 30 天曝光前 10」</td>
+                <td>需手动计算并输入 UTC 日期 since:YYYY-MM-DD 与 until:</td>
+                <td>快速区分「本周刚爆的新方向」与「过去一月验证过的常青母题」</td>
+              </tr>
+              <tr>
+                <th scope="row">后续创作衔接</th>
+                <td class="is-xp">看中代表作可直接提取 3 行写作分身卡，或参考结构起草新帖</td>
+                <td>仅能逐条打开阅读或手动复制链接</td>
+                <td>在 X 页面内一站完成「找对标 → 提炼风格 → 拟稿排期」</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="seo-content-sec" aria-labelledby="cl-workflow-heading">
+        <h2 id="cl-workflow-heading">三步完成对标博主拆解与二创选题</h2>
+        <div class="seo-hub-grid">
+          <a class="hub-card" href="/boards/creators/">
+            <div>
+              <span class="hub-tag">第 1 步 · 找上升期黑马</span>
+              <h3>先看涨粉博主榜与低粉爆款榜</h3>
+              <p>百万大号发一句话也能有高赞，参考价值有限；优先研究近期单日猛涨粉或低粉高曝光倍数的同赛道账号。</p>
+            </div>
+            <span class="hub-go">浏览涨粉博主榜 →</span>
+          </a>
+          <a class="hub-card" href="/features/x-trend-finder/">
+            <div>
+              <span class="hub-tag guide">第 2 步 · 比对均速与总量</span>
+              <h3>区分「刚起势新帖」与「周冠军」</h3>
+              <p>用 7 天总浏览量看什么母题最稳，再用每小时浏览量（Views/h）抓今天正在起量的新切口。</p>
+            </div>
+            <span class="hub-go">试用双帖流速对比器 →</span>
+          </a>
+          <a class="hub-card" href="/tools/x-viral-hooks/">
+            <div>
+              <span class="hub-tag">第 3 步 · 换上自己的经历起草</span>
+              <h3>复用开头结构，杜绝照搬与 AI 腔</h3>
+              <p>提取对方「第一句怎么留人、中间怎么给证据」，配合爆款钩子库与 3 行写作分身卡写出原创草稿。</p>
+            </div>
+            <span class="hub-go">打开爆款钩子与分身库 →</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="seo-cta-banner">
+        <h2>在 X 刷到好博主，一键点开他的「7天榜」</h2>
+        <p>安装 XPilot Chrome 插件后，无需切出页面拼搜索语法，帖子旁一键按浏览量列出该作者近 7 天热门原创，分身写稿台同步提供近 30 天曝光前 10。免费试用 7 天，无需绑卡。</p>
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&amp;utm_medium=seo&amp;utm_campaign=feature_creator_top_cta_zh">添加到 Chrome ↗</a>
+      </section>
+      <section class="seo-faq-box" aria-labelledby="page-faq-title">
+        <h2 id="page-faq-title">博主热门推文查询常见问题</h2>
+        <div class="faq-list">
+          <details open>
+            <summary><span>X 自带高级搜索和 XPilot「7天榜」有什么区别？</span></summary>
+            <p>X 搜索框支持 min_faves: 按点赞门槛筛选，但无法直接把某位博主近 7 天的原创推文按真实总浏览量（Views）从高到低排列。XPilot 侧栏的「7天榜」会自动剔除回复和转推，直接按公开浏览量列出该博主过去一周最受关注的原创帖；在分身写稿页选中该博主，还可查看近 30 天曝光前 10。</p>
+          </details>
+          <details>
+            <summary><span>没有开通 X Premium 蓝 V，也能查别人的热门推文吗？</span></summary>
+            <p>可以。本页在线查询工具无需登录即可拼接搜索指令并核对 24h 在榜样本；在 Chrome 安装 XPilot 后，7 天免费试用期及 Pro 有效期内，普通免费 X 账号也能直接点开任意帖子旁的「7天榜」。</p>
+          </details>
+          <details>
+            <summary><span>为什么有些刚发的推文没出现在博主 7 天榜顶部？</span></summary>
+            <p>「7天榜」按累计总浏览量排序，发布已满一两天的帖子有更长时间积累曝光。如果你想判断哪条新帖起势更快，请同时对照帖子旁的每小时平均浏览量（如 10k/h）。</p>
+          </details>
+          <details>
+            <summary><span>在上方输入框填写的 @用户名 会被记录吗？</span></summary>
+            <p>不会。本页为免统计本地工具页，不加载第三方分析脚本，输入内容仅在你的浏览器本地匹配静态榜单快照并生成指令；只有当你主动点击「在 X 看热门/最新」时，浏览器才会打开 X 搜索结果页。</p>
+          </details>
+        </div>
+      </section>
+    </div>
+    
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>XPilot</a>
+      <a href="/extension/">XPilot 插件安装指南</a>
+      <a href="/boards/speed/">推特热榜数据</a>
+      <a href="/studio/">创作台</a>
+      <a href="/tools/">工具与插件导航</a>
+      <a href="/features/top-tweets-by-user/">查博主热门推文</a>
+      <a href="/tools/x-viral-hooks/">爆款钩子与分身库</a>
+      <a href="/tools/x-post-checker/">推文字数检查</a>
+      <a href="/tools/x-payout-calculator/">X 收益计算器</a>
+      <a href="/features/x-trend-finder/">热点指南</a>
+      <a href="/tools/#visibility">账号限流检测</a>
+      <a href="/changelog/">更新日志与安全</a>
+      <a href="/vs/twemex/">对比 Twemex</a>
+      <a href="/vs/typefully-tweethunter/">对比 Tweet Hunter</a>
+      <a href="/pricing/">价格</a>
+      <a href="/account/">会员中心</a>
+      <a href="/terms.html">服务条款</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/refund.html">退款政策</a>
+      <a href="mailto:xiatiantian0809@gmail.com">联系支持 ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

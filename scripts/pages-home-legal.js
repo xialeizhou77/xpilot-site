@@ -233,7 +233,12 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
           </div>
         </section>
         <div class="fine">
-          <a href="${pfx}/refund.html">${isZh ? '7 天无理由全额退款政策' : '7-day full refund policy'}</a> · <a href="${pfx}/terms.html">${isZh ? '服务与计费条款' : 'Terms &amp; billing'}</a>
+          <a href="${pfx}/refund.html">${isZh ? '7 天无理由全额退款政策' : '7-day full refund policy'}</a> · <a href="${pfx}/terms.html">${isZh ? '服务与计费条款' : 'Terms &amp; billing'}</a> · <a href="${pfx}/changelog/#permissions">${isZh ? '本地优先数据与权限透明说明' : 'Local-first privacy &amp; permissions'}</a>
+        </div>
+        <div class="pricing-trust-strip" aria-label="${isZh ? '计费与隐私保障' : 'Billing and privacy guarantees'}">
+          <div><strong>${isZh ? '绝不自动续费' : 'Zero auto-renewal'}</strong><span>${isZh ? '单次买断所选期限，到期自动恢复免费保留层，绝无隐蔽扣款。' : 'One-time pass for your chosen term. Never charges your card again automatically.'}</span></div>
+          <div><strong>${isZh ? '内置 X Grok 免模型费' : '$0 extra Grok model fee'}</strong><span>${isZh ? '复用你当前 X 账号的 Grok 写稿不加收 Token 差价；年卡成本不到按月订阅制工具（$29/月）的七分之一。' : 'Draft via built-in X Grok with $0 markup—saving over $300/yr vs. $29/mo recurring X SaaS tools.'}</span></div>
+          <div><strong>${isZh ? '3 个 Chrome 配置共享' : 'Up to 3 Chrome profiles'}</strong><span>${isZh ? '工作号、个人号或笔记本电脑最多 3 个浏览器配置共用同一份 Pro 额度。' : 'Share one Pro allowance across up to three Chrome profiles on desktop.'}</span></div>
         </div>
       </div>
       <div class="included">

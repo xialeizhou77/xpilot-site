@@ -211,7 +211,84 @@
     const toast = get('toast');
     const undo = get('undo-strip');
     const original = get('original');
+    const tidyBtn = get('tidy');
+    const firstLineEl = get('firstline');
+    const cardBody = get('card-body');
+    const cardMore = get('card-more');
+    const foldBadge = get('fold-badge');
     let previous = null;
+
+    function shortenDisplayUrl(rawUrl) {
+      const clean = String(rawUrl || '').replace(/^https?:\/\/(?:www\.)?/i, '');
+      return clean.length > 26 ? clean.slice(0, 25) + '…' : clean;
+    }
+
+    function renderCardPreview(rawVal, draft) {
+      if (!cardBody) return;
+      if (!rawVal.trim()) {
+        cardBody.classList.toggle('is-empty', true);
+        cardBody.textContent = t(
+          '在左侧输入草稿后，这里会实时模拟 X 信息流的链接缩短（t.co 固定 23 字符）、标签高亮与 5 行折叠线位置。',
+          'Start typing on the left to preview t.co 23-character link wrapping, hashtag highlights and timeline fold lines.'
+        );
+        if (cardMore) cardMore.hidden = true;
+        if (foldBadge) {
+          foldBadge.textContent = t('单帖完整展示（未触发折叠）', 'Displays in full without truncation');
+          foldBadge.classList.toggle('is-warn', false);
+        }
+        return;
+      }
+      cardBody.classList.toggle('is-empty', false);
+      const visible = draft.fold.overFold ? draft.fold.visiblePart : draft.text;
+      const tokenRe = /(https?:\/\/[^\s<>()]+|(?:^|\s)[#@][\p{L}\p{N}_]+)/gu;
+      const nodes = [];
+      let pos = 0;
+      let match;
+      while ((match = tokenRe.exec(visible)) !== null) {
+        const full = match[0];
+        const leadSpace = /^\s/.test(full) ? full[0] : '';
+        const token = leadSpace ? full.slice(1) : full;
+        const tokenStart = match.index + leadSpace.length;
+        if (tokenStart > pos) {
+          const span = document.createElement('span');
+          span.textContent = visible.slice(pos, tokenStart);
+          nodes.push(span);
+        }
+        const tag = document.createElement('span');
+        tag.className = 'pc-xtoken';
+        tag.textContent = /^https?:\/\//i.test(token) ? shortenDisplayUrl(token) : token;
+        nodes.push(tag);
+        pos = tokenStart + token.length;
+      }
+      if (pos < visible.length) {
+        const tail = document.createElement('span');
+        tail.textContent = visible.slice(pos);
+        nodes.push(tail);
+      }
+      if (draft.fold.overFold && draft.fold.foldedPart) {
+        const over = document.createElement('mark');
+        over.className = 'pc-xover';
+        over.textContent = draft.fold.foldedPart;
+        nodes.push(over);
+      }
+      cardBody.replaceChildren(...nodes);
+
+      const lineCount = draft.text.split(/\r?\n/).length;
+      const tallFold = lineCount > 5 || draft.weightedLen > 240;
+      if (cardMore) cardMore.hidden = !tallFold;
+      if (foldBadge) {
+        if (draft.fold.overFold) {
+          foldBadge.textContent = t('超出普通单帖 280 上限（需删减或拆成串推）', 'Exceeds 280 standard limit (shorten or split thread)');
+          foldBadge.classList.toggle('is-warn', true);
+        } else if (lineCount > 5) {
+          foldBadge.textContent = t(`共 ${lineCount} 行 · 超过 5 行在信息流可能触发「显示更多」`, `${lineCount} lines · May show "Show more" fold in feed`);
+          foldBadge.classList.toggle('is-warn', true);
+        } else {
+          foldBadge.textContent = t('单帖完整展示（未触发折叠）', 'Displays in full without truncation');
+          foldBadge.classList.toggle('is-warn', false);
+        }
+      }
+    }
 
     function update(message = '') {
       const draft = auditXPost(input.value, { lang: t('zh', 'en') });
@@ -223,6 +300,11 @@
         ? t('超出 ' + -remainingWeight + ' 个加权字符', -remainingWeight + ' over the limit')
         : t('还可写 ' + remainingWeight + ' 个加权字符', remainingWeight + ' weighted characters left');
       get('chars').textContent = draft.chars;
+      if (firstLineEl) {
+        const firstLine = input.value.split(/\r?\n/)[0] || '';
+        const flW = measure(firstLine).weightedLen;
+        firstLineEl.textContent = flW + ' / 48';
+      }
       get('links').textContent = draft.externalUrls.length;
       get('tags').textContent = draft.hashtags.length;
       get('score').textContent = draft.score === null ? '—' : draft.score + ' / 100';
@@ -237,8 +319,13 @@
       get('copy').disabled = !input.value;
       get('clear').disabled = !input.value;
       get('strip-urls').disabled = !draft.externalUrls.length;
+      if (tidyBtn) {
+        const tidied = input.value.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+        tidyBtn.disabled = !input.value || tidied === input.value;
+      }
       const toStudio = get('to-studio');
       if (toStudio) toStudio.classList.toggle('is-primary-hint', fold.overFold);
+      renderCardPreview(input.value, draft);
       original.hidden = true;
       original.value = '';
       undo.hidden = !previous;
@@ -268,6 +355,14 @@
       });
     }
     get('clear').addEventListener('click', () => replace('', t('草稿已清空，可撤销。', 'Draft cleared. You can undo this.')));
+    if (tidyBtn) {
+      tidyBtn.addEventListener('click', () => {
+        const cleaned = input.value.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+        if (cleaned !== input.value) {
+          replace(cleaned, t('已清理行尾空格与多余空行，可撤销。', 'Cleaned trailing spaces and extra blank lines.'));
+        }
+      });
+    }
     get('strip-urls').addEventListener('click', () => {
       const { text, removed, kept } = planExternalUrlRemoval(input.value);
       const messages = [];

@@ -245,8 +245,8 @@ test('4. Retired standalone tools emit clean permanent redirect stubs to /tools/
   ];
   assert.equal(RETIRED_REDIRECTS.length, retired.length);
   const publicPages = [...ROUTES.flatMap((r) => [r.zhOut, r.enOut]), '404.html'];
-  assert.equal(publicPages.length, 43, 'expected 21 bilingual routes and the 404 page');
-  for (const slug of ['x-search-builder', 'x-post-checker', 'x-payout-calculator']) {
+  assert.equal(publicPages.length, 49, 'expected 24 bilingual routes and the 404 page');
+  for (const slug of ['x-search-builder', 'x-post-checker', 'x-payout-calculator', 'x-viral-hooks']) {
     for (const prefix of ['/', '/en/']) {
       const url = prefix + 'tools/' + slug + '/';
       assert.ok(fs.existsSync(resolveRouteToFile(url)), url);
@@ -286,7 +286,7 @@ test('5. GA4 Measurement ID, PII query isolation on utility pages & conversion t
     ...ROUTES.flatMap((r) => [r.zhOut, r.enOut]),
     '404.html',
   ];
-  const localTools = ['studio/', 'tools/x-search-builder/', 'tools/x-post-checker/']
+  const localTools = ['studio/', 'tools/x-search-builder/', 'tools/x-post-checker/', 'tools/x-viral-hooks/', 'features/top-tweets-by-user/']
     .flatMap(route => [route + 'index.html', 'en/' + route + 'index.html']);
   for (const rel of trackedPages.filter(file => !localTools.includes(file))) {
     const html = readRel(rel);

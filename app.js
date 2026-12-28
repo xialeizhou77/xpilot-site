@@ -44,7 +44,7 @@
   function readSource() {
     const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
     const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh', 'backlinks', 'backlinks_202612', 'backlinks_202701', 'awesome_list', 'directory'];
-    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|studio[/]|extension[/]|boards[/](speed|views|small|rising|overseas|articles|creators)[/]|features[/]x-trend-finder[/]|tools[/]((x-search-builder|x-post-checker|x-payout-calculator)[/])?|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
+    const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|studio[/]|extension[/]|changelog[/]|boards[/](speed|views|small|rising|overseas|articles|creators)[/]|features[/](x-trend-finder|top-tweets-by-user)[/]|tools[/]((x-search-builder|x-post-checker|x-payout-calculator|x-viral-hooks)[/])?|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
     const storeKey = 'xp_entry_v1';
     let prior;
     try {
@@ -271,5 +271,18 @@
       }
     }));
     applyUtilityLang(isZh() ? 'zh' : 'en');
+  }
+
+  // Fallback for browsers without declarative <dialog closedby="any"> support (e.g. Safari).
+  if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    document.addEventListener('click', event => {
+      const dialog = event.target;
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+      if (dialog.getAttribute('closedby') !== 'any') return;
+      const rect = dialog.getBoundingClientRect();
+      const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+      if (!inside) dialog.close();
+    });
   }
 })();

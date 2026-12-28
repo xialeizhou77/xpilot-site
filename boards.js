@@ -329,10 +329,13 @@
     loading: false,
   };
 
+  let seedTopics = null;
   const seedNode = document.getElementById('xb-seed-data');
   if (seedNode && seedNode.textContent) {
     try {
-      state.data = window.XPilotSource.cleanPayload(JSON.parse(seedNode.textContent));
+      const parsedSeed = JSON.parse(seedNode.textContent);
+      if (parsedSeed && typeof parsedSeed.topics === 'object') seedTopics = parsedSeed.topics;
+      state.data = window.XPilotSource.cleanPayload(parsedSeed);
     } catch {}
   }
 
@@ -931,6 +934,28 @@
     });
   }
 
+  const regionNames = {
+    cn: t('中文原创', 'Chinese Original'),
+    trans: t('海外精译', 'Translated'),
+    gl: t('全球长文', 'Global Essay'),
+  };
+
+  function buildArticleCoverPh(row) {
+    const ph = el('div', 'xb-art-cover-ph');
+    const meta = el('span', 'xb-art-ph-meta');
+    meta.appendChild(el('b', '', regionNames[row.region] || t('X 深度长文', 'X Longform')));
+    if (row.createdAt) {
+      const dt = fmtShortDate(row.createdAt);
+      if (dt) meta.appendChild(el('i', '', dt));
+    }
+    ph.append(
+      meta,
+      el('span', 'xb-art-ph-quote', (row.title || '').slice(0, 64)),
+      el('span', 'xb-art-ph-foot', row.handle || row.author || 'X Article')
+    );
+    return ph;
+  }
+
   function renderArticlesGallery() {
     if (!artGrid || !state.data?.lists?.articles) return;
     let items = state.data.lists.articles.slice();
@@ -968,15 +993,11 @@
           img.referrerPolicy = 'no-referrer';
           img.onerror = () => {
             img.remove();
-            const ph = el('div', 'xb-art-cover-ph');
-            ph.appendChild(el('span', '', row.title.slice(0, 32)));
-            cover.prepend(ph);
+            cover.prepend(buildArticleCoverPh(row));
           };
           cover.appendChild(img);
         } else {
-          const ph = el('div', 'xb-art-cover-ph');
-          ph.appendChild(el('span', '', row.title.slice(0, 32)));
-          cover.appendChild(ph);
+          cover.appendChild(buildArticleCoverPh(row));
         }
 
         const badge = el('span', 'xb-art-rank', String(rank));
@@ -1205,14 +1226,23 @@
   }
 
   function paint(data) {
-    if (!isZh && seed?.topics && data !== seed) {
-      for (const row of Object.values(data.lists).flat()) {
-        const path = new URL(row.url).pathname;
-        if (Object.hasOwn(seed.topics, path) && !row.originalTitle) {
-          row.originalTitle = row.title;
-          row.originalExcerpt = row.excerpt;
-          row.title = seed.topics[path];
-          delete row.excerpt;
+    if (!isZh && seedTopics && data !== seed) {
+      for (const [boardKey, list] of Object.entries(data.lists)) {
+        for (const row of list) {
+          const path = new URL(row.url).pathname;
+          if (Object.hasOwn(seedTopics, path) && !row.originalTitle) {
+            row.originalTitle = row.title;
+            row.originalExcerpt = row.excerpt;
+            row.title = seedTopics[path];
+            delete row.excerpt;
+          } else if (!row.originalTitle && boardKey !== 'creators' && /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(row.title || '')) {
+            row.originalTitle = row.title;
+            row.originalExcerpt = row.excerpt;
+            const who = row.handle || row.author || '';
+            const kind = { video: 'Video', photo: 'Photo', article: 'Article', text: 'Post' }[row.mediaType] || 'Post';
+            row.title = kind + (who ? ' by ' + who : '');
+            delete row.excerpt;
+          }
         }
       }
     }
@@ -1222,6 +1252,43 @@
     renderCreatorsRail();
     renderArticlesGallery();
     renderMiniBoards();
+  }
+
+  const exportCsvBtn = document.getElementById('xb-export-csv');
+  if (exportCsvBtn) {
+    exportCsvBtn.hidden = false;
+    exportCsvBtn.addEventListener('click', () => {
+      const rows = boardRows({ ...state, crossCounts: crossBoardMap(state.data) });
+      if (!rows.length) return;
+      const csvCell = (val) => {
+        const str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+        const safe = /^[=+\-@]/.test(str) ? "'" + str : str;
+        return /[",]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+      };
+      const header = ['Rank', 'Board', 'Author', 'Title', 'ViewsPerHour', 'TotalViews', 'Bookmarks', 'SaveRate', 'Followers', 'URL'];
+      const lines = [header.join(',')];
+      rows.forEach((r, idx) => {
+        const rate = metricValue(r, 'bookmark');
+        lines.push([
+          idx + 1,
+          state.active,
+          csvCell(r.handle || r.author || ''),
+          csvCell(r.title || ''),
+          Number.isFinite(Number(r.viewsPerHour)) ? Math.round(Number(r.viewsPerHour)) : '',
+          Number.isFinite(Number(r.views)) ? Math.round(Number(r.views)) : '',
+          Number.isFinite(Number(r.bookmarks)) ? Math.round(Number(r.bookmarks)) : '',
+          Number.isFinite(rate) ? rate.toFixed(2) + '%' : '',
+          Number.isFinite(parseCount(r.followers)) ? Math.round(parseCount(r.followers)) : '',
+          csvCell(safeXUrl(r.url)),
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const dl = document.createElement('a');
+      dl.href = URL.createObjectURL(blob);
+      dl.download = `xpilot-${state.active}-${new Date().toISOString().slice(0, 10)}.csv`;
+      dl.click();
+      setTimeout(() => URL.revokeObjectURL(dl.href), 1500);
+    });
   }
 
   function stamp(source) {

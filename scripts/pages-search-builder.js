@@ -92,7 +92,7 @@ ${S.renderHeader({ lang,basePath,campaign:'tool_search_builder_nav_'+lang })}
         <div class="tool-presets">
           <span class="tool-presets-lbl">${t('常用模板','Presets')}</span>
           ${presets.map(([key,label]) => `<button type="button" class="preset-chip" data-sb-preset="${key}" aria-pressed="false">${label}</button>`).join('\n          ')}
-          <button type="button" id="sb-reset">${t('重置','Reset')}</button>
+          <button type="button" class="preset-chip is-subtle" id="sb-reset">${t('重置','Reset')}</button>
         </div>
         <div class="sb-workspace">
           <div class="tool-grid">

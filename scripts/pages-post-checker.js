@@ -86,9 +86,10 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
             <div class="tool-btn-row">
               <button class="tool-btn" type="button" id="pc-copy" disabled>${t('复制草稿', 'Copy draft')}</button>
               <button class="preset-chip" type="button" id="pc-strip-urls" disabled>${t('移除站外链接', 'Remove external links')}</button>
+              <button class="preset-chip" type="button" id="pc-tidy" disabled>${t('压缩多余空行', 'Clean blank lines')}</button>
               <a class="preset-chip" id="pc-to-studio" href="${home}studio/#write">${t('去创作台拆成串推 →', 'Split into thread in Studio →')}</a>
-              <button type="button" id="pc-clear" disabled>${t('清空', 'Clear')}</button>
-              <button type="button" id="pc-undo-strip" hidden>${t('撤销', 'Undo')}</button>
+              <button class="preset-chip is-subtle" type="button" id="pc-clear" disabled>${t('清空', 'Clear')}</button>
+              <button class="preset-chip is-subtle" type="button" id="pc-undo-strip" hidden>${t('撤销', 'Undo')}</button>
             </div>
             <small id="pc-toast" role="status"></small>
             <textarea id="pc-original" class="tool-input" rows="4" aria-label="${t('原稿', 'Original draft')}" autocomplete="off" spellcheck="false" readonly hidden></textarea>
@@ -102,11 +103,29 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
             </div>
             <dl>
               <div><dt>${t('实际字符数', 'Characters')}</dt><dd id="pc-chars">0</dd></div>
+              <div><dt>${t('首行钩子权重', 'Opening line weight')}</dt><dd id="pc-firstline">0 / 48</dd></div>
               <div><dt>${t('站外链接', 'External links')}</dt><dd id="pc-links">0</dd></div>
               <div><dt>${t('话题标签', 'Hashtags')}</dt><dd id="pc-tags">0</dd></div>
               <div><dt>${t('写作参考分', 'Writing score')}</dt><dd id="pc-score">—</dd></div>
             </dl>
             <ul id="pc-diags"></ul>
+          </div>
+        </div>
+        <div id="pc-preview-wrap" class="pc-preview-wrap">
+          <div class="pc-preview-head">
+            <h2>${t('X 信息流实时显示预览', 'Simulated X timeline preview')}</h2>
+            <span id="pc-fold-badge" class="pc-fold-badge">${t('单帖完整展示（未触发折叠）', 'Displays in full without truncation')}</span>
+          </div>
+          <div class="pc-xcard" aria-live="polite">
+            <div class="pc-xcard-av" aria-hidden="true">X</div>
+            <div class="pc-xcard-main">
+              <div class="pc-xcard-meta">
+                <strong>${t('你的 X 账号', 'Your X Profile')}</strong>
+                <span>@creator · ${t('刚刚', 'now')}</span>
+              </div>
+              <p id="pc-card-body" class="pc-xcard-body is-empty" dir="auto">${t('在左侧输入草稿后，这里会实时模拟 X 信息流的链接缩短（t.co 固定 23 字符）、标签高亮与 5 行折叠线位置。', 'Start typing on the left to preview t.co 23-character link wrapping, hashtag highlights and timeline fold lines.')}</p>
+              <div id="pc-card-more" class="pc-xcard-more" hidden>${t('显示更多（长段落或超过 5 行在时间线可能折叠）', 'Show more (posts over 5 lines may fold in timeline feeds)')}</div>
+            </div>
           </div>
         </div>
         <div id="pc-fold" hidden>
@@ -146,7 +165,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
         <a class="btn primary" href="${home}extension/">${t('查看插件安装指南 →', 'Set up XPilot for Chrome →')}</a>
       </section>
 ${S.renderFaqBox(lang, faqs)}
-      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a> · <a href="${home}studio/#write">${t('超过 280 字？去创作台自动分帖 →', 'Over 280 characters? Split into a thread in Studio →')}</a> · <a href="${home}tools/x-payout-calculator/">${t('测算 X 原创内容奖励进度 →', 'Forecast X Original Content Rewards →')}</a> · <a href="${home}tools/">${t('浏览全部 41 款 X 工具 →', 'Browse all 41 X tools →')}</a></p>
+      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a> · <a href="${home}tools/x-viral-hooks/">${t('第一句没灵感？打开爆款开头钩子库 →', 'Need a strong opening? Try 24 viral hooks →')}</a> · <a href="${home}studio/#write">${t('超过 280 字？去创作台自动分帖 →', 'Over 280 characters? Split into a thread in Studio →')}</a> · <a href="${home}tools/x-payout-calculator/">${t('测算 X 原创内容奖励进度 →', 'Forecast X Original Content Rewards →')}</a> · <a href="${home}tools/">${t('浏览全部 43 款 X 工具 →', 'Browse all 43 X tools →')}</a></p>
     </div>
   </main>
 ${S.renderFooter(lang)}

@@ -38,11 +38,67 @@
 }
 .install-sample strong { color:var(--accent-hover); }
 .install-sample p { margin-top:4px; }
+.ext-sim-actions { margin-top:14px; }
+.ext-sim-hud {
+  margin-top:14px; padding:14px 16px; border-radius:12px;
+  background:#0d1c36; color:#e9f2ff; font-size:13.5px; line-height:1.6;
+  box-shadow:0 12px 28px -8px rgba(10,22,43,.35);
+}
+.ext-hud-head {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,.14);
+  font-weight:650; color:#fff;
+}
+.ext-hud-head span { display:inline-flex; align-items:center; gap:6px; }
+.ext-hud-head b {
+  font-size:11.5px; padding:2px 7px; border-radius:999px;
+  background:rgba(19,88,242,.45); color:#9ec5ff; font-variant-numeric:tabular-nums;
+}
+.ext-sim-hud ul { margin:0; padding-left:18px; display:grid; gap:4px; color:#d4e4ff; }
+
+.ext-diagram {
+  margin-top:26px; padding:20px; border-radius:16px;
+  background:linear-gradient(120deg,#f2f7ff,#e8f1ff); border:1px solid #d5e4fb;
+  display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:16px;
+}
+.ext-diag-feed, .ext-diag-rail {
+  padding:15px 16px; border-radius:12px; background:#fff; border:1px solid #dbe6f6;
+  display:grid; gap:11px; align-content:start;
+}
+.ext-diag-rail { border-color:#adcaff; box-shadow:0 6px 18px rgba(19,88,242,.09); }
+.ext-diag-bar, .ext-diag-rail-head, .ext-diag-composer {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:12.5px; color:var(--muted);
+}
+.ext-diag-rail-head strong { margin-right:auto; color:var(--ink); font-size:14.5px; }
+.ext-diag-post {
+  padding:11px 12px; border-radius:9px; background:#f7faff; border:1px solid #e3ecf8;
+  display:grid; gap:8px;
+}
+.ext-diag-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; }
+.ext-pill-vph, .ext-pill-7d {
+  padding:2px 7px; border-radius:5px; font-size:11.5px; font-weight:650; font-variant-numeric:tabular-nums;
+}
+.ext-pill-vph { background:#e7f1ff; color:#1358f2; }
+.ext-pill-7d { background:#eaf7f1; color:#097554; }
+.ext-diag-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+.ext-diag-tabs span {
+  padding:3px 8px; border-radius:6px; background:var(--wash); color:var(--blue);
+  font-size:12px; font-weight:600;
+}
+.ext-diag-lines { display:grid; gap:6px; }
+.ext-diag-lines i { display:block; height:6px; border-radius:99px; background:#dce7f7; }
+.ext-diag-lines i:last-child { width:68%; }
+.ext-diag-composer {
+  padding:8px 11px; border-radius:8px; border:1px dashed #c4d6ef; background:#fcfdff;
+}
+
 .install-help { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; font-size:14px; }
 @media (max-width:850px) {
   .install-steps { grid-template-columns:1fr; gap:16px; }
   .install-steps li { padding-left:35px; }
   .install-steps li::before { float:left; margin-left:-35px; }
+  .ext-diagram { grid-template-columns:1fr; padding:14px; }
 }
 @media (max-width:520px) {
   .install-id dl div { flex-direction:column; }

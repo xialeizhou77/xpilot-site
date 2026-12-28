@@ -100,19 +100,119 @@
       });
       detailsEl.append(draft);
     }
-    return { row, text };
+    const media = slot.dataset.media || 'text';
+    return { row, text, media, domRow, rank: idx + 1 };
   });
 
+  let activeMedia = 'all';
+
   function filter() {
-    const words = normalize(input.value).split(/\s+/);
+    const words = normalize(input.value).split(/\s+/).filter(Boolean);
     let matches = 0;
-    for (const { row, text } of rows) {
-      row.hidden = !words.every(word => text.includes(word));
+    for (const { row, text, media } of rows) {
+      const mediaOk = activeMedia === 'all' || media === activeMedia;
+      const queryOk = !words.length || words.every(word => text.includes(word));
+      row.hidden = !(mediaOk && queryOk);
       if (!row.hidden) matches++;
     }
     count.textContent = String(matches);
     empty.hidden = matches > 0;
   }
+
+  const heading = document.querySelector('.br-heading');
+  if (heading) {
+    const toolsBar = document.createElement('div');
+    toolsBar.className = 'br-toolbar-extra';
+
+    if (boardKey !== 'creators' && boardKey !== 'articles') {
+      const availableMedia = new Set(rows.map((r) => r.media));
+      if (availableMedia.size > 1) {
+        const mediaGroup = document.createElement('div');
+        mediaGroup.className = 'br-media-pills';
+        mediaGroup.setAttribute('role', 'group');
+        mediaGroup.setAttribute('aria-label', zh ? '按内容格式筛选' : 'Filter by media format');
+        const defs = [
+          ['all', zh ? '全部' : 'All'],
+          ['video', zh ? '视频' : 'Video'],
+          ['photo', zh ? '图文' : 'Photo'],
+          ['text', zh ? '纯文字' : 'Text'],
+        ].filter(([k]) => k === 'all' || availableMedia.has(k));
+        const mBtns = defs.map(([k, lbl]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = lbl;
+          b.setAttribute('aria-pressed', String(k === 'all'));
+          b.addEventListener('click', () => {
+            activeMedia = k;
+            mBtns.forEach((btn, idx) => btn.setAttribute('aria-pressed', String(defs[idx][0] === k)));
+            filter();
+          });
+          mediaGroup.appendChild(b);
+          return b;
+        });
+        toolsBar.appendChild(mediaGroup);
+      }
+    }
+
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'br-export-group';
+
+    const copyMd = document.createElement('button');
+    copyMd.type = 'button';
+    copyMd.className = 'br-export-btn';
+    copyMd.textContent = zh ? '复制 Markdown 摘要' : 'Copy Markdown';
+    copyMd.addEventListener('click', async () => {
+      const visible = rows.filter((r) => !r.row.hidden);
+      if (!visible.length) return;
+      const pageTitle = document.querySelector('h1')?.textContent?.trim() || 'XPilot Board';
+      const mdLines = [`# ${pageTitle}`, ''];
+      for (const r of visible) {
+        const who = r.domRow.handle ? ` (${r.domRow.handle})` : '';
+        mdLines.push(`${r.rank}. [${r.domRow.title}](${r.domRow.url})${who} - **${r.domRow.metric}**`);
+      }
+      try {
+        await navigator.clipboard.writeText(mdLines.join('\n'));
+        copyMd.textContent = zh ? '已复制 Markdown ✓' : 'Copied Markdown ✓';
+        setTimeout(() => { copyMd.textContent = zh ? '复制 Markdown 摘要' : 'Copy Markdown'; }, 1800);
+      } catch {}
+    });
+
+    const dlCsv = document.createElement('button');
+    dlCsv.type = 'button';
+    dlCsv.className = 'br-export-btn';
+    dlCsv.textContent = zh ? '导出 CSV' : 'Export CSV';
+    dlCsv.addEventListener('click', () => {
+      const visible = rows.filter((r) => !r.row.hidden);
+      if (!visible.length) return;
+      const escCsv = (v) => {
+        const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+        const safe = /^[=+\-@]/.test(s) ? "'" + s : s;
+        return /[",]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+      };
+      const csvLines = ['Rank,Author,Format,Metric,Title,URL'];
+      for (const r of visible) {
+        csvLines.push([
+          r.rank,
+          escCsv(r.domRow.handle),
+          escCsv(r.media),
+          escCsv(r.domRow.metric),
+          escCsv(r.domRow.title),
+          escCsv(r.domRow.url),
+        ].join(','));
+      }
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `xpilot-${boardKey}-report.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    });
+
+    actionsWrap.append(copyMd, dlCsv);
+    toolsBar.appendChild(actionsWrap);
+    heading.after(toolsBar);
+  }
+
   input.hidden = false;
   input.addEventListener('input', filter);
   filter();
