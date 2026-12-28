@@ -75,7 +75,7 @@ test('2. Bilingual static architecture: canonical, hreflang, OG/Twitter cards, J
   assert.ok(Buffer.byteLength(homeZh) < 130 * 1024, `index.html bloated to ${Buffer.byteLength(homeZh)} bytes`);
   assert.ok(homeZh.includes('<link rel="preconnect" href="https://api.xpilot.one" crossorigin>'));
   assert.ok(homeZh.includes('<link rel="preconnect" href="https://pbs.twimg.com" crossorigin>'));
-  assert.ok(homeZh.includes('<link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">'));
+  assert.ok(homeZh.includes('<link rel="preload" as="image" href="/assets/pilot-cat.webp" fetchpriority="high">'));
   assert.ok(homeZh.includes('<link rel="alternate" type="text/plain" href="https://xpilot.one/llms.txt"'));
   assert.ok(homeZh.includes('"@type":"ItemList"'));
   assert.ok(homeEn.includes('"@type":"ItemList"'));

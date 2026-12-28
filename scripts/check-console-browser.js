@@ -88,6 +88,20 @@ function mockApi(state, req, url) {
       assert.deepEqual(body, {currentPassword:password, newPassword:'new-demo-password'});
       state.changes++;
       return {};
+    case 'POST /admin':
+      assert.ok(state.user?.isAdmin);
+      assert.match(body.orderId, /^ADM_[0-9a-f-]{36}$/);
+      assert.deepEqual(body, {verb:'issue', email:'', sendEmail:false, plan:'month', orderId:body.orderId});
+      state.issueAttempts.push(body.orderId);
+      if (state.issueAttempts.slice(0,-1).includes(body.orderId)) return {duplicate:true};
+      state.issues++;
+      return {orderId:body.orderId, code:'offline-code-' + state.issues, delivered:false};
+    case 'POST /admin/discounts/batch':
+      assert.ok(state.user?.isAdmin);
+      assert.deepEqual(body.emails, [member]);
+      assert.equal(body.sendEmail, false);
+      state.discounts.push(body.percentOff);
+      return {updatedCount:1, percentOff:body.percentOff};
     case 'GET /admin/stats': {
       assert.ok(state.user?.isAdmin);
       const days = Number(url.searchParams.get('days'));
@@ -108,7 +122,7 @@ async function exercise(browser, lang, width) {
     offline:true, serviceWorkers:'block',
   });
   const errors = [];
-  const state = {user:null, changes:0, ranges:[], devices:[
+  const state = {user:null, changes:0, ranges:[], issues:0, issueAttempts:[], discounts:[], devices:[
     {id:101, created:now - 48 * day}, {id:102, created:now - 7 * day},
   ]};
   const headers = {
@@ -121,8 +135,14 @@ async function exercise(browser, lang, width) {
       const url = new URL(req.url());
       if (url.origin === api) {
         if (req.method() === 'OPTIONS') return route.fulfill({status:204,headers});
+        if ((state.logoutUnavailable && url.pathname === '/auth/logout') ||
+            (state.statsUnavailable && url.pathname === '/admin/stats')) {
+          return route.fulfill({status:503,headers,json:{ok:false,code:'unavailable'}});
+        }
         try {
           const data = mockApi(state, req, url);
+          if (url.pathname === '/admin' && state.loseIssueResponse) return route.abort();
+          if (data?.duplicate) return route.fulfill({status:400,headers,json:{ok:false,code:'duplicate_order'}});
           if (data === null) return route.fulfill({status:403,headers,json:{ok:false,code:'unauthorized'}});
           return route.fulfill({headers,json:{ok:true,data}});
         } catch (error) {
@@ -184,7 +204,7 @@ async function exercise(browser, lang, width) {
         getComputedStyle(document.querySelector('.brand .n-mark')).color,
         getComputedStyle(document.querySelector('#site-header')).backgroundColor
       ]);
-      assert.deepEqual(theme, ['rgb(244, 247, 252)', 'rgb(19, 88, 242)', 'rgba(255, 255, 255, 0.86)']);
+      assert.deepEqual(theme, ['rgb(248, 249, 245)', 'rgb(21, 22, 20)', 'rgb(255, 255, 255)']);
     };
     await visit('admin');
     await visible('#admin-root[data-view=login]');
@@ -215,7 +235,23 @@ async function exercise(browser, lang, width) {
     assert.deepEqual(state.ranges, []);
     await inspect('admin-forbidden');
 
+    // A failed sign-out must not suggest the shared device is safe to leave.
+    state.logoutUnavailable = true;
+    await page.goto(site + '/success.html?lang=' + lang);
+    await click('#check-my-orders');
+    await click('#auth-logout');
+    await visible('#auth-dialog .auth-msg.is-bad');
+    assert.equal(await page.isEnabled('#auth-logout'), true);
+    assert.equal(await page.isVisible('#auth-trigger.is-signed-in'), true);
+    assert.equal(state.user.email, member);
+
     await visit('account');
+    await click('#acc-logout');
+    await visible('.acc-msg.is-bad');
+    assert.equal(await page.isEnabled('#acc-logout'), true);
+    assert.equal(await page.isVisible('#acc-auth-form'), false);
+    assert.equal(state.user.email, member);
+    state.logoutUnavailable = false;
     await click('#acc-logout');
     await visible('#acc-email');
     assert.equal(state.user, null);
@@ -282,10 +318,62 @@ async function exercise(browser, lang, width) {
     await page.waitForFunction(text => document.querySelector('.adm-kpi-val')?.innerText !== text, prior);
     assert.deepEqual(state.ranges, [30,7,7]);
     await inspect('refreshed');
+
+    // Blank and zero are different. Only deliberate 100% discounts are valid.
+    await page.fill('#adm-disc-emails',member);
+    await page.fill('#adm-disc-fold','');
+    assert.equal(await page.inputValue('#adm-disc-pct'), '');
+    assert.equal(await page.locator('#adm-disc-form').evaluate(form => form.checkValidity()),false);
+    await click('#adm-disc-submit');
+    assert.deepEqual(state.discounts, []);
+    await page.fill('#adm-disc-pct','0.01');
+    assert.equal(await page.inputValue('#adm-disc-fold'), '9.999');
+    assert.equal(await page.locator('#adm-disc-form').evaluate(form => form.checkValidity()),true);
+    await page.fill('#adm-disc-pct','');
+    assert.equal(await page.inputValue('#adm-disc-fold'), '');
+    await page.fill('#adm-disc-fold','0');
+    assert.equal(await page.inputValue('#adm-disc-pct'), '100');
+    await click('#adm-disc-submit');
+    await visible('#adm-disc-result strong');
+    assert.deepEqual(state.discounts, [100]);
+    assert.equal(await page.inputValue('#adm-disc-fold'), '0');
+
+    await page.uncheck('#adm-issue-mail');
+    await page.locator('#adm-issue-form').evaluate(form => {
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+    await visible('#adm-issue-form button:enabled');
+    assert.equal(state.issues, 1);
+    assert.equal(await page.innerText('.adm-code-box'),'offline-code-1');
+    state.statsUnavailable = true;
+    await click('#adm-refresh');
+    await visible('#adm-issue-result [role=alert]');
+    assert.equal(await page.innerText('.adm-code-box'),'offline-code-1');
+    state.statsUnavailable = false;
+    await click('#adm-refresh');
+    await page.waitForSelector('#adm-issue-result [role=alert]',{state:'detached'});
+    assert.equal(await page.innerText('.adm-code-box'),'offline-code-1');
+    // A response can disappear after the API has already recorded the order.
+    // A retry must carry the same ID and never create a third license.
+    state.loseIssueResponse = true;
+    await page.uncheck('#adm-issue-mail');
+    await click('#adm-issue-form button');
+    await visible('#adm-issue-form button:enabled');
+    assert.equal(state.issues, 2);
+    assert.notEqual(state.issueAttempts[0], state.issueAttempts[1]);
+    assert.ok((await page.innerText('#adm-issue-result')).includes(state.issueAttempts[1]));
+    state.loseIssueResponse = false;
+    await click('#adm-issue-form button');
+    await visible('#adm-issue-form button:enabled');
+    assert.equal(state.issueAttempts[2], state.issueAttempts[1]);
+    assert.equal(state.issues, 2);
+    assert.match(await page.innerText('#adm-issue-result'), /duplicate_order/);
     state.denied = true;
     await click('#adm-refresh');
     await visible('#admin-root[data-view=forbidden]');
     assert.equal(await page.locator('[data-chart-card]').count(), 0);
+    assert.equal(await page.locator('.adm-code-box').count(), 0);
     assert.ok(!(await page.innerText('#admin-root')).includes(orderId));
     await inspect('access-revoked');
 

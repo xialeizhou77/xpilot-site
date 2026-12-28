@@ -49,7 +49,7 @@ function renderViralHooksPage(lang) {
     title,
     description,
     styles: ['/viral-hooks.css'],
-    scripts: ['/app.js', '/viral-hooks.js'],
+    scripts: ['/app.js', '/post-checker.js', '/viral-hooks.js'],
     jsonLdGraph: [
       S.organizationNode(),
       {
@@ -88,9 +88,10 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_viral_hooks_nav_' + lang })}
       </nav>
 
       <div class="seo-hero">
-        <h1>${t('X（推特）爆款开头钩子与去 AI 味分身模板库', 'X (Twitter) viral hook templates & anti-AI persona lab')}</h1>
-        <p>${t('挑选适合你赛道的开场结构，点击 `[方括号]` 填入真实数据与亲身细节，实时核对 280 加权字符；右侧可一键生成专属 3 行写作分身提示词。',
-          'Pick a proven opening structure, replace the `[bracketed]` slots with your own numbers and proof while tracking the 280 weighted limit, and build a 3-line anti-AI persona prompt.')}</p>
+        ${require('./spot').art('hooks')}
+        ${require('./spot').title('hooks',lang)}
+        <p>${t('选一个开头，点击 [方括号] 填入你的数据和亲身经历。边写边检查 280 加权字符上限，还能生成 3 行写作分身提示词。',
+          'Pick an opening and replace the [bracketed] text with your own details. Check the 280-character limit as you write and build a three-line writing prompt.')}</p>
       </div>
 
       <section class="tool-shell" aria-label="${t('开头填空与分身生成工作台', 'Hook editor and persona builder')}">
@@ -106,14 +107,20 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_viral_hooks_nav_' + lang })}
             <div class="vh-actions">
               <button type="button" class="tool-btn" id="vh-copy">${t('复制改好草稿', 'Copy draft')}</button>
               <button type="button" class="preset-chip" id="vh-reset">${t('还原当前模板', 'Reset template')}</button>
-              <a class="preset-chip" id="vh-to-studio" href="${home}studio/#write">${t('去创作台扩写成串推 →', 'Expand into thread in Studio →')}</a>
+              <button class="preset-chip" type="button" id="vh-to-studio" disabled>${t('复制草稿并打开创作台 →', 'Copy draft and open Studio →')}</button>
               <a class="preset-chip" href="${home}tools/x-post-checker/">${t('去字数与外链体检台 →', 'Full post pre-flight →')}</a>
             </div>
             <div id="vh-toast" role="status"></div>
+            <a class="tool-link" id="vh-studio-link" href="${home}studio/#write" hidden>${t('手动复制后，打开创作台粘贴 →', 'After copying, open Studio to paste →')}</a>
           </div>
 
           <aside class="vh-persona-box" id="vh-persona" aria-labelledby="vh-p-title">
-            <h2 id="vh-p-title">${t('3 行去 AI 味写作分身生成器', '3-line anti-AI persona builder')}</h2>
+            <h2 id="vh-p-title">
+              <svg width="38" height="38" viewBox="0 0 44 44" fill="#b6a1ff" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M9 6h26q5 0 5 5v17q0 6-5 6H21L9 41v-7q-5 0-5-5V11q0-5 5-5Z"/>
+                <path d="M15 15v3m13-3v3m-12 6q6 5 12-1" fill="none"/>
+                <path d="m36 1 2 6 5 2-5 2-2 6-2-6-6-2 6-2Z" fill="white" stroke-width="1.8"/>
+              </svg>${t('3 行去 AI 味写作分身生成器', '3-line anti-AI persona builder')}</h2>
             <p>${t('把「开场、节奏、禁用词」锁成 3 行清晰指令，直接贴进 XPilot 写作分身或大模型 System Prompt。',
               'Lock your opening move, sentence rhythm and banned clichés into a reusable 3-line prompt card.')}</p>
             <div class="vh-persona-fields">

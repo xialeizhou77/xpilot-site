@@ -229,9 +229,10 @@ ${S.renderHeader({ lang, basePath, campaign: 'changelog_nav_' + lang })}
       </nav>
 
       <div class="seo-hero">
-        <h1>${t('XPilot 产品更新日志与本地安全架构', 'XPilot changelog & local-first security architecture')}</h1>
-        <p>${t('持续记录 Chrome 扩展与 xpilot.one 网页工具台的每一次真实迭代，并公开所有浏览器权限用途与本地数据边界。',
-          'Verified release milestones across the XPilot Chrome extension and xpilot.one web suite, alongside a transparent audit of every browser permission.')}</p>
+        ${require('./spot').art('changelog')}
+        ${require('./spot').title('changelog', lang)}
+        <p>${t('查看插件和网页工具的版本变化，了解每项浏览器权限的用途，以及哪些数据保留在本机。',
+          'See what changed in the extension and web tools, how each permission is used and what stays on your device.')}</p>
       </div>
 
       <div class="clg-meta-strip">

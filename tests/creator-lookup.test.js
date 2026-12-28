@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const {
   normalizeHandle,
   buildCreatorQuery,
@@ -78,4 +79,43 @@ test('Creator Top Posts pages render local privacy-safe HTML and valid WebApplic
       assert.doesNotMatch(stripped, /[\u4e00-\u9fa5]/);
     }
   }
+});
+
+test('Delayed creator matches stay cleared and a failed snapshot can be retried', async () => {
+  const controls = new Map();
+  const element = () => ({
+    value: '', dataset: {}, classList: { add() {}, remove() {} },
+    addEventListener(name, callback) { this[name] = callback; },
+    querySelectorAll() { return []; }, replaceChildren() {}, appendChild() {},
+  });
+  const get = id => {
+    if (!controls.has(id)) controls.set(id, element());
+    return controls.get(id);
+  };
+  const pending = [];
+  vm.runInNewContext(fs.readFileSync(require.resolve('../creator-lookup'), 'utf8'), {
+    window: {}, location: { protocol: 'https:' },
+    document: { documentElement: { lang: 'en' }, getElementById: get, createElement: element },
+    fetch: () => new Promise(resolve => pending.push(resolve)),
+  });
+  const edit = value => {
+    get('cl-handle').value = value;
+    get('cl-handle').input();
+  };
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  edit('one');
+  pending.shift()({ ok: false });
+  await tick();
+  edit('two');
+  edit('three');
+  edit('');
+  assert.equal(pending.length, 1, 'retry should be shared across pending lookups');
+  pending.shift()({ ok: true, json: async () => ({ lists: {} }) });
+  await tick();
+  assert.equal(get('cl-live-matches').hidden, true);
+  edit('four');
+  await tick();
+  assert.equal(get('cl-live-matches').hidden, false);
+  assert.match(get('cl-matches-title').textContent, /@four\b/);
+  assert.equal(pending.length, 0, 'reuse a successfully fetched snapshot');
 });

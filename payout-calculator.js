@@ -238,14 +238,14 @@
           <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
             <defs>
               <linearGradient id="py-area-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1358f2" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#1358f2" stop-opacity="0.01"/>
+                <stop offset="0%" stop-color="#547815" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#547815" stop-opacity="0.01"/>
               </linearGradient>
             </defs>
             <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#08875b" stroke-width="1.4" stroke-dasharray="5 4"/>
             <text x="${padL + 2}" y="${labelY}" text-anchor="start" fill="#08875b" font-size="11" font-weight="600">500k</text>
             <path d="${areaPath}" fill="url(#py-area-fill)"/>
-            <path d="${linePath}" fill="none" stroke="#1358f2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${linePath}" fill="none" stroke="#547815" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             ${etaDot}${dropDot}
             <text x="${padL}" y="${H - 6}" fill="#5b6f8d" font-size="11">${t('今天', 'Today')}</text>
             <text x="${px(45)}" y="${H - 6}" text-anchor="middle" fill="#5b6f8d" font-size="11">${t('第 45 天', 'Day 45')}</text>

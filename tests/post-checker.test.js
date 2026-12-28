@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { auditXPost, measure, planExternalUrlRemoval } = require('../post-checker');
 const { renderPostCheckerPage } = require('../scripts/pages-post-checker');
+const { renderViralHooksPage } = require('../scripts/pages-viral-hooks');
 const { renderExtensionPage } = require('../scripts/pages-extension');
 const source = fs.readFileSync(require.resolve('../post-checker'), 'utf8');
 
@@ -48,14 +49,21 @@ test('Link removal preserves X posts, punctuation, raw Unicode offsets, filename
 
 function mount(html, lang) {
   const controls = new Map();
+  const hooks = html.includes('id="xp-viral-hooks"');
+  const prefix = hooks ? '#vh-' : '#pc-';
   const samples = [];
   const clipboard = [];
+  const navigations = [];
+  const navigator = { clipboard: { writeText: text => clipboard.push(text) } };
   const control = () => ({
     value: '', classList: { toggle() {} }, select() { this.selected = true; }, focus() {},
+    appendChild() {},
     addEventListener(event, listener) { this[event] = listener; },
     replaceChildren(...children) { this.children = children; },
   });
-  for (const [, id] of html.matchAll(/ id="(pc-[^"]+)"/g)) controls.set('#' + id, control());
+  for (const [, id, href] of html.matchAll(/ id="((?:pc|vh)-[^"]+)"(?: href="([^"]+)")?/g)) {
+    controls.set('#' + id, { ...control(), href });
+  }
   for (const [, sample] of html.matchAll(/ data-pc-sample="([^"]+)"/g)) {
     samples.push({ ...control(), dataset: { pcSample: sample.replaceAll('&#10;', '\n') } });
   }
@@ -63,21 +71,74 @@ function mount(html, lang) {
     querySelector: selector => controls.get(selector),
     querySelectorAll: selector => selector === '[data-pc-sample]' ? samples : [],
   };
-  vm.runInNewContext(source, {
+  const context = vm.createContext({
     document: {
       documentElement: { lang },
-      getElementById: id => id === 'xp-post-checker' ? root : null,
+      getElementById: id => id === (hooks ? 'xp-viral-hooks' : 'xp-post-checker') ? root : controls.get('#' + id),
       createElement: control,
     },
-    navigator: { clipboard: { writeText: text => clipboard.push(text) } },
+    navigator, location: { assign: url => navigations.push(url) },
   });
-  return { get: name => controls.get('#pc-' + name), samples, clipboard };
+  vm.runInContext(source, context);
+  if (hooks) vm.runInContext(fs.readFileSync(require.resolve('../viral-hooks'), 'utf8'), context);
+  return { get: name => controls.get(prefix + name), samples, clipboard, navigator, navigations };
 }
+
+test('The timeline preview shortens only the URL, preserving Chinese prose up to and past the fold', () => {
+  const { get } = mount(renderPostCheckerPage('zh'), 'zh');
+  const input = get('input');
+  const prose = '，今天' + '测'.repeat(130);
+  input.value = 'https://xpilot.one/path' + prose;
+  input.input();
+  assert.equal(get('weight').textContent, '289 / 280');
+  const [url, ...rest] = get('card-body').children;
+  assert.equal(url.textContent, 'xpilot.one/path');
+  assert.equal(rest.map(node => node.textContent).join(''), prose);
+});
 
 for (const lang of ['zh', 'en']) {
   const html = renderPostCheckerPage(lang);
   const zh = lang === 'zh';
   const home = zh ? '/' : '/en/';
+  for (const [editor, page] of [['input', html], ['editor', renderViralHooksPage(lang)]]) {
+    test(`Draft handoff (${lang}, ${editor}) waits for copying and preserves drafts on denial or concurrent edits`, async () => {
+      const { get, navigator, navigations } = mount(page, lang);
+      const input = get(editor);
+      const studio = get('to-studio');
+      const fallback = get('studio-link');
+      const edit = value => { input.value = value; input.input(); };
+      assert.ok(page.includes(zh ? '复制草稿并打开创作台' : 'Copy draft and open Studio'));
+      edit('  ');
+      assert.equal(studio.disabled, true);
+      const draft = 'private 🐱\nhttps://xpilot.one/path，今天 ';
+      edit(draft);
+      navigator.clipboard.writeText = async () => { throw Error('denied'); };
+      await studio.click();
+      assert.equal(input.value, draft);
+      assert.equal(input.selected, true);
+      assert.equal(fallback.hidden, false);
+      assert.equal(fallback.href, home + 'studio/#write');
+      assert.match(get('toast').textContent, /手动复制|manually/);
+
+      const writes = [];
+      let finish;
+      navigator.clipboard.writeText = text => new Promise(resolve => { writes.push(text); finish = resolve; });
+      const pending = studio.click();
+      assert.equal(studio.disabled, true);
+      await studio.click();
+      edit(draft + 'updated');
+      assert.equal(fallback.hidden, true);
+      finish();
+      await pending;
+      assert.deepEqual(navigations, []);
+      const last = studio.click();
+      assert.deepEqual(navigations, []);
+      finish();
+      await last;
+      assert.deepEqual(writes, [draft, draft + 'updated']);
+      assert.deepEqual(navigations, [home + 'studio/#write']);
+    });
+  }
   test(`Post checker (${lang}) is discoverable, local, and agrees with the extension setup example`, () => {
     const canonical = 'https://xpilot.one' + home + 'tools/x-post-checker/';
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`));

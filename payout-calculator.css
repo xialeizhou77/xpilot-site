@@ -15,7 +15,7 @@
   padding:12px 14px;
 }
 .py-page .tool-textarea:focus {
-  border-color:var(--blue);
+  border-color:var(--ink);
   outline:2px solid var(--focus-ring);
   outline-offset:1px;
 }
@@ -39,20 +39,29 @@
   gap:12px;
 }
 .py-page .tool-fold summary::-webkit-details-marker { display:none; }
-.py-page .tool-fold summary::after { content:"+"; font-size:18px; line-height:1; color:var(--blue); }
+.py-page .tool-fold summary::after { content:"+"; font-size:18px; line-height:1; color:var(--ink); }
 .py-page .tool-fold[open] summary::after { content:"−"; }
 .py-page .tool-fold[open] .tool-field { margin-top:14px; }
 
 .py-model-note { margin-top:14px; }
 
+.py-page .tool-output-box.py-scenario-box {
+  background:#fff0e3; border:1.5px solid var(--ink); border-radius:14px; box-shadow:var(--ink-shadow);
+}
 .py-scenario-box > strong {
-  display:block;
-  font-size:15px;
-  font-weight:600;
+  display:flex; gap:10px; align-items:center;
+  font-size:17px;
+  font-weight:760;
   color:var(--ink);
 }
-.py-scenario-box > .kpi-sub { margin:6px 0 18px; }
-.py-scenario-box .tool-field small { margin-top:auto; }
+.py-scenario-box > strong::before {
+  content:"$" / ""; display:grid; place-items:center; width:31px; height:31px; flex:none;
+  border-radius:50%; background:#ffb365; border:2px solid var(--ink);
+  box-shadow:2px 2px var(--ink),inset 0 0 0 2px #ffdbad; transform:rotate(-12deg);
+  font:800 21px/1 var(--sans);
+}
+.py-scenario-box > .kpi-sub { margin:10px 0 18px; color:var(--text-note); }
+.py-scenario-box .tool-field small { margin-top:auto; color:var(--text-note); }
 
 #py-error {
   margin-top:18px;
@@ -82,10 +91,10 @@
   display:flex;
   flex-direction:column;
 }
-.kpi-card.highlight {
-  background:var(--wash);
-  border-color:#c6defd;
-}
+.kpi-card.highlight { background:var(--wash); border-color:var(--ink); box-shadow:var(--pressed); }
+.kpi-card:nth-child(2) { background:#f2eeff; }
+.kpi-card:nth-child(3) { background:#e7f7ff; }
+.kpi-card .kpi-sub { color:var(--text-note); }
 .kpi-lbl {
   color:var(--text-note);
   font-size:13.5px;
@@ -93,16 +102,16 @@
 }
 .kpi-val {
   margin:10px 0 8px;
-  font:700 clamp(28px,2.8vw,38px)/1.12 var(--sans);
+  font:820 clamp(30px,3vw,42px)/1.12 var(--sans);
   letter-spacing:-.035em;
   color:var(--ink);
 }
-.kpi-card.highlight .kpi-val { color:var(--blue); }
+.kpi-card.highlight .kpi-val { color:var(--ink); }
 .kpi-meter {
-  height:7px;
-  max-width:220px;
+  height:11px;
+  border:1px solid var(--ink);
   width:100%;
-  background:#d2e2f8;
+  background:white;
   border-radius:6px;
   overflow:hidden;
   margin:4px 0 12px;
@@ -111,7 +120,7 @@
   display:block;
   height:100%;
   width:0;
-  background:var(--blue);
+  background:var(--ink);
   border-radius:6px;
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -138,7 +147,7 @@
   margin-bottom:10px;
   font-size:13px;
 }
-.py-chart-head strong { color:var(--ink); font-weight:600; }
+.py-chart-head strong { color:var(--ink); font-size:15px; font-weight:730; }
 .py-chart-head span { color:var(--muted); }
 .py-chart svg { display:block; width:100%; height:176px; }
 .py-sources a {

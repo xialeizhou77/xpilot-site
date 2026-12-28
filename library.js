@@ -83,19 +83,21 @@
     return query.trim().normalize('NFKC').toLowerCase().split(/\s+/).every(word => normalized.includes(word));
   }
 
+  // Feed text must not introduce images, HTML or additional Markdown blocks.
+  const escapeMarkdown = value => value.replace(/[\\[\]<>`*_#!|~]/g, '\\$&');
+  const markdownInline = value => escapeMarkdown(clean(value));
+
   function markdown(items, heading) {
-    // Escape untrusted post text, including embedded images and HTML.
-    const escape = value => value.replace(/[\\[\]<>`*_#!|~]/g, '\\$&');
-    return '# ' + heading + '\n\n' + items.map(item => {
-      const author = item.author ? ' · ' + escape(item.author) : '';
-      const tags = item.tags.length ? '\n\n' + item.tags.map(name => '#' + escape(name)).join('  ') : '';
-      const note = item.note.trim() ? '\n\n> ' + escape(item.note).replace(/\r\n?|\n/g, '\n> ') : '';
-      return '## [' + escape(item.title) + '](<' + item.url + '>)' + author + tags + note + '\n';
+    return '# ' + markdownInline(heading) + '\n\n' + items.map(item => {
+      const author = item.author ? ' · ' + markdownInline(item.author) : '';
+      const tags = item.tags.length ? '\n\n' + item.tags.map(name => '#' + markdownInline(name)).join('  ') : '';
+      const note = item.note.trim() ? '\n\n> ' + escapeMarkdown(item.note).replace(/\r\n?|\n/g, '\n> ') : '';
+      return '## [' + markdownInline(item.title) + '](<' + item.url + '>)' + author + tags + note + '\n';
     }).join('\n');
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { normalize, readItems, matches, markdown, tagsFor, tagCounts };
+    module.exports = { normalize, readItems, matches, markdown, markdownInline, tagsFor, tagCounts };
     return;
   }
 
@@ -452,7 +454,7 @@
   sync();
   const copy = item => item ? { ...item, tags:[...item.tags] } : null;
   window.XPilotLibrary = {
-    button, open,
+    button, open, markdownInline,
     get: id => copy(items.get(id)),
     list: () => [...items.values()].map(copy),
   };

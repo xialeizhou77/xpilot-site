@@ -7,9 +7,9 @@ dialog.xp-inspector {
   max-width: none;
   max-height: none;
   border: 0;
-  border-left: 1px solid var(--rule, #e2e9f3);
+  border-left: 1.5px solid var(--ink);
   background: var(--sheet, #fff);
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   box-shadow: -14px 0 44px rgba(10, 26, 56, 0.16);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
@@ -83,7 +83,7 @@ dialog.xp-inspector[open]::backdrop {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid var(--rule, #e2e9f3);
+  border-bottom: 1px solid var(--rule);
   background: rgba(255, 255, 255, 0.94);
 }
 
@@ -97,7 +97,7 @@ dialog.xp-inspector[open]::backdrop {
 .xp-insp-board {
   font-size: 13.5px;
   font-weight: 650;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -109,8 +109,8 @@ dialog.xp-inspector[open]::backdrop {
   justify-content: center;
   padding: 2px 8px;
   border-radius: 7px;
-  background: var(--wash, #ebf3ff);
-  color: var(--blue, #1358f2);
+  background: var(--wash);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -128,22 +128,22 @@ dialog.xp-inspector[open]::backdrop {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid var(--rule, #e2e9f3);
+  border: 1px solid var(--rule);
   background: var(--sheet, #fff);
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   font-size: 18px;
   line-height: 1;
 }
 
 .xp-insp-nav button:hover:not(:disabled) {
-  border-color: #a8c8ff;
-  background: var(--wash, #ebf3ff);
-  color: var(--blue, #1358f2);
+  border-color: var(--field-line);
+  background: var(--wash);
+  color: var(--ink);
 }
 
 #xp-insp-pos {
   font-size: 12.5px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
   min-width: 44px;
   text-align: center;
 }
@@ -151,7 +151,7 @@ dialog.xp-inspector[open]::backdrop {
 #xp-insp-close {
   margin-left: 4px;
   border-color: transparent;
-  background: var(--paper, #f4f7fc);
+  background: var(--paper);
   font-size: 20px;
 }
 
@@ -178,8 +178,8 @@ dialog.xp-inspector[open]::backdrop {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--wash, #ebf3ff);
-  color: var(--blue, #1358f2);
+  background: var(--wash);
+  color: var(--ink);
   font-weight: 700;
   font-size: 16px;
 }
@@ -208,7 +208,7 @@ dialog.xp-inspector[open]::backdrop {
 .xp-insp-who strong {
   font-size: 15px;
   font-weight: 650;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -216,7 +216,7 @@ dialog.xp-inspector[open]::backdrop {
 
 .xp-insp-who span {
   font-size: 13px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -227,8 +227,8 @@ dialog.xp-inspector[open]::backdrop {
   margin: 0;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--rule, #e2e9f3);
-  background: var(--paper, #f4f7fc);
+  border: 1px solid var(--rule);
+  background: var(--paper);
   max-height: 300px;
 }
 
@@ -255,7 +255,7 @@ dialog.xp-inspector[open]::backdrop {
   margin: 0;
   font: 600 18px/1.55 var(--sans);
   letter-spacing: -0.012em;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
@@ -264,10 +264,10 @@ dialog.xp-inspector[open]::backdrop {
   margin: 10px 0 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--paper, #f4f7fc);
+  background: var(--paper);
   font-size: 14.5px;
   line-height: 1.68;
-  color: var(--text-note, #3b4f6e);
+  color: var(--text-note);
   overflow-wrap: anywhere;
 }
 
@@ -281,16 +281,16 @@ dialog.xp-inspector[open]::backdrop {
 #xp-insp-copy-text {
   padding: 5px 11px;
   border-radius: 7px;
-  border: 1px solid var(--field-line, #cfdbe9);
+  border: 1px solid var(--field-line);
   background: var(--sheet, #fff);
-  color: var(--text-note, #3b4f6e);
+  color: var(--text-note);
   font-size: 12.5px;
   font-weight: 550;
 }
 
 #xp-insp-copy-text:hover {
-  border-color: var(--blue, #1358f2);
-  color: var(--blue, #1358f2);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 #xp-insp-toast {
@@ -303,14 +303,14 @@ dialog.xp-inspector[open]::backdrop {
   display: grid;
   gap: 12px;
   padding-top: 16px;
-  border-top: 1px solid var(--rule, #e2e9f3);
+  border-top: 1px solid var(--rule);
 }
 
 .xp-insp-benchmark {
   padding: 10px 13px;
   border-radius: 10px;
-  background: var(--wash, #ebf3ff);
-  color: #0c45c9;
+  background: var(--wash);
+  color: var(--ink);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -324,21 +324,21 @@ dialog.xp-inspector[open]::backdrop {
 .xp-insp-kpi {
   padding: 12px 14px;
   border-radius: 11px;
-  border: 1px solid var(--rule, #e2e9f3);
-  background: var(--paper, #f4f7fc);
+  border: 1px solid var(--rule);
+  background: var(--paper);
   display: grid;
   gap: 4px;
 }
 
 .xp-insp-kpi span {
   font-size: 12.5px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 .xp-insp-kpi strong {
   font-size: 20px;
   font-weight: 700;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
@@ -351,7 +351,7 @@ dialog.xp-inspector[open]::backdrop {
 
 .xp-insp-cross-lbl {
   font-size: 12.5px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 .xp-insp-chip {
@@ -359,14 +359,14 @@ dialog.xp-inspector[open]::backdrop {
   align-items: center;
   padding: 4px 10px;
   border-radius: 7px;
-  background: var(--wash, #ebf3ff);
-  color: #1358f2;
+  background: var(--wash);
+  color: var(--ink);
   font-size: 12.5px;
   font-weight: 550;
 }
 
 .xp-insp-chip:hover {
-  background: var(--wash-strong, #dceaff);
+  background: var(--wash-strong);
   text-decoration: underline;
 }
 
@@ -375,8 +375,8 @@ dialog.xp-inspector[open]::backdrop {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 14px 20px;
-  border-top: 1px solid var(--rule, #e2e9f3);
-  background: var(--paper, #f4f7fc);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
 }
 
 .xp-insp-primary,
@@ -395,23 +395,25 @@ dialog.xp-inspector[open]::backdrop {
 
 .xp-insp-primary {
   grid-column: 1 / -1;
-  background: var(--blue, #1358f2);
-  color: #fff;
+  background: var(--lime);
+  color: var(--ink);
+  border: 1.5px solid;
+  box-shadow: var(--pressed);
 }
 
 .xp-insp-primary:hover {
-  background: var(--accent-hover, #0a45c9);
+  background: #d4ff68;
 }
 
 .xp-insp-secondary {
-  border: 1px solid var(--field-line, #cfdbe9);
+  border: 1px solid var(--field-line);
   background: var(--sheet, #fff);
-  color: var(--ink, #0a162b);
+  color: var(--ink);
 }
 
 .xp-insp-secondary:hover {
-  border-color: var(--blue, #1358f2);
-  color: var(--blue, #1358f2);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 @media (max-width: 640px) {

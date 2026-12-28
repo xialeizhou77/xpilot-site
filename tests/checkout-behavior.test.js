@@ -21,6 +21,7 @@ class Element {
     Object.assign(this, attrs);
   }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  dispatchEvent(event) { this.fire(event.type, event); }
   fire(type, attrs) {
     const e = { target: this, preventDefault() { this.defaultPrevented = true; }, ...attrs };
     for (const fn of this.listeners[type] || []) fn(e);
@@ -43,7 +44,7 @@ function visit(url, options = {}) {
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
   const accountPage = file === 'account/index.html';
   const publicPage = html.includes('googletagmanager.com');
-  const document = new Element({ documentElement: { lang: 'zh-CN' }, body: new Element(), referrer: options.referrer || '' });
+  const document = new Element({ documentElement: { lang: 'zh-CN' }, body: new Element(), head: new Element(), referrer: options.referrer || '' });
   if (html.includes('noindex,nofollow')) document.nodes['meta[name="robots"][content*="noindex"]'] = {};
   const button = new Element({ dataset: { plan: 'month' }, disabled: false });
   const tier = new Element({ dataset: { plan: 'month' } });
@@ -74,7 +75,8 @@ function visit(url, options = {}) {
     if (fn) { timers.delete(fn); await fn(); }
   }
   const context = vm.createContext({
-    document, location, URL, URLSearchParams, clearInterval, navigator: options.navigator || {},
+    document, location, URL, URLSearchParams, Event, clearInterval, navigator: options.navigator || {},
+    AbortSignal: options.AbortSignal,
     setTimeout(fn) { timers.add(fn); return fn; },
     clearTimeout(fn) { timers.delete(fn); },
     addEventListener(key, fn) { listeners[key] = fn; },
@@ -106,6 +108,9 @@ function visit(url, options = {}) {
       if (route === '/checkout/create' || route === '/checkout/guest') {
         routes.push([route, init.credentials]);
         requests.push(JSON.parse(init.body));
+        if (options.stall) {
+          return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+        }
         ok = !options.fail;
         data = { checkoutUrl: destination, receiptProof: options.proof };
       }
@@ -200,6 +205,33 @@ test('A slow authenticated session never sends the user to the login prompt; no 
   assert.doesNotMatch(JSON.stringify(p.events), /example.invalid|checkoutUrl|link_url/);
 });
 
+test('Sign-out waits for confirmation, shares a pending request and handles an already expired session', async () => {
+  const p = visit('/account/');
+  await tick();
+  const auth = p.context.XPilotAuth;
+  const discount = {usable: true};
+  auth.setUser(user, discount);
+  let count = 0, notifications = 0, code = 'unavailable';
+  p.context.document.addEventListener('xpilot:signout', () => notifications++);
+  p.context.fetch = async (url, init) => {
+    count++;
+    assert.equal(new URL(url).pathname, '/auth/logout');
+    assert.equal(init.credentials, 'include');
+    return {ok:false, json:async () => ({ok:false, code})};
+  };
+  const pending = auth.signOut();
+  assert.equal(auth.signOut(), pending);
+  await assert.rejects(pending, {code:'unavailable'});
+  assert.equal(count, 1);
+  assert.equal(notifications, 0);
+  assert.equal(auth.getDiscount(), discount);
+  code = 'unauthorized';
+  await auth.signOut();
+  assert.equal(count, 2);
+  assert.equal(notifications, 1);
+  assert.equal(auth.getDiscount(), null);
+});
+
 test('Real account buttons deduplicate and carry first known attribution without GA, free text, IDs or referrer URLs', async () => {
   const storage = new Map();
   visit('/tools/?utm_source=reddit&utm_medium=organic_social&utm_campaign=launch_202612&utm_content=demo24&q=probe', { storage });
@@ -254,6 +286,31 @@ test('A failed checkout never counts as a start, closes its popup, and permits r
   assert.equal(p.requests.length, 2);
   assert.equal(p.tabs[1].location.href, destination);
   assert.deepEqual(p.names().slice(-2), ['checkout_intent', 'begin_checkout']);
+});
+
+test('A stalled signed-in checkout times out, closes its blank tab and unlocks the purchase button', async () => {
+  const deadlines = [];
+  const options = { stall: true, AbortSignal: { timeout(ms) {
+    const controller = new AbortController();
+    deadlines.push({ms, controller});
+    return controller.signal;
+  } } };
+  const p = visit('/account/', options);
+  await tick();
+  p.click(p.account);
+  assert.equal(p.account.disabled, true);
+  assert.equal(deadlines.at(-1).ms, 15000);
+  deadlines.at(-1).controller.abort();
+  await tick();
+  assert.equal(p.tabs[0].closed, true);
+  assert.equal(p.account.disabled, false);
+  assert.equal(p.dialog.open, true);
+  p.dialog.close();
+  options.stall = false;
+  p.click(p.account);
+  await tick();
+  assert.equal(p.requests.length, 2);
+  assert.equal(p.tabs[1].location.href, destination);
 });
 
 test('Store URL variants identify the same item without reporting full URLs or other extension IDs', () => {
@@ -398,4 +455,40 @@ test('Backlink directories and board CWS CTA clicks preserve attribution without
   });
   vm.runInContext(script, ctx);
   assert.equal(replaced, '/tools/?utm_source=v2ex&utm_medium=referral&utm_campaign=backlinks_202612');
+});
+
+test('Discounted tiers use the signed-in checkout for Cmd/Ctrl and middle clicks', async () => {
+  for (const [event, attrs] of [['click',{metaKey:true}], ['click',{ctrlKey:true}], ['auxclick',{button:1}]]) {
+    const p = visit('/pricing/');
+    await p.ready;
+    p.context.XPilotAuth.setUser(user, {usable:true, plans:['month'], percentOff:20});
+    const action = p.tier.fire(event, attrs);
+    assert.equal(action.defaultPrevented,true);
+    await tick();
+    assert.equal(p.routes[0][0],'/checkout/create');
+    assert.equal(p.requests.length,1);
+    assert.equal(p.tabs[0].location.href,destination);
+  }
+});
+
+test('Opening a discounted link through the browser menu never goes straight to guest pricing', async () => {
+  const p = visit('/pricing/');
+  await p.ready;
+  const guestUrl = p.tier.href;
+  const auth = p.context.XPilotAuth;
+  auth.setUser(user, {usable:true, plans:['year'], percentOff:20});
+  assert.equal(p.tier.href, guestUrl);
+  auth.setUser(user, {usable:true, plans:['month'], percentOff:20});
+  assert.equal(p.tier.href, '/pricing/#pricing');
+  auth.setUser(null);
+  assert.equal(p.tier.href, guestUrl);
+  assert.equal(p.requests.length, 0);
+});
+
+test('Local previews and privacy opt-outs skip initializing the analytics queue', async () => {
+  for (const [url,navigator] of [['http://127.0.0.1:8141/',{}], ['/',{doNotTrack:'1'}], ['/',{globalPrivacyControl:true}]]) {
+    const p = visit(url,{navigator});
+    await p.ready;
+    assert.equal(p.context.dataLayer,undefined);
+  }
 });

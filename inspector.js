@@ -54,7 +54,7 @@
       case 'views': return Number.isFinite(Number(row.views)) ? Number(row.views) : parseCount(row.metric);
       case 'ratio': {
         const f = parseCount(row.followers);
-        return f > 0 && Number.isFinite(Number(row.views)) ? Number(row.views) / f : NaN;
+        return f > 0 && row.views != null && Number.isFinite(Number(row.views)) ? Number(row.views) / f : NaN;
       }
       case 'saves': return Number.isFinite(Number(row.bookmarks)) ? Number(row.bookmarks) : parseCount(row.metric);
       case 'growth': return parseCount(row.metric);
@@ -103,19 +103,19 @@
         ? row.author
         : ident.handleFromUrl;
 
-    const views = Number.isFinite(Number(row?.views)) ? Number(row.views) : NaN;
+    const views = row?.views != null && Number.isFinite(Number(row.views)) ? Number(row.views) : NaN;
     const viewsPerHour = Number.isFinite(Number(row?.viewsPerHour))
       ? Number(row.viewsPerHour)
       : (key === 'speed' || key === 'rising' ? parseCount(row?.metric) : NaN);
-    const bookmarks = Number.isFinite(Number(row?.bookmarks))
+    const bookmarks = row?.bookmarks != null && Number.isFinite(Number(row.bookmarks))
       ? Number(row.bookmarks)
       : (key === 'articles' ? parseCount(row?.metric) : NaN);
     const followers = parseCount(row?.followers);
     const breakoutRatio = followers > 0 && Number.isFinite(views) ? views / followers : NaN;
-    const saveRateMatch = String(row?.bookmarkRate || '').match(/^([\d.]+)%$/);
-    const saveRate = saveRateMatch
-      ? Number(saveRateMatch[1])
-      : (views > 0 && Number.isFinite(bookmarks) ? (bookmarks / views) * 100 : NaN);
+    const saveRateMatch = String(row?.bookmarkRate || '').match(/^(\d+(?:\.\d+)?)%$/);
+    const saveRate = views > 0 && Number.isFinite(bookmarks)
+      ? (bookmarks / views) * 100
+      : saveRateMatch ? Number(saveRateMatch[1]) : NaN;
 
     const crossBoards = [];
     if (allData?.lists && ident.id) {
@@ -166,8 +166,16 @@
     };
   }
 
+  function breakoutOrBookmarks(info, isZh) {
+    const ratio = info.breakoutRatio;
+    if (info.boardKey === 'articles' || !Number.isFinite(ratio)) {
+      return [isZh ? '收藏总数' : 'Bookmarks', fmtCompact(info.bookmarks, isZh)];
+    }
+    return [isZh ? '破圈倍数' : 'Breakout ratio', (ratio >= 100 ? Math.round(ratio) : ratio.toFixed(1)) + '×'];
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { analyzeBoardEntry, fmtCompact, parseCount };
+    module.exports = { analyzeBoardEntry, breakoutOrBookmarks, fmtCompact, parseCount };
     if (typeof document === 'undefined') return;
   }
 
@@ -372,14 +380,7 @@
         [t('每小时曝光', 'Views / hr'), fmtCompact(info.viewsPerHour, isZh)],
         [t('累计总曝光', 'Total views'), fmtCompact(info.views, isZh)],
         [t('收藏率', 'Save rate'), Number.isFinite(info.saveRate) ? info.saveRate.toFixed(2) + '%' : '—'],
-        [
-          info.boardKey === 'articles' ? t('收藏总数', 'Bookmarks') : t('破圈倍数', 'Breakout ratio'),
-          info.boardKey === 'articles'
-            ? fmtCompact(info.bookmarks, isZh)
-            : Number.isFinite(info.breakoutRatio)
-              ? (info.breakoutRatio >= 100 ? Math.round(info.breakoutRatio) : info.breakoutRatio.toFixed(1)) + '×'
-              : fmtCompact(info.bookmarks, isZh),
-        ],
+        breakoutOrBookmarks(info, isZh),
       ];
 
     for (const [lbl, val] of metrics) {
@@ -471,6 +472,11 @@
   q('prev').addEventListener('click', () => step(-1));
   q('next').addEventListener('click', () => step(1));
   q('close').addEventListener('click', () => dialog.close());
+  q('cross').addEventListener('click', event => {
+    // A same-page fragment jump leaves a modal open unless we dismiss it.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a')?.pathname === location.pathname) dialog.close();
+  });
   q('copy-text').addEventListener('click', async () => {
     const row = state.rows[state.index];
     if (!row) return;

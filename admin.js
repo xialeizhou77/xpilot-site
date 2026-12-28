@@ -18,6 +18,8 @@
     discValidDays: 30,
     discNote: '',
     discSendEmail: false,
+    issuing: false,
+    unresolvedOrders: new Map(),
   };
 
   const planName = plan => ({
@@ -47,7 +49,7 @@
   }
 
   function pctToFold(pct) {
-    return Number(((100 - Number(pct)) / 10).toFixed(2));
+    return Number(((100 - Number(pct)) / 10).toFixed(3));
   }
 
   function foldToPct(fold) {
@@ -113,6 +115,21 @@
 
   const icon = path => `<svg class="adm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
+  const marks = {
+    traffic: ['lime', '<path d="M3 24Q24-6 45 24 24 54 3 24Z"/><circle cx="24" cy="24" r="8" fill="white"/><circle cx="24" cy="24" r="3" fill="currentColor"/>'],
+    users: ['plum', '<circle cx="18" cy="15" r="9"/><path d="M4 39q0-11 14-11t14 11Z"/><path d="M32 8a8 8 0 0 1 0 15m3 5q8 1 9 11h-6" fill="none"/>'],
+    paid: ['orange', '<rect x="4" y="10" width="40" height="29" rx="5"/><path d="M4 18h40m-33 13h9"/><path d="m30 30 3 3 6-7" fill="none"/>'],
+    revenue: ['sky', '<path d="M40 15V6L8 11q-4 1-4 6v18q0 5 5 5h33V16H8q-5-1-2-4Z"/><path d="M44 23H32a5 5 0 0 0 0 10h12Z" fill="white"/><path d="M33 28h.1"/>'],
+    trends: ['orange', '<rect x="6" y="26" width="8" height="15" rx="2"/><rect x="20" y="19" width="8" height="22" rx="2"/><rect x="34" y="13" width="8" height="28" rx="2"/><path fill="none" d="M5 19 16 9l6 4L35 4m-8 0h8l-1 6"/>'],
+    discount: ['plum', '<path d="M6 6h21l17 18-20 20L6 27Z"/><circle cx="15" cy="15" r="3" fill="white"/><path d="M21 26h.1M31 27h.1M27 21l-3 11"/>'],
+    issue: ['lime', '<path d="M40 8a13 13 0 0 0-21 15L5 37v6h8v-5h6v-5h5l3-4A13 13 0 0 0 40 8Z"/><circle cx="33" cy="16" r="4" fill="white"/>'],
+    gate: ['sky', '<rect x="9" y="19" width="30" height="23" rx="4"/><path d="M15 19v-5a9 9 0 0 1 18 0v5" fill="none"/><circle cx="24" cy="29" r="2"/><path d="M24 31v4"/>'],
+  };
+  function stamp(key) {
+    const [tone, shape] = marks[key];
+    return `<svg class="console-stamp" data-tone="${tone}" viewBox="0 0 48 48" aria-hidden="true">${shape}</svg>`;
+  }
+
   function buildLineChart({ id, title, subtitle, series, primaryKey, primaryLabel, primaryColor, secondaryKey, secondaryLabel, secondaryColor, formatVal }) {
     if (!series.length) {
       return `<div class="adm-chart-card"><h3>${esc(title)}</h3><p class="acc-muted">${t('该时段暂无数据。', 'No data for this period.')}</p></div>`;
@@ -164,6 +181,7 @@
       const v1 = Number(d[primaryKey] || 0);
       const v2 = secondaryKey ? Number(d[secondaryKey] || 0) : null;
       return `<g class="adm-hit" data-day="${esc(d.day)}" data-v1="${esc(formatVal(v1, false))}" data-l1="${esc(primaryLabel)}" ${secondaryKey ? `data-v2="${esc(formatVal(v2, false))}" data-l2="${esc(secondaryLabel)}"` : ''}>
+        <path class="adm-guide-line" d="M${x.toFixed(1)} ${padT}v${innerH}" fill="none" stroke="var(--ink)" stroke-dasharray="3 5"/>
         <rect x="${left.toFixed(1)}" y="${padT}" width="${(right - left).toFixed(1)}" height="${innerH}" fill="transparent"/>
         <circle class="adm-dot" cx="${x.toFixed(1)}" cy="${yAt(v1).toFixed(1)}" r="4" fill="${primaryColor}" stroke="var(--sheet)" stroke-width="2"/>
       </g>`;
@@ -171,7 +189,7 @@
 
     const totalPeriod = series.reduce((acc, d) => acc + Number(d[primaryKey] || 0), 0);
     return `
-      <div class="adm-chart-card" data-chart-card>
+      <div class="adm-chart-card" data-chart-card="${id}">
         <div class="adm-chart-head">
           <div>
             <h3>${esc(title)}</h3>
@@ -207,6 +225,7 @@
   }
 
   function renderGate(mode) {
+    state.unresolvedOrders.clear();
     const signIn = mode === 'login';
     const email = state.user?.email;
     const account = email ? `<bdi>${esc(email)}</bdi>` : t('当前账号', 'This account');
@@ -219,15 +238,15 @@
     document.title = `${title} · XPilot`;
     root.innerHTML = `
       <div class="adm-gate">
+        <div class="console-art" aria-hidden="true">
+          <img src="/assets/pilot-cat.webp" alt="" width="1659" height="948">
+        </div>
         <div class="adm-gate-sheet">
           <div class="adm-eyebrow">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21">
-              <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
-              <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/>
-            </svg>
+            ${stamp('gate')}
             XPilot · ${t('运营后台', 'Operations')}
           </div>
-          <h1>${title}</h1>
+          <h1 class="console-title">${title}</h1>
           <p>${message}</p>
           <a class="btn primary" href="${signIn ? '/account/?next=/admin/' : '/account/'}">
             ${signIn ? t('前往登录', 'Sign in') : t('返回会员中心', 'Back to account')}
@@ -250,24 +269,25 @@
     const filteredUsers = getFilteredUsers();
     const allChecked = filteredUsers.length > 0 && filteredUsers.every(u => state.selectedEmails.has(u.email.toLowerCase()));
     const discounts = st.discounts || [];
-    const curFold = pctToFold(state.discPercent);
-    const previewHtml = ['month', 'quarter', 'year'].map(p => {
-      const base = PLAN_BASE_CENTS[p];
-      const dCny = calcDiscountedCents(base.CNY, state.discPercent);
-      const dUsd = calcDiscountedCents(base.USD, state.discPercent);
-      return `<div class="adm-disc-preview-item"><span>${planName(p)}</span><s>${fmtCurrency('CNY', base.CNY)}</s><strong>${fmtCurrency('CNY', dCny)}</strong><small>(${fmtCurrency('USD', dUsd)})</small></div>`;
-    }).join('');
+    const curFold = state.discPercent == null ? '' : String(pctToFold(state.discPercent));
+    const issueResult = root.querySelector('#adm-issue-result:not([hidden])');
     const selectedText = [...state.selectedEmails].join('\n');
 
     root.innerHTML = `
       <div class="adm-header">
         <div class="adm-title">
-          <h1>${t('运营数据后台', 'Admin dashboard')}</h1>
+          <h1 class="console-title">${t('运营数据后台', 'Admin dashboard')}</h1>
           <span class="adm-date">
             ${icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18')}
             ${esc(st.today)} ${t('北京时间', 'UTC+8')}
           </span>
         </div>
+        <nav class="adm-shortcuts" aria-label="${t('后台快捷入口','Dashboard shortcuts')}">
+          <a href="#discounts">${t('设置折扣','Discounts')}</a>
+          <a href="#issue">${t('签发激活码','Issue code')}</a>
+          <a href="#orders">${t('最近订单','Orders')}</a>
+          <a href="#accounts">${t('注册用户','Accounts')}</a>
+        </nav>
         <button type="button" class="btn primary" id="adm-refresh">
           ${icon('M21 3v6h-6M3 21v-6h6M4 9a8.4 8.4 0 0 1 14-3l3 3M3 15l3 3a8.4 8.4 0 0 0 14-3')}
           ${t('刷新数据', 'Refresh')}
@@ -276,29 +296,29 @@
 
       <section class="adm-kpis">
         <article class="adm-kpi">
-          <small>${icon('M3 12q9-15 18 0-9 15-18 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}${t('今日访问（部分页面）', 'Today · tracked pages')}</small>
+          <small>${stamp('traffic')}${t('今日访问', 'Traffic today')}</small>
           <div class="adm-kpi-val">${s.todayPv.toLocaleString()} <span class="adm-kpi-sub">PV / ${s.todayUv.toLocaleString()} UV</span></div>
-          <div class="adm-kpi-foot">${t('逐日累加 · ', 'Daily totals · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
+          <div class="adm-kpi-foot">${t('部分页面累计 · ', 'Tracked totals · ')}${s.totalPv.toLocaleString()} PV · ${s.totalUv.toLocaleString()} UV</div>
         </article>
         <article class="adm-kpi">
-          <small>${icon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-4 7-4t7 4v2M16 5a3.5 3.5 0 0 1 0 7m2 3q4 1 4 4v2')}${t('累计注册用户', 'Registered users')}</small>
+          <small>${stamp('users')}${t('累计注册用户', 'Registered users')}</small>
           <div class="adm-kpi-val">${s.totalUsers.toLocaleString()}</div>
           <div class="adm-kpi-foot"><span class="is-ok">+${s.todayUsers}</span> ${t('今日新增注册', 'today')}</div>
         </article>
         <article class="adm-kpi">
-          <small>${icon('M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M3 9h18M7 15h4')}${t('累计付费用户', 'Paying customers')}</small>
+          <small>${stamp('paid')}${t('累计付费用户', 'Paying customers')}</small>
           <div class="adm-kpi-val">${s.totalPaidUsers.toLocaleString()}</div>
           <div class="adm-kpi-foot"><span class="is-ok">+${s.todayPaidUsers}</span> ${t('今日新增', 'today')} · ${s.paidOrdersCount}${t(' 笔实付', ' orders')}<br>${t('付费用户占注册用户 ', 'Paid / registered ')}${s.conversionRate}%</div>
         </article>
         <article class="adm-kpi is-accent">
-          <small>${icon('M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v10H6q-3 0-3-3V7m18 6h-5a2 2 0 0 0 0 4h5m-5-2h.1')}${t('累计实收（已扣退款）', 'Net revenue')}</small>
+          <small>${stamp('revenue')}${t('累计实收', 'Net revenue')}</small>
           <div class="adm-kpi-val">${esc(fmtCny(s.totalRevenueCnyCents))}</div>
-          <div class="adm-kpi-foot">${t('今日 ', 'Today ')}${esc(fmtCny(s.todayRevenueCnyCents))}<br>${esc(fmtCurrency('CNY', curCny))} + ${esc(fmtCurrency('USD', curUsd))}</div>
+          <div class="adm-kpi-foot">${t('已扣退款 · 今日 ', 'Today ')}${esc(fmtCny(s.todayRevenueCnyCents))}<br>${esc(fmtCurrency('CNY', curCny))} + ${esc(fmtCurrency('USD', curUsd))}</div>
         </article>
       </section>
 
       <div class="adm-trend-head">
-        <h2 id="adm-trend-title">${t('数据趋势', 'Trends')}</h2>
+        <h2 id="adm-trend-title">${stamp('trends')}${t('数据趋势', 'Trends')}</h2>
         <div class="adm-ranges" role="group" aria-label="${t('统计周期', 'Date range')}">
           ${[7, 14, 30, 90].map(d => `<button type="button" class="${state.days === d ? 'is-active' : ''}" data-days="${d}" aria-pressed="${state.days === d}">${t(`${d} 天`, `${d} days`)}</button>`).join('')}
         </div>
@@ -311,7 +331,7 @@
           series: st.series,
           primaryKey: 'pv',
           primaryLabel: t('PV 访问量', 'Page views'),
-          primaryColor: 'var(--blue)',
+          primaryColor: 'var(--ink)',
           secondaryKey: 'uv',
           secondaryLabel: t('UV 独立访客', 'Unique visitors'),
           secondaryColor: 'var(--chart-teal)',
@@ -334,7 +354,7 @@
           series: st.series,
           primaryKey: 'newPaidUsers',
           primaryLabel: t('新增付费用户', 'First purchases'),
-          primaryColor: 'var(--chart-teal)',
+          primaryColor: 'var(--chart-orange)',
           formatVal: v => v.toLocaleString(t('zh-CN', 'en-US')),
         })}
         ${buildLineChart({
@@ -344,16 +364,16 @@
           series: st.series,
           primaryKey: 'revenueCnyCents',
           primaryLabel: t('实收金额', 'Net revenue'),
-          primaryColor: 'var(--blue)',
+          primaryColor: 'var(--chart-blue)',
           formatVal: (v, compact) => compact ? '¥' + Math.round(v / 100) : fmtCny(v),
         })}
       </section>
 
       <section class="adm-tools">
-        <div class="adm-panel adm-disc-panel">
+        <div class="adm-panel adm-disc-panel" id="discounts">
           <div class="adm-disc-head">
             <div>
-              <h3>${t('批量设置用户折扣', 'Account discounts')}</h3>
+              <h3>${stamp('discount')}${t('批量设置用户折扣', 'Account discounts')}</h3>
               <small class="acc-muted">${t('从下方用户列表勾选或直接粘贴邮箱，也可为未注册邮箱预留折扣。用户登录后可查看折后价，结账时自动生效。', 'Select accounts below or paste emails, including addresses that haven’t signed up yet. Customers see their price after sign-in and pay it at checkout without a code.')}</small>
             </div>
             <span class="auth-badge is-ok" id="adm-disc-count">${selectionLabel()}</span>
@@ -380,15 +400,15 @@
               </div>
               <div class="adm-disc-inputs">
                 <label>
-                  <span>${t('折数（0–9.99 折）', 'Price in tenths (0–9.99)')}</span>
-                  <input id="adm-disc-fold" type="number" class="auth-input" min="0" max="9.99" step="0.01" value="${esc(curFold)}">
+                  <span>${t('折数（0–9.999 折）', 'Price in tenths (0–9.999)')}</span>
+                  <input id="adm-disc-fold" type="number" required class="auth-input" min="0" max="9.999" step="0.001" value="${esc(curFold)}">
                 </label>
                 <label>
                   <span>${t('立减百分比（0.01%–100%）', 'Percent off (0.01–100%)')}</span>
-                  <input id="adm-disc-pct" type="number" class="auth-input" min="0.01" max="100" step="0.01" value="${esc(state.discPercent)}">
+                  <input id="adm-disc-pct" type="number" required class="auth-input" min="0.01" max="100" step="0.01" value="${esc(state.discPercent)}">
                 </label>
               </div>
-              <div class="adm-disc-preview" id="adm-disc-preview">${previewHtml}</div>
+              <div class="adm-disc-preview" id="adm-disc-preview"></div>
             </div>
 
             <div class="adm-disc-options">
@@ -425,8 +445,8 @@
           <div class="adm-issue-result" id="adm-disc-result" hidden></div>
         </div>
 
-        <div class="adm-panel">
-          <h3>${t('签发激活码', 'Issue an activation code')}</h3>
+        <div class="adm-panel" id="issue">
+          <h3>${stamp('issue')}${t('签发激活码', 'Issue an activation code')}</h3>
           <form class="adm-issue-form" id="adm-issue-form">
             <input type="email" id="adm-issue-email" class="auth-input" placeholder="${t('接收邮箱（选填，填后可自动发邮件）', 'Recipient email (optional)')}">
             <select id="adm-issue-plan" class="auth-input">
@@ -435,15 +455,15 @@
               <option value="year">${t('Pro 年卡（12 个月）', 'Pro annual (12 months)')}</option>
             </select>
             <label class="adm-check"><input type="checkbox" id="adm-issue-mail" checked> ${t('自动通过 Resend 发送激活码邮件', 'Email the code via Resend')}</label>
-            <button type="submit" class="btn primary">${t('立即签发激活码', 'Issue code')}</button>
+            <button type="submit" class="btn primary" ${state.issuing ? 'disabled' : ''}>${t('立即签发激活码', 'Issue code')}</button>
           </form>
-          <div class="adm-issue-result" id="adm-issue-result" hidden></div>
+          <div class="adm-issue-result" id="adm-issue-result" role="status" hidden></div>
         </div>
       </section>
 
       ${Array.isArray(st.purchasesByChannel) ? `
       <section class="adm-panel">
-        <h3>${t(`近 ${st.days} 天各渠道的付费买家与订单`, `Paying buyers and orders by source · ${st.days} days`)}</h3>
+        <h3>${stamp('revenue')}${t(`近 ${st.days} 天各渠道的付费买家与订单`, `Paying buyers and orders by source · ${st.days} days`)}</h3>
         <p class="acc-muted">${t('仅统计 Waffo 已确认实收的正额订单。金额待核、退款和撤销按原订单日期单列。缺少渠道记录的订单归入未知。', 'Only confirmed positive Waffo charges count as paid. Unverified and reversed orders appear separately by original order date. Untagged orders appear under Unknown.')}</p>
         <div class="acc-table-wrap"><table class="acc-table">
           <thead><tr><th>${t('渠道','Source')}</th><th>${t('独立付费买家','Unique buyers')}</th><th>${t('首购买家','First-time buyers')}</th><th>${t('实付订单','Paid orders')}</th><th>${t('人民币订单 / 实收','CNY orders / total')}</th><th>${t('美元订单 / 实收','USD orders / total')}</th><th>${t('金额待核','Unverified')}</th><th>${t('退款或撤销','Reversed')}</th></tr></thead>
@@ -459,8 +479,8 @@
       </section>` : ''}
 
       <section class="adm-tables">
-        <div class="adm-panel">
-          <h3>${t(`最近订单（${st.recentOrders.length}）`, `Recent orders (${st.recentOrders.length})`)}</h3>
+        <div class="adm-panel" id="orders">
+          <h3>${stamp('paid')}${t(`最近订单（${st.recentOrders.length}）`, `Recent orders (${st.recentOrders.length})`)}</h3>
           ${!st.recentOrders.length ? `<p class="acc-muted">${t('暂无订单记录。', 'No orders yet.')}</p>` : `
             <div class="acc-table-wrap">
               <table class="acc-table">
@@ -487,9 +507,9 @@
           `}
         </div>
 
-        <div class="adm-panel">
+        <div class="adm-panel" id="accounts">
           <div class="adm-users-head">
-            <h3>${t(`注册用户列表（${filteredUsers.length} / ${st.recentUsers.length}）`, `Accounts (${filteredUsers.length} / ${st.recentUsers.length})`)}</h3>
+            <h3>${stamp('users')}${t(`注册用户列表（${filteredUsers.length} / ${st.recentUsers.length}）`, `Accounts (${filteredUsers.length} / ${st.recentUsers.length})`)}</h3>
             <div class="adm-users-filter">
               <input type="search" id="adm-user-search" class="auth-input adm-search" placeholder="${t('搜索邮箱或昵称…', 'Search email or name…')}" value="${esc(state.userSearch)}">
               <div class="adm-ranges" role="group" aria-label="${t('筛选用户', 'Filter users')}">
@@ -547,7 +567,7 @@
         </div>
 
         <div class="adm-panel">
-          <h3>${t(`已生效专属折扣（${discounts.length}）`, `Assigned discounts (${discounts.length})`)}</h3>
+          <h3>${stamp('discount')}${t(`已生效专属折扣（${discounts.length}）`, `Assigned discounts (${discounts.length})`)}</h3>
           ${!discounts.length ? `<p class="acc-muted">${t('暂无已配置的专属折扣。', 'No discounts assigned.')}</p>` : `
             <div class="acc-table-wrap">
               <table class="acc-table">
@@ -571,6 +591,9 @@
         </div>
       </section>
     `;
+
+    // Refreshing statistics or filtering users must not discard an unmailed code.
+    if (issueResult) root.querySelector('#adm-issue-result').replaceWith(issueResult);
 
     root.querySelectorAll('[data-days]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -629,7 +652,7 @@
     const updateDiscPreview = () => {
       const preview = root.querySelector('#adm-disc-preview');
       if (!preview) return;
-      preview.innerHTML = ['month', 'quarter', 'year'].map(p => {
+      preview.innerHTML = state.discPercent == null ? '' : ['month', 'quarter', 'year'].map(p => {
         const base = PLAN_BASE_CENTS[p];
         const dCny = calcDiscountedCents(base.CNY, state.discPercent);
         const dUsd = calcDiscountedCents(base.USD, state.discPercent);
@@ -682,6 +705,7 @@
       });
     });
 
+    updateDiscPreview();
     root.querySelectorAll('[data-preset-pct]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.discPercent = Number(btn.dataset.presetPct);
@@ -694,21 +718,16 @@
     });
 
     root.querySelector('#adm-disc-fold')?.addEventListener('input', e => {
-      const v = Number(e.target.value);
-      if (!Number.isFinite(v) || v < 0 || v >= 10) return;
-      const pct = Math.min(100, Math.max(0.01, foldToPct(v)));
-      state.discPercent = pct;
+      state.discPercent = e.target.validity.valid ? foldToPct(e.target.valueAsNumber) : null;
       const pctEl = root.querySelector('#adm-disc-pct');
-      if (pctEl) pctEl.value = pct;
+      if (pctEl) pctEl.value = state.discPercent ?? '';
       updateDiscPreview();
     });
 
     root.querySelector('#adm-disc-pct')?.addEventListener('input', e => {
-      const v = Number(e.target.value);
-      if (!Number.isFinite(v) || v <= 0 || v > 100) return;
-      state.discPercent = Number(v.toFixed(2));
+      state.discPercent = e.target.validity.valid ? e.target.valueAsNumber : null;
       const foldEl = root.querySelector('#adm-disc-fold');
-      if (foldEl) foldEl.value = pctToFold(state.discPercent);
+      if (foldEl) foldEl.value = state.discPercent == null ? '' : pctToFold(state.discPercent);
       updateDiscPreview();
     });
 
@@ -827,21 +846,41 @@
     // Quick manual issue
     root.querySelector('#adm-issue-form')?.addEventListener('submit', async e => {
       e.preventDefault();
+      if (state.issuing) return;
+      state.issuing = true;
+      e.currentTarget.querySelector('button[type=submit]').disabled = true;
       const email = root.querySelector('#adm-issue-email').value.trim().toLowerCase();
       const plan = root.querySelector('#adm-issue-plan').value;
       const sendEmail = root.querySelector('#adm-issue-mail').checked;
       const out = root.querySelector('#adm-issue-result');
+      // The API accepts a caller-supplied order ID. A lost response can
+      // follow a successful issue, so keep that ID for same-page retries.
+      const key = plan + '/' + email;
+      const orderId = state.unresolvedOrders.get(key) || 'ADM_' + crypto.randomUUID();
+      state.unresolvedOrders.set(key, orderId);
       out.hidden = false;
       out.textContent = t('正在签发激活码…', 'Issuing code…');
       try {
         const res = await window.XPilotAuth.api('/admin', {
           method: 'POST',
-          body: JSON.stringify({ verb: 'issue', plan, email, sendEmail }),
+          body: JSON.stringify({ verb: 'issue', orderId, plan, email, sendEmail }),
+          signal: globalThis.AbortSignal?.timeout?.(30000),
         });
-        out.innerHTML = `<strong>${t('签发成功', 'Code issued')}</strong> · ${t('订单', 'Order')} <code>${esc(res.orderId)}</code>${res.delivered ? t('，已发送邮件至 ', ' · Sent to ') + esc(email) : ''}<br><code class="adm-code-box">${esc(res.code)}</code>`;
-        loadStats();
+        if (!root.contains(out)) return;
+        state.unresolvedOrders.delete(key);
+        const mail = sendEmail && email
+          ? t('，已请求发送邮件，请核对收件箱 ', ' · Email requested. Check the inbox for ') + esc(email) : '';
+        out.innerHTML = `<strong>${t('签发成功', 'Code issued')}</strong> · ${t('订单', 'Order')} <code>${esc(res.orderId)}</code>${mail}<br><code class="adm-code-box">${esc(res.code)}</code>`;
+        await loadStats();
       } catch (err) {
-        out.textContent = t('签发失败：', 'Could not issue code: ') + (err.code || err.message);
+        const message = err.code === 'duplicate_order'
+          ? t('订单已存在，请核对订单记录，避免再次签发。', 'Order already exists. Check the order before issuing another code.')
+          : t('未确认签发结果，请先核对订单记录。本页重试将沿用订单号。', 'Issue status unknown. Check orders first. Retrying here reuses the order ID.');
+        out.textContent = message + ' ' + orderId + ' · ' + (err.code || err.message);
+      } finally {
+        state.issuing = false;
+        const submit = root.querySelector('#adm-issue-form button[type=submit]');
+        if (submit) submit.disabled = false;
       }
     });
 
@@ -866,13 +905,29 @@
     });
   }
 
+  let statsRevision = 0;
   async function loadStats() {
+    const revision = ++statsRevision;
     try {
-      state.stats = await window.XPilotAuth.api(`/admin/stats?days=${state.days}`, { method: 'GET' });
+      const stats = await window.XPilotAuth.api(`/admin/stats?days=${state.days}`, { method: 'GET' });
+      if (revision !== statsRevision) return;
+      state.stats = stats;
+      root.querySelector('#adm-issue-result [role=alert]')?.remove();
       renderDashboard();
     } catch (e) {
-      if (e.code === 'unauthorized') renderGate(state.user ? 'forbidden' : 'login');
-      else {
+      if (e.code === 'unauthorized' || e.status === 401 || e.status === 403) {
+        ++statsRevision;
+        state.stats = null;
+        renderGate(state.user ? 'forbidden' : 'login');
+      } else if (revision === statsRevision) {
+        const issue = root.querySelector('#adm-issue-result:not([hidden])');
+        if (issue) {
+          const warning = issue.querySelector('[role=alert]') || document.createElement('p');
+          warning.setAttribute('role', 'alert');
+          warning.textContent = t('统计数据刷新失败，请稍后重试。', 'Could not refresh statistics. Try again later.');
+          issue.append(warning);
+          return;
+        }
         root.dataset.view = 'error';
         root.innerHTML = `<div class="acc-empty"><p><span data-zh="加载统计失败：" data-en="Could not load stats: ">${t('加载统计失败：', 'Could not load stats: ')}</span>${esc(e.code || 'unavailable')}</p></div>`;
       }
@@ -885,6 +940,10 @@
     if (!state.user) { renderGate('login'); return; }
     if (!state.user.isAdmin) { renderGate('forbidden'); return; }
     await loadStats();
+    // The fragment target only exists after the first authenticated render.
+    if (/^#(discounts|issue|orders|accounts)$/.test(location.hash)) {
+      root.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    }
   }
 
   document.querySelectorAll('[name="site-lang"]').forEach(radio => {
@@ -894,14 +953,14 @@
       if (view === 'dashboard' && !root.querySelector('button:disabled')) {
         // Translate from the current snapshot. Keep drafts and issued codes in place.
         const fields = root.querySelectorAll('form :is(input, select, textarea)[id]');
-        const messages = root.querySelectorAll('.adm-issue-result');
+        const message = root.querySelector('#adm-disc-result');
         renderDashboard();
         fields.forEach(field => {
           const next = root.querySelector('#' + field.id);
           if (field.type === 'checkbox') next.checked = field.checked;
           else next.value = field.value;
         });
-        messages.forEach(message => root.querySelector('#' + message.id).replaceWith(message));
+        root.querySelector('#adm-disc-result').replaceWith(message);
       }
     });
   });

@@ -17,11 +17,11 @@ const DIRECTORY_TOOLS = [
     tagZh: '官方插件 · 7 天免费试用',
     tagEn: 'Official · 7-day free trial',
   },
-  { cat: 'reading', nameZh: '推特高级搜索', nameEn: 'X advanced search', descZh: '按作者、日期、关键词和点赞数生成 X 搜索指令，查找历史推文。', descEn: 'Find older Twitter posts by author, date, keyword and minimum likes.', url: '/tools/x-search-builder/', internal: true },
-  { cat: 'analytics', nameZh: '查博主热门原创推文', icon: 'people', nameEn: 'Creator top posts finder', descZh: '输入 @用户名匹配跨榜爆款，一键生成排除回复的近 7 天、30 天原创查询。', descEn: 'Match any @handle against live rankings and generate 7d/30d zero-reply queries.', url: '/features/top-tweets-by-user/', internal: true },
-  { cat: 'writing', nameZh: 'X 爆款钩子与分身库', nameEn: 'X viral hooks & persona lab', descZh: '24 套去 AI 味开头填空工作台，实时测算 280 字数并生成 3 行写作分身提示词。', descEn: 'Customize 24 high-retention opening hooks and build a 3-line anti-AI persona card.', url: '/tools/x-viral-hooks/', internal: true },
-  { cat: 'writing', nameZh: '推文字数检查', nameEn: 'Tweet character counter', descZh: '在本机预估 X 帖子的加权字数，预览信息流折叠线、检查链接与超长部分。', descEn: 'Estimate weighted X post length, preview feed fold cutoff and strip external links.', url: '/tools/x-post-checker/', internal: true },
-  { cat: 'analytics', nameZh: 'X 收益计算器', nameEn: 'X payout calculator', descZh: '按近 90 天认证用户首页曝光估算 50 万次达标天数，模拟获批后的双周收益。', descEn: 'Forecast when 90-day verified Home impressions reach 500,000 and model 14-day payouts.', url: '/tools/x-payout-calculator/', internal: true },
+  { cat: 'reading', nameZh: '推特高级搜索', icon: 'query', nameEn: 'X advanced search', descZh: '按作者、日期、关键词和点赞数生成 X 搜索指令，查找历史推文。', descEn: 'Find older Twitter posts by author, date, keyword and minimum likes.', url: '/tools/x-search-builder/', internal: true },
+  { cat: 'analytics', nameZh: '查博主热门原创推文', icon: 'creator', nameEn: 'Creator top posts finder', descZh: '输入 @用户名匹配跨榜爆款，一键生成排除回复的近 7 天、30 天原创查询。', descEn: 'Match any @handle against live rankings and generate 7d/30d zero-reply queries.', url: '/features/top-tweets-by-user/', internal: true },
+  { cat: 'writing', nameZh: 'X 爆款钩子与分身库', icon: 'hook', nameEn: 'X viral hooks & persona lab', descZh: '24 套去 AI 味开头填空工作台，实时测算 280 字数并生成 3 行写作分身提示词。', descEn: 'Customize 24 high-retention opening hooks and build a 3-line anti-AI persona card.', url: '/tools/x-viral-hooks/', internal: true },
+  { cat: 'writing', nameZh: '推文字数检查', icon: 'count', nameEn: 'Tweet character counter', descZh: '在本机预估 X 帖子的加权字数，预览信息流折叠线、检查链接与超长部分。', descEn: 'Estimate weighted X post length, preview feed fold cutoff and strip external links.', url: '/tools/x-post-checker/', internal: true },
+  { cat: 'analytics', nameZh: 'X 收益计算器', icon: 'payout', nameEn: 'X payout calculator', descZh: '按近 90 天认证用户首页曝光估算 50 万次达标天数，模拟获批后的双周收益。', descEn: 'Forecast when 90-day verified Home impressions reach 500,000 and model 14-day payouts.', url: '/tools/x-payout-calculator/', internal: true },
   { cat: 'extension', nameZh: 'X Viral Monitor', icon: 'trend', nameEn: 'X Viral Monitor', descZh: 'X 爆款监测插件，按小时查看帖子曝光增速。', descEn: 'Track viral posts on X and view hourly impression velocity.', url: 'https://chromewebstore.google.com/search/X%20Viral%20Monitor' },
   { cat: 'extension', nameZh: '互关检测助手 · 取关追踪', icon: 'people', nameEn: 'Mutual Follow Tracker', descZh: '找出取消互关的账号，区分取关与账号受限。', descEn: 'Detect unfollowed accounts and distinguish unfollows from restricted profiles.', url: 'https://chromewebstore.google.com/search/twitter%20unfollow%20checker' },
   { cat: 'extension', nameZh: 'BlueV X/Twitter 助手', icon: 'chat', nameEn: 'BlueV X Assistant', descZh: '发现爆文，用 AI 辅助回复、改写和发布长帖。', descEn: 'Spot viral posts and assist replies, rewrites and long posts with AI.', url: 'https://chromewebstore.google.com/search/BlueV%20Twitter' },
@@ -82,6 +82,21 @@ const icons = {
   reading: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/>',
 };
 
+// Compact illustrations distinguish the built-in tools from external listings.
+const stamps = {
+  query: '<circle cx="18" cy="18" r="14.5" fill="#84d6ff"/><path d="m30 26 12 11q2 2-1 5t-5 1L25 31Z" fill="#fff"/><path d="M10 19q0-8 8-9" fill="none"/>',
+  creator: '<rect x="4" y="9" width="40" height="31" rx="6" fill="#ff9964"/><circle cx="16" cy="21" r="5" fill="white"/><path d="M9 34a7 7 0 0 1 14 0Z" fill="white"/><path d="m27 27 5-5 3 2 5-7m-6 0h6v6" fill="none"/>',
+  hook: '<path d="M9 8h28q6 0 6 6v16q0 6-6 6H20L9 44v-8q-5 0-5-6V14q0-6 5-6Z" fill="#c3afff"/><path d="M14 17v4m17-4v4m-14 5q6 6 13 0" fill="none"/>',
+  count: '<path d="M3 31 31 3l14 14-28 28Z" fill="#ffb563"/><path d="m9 25 4 4m1-9 7 7m-2-12 4 4m1-9 7 7" fill="none"/>',
+  payout: '<circle cx="24" cy="24" r="20" fill="#c3f83b"/><circle cx="24" cy="24" r="15" fill="none" stroke-width="1.5"/><path d="M30 17q-12-4-12 3t6 4q6 0 6 4t-12 4m6-20v4m0 17v3" fill="none"/>',
+};
+function cardIcon(item) {
+  if (item.featured) return S.logo;
+  const stamp = stamps[item.icon];
+  if (!stamp) return icon(item.icon || item.cat);
+  return `<svg class="td-stamp" width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${stamp}</svg>`;
+}
+
 function icon(key) {
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg>`;
 }
@@ -109,7 +124,7 @@ function renderToolsDirectoryPage(lang) {
     ]
     : [
       ['Which XPilot tools work without signing in or installing an extension?', 'The public X account visibility check on this page, the X advanced search builder, the 280 weighted tweet character counter, the X Original Content Rewards calculator, all seven live X boards, and the web creator studio work directly in your browser with no account or extension required.'],
-      ['How can I find the right X tool in this directory?', `Start with the task guide below for common workflows, or filter the ${DIRECTORY_TOOLS.length}-tool catalog across Extensions, Writing, Analytics, Design and Reading and type a keyword. Clear the search box and select All to restore every listing.`],
+      ['How can I find the right X tool in this directory?', `Open the workflow guide above for common workflows, or filter the ${DIRECTORY_TOOLS.length}-tool catalog across Extensions, Writing, Analytics, Design and Reading and type a keyword. Clear the search box and select All to restore every listing.`],
       ['Which tool should I use to find old tweets or count weighted characters?', 'Use the X advanced search builder to combine operators such as from:, since:, until: and min_faves: for historical posts. Use the tweet character counter to check the 280 weighted character limit across English, CJK characters, emoji and 23-character t.co links.'],
       ['Are all the tools in the directory free?', 'Browsing this directory and using XPilot’s web boards and browser utilities is free. Check each third-party provider’s website or Chrome Web Store listing for pricing, trial terms and account requirements.'],
       ['Can the visibility check confirm a restriction?', 'The check inspects public profiles, post permalinks and visible replies in public threads to help investigate reach issues. It cannot confirm whether X has applied an internal restriction.'],
@@ -166,7 +181,7 @@ function renderToolsDirectoryPage(lang) {
     return `<article class="td-card${item.featured ? ' is-featured' : ''}" data-tool-card data-cat="${item.cat}" data-hay="${S.esc(hay)}">
             <a class="td-link" href="${S.esc(toolHref(item))}"${extAttrs}>
               <div class="td-card-top">
-                <span class="td-icon">${item.featured ? S.logo : icon(item.icon || item.cat)}</span>
+                <span class="td-icon">${cardIcon(item)}</span>
                 <h3>${S.esc(name)}</h3>
               </div>
               <p>${S.esc(desc)}</p>
@@ -214,16 +229,15 @@ ${S.renderHeader({ lang, basePath, campaign: `tools_dir_nav_${lang}` })}
   <main class="seo-main tools-directory">
     <div class="wrap">
       <div class="seo-hero">
-        <h1>${heading}</h1>
-        <p>${t(`汇总 XPilot 自研免登录网页工具（公开账号可见性检测、推特高级搜索生成器、推文 280 加权字数计算器、X 原创内容奖励计算器、网页创作台与 7 大 X 实时热榜），并按浏览器插件、写作发布、数据分析、设计配图与阅读效率五个分类收录 ${DIRECTORY_TOOLS.length} 款常用 X 生态工具。`,
-          `Access XPilot’s no-sign-in web utilities—including the public account visibility check, X advanced search builder, 280 weighted character counter, X Original Content Rewards calculator, web creator studio and seven live X boards—alongside a curated directory of ${DIRECTORY_TOOLS.length} Twitter/X extensions and utilities across five categories.`)}</p>
+        ${require('./spot').art('tools')}
+        ${require('./spot').title('tools',lang)}
+        <p>${t(`查热门推文、找选题、拆长帖。按任务搜索 ${DIRECTORY_TOOLS.length} 款工具，XPilot 网页工具免登录。`,
+          `Search ${DIRECTORY_TOOLS.length} tools for research, writing and analytics. Use XPilot web tools without signing in.`)}</p>
       </div>
       ${require('./studio').shortcuts(lang)}
       ${renderVisibility(lang)}
-      <section class="seo-content-sec" aria-labelledby="td-task-guide">
-        <h2 id="td-task-guide">${t('按使用场景选择 X 工具', 'Choose an X tool by workflow')}</h2>
-        <p>${t(`如果只需要临时检索旧推文、核对 280 加权字数、测算原创内容奖励门槛或排查公开可见性，直接使用 XPilot 网页端免登录工具即可；需要长期整理书签、美化帖子截图、规划跨平台日历或在 X 时间线实时看流速时，再结合下方 ${DIRECTORY_TOOLS.length} 款分类工具组合使用。`,
-          `For quick tasks such as searching historical posts, checking the 280 weighted character limit, forecasting rewards eligibility or inspecting public visibility, open XPilot’s browser tools directly with no account. For ongoing bookmark organization, post graphics, multi-platform queues or live in-feed velocity on X, pair them with the ${DIRECTORY_TOOLS.length} categorized tools below.`)}</p>
+      <details class="td-guide">
+        <summary id="td-task-guide">${t('按使用场景选择 X 工具', 'Choose an X tool by workflow')}</summary>
         <div tabindex="0" role="region" aria-labelledby="td-task-caption" class="cmp-table-wrap">
           <table class="cmp-table" style="--col-2: '${t('推荐工具', 'Tool')}'; --col-3: '${t('适用场景与说明', 'What it does')}'">
             <caption id="td-task-caption">${t('XPilot 网页工具与插件核心场景速查', 'Quick workflow guide to XPilot web tools and extension')}</caption>
@@ -243,7 +257,7 @@ ${S.renderHeader({ lang, basePath, campaign: `tools_dir_nav_${lang}` })}
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
       <section id="tools-dir-root" aria-labelledby="dir-heading">
         <div class="td-head">
           <h2 id="dir-heading" aria-live="polite" aria-atomic="true">${t('精选工具', 'Curated tools')} <span id="tools-dir-count">${DIRECTORY_TOOLS.length}</span></h2>

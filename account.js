@@ -42,6 +42,27 @@
   const lang = () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
   const t = (zh, en) => (lang() === 'zh' ? zh : en);
 
+  const stamps = {
+    overview: ['lime', '<rect x="5" y="10" width="38" height="30" rx="5"/><circle cx="17" cy="22" r="5" fill="white"/><path d="M10 33q7-12 14 0M28 21h9m-9 7h6" fill="none"/><path d="M16 7h16" />'],
+    orders: ['plum', '<path d="M10 6h28v36l-7-4-7 4-7-4-7 4Z"/><path d="M17 15h14m-14 7h14m-14 7h7" />'],
+    devices: ['orange', '<rect x="4" y="7" width="40" height="27" rx="4"/><path d="M14 41h20M24 34v7M12 18l4-4m-1 11 10-10" fill="none"/>'],
+    password: ['sky', '<rect x="9" y="19" width="30" height="23" rx="4"/><path d="M15 19v-5a9 9 0 0 1 18 0v5" fill="none"/><circle cx="24" cy="29" r="2"/><path d="M24 31v4"/>'],
+    text: ['plum', '<rect x="7" y="9" width="31" height="33" rx="6"/><path d="M14 33h12M14 26h4M14 19h6"/><path d="m23 28 1-7 14-15q2-2 4 0l2 2q2 2 0 4L30 27Z" fill="white"/><path d="m35 10 6 6m-17 5 6 6-7 1Z" fill="currentColor"/>'],
+    images: ['orange', '<rect x="5" y="7" width="38" height="33" rx="5"/><circle cx="32" cy="17" r="4" fill="white"/><path d="m6 33 11-12 10 11 5-5 10 10" fill="white"/>'],
+    profiles: ['sky', '<rect x="6" y="7" width="36" height="34" rx="5"/><path d="M6 16h36M12 12h1m5 0h1"/><path d="m16 28 5 5 11-11" fill="none"/>'],
+    month: ['sky', '<rect x="6" y="9" width="36" height="32" rx="5"/><path d="M6 18h36M15 6v7m18-7v7m-12 13 4-3v12" fill="none"/>'],
+    quarter: ['orange', '<path d="M9 36h30l4-23-11 8-8-14-8 14-11-8ZM11 41h26"/><circle cx="24" cy="28" r="2"/>'],
+    year: ['plum', '<path d="M24 3l6 14 15 1-12 10 4 15-13-8-13 8 4-15L3 18l15-1Z"/><path d="m20 24 3 3 6-6" fill="none"/>'],
+  };
+  function stamp(key) {
+    const [tone, shape] = stamps[key];
+    return `<svg class="console-stamp" data-tone="${tone}" viewBox="0 0 48 48" aria-hidden="true">${shape}</svg>`;
+  }
+  const plane = `<div class="console-art" aria-hidden="true">
+    <svg class="console-trail" viewBox="0 0 180 90" fill="none"><path d="M2 72q68 2 74-41C82-13 29 19 52 46S120 74 171 33" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/></svg>
+    <img src="/assets/pilot-cat.webp" alt="" width="1659" height="948">
+  </div>`;
+
   const PLAN_NAMES = {
     month: { zh: 'Pro 月卡', en: 'Pro Monthly' },
     quarter: { zh: 'Pro 季卡', en: 'Pro Quarterly' },
@@ -162,7 +183,7 @@
         : t('登录 XPilot', 'Sign in to XPilot');
     const sub = mode === 'reset'
       ? t('验证邮箱后设置新密码，之后直接用邮箱+密码登录', 'Verify your email to set a new password for instant sign-in')
-      : t('登录后查看购买记录，管理会员、激活码和设备', 'Sign in to view orders, passes, activation codes, and devices');
+      : t('查看会员期限和 AI 额度，管理订单和设备。', 'Check your pass, AI usage, orders and devices.');
 
     const toastHtml = state.toast
       ? `<div class="auth-toast" role="status"><span class="auth-toast-icon">✓</span><span>${escapeHtmlSafe(state.toast)}</span></div>`
@@ -225,14 +246,19 @@
 
     root.innerHTML = `
       <div class="acc-login-wrap">
-        ${toastHtml}
+        <div class="acc-welcome">
+          <div>
+            <strong class="console-title">${nextUrl ? t('管理员登录', 'Admin sign-in') : t('会员中心', 'My account')}</strong>
+            <p class="acc-login-sub">${esc(nextUrl ? t('请使用管理员邮箱登录，验证后返回运营后台。', 'Use your admin email to return to the dashboard.') : sub)}</p>
+          </div>
+          ${plane}
+        </div>
         <div class="acc-login-card">
-          <div class="auth-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>${t('会员中心','Member center')}</div>
-          <h2>${esc(title)}</h2>
-          <p class="acc-login-sub">${esc(sub)}</p>
+          ${toastHtml}
+          <h2>${stamp(mode === 'reset' ? 'password' : 'overview')}${esc(title)}</h2>
           ${tabsHtml}
           ${formHtml}
-          <p class="auth-msg acc-msg" hidden></p>
+          <p class="auth-msg acc-msg" role="status" hidden></p>
           ${state.googleClientId && mode !== 'reset' ? `<div class="auth-divider"><span>${esc(t('或使用 Google 一键登录', 'or continue with Google'))}</span></div><div class="auth-google" id="acc-google-slot"></div>` : ''}
         </div>
       </div>
@@ -368,11 +394,11 @@
     return esc(s);
   }
 
-  function quota(label, value, limit) {
+  function quota(key, label, value, limit) {
     const used = Number(value) || 0;
     const pct = Math.max(0, Math.min(100, Math.round(used / limit * 100)));
     return `<div class="acc-quota-box">
-      <span>${esc(label)}</span>
+      <span>${stamp(key)}${esc(label)}</span>
       <strong>${used} <small>/ ${esc(String(limit))}</small></strong>
       <div class="acc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     </div>`;
@@ -384,7 +410,7 @@
       const planLabel = PLAN_NAMES[s.activePlan] ? t(PLAN_NAMES[s.activePlan].zh, PLAN_NAMES[s.activePlan].en) : 'XPilot Pro';
       const st = STATUS_MAP[s.status] || { zh: '生效中', en: 'Active', cls: 'is-ok' };
       return `
-        <h2>${esc(t('会员概览', 'Membership overview'))}</h2>
+        <h2 class="console-title">${esc(t('会员概览', 'Membership overview'))}</h2>
         ${renderDiscountBanner()}
         <div class="acc-hero is-pro">
           <div class="acc-hero-head">
@@ -392,20 +418,21 @@
               <div class="acc-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l4.5 5L12 3l4.5 7L21 5l-2 12H5L3 5Zm3 16h12"/></svg>XPILOT PRO</div>
               <h3>${esc(planLabel)} <span class="auth-badge ${st.cls}">${esc(t(st.zh, st.en))}</span></h3>
               <p>${esc(t(`有效期至 ${fmtDate(s.expires)}，到期不自动续费`, `Valid until ${fmtDate(s.expires)} · No auto-renewal`))}</p>
-              <a class="btn ghost" href="/pricing/">${esc(t('续购 / 升级', 'Extend pass'))} →</a>
+              <a class="btn primary" href="/pricing/">${esc(t('续购 / 升级', 'Extend pass'))} →</a>
             </div>
+            ${plane}
           </div>
           <div class="acc-quota-grid">
-            ${quota(t('今日 AI 文本额度', 'Daily AI text'), s.usedToday, s.limitText || 100)}
-            ${quota(t('本月 Grok 配图额度', 'Monthly Grok images'), s.photosMonth, s.limitImages || 20)}
-            ${quota(t('已绑定 Chrome 配置', 'Bound Chrome profiles'), s.deviceCount, s.seats || 3)}
+            ${quota('text', t('今日 AI 文本额度', 'Daily AI text'), s.usedToday, s.limitText || 100)}
+            ${quota('images', t('本月 Grok 配图额度', 'Monthly Grok images'), s.photosMonth, s.limitImages || 20)}
+            ${quota('profiles', t('已绑定 Chrome 配置', 'Bound Chrome profiles'), s.deviceCount, s.seats || 3)}
           </div>
         </div>
       `;
     }
 
     return `
-      <h2>${esc(t('会员概览', 'Membership overview'))}</h2>
+      <h2 class="console-title">${esc(t('会员概览', 'Membership overview'))}</h2>
       ${renderDiscountBanner()}
       <div class="acc-hero">
         <div class="acc-hero-head">
@@ -415,23 +442,24 @@
             <p>${esc(t('解锁自动巡检、批量回复、评论一键点赞、写作分身与批量排期。每天 100 次 AI 请求，3 个 Chrome 配置共享。', 'Unlock automatic scans, batch replies, batch likes on your posts, writing styles and batch scheduling. Share 100 daily AI requests across 3 Chrome profiles.'))}</p>
             <a class="btn primary" href="/pricing/">${esc(t('查看 Pro 方案', 'View Pro plans'))} →</a>
           </div>
+          ${plane}
         </div>
       </div>
       <div class="acc-quick-plans">
         <article>
-          <h4>${esc(t('月度 Pro', 'Pro Monthly'))}</h4>
+          <h4>${stamp('month')}${esc(t('月度 Pro', 'Pro Monthly'))}</h4>
           <div class="acc-price">${fmtDiscPrice('month')}</div>
           <small>${esc(t('1 个自然月 · 不自动续费', '1 month · One-time'))}</small>
           <button type="button" class="btn ghost acc-buy" data-plan="month">${esc(t('立即购买', 'Buy Monthly'))} ↗</button>
         </article>
         <article class="is-featured">
-          <h4>${esc(t('季度 Pro', 'Pro Quarterly'))}</h4>
+          <h4>${stamp('quarter')}${esc(t('季度 Pro', 'Pro Quarterly'))}</h4>
           <div class="acc-price">${fmtDiscPrice('quarter')}</div>
-          <small>${esc(t('3 个自然月 · 省 6%', '3 months · Save 6%'))}</small>
+          <small>${esc(t('3 个自然月 · 省 6%', '3 months · Save 7%'))}</small>
           <button type="button" class="btn primary acc-buy" data-plan="quarter">${esc(t('立即购买', 'Buy Quarterly'))} ↗</button>
         </article>
         <article>
-          <h4>${esc(t('年度 Pro', 'Pro Yearly'))}</h4>
+          <h4>${stamp('year')}${esc(t('年度 Pro', 'Pro Yearly'))}</h4>
           <div class="acc-price">${fmtDiscPrice('year')}</div>
           <small>${esc(t('12 个自然月 · 省 17%', '12 months · Save 17%'))}</small>
           <button type="button" class="btn ghost acc-buy" data-plan="year">${esc(t('立即购买', 'Buy Yearly'))} ↗</button>
@@ -445,8 +473,9 @@
     const orders = state.data?.orders || [];
     if (!orders.length) {
       return `
-        <h2>${esc(t('购买记录', 'Order history'))}</h2>
+        <h2 class="console-title">${esc(t('购买记录', 'Order history'))}</h2>
         <div class="acc-empty">
+          ${stamp('orders')}
           <p>${esc(t('当前邮箱下暂无购买记录。', 'No orders found under this email yet.'))}</p>
           <a class="btn primary" href="/pricing/">${esc(t('选购 Pro 套餐', 'Browse Pro plans'))}</a>
         </div>
@@ -457,7 +486,7 @@
       t('状态', 'Status'), t('有效期', 'Valid until'), t('设备', 'Profiles'),
     ];
     return `
-      <h2>${esc(t('购买记录', 'Order history'))}</h2>
+      <h2 class="console-title">${esc(t('购买记录', 'Order history'))}</h2>
       <div class="acc-table-wrap">
         <table class="acc-table">
           <thead>
@@ -489,9 +518,9 @@
   function renderDevicesPane() {
     const orders = (state.data?.orders || []).filter(o => o.status === 'active' || o.status === 'unused');
     return `
-      <h2>${esc(t('设备与激活', 'Devices & activation'))}</h2>
+      <h2 class="console-title">${esc(t('设备与激活', 'Devices & activation'))}</h2>
       <div class="acc-guide">
-        <h4>${esc(t('3 步在 Chrome 激活 XPilot Pro', 'Activate XPilot Pro in 3 steps'))}</h4>
+        <h4>${stamp('profiles')}${esc(t('3 步在 Chrome 激活 XPilot Pro', 'Activate XPilot Pro in 3 steps'))}</h4>
         <ol>
           <li>${esc(t('在邮箱中查收来自 noreply@xpilot.one 的激活码邮件（以 xp_ 开头）。', 'Find your activation code (starts with xp_) in the email from noreply@xpilot.one.'))}</li>
           <li>${esc(t('打开 X (x.com) 的 XPilot 侧栏 →「设置 → 会员与额度」。', 'Open the XPilot sidebar on X (x.com) → Settings → Plan & usage.'))}</li>
@@ -503,6 +532,7 @@
         return `
           <div class="acc-device-card">
             <div class="acc-device-head">
+              ${stamp('devices')}
               <strong>${esc(plan)} · <code>${esc(o.orderId || '—')}</code></strong>
               <span>${o.deviceCount} / ${o.seats} ${esc(t('个已绑定配置', 'bound profiles'))}</span>
             </div>
@@ -528,9 +558,9 @@
   function renderPasswordPane() {
     const hasPwd = !!state.user?.hasPassword;
     return `
-      <h2>${esc(hasPwd ? t('修改密码', 'Change password') : t('设置登录密码', 'Set password'))}</h2>
+      <h2 class="console-title">${esc(hasPwd ? t('修改密码', 'Change password') : t('设置登录密码', 'Set password'))}</h2>
       <div class="acc-pwd-card">
-        <p class="acc-muted">${esc(hasPwd
+        <p class="acc-muted">${stamp('password')}${esc(hasPwd
           ? t('修改密码后，其他设备上的登录状态将自动退出。', 'Changing your password signs out other active devices.')
           : t('当前账号尚未设置密码（此前使用 Google 或邮箱验证码登录）。设置后即可直接用邮箱+密码秒登，无需每次收验证码。', 'You have not set a password yet. Set one now to sign in instantly with email & password next time.'))}</p>
         <form class="auth-form" id="acc-pwd-form">
@@ -550,13 +580,13 @@
 
   function memberTabs() {
     const tabs = [
-      ['overview', t('会员概览', 'Overview'), 'M4 20v-7m8 7V4m8 16V9'],
-      ['orders', t('购买记录', 'Orders'), 'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 5h4'],
-      ['devices', t('设备与激活', 'Devices & activation'), 'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM8 21h8m-4-4v4'],
-      ['password', t('修改密码', 'Password'), 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3'],
+      ['overview', t('会员概览', 'Overview')],
+      ['orders', t('购买记录', 'Orders')],
+      ['devices', t('设备与激活', 'Devices & activation')],
+      ['password', t('修改密码', 'Password')],
     ];
-    return tabs.map(([id, label, path]) => `<button type="button" data-tab="${id}"${state.tab === id ? ' aria-current="page"' : ''}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${esc(label)}
+    return tabs.map(([id, label]) => `<button type="button" data-tab="${id}"${state.tab === id ? ' aria-current="page"' : ''}>
+      ${stamp(id)}${esc(label)}
     </button>`).join('');
   }
 
@@ -575,8 +605,9 @@
     root.innerHTML = `
       <div class="acc-shell">
         <aside class="acc-side">
+          <div class="acc-pass-head" aria-hidden="true">XPILOT <span>MEMBER</span></div>
           <div class="acc-profile">
-            <div class="acc-avatar">${esc(initial)}</div>
+            <div class="acc-avatar" aria-hidden="true">${esc(initial)}</div>
             <div class="acc-profile-info">
               <div class="acc-profile-top">
                 <strong>${esc(t('我的账号', 'My account'))}</strong>
@@ -595,7 +626,7 @@
         </aside>
         <section class="acc-content">
           ${pane}
-          <p class="auth-msg acc-msg" hidden></p>
+          <p class="auth-msg acc-msg" role="status" hidden></p>
         </section>
       </div>
     `;
@@ -631,6 +662,7 @@
       btn.addEventListener('click', () => {
         state.tab = btn.dataset.tab;
         renderWorkspace();
+        root.querySelector('.acc-nav [aria-current]')?.focus({preventScroll:true});
       });
     });
 
@@ -657,24 +689,42 @@
       });
     });
 
-    root.querySelector('#acc-logout')?.addEventListener('click', async () => {
-      try { await api()('/auth/logout', { method: 'POST', body: '{}' }); } catch {}
-      state.user = null;
-      state.data = null;
-      state.authMode = 'login';
-      state.toast = t('已退出登录', 'Signed out');
-      window.XPilotAuth.setUser(null);
-      renderSignedOut();
+    root.querySelector('#acc-logout')?.addEventListener('click', async event => {
+      const btn = event.currentTarget;
+      btn.disabled = true;
+      try {
+        await window.XPilotAuth.signOut();
+      } catch {
+        btn.disabled = false;
+        setMsg(errText('logout_unconfirmed'), true);
+      }
     });
   }
 
+  // A checkout error may also offer sign-out from the shared account dialog.
+  document.addEventListener('xpilot:signout', () => {
+    state.user = null;
+    state.data = null;
+    state.authMode = 'login';
+    state.draftEmail = '';
+    state.toast = t('已退出登录', 'Signed out');
+    renderSignedOut();
+  });
+
   async function loadAccountData() {
+    const user = state.user;
+    if (!user) return;
     try {
-      state.data = await api()('/account/orders', { method: 'GET' });
+      const data = await api()('/account/orders', { method: 'GET' });
+      if (user !== state.user) return;
+      state.data = data;
       renderWorkspace();
     } catch (e) {
+      if (user !== state.user) return;
       if (e.code === 'unauthorized') {
         state.user = null;
+        state.data = null;
+        window.XPilotAuth.setUser(null);
         renderSignedOut();
       } else {
         root.innerHTML = `<div class="acc-empty"><p>${esc(errText(e.code))}</p></div>`;

@@ -41,6 +41,10 @@
     quarter: { CNY: 8450, USD: 1249 },
     year: { CNY: 29900, USD: 4490 },
   };
+  const productLinks = new Map(Array.from(document.querySelectorAll('.tier-btn[data-plan]'), link => [link, link.href]));
+  function hasOffer(plan) {
+    return state.user && state.discount?.usable && Array.isArray(state.discount.plans) && state.discount.plans.includes(plan);
+  }
 
   function calcDiscountedCents(baseCents, percentOff) {
     const bp = Math.round(Number(percentOff) * 100);
@@ -83,8 +87,14 @@
       banner.innerHTML = `<span class="cost-badge">${escapeHtml(isZh ? `专属 ${badge}` : `EXCLUSIVE ${badge}`)}</span><span>${escapeHtml(isZh ? `已为 ${state.user?.email || '当前账号'} 自动锁定专属折扣，结账页直接生效` : `Applied automatically for ${state.user?.email || 'your account'} at checkout`)}${escapeHtml(usesText + expText)}</span>`;
     } else if (banner) {
       banner.hidden = true;
+      banner.textContent = '';
     }
 
+    // Opening a link via the browser menu bypasses click handlers. Return to
+    // localized pricing for account offers, never the full-price guest store.
+    for (const [link, guestUrl] of productLinks) {
+      link.href = hasOffer(link.dataset.plan) ? (isZh ? '/pricing/#pricing' : '/en/pricing/#pricing') : guestUrl;
+    }
     document.querySelectorAll('.tiers article').forEach(card => {
       const btn = card.querySelector('.tier-btn[data-plan]');
       const cost = card.querySelector('.cost');
@@ -92,7 +102,7 @@
       const plan = btn.dataset.plan;
       const oldDisc = cost.querySelector('.cost-disc-wrap');
       if (oldDisc) oldDisc.remove();
-      if (d && Array.isArray(d.plans) && d.plans.includes(plan) && PLAN_BASE_CENTS[plan]) {
+      if (hasOffer(plan) && PLAN_BASE_CENTS[plan]) {
         const discounted = calcDiscountedCents(PLAN_BASE_CENTS[plan][cur], d.percentOff);
         cost.classList.add('has-discount');
         const wrap = document.createElement('span');
@@ -139,6 +149,7 @@
     discount_checkout_unconfigured: ['专属折扣收银台暂未配置完成，请联系管理员。', 'Discounted checkout is not configured yet. Please contact support.'],
     discount_coupon_failed: ['专属折扣券创建失败，请稍后重试。', 'Failed to prepare your discount. Please try again shortly.'],
     unauthorized: ['登录已失效，请重新登录。', 'Your session expired. Please sign in again.'],
+    logout_unconfirmed: ['未能确认退出，请检查网络后重试。', 'Could not confirm sign-out. Check your connection and try again.'],
   };
 
   function errText(code) {
@@ -157,6 +168,23 @@
       throw Object.assign(new Error(json.code || 'unavailable'), { code: json.code || 'unavailable', status: res.status });
     }
     return json.data;
+  }
+
+  // Keep the session visible until the server confirms logout or expiry.
+  let logoutRequest;
+  function signOut() {
+    if (logoutRequest) return logoutRequest;
+    logoutRequest = api('/auth/logout', {
+      method: 'POST', body: '{}', signal: globalThis.AbortSignal?.timeout?.(10000),
+    }).catch(err => {
+      if (err.code !== 'unauthorized') throw err;
+    }).then(() => {
+      state.draftEmail = '';
+      state.authMode = 'login';
+      window.XPilotAuth.setUser(null);
+      document.dispatchEvent(new Event('xpilot:signout'));
+    }).finally(() => { logoutRequest = null; });
+    return logoutRequest;
   }
 
   function escapeHtml(s) {
@@ -341,7 +369,8 @@
       const requestReceipt = typeof window.xpWatchCheckout === 'function' && ['home','pricing'].includes(entry);
       const data = await api(guest ? '/checkout/guest' : '/checkout/create', {
         method: 'POST',
-        ...(guest ? { credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(6500) } : {}),
+        ...(guest ? { credentials: 'omit' } : {}),
+        signal: globalThis.AbortSignal?.timeout?.(guest ? 6500 : 15000),
         body: JSON.stringify({ plan, currency, lang: lang(), entry, attribution, requestReceipt }),
       });
       const url = new URL(data?.checkoutUrl);
@@ -628,20 +657,23 @@
       <p class="auth-msg" hidden></p>
     `;
 
-    bodyEl.querySelector('#auth-logout').addEventListener('click', async () => {
-      try { await api('/auth/logout', { method: 'POST', body: '{}' }); } catch {}
-      state.user = null;
-      state.discount = null;
-      updateTrigger();
-      updateSuccessBanner();
-      renderPricingDiscounts();
-      dialog.close();
+    const logout = bodyEl.querySelector('#auth-logout');
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      try {
+        await signOut();
+        dialog.close();
+        bodyEl.textContent = '';
+      } catch {
+        logout.disabled = false;
+        setMsg(errText('logout_unconfirmed'), true);
+      }
     });
 
     try {
       const data = await api('/account/orders', { method: 'GET' });
       const box = bodyEl.querySelector('#auth-orders');
-      if (!box) return;
+      if (!box || state.user !== u) return;
       if (!data.orders?.length) {
         box.innerHTML = `
           <div class="auth-empty">
@@ -669,7 +701,7 @@
         `;
       }).join('');
     } catch (e) {
-      setMsg(errText(e.code), true);
+      if (state.user === u) setMsg(errText(e.code), true);
     }
   }
 
@@ -691,15 +723,20 @@
   });
 
   // Intercept tier buy buttons so logged-in users get pre-filled Waffo checkout sessions
-  document.querySelectorAll('.tier-btn[data-plan]').forEach(link => {
+  productLinks.forEach((guestUrl, link) => {
+    const plan = link.dataset.plan;
+    link.addEventListener('auxclick', e => {
+      if (e.button !== 1 || !hasOffer(plan)) return;
+      e.preventDefault();
+      startCheckout(plan, guestUrl, link);
+    });
     link.addEventListener('click', e => {
-      const plan = link.dataset.plan;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      if (!hasOffer(plan) && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
         checkoutEvent('checkout_intent', plan, 'direct_link');
         return;
       }
       e.preventDefault();
-      startCheckout(plan, link.href, link);
+      startCheckout(plan, guestUrl, link);
     });
   });
 
@@ -758,6 +795,7 @@
     api,
     errText,
     ready,
+    signOut,
     startCheckout,
     mountGoogleButton,
     getDiscount: () => state.discount,
@@ -773,7 +811,8 @@
   };
 
   // Lightweight privacy-friendly daily visit counter (skip utility/sensitive pages)
-  if (!/^\/(?:admin|account|success\.html)(?:\/|$)/.test(location.pathname)) {
+  if (location.protocol === 'https:' && ['xpilot.one','www.xpilot.one'].includes(location.hostname) &&
+      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && !/^\/(?:admin|account|success\.html)(?:\/|$)/.test(location.pathname)) {
     fetch(API + '/track/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

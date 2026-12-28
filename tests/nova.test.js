@@ -25,7 +25,7 @@ test('Both built homepages include a single sidebar, the vector film, navigation
     assert.doesNotMatch(html, /<canvas\b|id="filaments"|class="n-(?:cosmos|scene|side|core|chapters|motion|panel)\b/);
     assert.deepEqual([...html.matchAll(/data-chapter="(\d+)"/g)].map(m => Number(m[1])), [0, 1, 2, 3, 4, 5]);
     assert.ok(html.indexOf('src="/film.js') < html.indexOf('src="/player.js'));
-    assert.doesNotMatch(html, /data-(?:video|scene|shot)|<video\b|\/assets\/demos\/|\.(?:mp4|gif|webp)\b/i);
+    assert.doesNotMatch(html.replaceAll('/assets/pilot-cat.webp', ''), /data-(?:video|scene|shot)|<video\b|\/assets\/demos\/|\.(?:mp4|gif|webp)\b/i);
     assert.deepEqual([...html.matchAll(/data-plan="(\w+)"/g)].map(m => m[1]), ['month', 'quarter', 'year']);
     const currencies = [...html.matchAll(/https:\/\/pancake.waffo.ai\/store\/[^"]*currency=(CNY|USD)/g)].map(m => m[1]);
     assert.deepEqual(currencies, Array(3).fill(lang === 'zh' ? 'CNY' : 'USD'));

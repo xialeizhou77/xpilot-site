@@ -227,11 +227,22 @@ test('Per-check cap, fixed paths and deadline bound work even if a collector mis
   const invalid = await fixture(t, { collect: (_, get) => get('https://example.invalid/x/user/info') });
   await expectError(invalid.run(), 502, 'unavailable');
   assert.equal(invalid.calls.length, 0);
+  // Start the deadline check after the simulated network request has a listener.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const started = Promise.withResolvers();
   const slow = await fixture(t, {
     timeoutMs: 50,
-    upstream: (_, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error(key)))),
+    upstream: (_, { signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(Error(key)));
+      started.resolve();
+    }),
   });
-  await expectError(slow.run(), 504, 'unavailable');
+  const pending = slow.run();
+  await started.promise;
+  t.mock.timers.tick(49);
+  assert.equal(slow.calls[0].init.signal.aborted, false);
+  t.mock.timers.tick(1);
+  await expectError(pending, 504, 'unavailable');
   assert.equal(slow.calls[0].init.signal.aborted, true);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(slow.db.prepare('SELECT COUNT(*) AS n FROM visibility_cache').get().n, 0);

@@ -24,7 +24,7 @@ test('Homepage boards hub renders all 7 independent boards and prominent XPilot 
     assert.ok(html.includes('href="/boards.css?v='));
     assert.ok(html.includes('src="/boards.js?v='));
     assert.ok(html.includes('class="xb-banner"'), 'above-the-fold widescreen banner missing');
-    assert.ok(html.includes('/assets/hero-flight.jpg'), 'widescreen banner image missing');
+    assert.ok(html.includes('/assets/pilot-cat.webp'), 'pilot mascot missing');
     assert.ok(html.includes('class="xb-plugin-card"'), 'sticky right-rail XPilot plugin card missing');
     assert.ok(html.includes('utm_campaign=home_spotlight_' + lang));
     assert.ok(html.includes('utm_campaign=home_rail_plugin_' + lang));

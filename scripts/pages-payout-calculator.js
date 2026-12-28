@@ -108,8 +108,9 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_payout_calc_nav_' + lang })}
       </nav>
 
       <div class="seo-hero">
+        ${require('./spot').art('payout')}
         <span class="seo-kicker">${t('免费工具 · X 原创内容奖励', 'Free tool · X Original Content Rewards')}</span>
-        <h1>${t('距 50 万次曝光还有多久？', 'When could you reach 500,000 impressions?')}</h1>
+        ${require('./spot').title('payout', lang)}
         <p>${t('X 申请门槛看近 90 天已认证用户在首页时间线产生的曝光，排除回复。请用 Creator Studio 中符合这一口径的数据。达到数量门槛后仍需申请和审核。', 'For entry, X counts Home Timeline impressions from verified users over the last 90 days, excluding replies. Use the matching metric in Creator Studio. X reviews all applications.')}</p>
       </div>
 

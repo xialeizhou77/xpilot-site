@@ -6,8 +6,8 @@ const localeScript = fs.readFileSync(path.join(__dirname, '../locale.js'), 'utf8
 const SITE_ORIGIN = 'https://xpilot.one';
 const CWS_BASE = 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn';
 const GA4_ID = 'G-EDMQGGLN3V';
-const ASSET_VER = '192';
-const shareImage = lang => `${SITE_ORIGIN}/assets/site-${lang === 'zh' ? 'zh' : 'en'}.png?v=boards1`;
+const ASSET_VER = '194';
+const shareImage = lang => `${SITE_ORIGIN}/assets/site-${lang === 'zh' ? 'zh' : 'en'}.png?v=flight2`;
 const logo = '<svg class="n-mark" viewBox="0 0 100 92" fill="currentColor" aria-hidden="true"><path d="M2 8H31L92 88H64Z M3 88L34 52L44 65L24 88ZM51 32L66 15L56 11L98 1L88 42L81 29L62 46Z"/></svg>';
 
 const WAFFO_PRODUCTS = {
@@ -268,8 +268,8 @@ function renderHead({
   const canonical = isZh ? pair.zhUrl : pair.enUrl;
   const ogImage = shareImage(lang);
   const ogImageAlt = isZh
-    ? 'XPilot 网站的七个 X 热榜、高级搜索与推文字数检查工具'
-    : 'XPilot web tools for X — seven trend boards, advanced search and a post length checker';
+    ? 'XPilot 的飞行猫和 X 热榜、写稿、排期工具介绍'
+    : 'XPilot’s flying cat and tools for finding X trends, writing and scheduling posts';
   const ogLocale = isZh ? 'zh_CN' : 'en_US';
   const ogAltLocale = isZh ? 'en_US' : 'zh_CN';
 
@@ -323,8 +323,19 @@ function renderHead({
   const publicPath = noindex ? '/404.html' : new URL(canonical).pathname;
   // Search terms, drafts and post analytics stay out of third-party analytics.
   const localTool = ['/studio/', '/tools/x-search-builder/', '/tools/x-post-checker/', '/tools/x-viral-hooks/', '/features/top-tweets-by-user/'].includes(basePath);
-  const ga4Tags = localTool ? '' : `  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\\.)xpilot\\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','${GA4_ID}',window.xpAnalyticsPage);}</script>`;
+  const ga4Tags = localTool ? '' : `  <script>
+  if (window.xpAnalyticsPage && location.protocol === 'https:' && ['xpilot.one','www.xpilot.one'].includes(location.hostname) &&
+      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && !window['ga-disable-${GA4_ID}']) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag(){window.dataLayer.push(arguments)};
+    gtag('js',new Date());
+    gtag('config','${GA4_ID}',window.xpAnalyticsPage);
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=${GA4_ID}';
+    document.head.append(tag);
+  }
+  </script>`;
 
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
@@ -353,11 +364,11 @@ ${hreflangHtml}  <meta property="og:type" content="website">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${ogImage}">
   <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
-  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight1">
-  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight1">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
+  <link rel="icon" href="/favicon.ico?v=flight2" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon.png?v=flight2">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/brand.png?v=flight2">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight2">
   <link rel="stylesheet" href="/site.bundle.css?v=${ASSET_VER}">
 ${styles.map(href => `  <link rel="stylesheet" href="${href}?v=${version}">\n`).join('')}${extraHead ? extraHead + '\n' : ''}${ldScript}${ga4Tags}
 ${scriptTags}
@@ -380,13 +391,16 @@ function renderHeader({ lang, basePath, campaign }) {
     [onHome ? '#pricing' : home + 'pricing/', t('价格', 'Pricing')],
     [basePath === '/pricing/' ? '#faq' : anchor + 'faq', t('常见问题', 'FAQ')],
   ];
-  const current = onHome ? '#boards' : (zh ? pair.zhPath : pair.enPath);
+  const section = basePath.startsWith('/boards/') ? (basePath === '/boards/articles/' ? 'articles-gallery' : 'boards')
+    : basePath.startsWith('/tools/') || basePath === '/features/top-tweets-by-user/' ? 'tools'
+    : basePath === '/extension/' || basePath === '/features/x-trend-finder/' ? 'plugin' : '';
+  const current = section ? (section === 'tools' ? home + 'tools/' : anchor + section) : onHome ? '#boards' : (zh ? pair.zhPath : pair.enPath);
   const icon = path => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
   return `  <header id="site-header" class="site-top">
     <div class="wrap bar">
       <a class="brand" href="${home}">${logo}XPilot</a>
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
-        ${items.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="' + (onHome ? 'location' : 'page') + '"' : ''}>${esc(label)}</a>`).join('\n        ')}
+        ${items.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="' + (onHome || (section && basePath !== '/tools/') ? 'location' : 'page') + '"' : ''}>${esc(label)}</a>`).join('\n        ')}
       </nav>
       <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="${t('快速搜索与跳转 (⌘K)', 'Quick search & jump (⌘K)')}">
         ${icon('M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5')}

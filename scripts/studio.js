@@ -2,16 +2,22 @@
 const S = require('./seo-shared');
 
 const tools = [
-  ['discover','选题库','Discover','跨榜搜索与对比','Search and compare top posts','M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM16.6 7.4l-2.8 6.4-6.4 2.8 2.8-6.4Z'],
-  ['write','长帖写作','Write','自动分帖与预览','Split drafts into threads','M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M9 15l1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8ZM16 5l3 3'],
-  ['insights','数据复盘','Analytics','分析我的帖子、账号或链接','Analyze an account or post','M3 4v14a2 2 0 0 0 2 2h16M8 15v-4m5 4V5m5 10V8'],
+  ['discover','选题库','Discover','跨榜搜索与对比','Search and compare top posts'],
+  ['write','长帖写作','Write','自动分帖与预览','Split drafts into threads'],
+  ['insights','数据复盘','Analytics','分析我的帖子、账号或链接','Analyze an account or post'],
 ];
 const svg = path => `<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="${path}"/></svg>`;
+
+// Use the same stamps as the home page for the three studio destinations.
+function stamp(id) {
+  const color = {discover:'var(--lime)',write:'var(--violet)',insights:'var(--peach)'}[id];
+  return `<svg class="st-stamp" width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" stroke="currentColor" fill="${color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">${require('./flight').marks[id]}</svg>`;
+}
 
 function shortcuts(lang) {
   const zh = lang === 'zh';
   return `<nav class="studio-links wrap" aria-label="${zh?'创作台':'Creator studio'}">
-    ${tools.map(([id,cn,en,sub,desc,path])=>`<a href="${zh?'':'/en'}/studio/#${id}"><i>${svg(path)}</i><strong>${zh?cn:en}</strong><span>${zh?sub:desc}</span>${svg('m9 6 6 6-6 6')}</a>`).join('\n    ')}
+    ${tools.map(([id,cn,en,sub,desc])=>`<a href="${zh?'':'/en'}/studio/#${id}"><i>${stamp(id)}</i><strong>${zh?cn:en}</strong><span>${zh?sub:desc}</span>${svg('m9 6 6 6-6 6')}</a>`).join('\n    ')}
   </nav>`;
 }
 
@@ -42,7 +48,7 @@ ${S.renderHeader({lang, basePath, campaign:'studio_nav_' + lang})}
     <div class="st-top">
       <h1>${label}</h1>
       <nav class="st-switch" aria-label="${label}">
-        ${tools.map(([id,cn,en,,,path])=>`<a href="#${id}" data-st-view="${id}">${svg(path)}${zh?cn:en}</a>`).join('\n        ')}
+        ${tools.map(([id,cn,en])=>`<a href="#${id}" data-st-view="${id}">${stamp(id)}${zh?cn:en}</a>`).join('\n        ')}
       </nav>
       <div class="st-privacy">${svg('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Zm-4 9 3 3 5-5')}${t('仅在本机保存','Saved on this device')}</div>
     </div>

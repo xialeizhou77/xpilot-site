@@ -3,7 +3,7 @@
 
 /*
  * XPilot Bilingual Static SEO Site Builder:
- * 1. Bundles local CSS (editorial.css + seo-tools.css) into /site.bundle.css (0 external Google Fonts);
+ * 1. Bundles local CSS (editorial.css + seo-tools.css + subpages.css) into /site.bundle.css (0 external Google Fonts);
  * 2. Generates a static Chinese page and its English counterpart for each route;
  * 3. Generates branded /404.html;
  * 4. Generates multi-language /sitemap.xml with bidirectional xhtml:link hreflang (zh-CN, en, x-default -> /en/...).
@@ -28,7 +28,7 @@ function writeRel(relPath, content) {
 }
 
 function buildCssBundle() {
-  const parts = ['editorial.css', 'seo-tools.css'].map((file) => {
+  const parts = ['editorial.css', 'seo-tools.css', 'subpages.css'].map((file) => {
     const raw = fs.readFileSync(path.join(ROOT, file), 'utf8');
     return `/* === ${file} === */\n${raw.trim()}\n`;
   });
@@ -76,12 +76,19 @@ function renderRedirectPage(lang, r) {
   <title>${S.esc(title)}</title>
   <link rel="canonical" href="${S.esc(targetUrl)}">
   <meta http-equiv="refresh" content="0; url=${S.esc(targetUrl)}">
-  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <link rel="icon" href="/favicon.ico?v=flight2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight2">
   <script>(function(){var u=${JSON.stringify(targetPath)};try{var s=new URLSearchParams(location.search),k=new URLSearchParams();s.forEach(function(v,p){if(/^utm_(source|medium|campaign|content|id)$/.test(p)&&/^[a-z][a-z0-9 _.-]{0,39}$/i.test(v)&&!/\\d{8}/.test(v))k.set(p,v)});if(k.toString())u+='?'+k.toString()}catch(e){}location.replace(u);})();</script>
+  <style>
+    body{background:#f8f8f4;color:#151614;display:grid;place-items:center;min-height:100vh;margin:0;font:16px/1.7 system-ui,sans-serif}
+    main{width:min(86%,32rem);text-align:center}
+    .n-mark{width:36px;vertical-align:middle;margin-right:8px}
+    strong{font-size:30px;font-weight:900;letter-spacing:-1px}
+    a{font-weight:700;color:inherit;background:linear-gradient(transparent 55%,#c3f83b 55%)}
+  </style>
 </head>
 <body>
-  <p>${body}</p>
+  <main><strong>${S.logo}XPilot</strong><p>${body}</p></main>
 </body>
 </html>
 `;
@@ -98,7 +105,7 @@ const ROUTES = [
   route('/extension/', require('./pages-extension').renderExtensionPage, '2026-12-28'),
   route('/changelog/', require('./pages-changelog').renderChangelogPage, '2026-12-28'),
   route('/features/x-trend-finder/', ToolsVs.renderTrendFinderPage, '2026-12-28'),
-  route('/features/top-tweets-by-user/', require('./pages-creator-top').renderCreatorTopPage, '2026-12-28'),
+  route('/features/top-tweets-by-user/', require('./pages-creator-top').renderCreatorTopPage, reportDate),
   route('/studio/', require('./studio').render, '2026-12-28'),
   route('/tools/', ToolsExtra.renderToolsDirectoryPage, '2026-12-28'),
   route('/tools/x-search-builder/', require('./pages-search-builder').renderSearchBuilderPage, '2026-12-28'),

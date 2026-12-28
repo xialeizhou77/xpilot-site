@@ -258,62 +258,18 @@
     },
   ];
 
-  // Exact X 280 weighted character measurement (aligned with post-checker.js)
-  const URL_SIMPLE_RE = /https?:\/\/[^\s<>()]+/gi;
-  const GRAPH_SEG = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
-    ? new Intl.Segmenter('en', { granularity: 'grapheme' })
-    : null;
-
-  function isSingleWeight(cp) {
-    return (cp >= 0x0000 && cp <= 0x10ff) ||
-           (cp >= 0x2000 && cp <= 0x200d) ||
-           (cp >= 0x2010 && cp <= 0x201f) ||
-           (cp >= 0x2032 && cp <= 0x2037);
-  }
-
-  function graphemeWeight(g) {
-    if (/\uFE0F|\u20E3|\p{Extended_Pictographic}|\p{RI}/u.test(g)) {
-      for (const ch of g) {
-        if (ch.codePointAt(0) >= 0x203c || /\uFE0F|\u20E3/.test(g)) return 2;
-      }
-    }
-    let w = 0;
-    for (const ch of g) w += isSingleWeight(ch.codePointAt(0)) ? 1 : 2;
-    return w;
-  }
+  const { measure, bindDraftCopy } = typeof module !== 'undefined' && module.exports
+    ? require('./post-checker') : globalThis.XPilotPostChecker;
 
   function measureWeightedPreview(rawText) {
-    const text = String(rawText || '').normalize('NFC');
-    let weighted = 0;
-    let last = 0;
-    const addChunk = (chunk) => {
-      if (!chunk) return;
-      const units = GRAPH_SEG
-        ? Array.from(GRAPH_SEG.segment(chunk), (s) => s.segment)
-        : Array.from(chunk);
-      for (const u of units) weighted += graphemeWeight(u);
-    };
-    let m;
-    const re = new RegExp(URL_SIMPLE_RE);
-    while ((m = re.exec(text)) !== null) {
-      addChunk(text.slice(last, m.index));
-      weighted += 23;
-      last = m.index + m[0].length;
-    }
-    addChunk(text.slice(last));
-    const firstLine = text.split(/\r?\n/)[0] || '';
-    let firstLineWeight = 0;
-    const firstUnits = GRAPH_SEG
-      ? Array.from(GRAPH_SEG.segment(firstLine), (s) => s.segment)
-      : Array.from(firstLine);
-    for (const u of firstUnits) firstLineWeight += graphemeWeight(u);
-    const placeholders = (text.match(/\[[^\[\]\n]{1,40}\]/g) || []);
+    const { text, weightedLen, remainingWeight, fold } = measure(rawText);
+    const firstLine = text.split(/\r?\n/, 1)[0];
     return {
-      weighted,
-      remaining: 280 - weighted,
-      overLimit: weighted > 280,
-      firstLineWeight,
-      placeholders,
+      weighted: weightedLen,
+      remaining: remainingWeight,
+      overLimit: fold.overFold,
+      firstLineWeight: firstLine === text ? weightedLen : measure(firstLine).weightedLen,
+      placeholders: text.match(/\[[^\[\]\n]{1,40}\]/g) || [],
     };
   }
 
@@ -409,9 +365,8 @@
   const weightEl = document.getElementById('vh-weight');
   const firstLineEl = document.getElementById('vh-firstline');
   const slotsEl = document.getElementById('vh-slots');
-  const copyBtn = document.getElementById('vh-copy');
+  const updateCopy = bindDraftCopy(editor, name => document.getElementById('vh-' + name), t);
   const resetBtn = document.getElementById('vh-reset');
-  const studioLink = document.getElementById('vh-to-studio');
   const toastEl = document.getElementById('vh-toast');
   const searchInput = document.getElementById('vh-search');
   const countEl = document.getElementById('vh-count');
@@ -457,7 +412,7 @@
       slotsEl.hidden = true;
     }
 
-    copyBtn.disabled = !editor.value.trim();
+    updateCopy();
     toastEl.textContent = msg;
   }
 
@@ -503,21 +458,6 @@
   editor.addEventListener('input', () => updateMeter());
 
   resetBtn?.addEventListener('click', () => loadTemplate(activeTemplate, true));
-
-  copyBtn?.addEventListener('click', async () => {
-    if (!editor.value.trim()) return;
-    try {
-      await navigator.clipboard.writeText(editor.value);
-      toastEl.textContent = t('已复制草稿，可直接粘贴到 X 发帖框。', 'Draft copied to clipboard.');
-    } catch {
-      editor.select();
-      toastEl.textContent = t('已全选草稿，请按 ⌘C / Ctrl+C 复制。', 'Selected draft - press Cmd+C / Ctrl+C to copy.');
-    }
-  });
-
-  studioLink?.addEventListener('click', () => {
-    // Do not write user draft text into URLs; user can copy or let Studio open clean.
-  });
 
   // Persona Builder
   const pOpening = document.getElementById('vh-p-opening');

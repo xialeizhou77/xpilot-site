@@ -118,7 +118,9 @@
           views: Number.isFinite(Number(row.views)) ? Number(row.views) : null,
           viewsPerHour: Number.isFinite(Number(row.viewsPerHour)) ? Number(row.viewsPerHour) : null,
           bookmarks: Number.isFinite(Number(row.bookmarks)) ? Number(row.bookmarks) : null,
-          bookmarkRate: row.bookmarkRate || '',
+          bookmarkRate: row.views > 0 && Number.isFinite(row.bookmarks)
+            ? ((row.bookmarks / row.views) * 100).toFixed(2) + '%'
+            : row.bookmarkRate || '',
           mediaType: row.mediaType || 'text',
           boards: [{ key, boardName, rank: idx + 1 }],
         });
@@ -182,7 +184,8 @@
           if (j && j.lists) snapshotCache = j;
           return snapshotCache;
         })
-        .catch(() => null);
+        .catch(() => null)
+        .finally(() => { loadingSnap = null; });
     }
     return loadingSnap;
   }
@@ -213,6 +216,9 @@
       return;
     }
     const snap = await loadSnapshot();
+    // The same fetch serves every keystroke. Ignore superseded lookups,
+    // including a handle the user cleared while the request was pending.
+    if (handle !== normalizeHandle(input.value)) return;
     if (!snap) {
       matchesBox.hidden = true;
       return;

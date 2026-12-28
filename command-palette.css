@@ -4,11 +4,11 @@ dialog.xp-cmdk {
   padding: 0;
   width: min(640px, calc(100vw - 24px));
   max-height: min(76dvh, 620px);
-  border: 1px solid var(--field-line, #cfdbe9);
+  border: 1.75px solid var(--ink);
   border-radius: 16px;
   background: var(--sheet, #fff);
-  color: var(--ink, #0a162b);
-  box-shadow: var(--shadow-lg, 0 22px 54px -12px rgba(10, 26, 56, 0.25));
+  color: var(--ink);
+  box-shadow: 4px 5px var(--ink);
   overflow: hidden;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
@@ -41,7 +41,7 @@ dialog.xp-cmdk:modal {
 }
 
 dialog.xp-cmdk::backdrop {
-  background: rgba(10, 22, 43, 0.45);
+  background: #11140987;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   overflow: hidden;
@@ -80,12 +80,12 @@ dialog.xp-cmdk[open]::backdrop {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--rule, #e2e9f3);
+  border-bottom: 1px solid var(--rule);
 }
 
 .xp-cmdk-head svg {
   flex: none;
-  color: var(--blue, #1358f2);
+  color: var(--ink);
 }
 
 #xp-cmdk-input {
@@ -94,13 +94,13 @@ dialog.xp-cmdk[open]::backdrop {
   height: 32px;
   border: 0;
   background: transparent;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   font-size: 15.5px;
   outline: none;
 }
 
 #xp-cmdk-input::placeholder {
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 #xp-cmdk-input::-webkit-search-cancel-button {
@@ -111,16 +111,16 @@ dialog.xp-cmdk[open]::backdrop {
   flex: none;
   padding: 4px 9px;
   border-radius: 7px;
-  border: 1px solid var(--rule, #e2e9f3);
-  background: var(--paper, #f4f7fc);
-  color: var(--muted, #5b6f8d);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
 
 .xp-cmdk-esc:hover {
-  color: var(--ink, #0a162b);
-  border-color: var(--field-line, #cfdbe9);
+  color: var(--ink);
+  border-color: var(--field-line);
 }
 
 .xp-cmdk-list {
@@ -134,7 +134,7 @@ dialog.xp-cmdk[open]::backdrop {
   padding: 10px 10px 5px;
   font-size: 12px;
   font-weight: 650;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 .xp-cmdk-item {
@@ -151,7 +151,7 @@ dialog.xp-cmdk[open]::backdrop {
 
 .xp-cmdk-item.is-active,
 .xp-cmdk-item:hover {
-  background: var(--wash, #ebf3ff);
+  background: var(--wash);
 }
 
 .xp-cmdk-meta {
@@ -163,19 +163,19 @@ dialog.xp-cmdk[open]::backdrop {
 .xp-cmdk-meta strong {
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--ink, #0a162b);
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .xp-cmdk-item.is-active .xp-cmdk-meta strong {
-  color: var(--blue, #1358f2);
+  color: var(--ink);
 }
 
 .xp-cmdk-meta small {
   font-size: 12.5px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,23 +185,23 @@ dialog.xp-cmdk[open]::backdrop {
   flex: none;
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.8);
-  border: 1px solid var(--rule, #e2e9f3);
+  border: 1px solid var(--rule);
 }
 
 .xp-cmdk-item.is-active .xp-cmdk-go {
-  color: var(--blue, #1358f2);
-  border-color: #b7d2ff;
+  color: var(--ink);
+  border-color: var(--field-line);
 }
 
 .xp-cmdk-empty {
   padding: 36px 16px;
   text-align: center;
   font-size: 14px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 .xp-cmdk-foot {
@@ -210,10 +210,10 @@ dialog.xp-cmdk[open]::backdrop {
   align-items: center;
   gap: 14px;
   padding: 10px 16px;
-  border-top: 1px solid var(--rule, #e2e9f3);
-  background: var(--paper, #f4f7fc);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
   font-size: 12px;
-  color: var(--muted, #5b6f8d);
+  color: var(--muted);
 }
 
 .xp-cmdk-foot kbd {
@@ -222,9 +222,9 @@ dialog.xp-cmdk[open]::backdrop {
   margin-right: 3px;
   border-radius: 4px;
   background: #fff;
-  border: 1px solid var(--field-line, #cfdbe9);
+  border: 1px solid var(--field-line);
   font: 600 11px/1 var(--sans);
-  color: var(--ink, #0a162b);
+  color: var(--ink);
 }
 
 .xp-cmdk-note {

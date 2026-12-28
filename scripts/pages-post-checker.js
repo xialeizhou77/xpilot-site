@@ -67,8 +67,9 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
         <span aria-current="page">${name}</span>
       </nav>
       <div class="seo-hero">
+        ${require('./spot').art('checker')}
         <span class="seo-kicker">${t('免费工具 · 无需登录', 'Free tool · No sign-in required')}</span>
-        <h1>${name}</h1>
+        ${require('./spot').title('checker',lang)}
         <p>${t('输入推文，查看还剩多少字。高亮部分超出普通帖子的 280 个加权字符上限。草稿只在当前页面处理。',
           'Type or paste a draft to see how much room you have left. We highlight text beyond the standard 280-character limit. Drafts stay in your browser.')}</p>
       </div>
@@ -87,16 +88,20 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
               <button class="tool-btn" type="button" id="pc-copy" disabled>${t('复制草稿', 'Copy draft')}</button>
               <button class="preset-chip" type="button" id="pc-strip-urls" disabled>${t('移除站外链接', 'Remove external links')}</button>
               <button class="preset-chip" type="button" id="pc-tidy" disabled>${t('压缩多余空行', 'Clean blank lines')}</button>
-              <a class="preset-chip" id="pc-to-studio" href="${home}studio/#write">${t('去创作台拆成串推 →', 'Split into thread in Studio →')}</a>
+              <button class="preset-chip" type="button" id="pc-to-studio" disabled>${t('复制草稿并打开创作台 →', 'Copy draft and open Studio →')}</button>
               <button class="preset-chip is-subtle" type="button" id="pc-clear" disabled>${t('清空', 'Clear')}</button>
               <button class="preset-chip is-subtle" type="button" id="pc-undo-strip" hidden>${t('撤销', 'Undo')}</button>
             </div>
             <small id="pc-toast" role="status"></small>
+            <a class="tool-link" id="pc-studio-link" href="${home}studio/#write" hidden>${t('手动复制后，打开创作台粘贴 →', 'After copying, open Studio to paste →')}</a>
             <textarea id="pc-original" class="tool-input" rows="4" aria-label="${t('原稿', 'Original draft')}" autocomplete="off" spellcheck="false" readonly hidden></textarea>
           </div>
           <div id="pc-summary">
             <div role="status" aria-atomic="true">
-              <span class="pc-label">${t('加权字数', 'Weighted characters')}</span>
+              <span class="pc-label">
+                <svg width="30" height="30" viewBox="0 0 36 36" fill="#ffad5a" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m2 24 22-22 10 10-22 22Z"/><path d="m7 19 3 3m1-7 5 5m-1-9 3 3m1-7 5 5"/>
+                </svg>${t('加权字数', 'Weighted characters')}</span>
               <strong id="pc-weight">0 / 280</strong>
               <progress id="pc-bar" aria-hidden="true" max="280" value="0"></progress>
               <span id="pc-remaining"></span>

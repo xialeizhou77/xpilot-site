@@ -2,7 +2,43 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzeBoardEntry } = require('../inspector.js');
+const { analyzeBoardEntry, breakoutOrBookmarks } = require('../inspector.js');
+
+test('Following a rank on this report closes the inspector without interfering with new tabs', () => {
+  const pathname = '/en/boards/speed/';
+  let onRank, closes = 0;
+  const dialog = {
+    setAttribute() {}, addEventListener() {}, close() { closes++; },
+    querySelector(selector) {
+      return { addEventListener(event, fn) {
+        if (selector === '#xp-insp-cross' && event === 'click') onRank = fn;
+      } };
+    },
+  };
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../inspector'), 'utf8'), {
+    document:{ documentElement:{lang:'en'}, createElement:() => dialog },
+    location:{ pathname }, HTMLDialogElement:{prototype:{closedBy:'any'}},
+  });
+  const target = { closest:() => ({pathname}) };
+  onRank({target, metaKey:true});
+  onRank({target, ctrlKey:true});
+  onRank({target:{ closest:() => ({pathname:'/en/boards/views/'}) }});
+  assert.equal(closes, 0);
+  onRank({target});
+  assert.equal(closes, 1);
+});
+
+test('Inspector always pairs the fallback bookmark count with its own label', () => {
+  const metric = (row, zh = true, board = 'speed') =>
+    breakoutOrBookmarks(analyzeBoardEntry(row, board, null, zh), zh);
+  const post = { views: 5000, bookmarks: 35 };
+  assert.deepEqual(metric(post), ['收藏总数', '35']);
+  assert.deepEqual(metric({ ...post, followers: '0' }, false), ['Bookmarks', '35']);
+  assert.deepEqual(metric({ ...post, bookmarks: 0 }), ['收藏总数', '0']);
+  assert.deepEqual(metric({ followers: '42', views: null }), ['收藏总数', '—']);
+  assert.deepEqual(metric({ ...post, followers: '500' }, false), ['Breakout ratio', '10.0×']);
+  assert.deepEqual(metric({ ...post, followers: '500' }, true, 'articles'), ['收藏总数', '35']);
+});
 
 test('analyzeBoardEntry detects cross-board ranks, calculates board median multiple and breakout ratio', () => {
   const sample = {

@@ -132,10 +132,10 @@ function renderHomePage(lang) {
     ],
     extraHead: `  <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
-  <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">`,
+  <link rel="preload" as="image" href="/assets/pilot-cat.webp" fetchpriority="high">`,
     version: S.ASSET_VER,
-    scripts: ['/app.js', '/auth.js', '/board-source.js', '/inspector.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
-    styles: ['/nova.css', '/boards.css', '/inspector.css', '/home-more.css'],
+    scripts: ['/app.js', '/auth.js', '/board-source.js', '/inspector.js', '/boards.js', '/quiz.js', '/nova.js', '/film.js', '/player.js'],
+    styles: ['/nova.css', '/boards.css', '/inspector.css', '/home-more.css', '/flight.css', '/quiz.css'],
   });
 
   const nova = require('./nova')(lang);
@@ -225,7 +225,7 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
             : 'Pay once with a card, Apple Pay, Alipay or WeChat Pay. Passes don’t renew automatically.'}</p>
           <div class="tiers">
             ${S.passes(lang).map(({ plan, label, months, price, monthly, savings }) => `<article${plan === 'quarter' ? ' class="tier-featured"' : ''}>
-              <h3>${label}</h3>
+              <h3>${require('./spot').badge(plan)}${label}</h3>
               <div class="cost"><b>${price}</b></div>
               <p class="tier-note">${isZh ? `有效期 ${months} 个自然月` : months === 1 ? 'One calendar month' : 'One-time payment'}${months === 1 ? '' : `<span class="tier-comparison"> · ${monthly}<br><strong>${isZh ? '比按月购买省 ' + savings : 'Save ' + savings + ' vs. monthly passes'}</strong></span>`}</p>
               <a class="btn ${plan === 'quarter' ? 'primary' : 'ghost'} tier-btn" data-plan="${plan}" target="_blank" rel="noopener noreferrer" href="${S.esc(S.waffoUrl(plan, cur))}"><span>${isZh ? '购买' : 'Buy '}${label}</span> ↗</a>
@@ -319,7 +319,7 @@ ${S.renderFooter(lang)}
 }
 
 // Keep the policy text and its in-page contents in sync across both locales.
-function policyLayout(body, isZh) {
+function policyLayout(body, isZh, icon) {
   const links = [];
   const article = body.replace(/<h2>([0-9]+)\. (.*?)<\/h2>/g, (_, number, title) => {
     const id = 'section-' + number;
@@ -333,6 +333,7 @@ function policyLayout(body, isZh) {
       ${links.join('\n      ')}
     </nav>
     <article class="prose">
+      ${require('./spot').art(icon)}
 ${article}
     </article>
   </main>`;
@@ -451,7 +452,7 @@ function renderPrivacyPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/privacy.html', campaign: isZh ? 'privacy_nav_zh' : 'privacy_nav_en' })}
-${policyLayout(bodyHtml, isZh)}
+${policyLayout(bodyHtml, isZh, 'privacy')}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -571,7 +572,7 @@ function renderTermsPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/terms.html', campaign: isZh ? 'terms_nav_zh' : 'terms_nav_en' })}
-${policyLayout(bodyHtml, isZh)}
+${policyLayout(bodyHtml, isZh, 'terms')}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -643,7 +644,7 @@ function renderRefundPage(lang) {
   return `${head}
 <body class="legal">
 ${S.renderHeader({ lang, basePath: '/refund.html', campaign: isZh ? 'refund_nav_zh' : 'refund_nav_en' })}
-${policyLayout(bodyHtml, isZh)}
+${policyLayout(bodyHtml, isZh, 'refund')}
 ${S.renderFooter(lang)}
 </body>
 </html>
@@ -662,7 +663,7 @@ function render404Page() {
 
   return `${head}
 <body class="seo-page not-found">
-  <header id="site-header">
+  <header id="site-header" class="site-top">
     <div class="wrap bar">
       <a class="brand" href="/">${S.logo}XPilot</a>
       <nav id="nav" aria-label="404 navigation">
@@ -685,7 +686,7 @@ function render404Page() {
     <div class="wrap">
       <div class="missing-page">
         <div class="kicker">XPILOT &nbsp; / &nbsp; 404</div>
-        <h1>页面未找到<span lang="en">Page not found</span></h1>
+        <h1>页面<em>未找到</em><span lang="en">Page not found</span></h1>
         <p>你可以返回首页，也可以从下方查看限流检测和热点指南。</p>
         <div class="missing-actions">
           <a class="btn primary" href="/">返回中文首页 →</a>

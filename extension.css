@@ -2,9 +2,9 @@
 .install-id,.install-sample {
   margin:0;
   padding:var(--inset);
-  border:1px solid #dbe8fc;
+  border:1px solid var(--rule);
   border-radius:18px;
-  background:linear-gradient(125deg,#fff,#e6f1ff);
+  background:linear-gradient(125deg,#fff,var(--wash));
 }
 .install-id h2 { display:flex; gap:10px; align-items:center; margin:0; font-size:clamp(21px,2vw,26px); }
 .install-id dl { margin:18px 0 0; }
@@ -22,7 +22,7 @@
 .install-steps li { display:block; padding-top:15px; border-top:1px solid var(--field-line); counter-increment:step; }
 .install-steps li::before {
   display:block; margin-bottom:9px;
-  content:counter(step,decimal-leading-zero); color:var(--blue); font-weight:650;
+  content:counter(step,decimal-leading-zero); color:var(--ink); font-weight:650;
 }
 .install-guide .install-steps p,.install-sample p { font-size:15px; }
 .install-mobile { margin-top:20px; font-size:15px; }
@@ -41,7 +41,7 @@
 .ext-sim-actions { margin-top:14px; }
 .ext-sim-hud {
   margin-top:14px; padding:14px 16px; border-radius:12px;
-  background:#0d1c36; color:#e9f2ff; font-size:13.5px; line-height:1.6;
+  background:var(--ink); color:var(--paper); font-size:13.5px; line-height:1.6;
   box-shadow:0 12px 28px -8px rgba(10,22,43,.35);
 }
 .ext-hud-head {
@@ -54,15 +54,15 @@
   font-size:11.5px; padding:2px 7px; border-radius:999px;
   background:rgba(19,88,242,.45); color:#9ec5ff; font-variant-numeric:tabular-nums;
 }
-.ext-sim-hud ul { margin:0; padding-left:18px; display:grid; gap:4px; color:#d4e4ff; }
+.ext-sim-hud ul { margin:0; padding-left:18px; display:grid; gap:4px; color:var(--field-line); }
 
 .ext-diagram {
   margin-top:26px; padding:20px; border-radius:16px;
-  background:linear-gradient(120deg,#f2f7ff,#e8f1ff); border:1px solid #d5e4fb;
+  background:linear-gradient(120deg,var(--paper),var(--wash)); border:1px solid var(--rule);
   display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:16px;
 }
 .ext-diag-feed, .ext-diag-rail {
-  padding:15px 16px; border-radius:12px; background:#fff; border:1px solid #dbe6f6;
+  padding:15px 16px; border-radius:12px; background:#fff; border:1px solid var(--rule);
   display:grid; gap:11px; align-content:start;
 }
 .ext-diag-rail { border-color:#adcaff; box-shadow:0 6px 18px rgba(19,88,242,.09); }
@@ -72,25 +72,25 @@
 }
 .ext-diag-rail-head strong { margin-right:auto; color:var(--ink); font-size:14.5px; }
 .ext-diag-post {
-  padding:11px 12px; border-radius:9px; background:#f7faff; border:1px solid #e3ecf8;
+  padding:11px 12px; border-radius:9px; background:var(--paper); border:1px solid var(--rule);
   display:grid; gap:8px;
 }
 .ext-diag-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; }
 .ext-pill-vph, .ext-pill-7d {
   padding:2px 7px; border-radius:5px; font-size:11.5px; font-weight:650; font-variant-numeric:tabular-nums;
 }
-.ext-pill-vph { background:#e7f1ff; color:#1358f2; }
+.ext-pill-vph { background:var(--wash); color:var(--ink); }
 .ext-pill-7d { background:#eaf7f1; color:#097554; }
 .ext-diag-tabs { display:flex; flex-wrap:wrap; gap:6px; }
 .ext-diag-tabs span {
-  padding:3px 8px; border-radius:6px; background:var(--wash); color:var(--blue);
+  padding:3px 8px; border-radius:6px; background:var(--wash); color:var(--ink);
   font-size:12px; font-weight:600;
 }
 .ext-diag-lines { display:grid; gap:6px; }
-.ext-diag-lines i { display:block; height:6px; border-radius:99px; background:#dce7f7; }
+.ext-diag-lines i { display:block; height:6px; border-radius:99px; background:var(--wash); }
 .ext-diag-lines i:last-child { width:68%; }
 .ext-diag-composer {
-  padding:8px 11px; border-radius:8px; border:1px dashed #c4d6ef; background:#fcfdff;
+  padding:8px 11px; border-radius:8px; border:1px dashed var(--field-line); background:#fcfdff;
 }
 
 .install-help { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; font-size:14px; }
@@ -102,4 +102,27 @@
 }
 @media (max-width:520px) {
   .install-id dl div { flex-direction:column; }
+}
+
+.install-guide .install-id,.install-guide .install-sample {
+  background:#fff;border:1.6px solid var(--ink);box-shadow:4px 4px var(--ink);padding:clamp(18px,2.6vw,34px)
+}
+.install-id h2 .n-mark { background:var(--lime);padding:5px;border:1.4px solid;border-radius:10px;box-shadow:var(--pressed);width:1.55em;height:1.55em;transform:rotate(-8deg);margin-right:5px }
+.install-id dd code { background:var(--wash);padding:3px 5px;border-radius:5px }
+.install-steps { gap:16px }
+.install-steps li { padding:22px;background:var(--sheet);border:1px solid var(--field-line);border-radius:16px }
+.install-steps li::before {
+  width:37px;height:34px;display:grid;place-items:center;font-weight:780;font-size:17px;float:none;
+  margin:0 0 18px;background:var(--lime);border:1.5px solid;border-radius:9px;transform:rotate(-8deg);box-shadow:var(--pressed)
+}
+.install-steps li:nth-child(2)::before { background:var(--violet);transform:rotate(7deg) }
+.install-steps li:nth-child(3)::before { background:var(--peach) }
+.ext-diagram { background:var(--paper);border:1px dashed var(--field-line) }
+.ext-diag-rail { border-color:var(--ink);box-shadow:var(--ink-shadow) }
+.ext-hud-head b { background:var(--lime);color:var(--ink) }
+.ext-diag-tabs span:first-child { background:var(--lime) }
+.install-guide .install-sample { box-shadow:var(--pressed);margin-right:4px }
+@media(max-width:850px) {
+  .install-steps li { padding:16px 16px 16px 66px }
+  .install-steps li::before { float:left;margin-left:-51px }
 }

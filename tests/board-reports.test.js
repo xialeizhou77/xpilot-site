@@ -7,14 +7,60 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { ROUTES } = require('../scripts/build-seo');
 const Reports = require('../scripts/pages-boards');
+const { boardMarkdown } = require('../board-report');
 const { save, nextSnapshot } = require('../scripts/refresh-boards');
 const source = require('../data/boards.json');
 const topics = require('../data/board-topics-en.json');
 
 const site = 'https://xpilot.one';
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+test('Missing live ranks offer a localized link back to live boards, cleared on later navigation', () => {
+  for (const lang of ['en','zh-CN']) {
+    let notice, onChange;
+    const location = { pathname:'/boards/speed/', hash:'#post-123456' };
+    const input = { value:'', addEventListener() {} };
+    const document = {
+      documentElement:{lang},
+      getElementById:id => id === 'br-search' ? input : id === 'post-123456' || id === 'creator-demo' ? null : {},
+      querySelectorAll:() => [],
+      querySelector:selector => selector === '.br-nav' ? { before(node) { notice = node; } } : null,
+      createElement:() => ({ setAttribute() {}, append(space, link) { this.link = link; }, scrollIntoView() {} }),
+    };
+    require('node:vm').runInNewContext(read('board-report.js'), {
+      document, location, window:{ addEventListener(event, fn) { if (event === 'hashchange') onChange = fn; } },
+    });
+    assert.equal(notice.hidden, false);
+    assert.equal(notice.link.href, lang === 'en' ? '/en/#boards' : '/#boards');
+    assert.match(notice.textContent, lang === 'en' ? /snapshot/ : /快照/);
+    for (const [hash, hidden] of [['#post-7',true], ['#creator-demo',false], ['#br-title',true]]) {
+      location.hash = hash;
+      onChange();
+      assert.equal(notice.hidden, hidden);
+    }
+  }
+});
 const graph = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
 const body = html => html.split('<body')[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+
+test('Markdown summaries preserve filtered ranks while escaping external titles, author names and metrics', () => {
+  const text = boardMarkdown('Trending [X]', [
+    { rank: 7, domRow: {
+      title: 'Hello\n![photo](untrusted) <em>text</em>', handle: '@a_b', metric: '10,400',
+      url: 'https://x.com/i/web/status/2136592825383027082',
+    } },
+    { rank: 14, domRow: {
+      title: 'Creator', handle: '[extra](ignored)', metric: '**3**', url: 'https://x.com/creator',
+    } },
+    { rank: 16, domRow: { title: 'Plain', url: 'https://other.invalid/status/1', metric: '40' } },
+  ]);
+  assert.deepEqual(text.split('\n'), [
+    '# Trending \\[X\\]', '',
+    '7. [Hello \\!\\[photo\\](untrusted) \\<em\\>text\\</em\\>](<https://x.com/i/web/status/2136592825383027082>) (@a\\_b) - **10,400**',
+    '14. [Creator](<https://x.com/creator>) (\\[extra\\](ignored)) - **\\*\\*3\\*\\***',
+    '16. Plain - **40**',
+  ]);
+});
 
 test('Every sitemap URL has a single title and H1, unique summary, reciprocal language pair and crawlable home link', () => {
   const titles = new Set(), descriptions = new Set();

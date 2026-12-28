@@ -324,7 +324,9 @@
   });
 
   dialog.addEventListener('keydown', (e) => {
-    if (!currentItems.length) return;
+    // IME candidate navigation and confirmation belong to the text editor.
+    // Some browsers end composition just before sending key code 229.
+    if (e.isComposing || e.keyCode === 229 || !currentItems.length) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       activeIdx = (activeIdx + 1) % currentItems.length;
@@ -349,6 +351,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (dialog.open) close();

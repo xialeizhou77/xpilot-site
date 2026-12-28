@@ -97,13 +97,8 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
   const compact = n => fmtCompact(n, zh) || '—';
   const prefix = zh ? '' : '/en';
   const boardLink = (key, label) => `<a class="xb-board-link" href="${prefix}/boards/${key}/">${esc(label)}<span aria-hidden="true"> ↗</span></a>`;
-  const installHero = esc(cwsUrl('home_spotlight_' + lang));
   const installRail = esc(cwsUrl('home_rail_plugin_' + lang));
   const installFoot = esc(cwsUrl('home_board_footer_' + lang));
-
-  const totalBoardEntries = Object.values(data.lists).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-  const topSpeedVal = Math.max(0, ...data.lists.speed.map(r => Number(r.viewsPerHour ?? parseCount(r.metric)) || 0));
-  const topSpeedLabel = topSpeedVal > 0 ? compact(topSpeedVal) + t('/时', '/h') : '—';
 
   const tabsDef = [
     ['speed', t('24h 飙升榜', 'Trending 24h')],
@@ -212,28 +207,7 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
   };
 
   return `
-    <section class="xb-banner" aria-labelledby="xb-headline">
-      <img class="xb-banner-bg" src="/assets/hero-flight.jpg" width="2172" height="724" alt="${t('蓝色纸飞机飞过雪山', 'A blue paper plane over snow-capped peaks')}" aria-hidden="true" fetchpriority="high">
-      <div class="xb-banner-inner">
-        <h1 id="xb-headline">${t('用 XPilot 看<span>推特热榜与爆款流速</span>', 'XPilot <span>for X (Twitter)</span>')}</h1>
-        <p class="xb-banner-sub">${t('免登录浏览 7 大 X 实时榜单与长文库；装入 Chrome 侧栏即可看每小时浏览量、查博主 7 天爆款、AI 分身写稿与原生排期。', 'Explore seven live X rankings and top articles for free. Add the Chrome sidebar for hourly views, 7-day creator tops, AI voice drafting and native scheduling.')}</p>
-        <div class="xb-banner-actions">
-          <a class="xb-banner-cta" href="${installHero}">${ico('chrome')}${t('免费添加到 Chrome', 'Add to Chrome Free')}</a>
-          <button id="xb-copy-install" type="button" class="xb-banner-cta" hidden>${ico('copy')}${t('复制安装链接', 'Copy install link')}</button>
-          <button id="play-all" type="button" class="xb-banner-demo">${ico('play')}${t('看 48 秒演示', 'Watch demo · 48s')}</button>
-          <small>${t('免费试用 7 天 · 无需绑卡 · 普通 X 账号可用','7 days free · No card needed · Works on free X')}</small>
-        </div>
-        <div class="xb-banner-telemetry" aria-label="${t('榜单实时概况', 'Live board overview')}">
-          <a href="#boards"><strong>7</strong> ${t(`大榜单 · ${totalBoardEntries} 条样本`, `live boards · ${totalBoardEntries} ranked entries`)}</a>
-          <a href="${prefix}/boards/speed/">${t('榜首流速', 'Peak pace')} <strong>${esc(topSpeedLabel)}</strong></a>
-          <a href="#articles-gallery"><strong>${articlesCount}</strong> ${t('篇高收藏长文', 'featured X Articles')}</a>
-          <a href="${prefix}/features/top-tweets-by-user/">${t('查任意博主 7 天热门帖 →', 'Find top posts by @handle →')}</a>
-        </div>
-        <div id="xb-install-hint" role="status" hidden></div>
-      </div>
-    </section>
-
-    ${require('./studio').shortcuts(lang)}
+    ${require('./flight')(lang, ico)}
     <section class="xb-hub" aria-labelledby="xb-hub-title">
       <div class="xb-wrap xb-grid">
         <div id="boards" class="xb-main-card">

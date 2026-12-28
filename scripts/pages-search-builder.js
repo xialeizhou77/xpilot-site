@@ -83,7 +83,8 @@ ${S.renderHeader({ lang,basePath,campaign:'tool_search_builder_nav_'+lang })}
         <span aria-current="page">${crumbs.at(-1)[0]}</span>
       </nav>
       <div class="seo-hero">
-        <h1>${name}</h1>
+        ${require('./spot').art('search')}
+        ${require('./spot').title('search', lang)}
         <p>${t('按用户名、日期和互动数查找历史推文。免费生成指令，复制到搜索框或在 X 打开结果。',
           'Find old tweets by author, date and engagement. Build a query for free, then copy it or open results on X.')}</p>
       </div>

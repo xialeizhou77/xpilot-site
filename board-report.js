@@ -3,6 +3,27 @@
 // Leave all entries in the source HTML. Filters never change the URL, send a
 // search term upstream or renumber a post relative to a smaller result set.
 (() => {
+  const node = typeof module !== 'undefined' && module.exports;
+  const inline = node ? require('./library').markdownInline : window.XPilotLibrary?.markdownInline;
+
+  function boardMarkdown(title, rows) {
+    const lines = ['# ' + inline(title), ''];
+    for (const { rank, domRow: item } of rows) {
+      const who = item.handle ? ' (' + inline(item.handle) + ')' : '';
+      const text = inline(item.title);
+      // Only link to the same X permalinks accepted by the static renderer.
+      const valid = /^https:\/\/x\.com\/(?:\w{1,15}|(?:\w{1,15}|i\/web)\/status\/\d{1,22})\/?$/.test(item.url);
+      const link = valid ? '[' + text + '](<' + item.url + '>)' : text;
+      lines.push(`${rank}. ${link}${who} - **${inline(item.metric)}**`);
+    }
+    return lines.join('\n');
+  }
+
+  if (node) {
+    module.exports = { boardMarkdown };
+    return;
+  }
+
   const input = document.getElementById('br-search');
   const count = document.getElementById('br-count');
   const empty = document.getElementById('br-empty');
@@ -159,22 +180,20 @@
 
     const copyMd = document.createElement('button');
     copyMd.type = 'button';
+    copyMd.hidden = !inline;
     copyMd.className = 'br-export-btn';
     copyMd.textContent = zh ? '复制 Markdown 摘要' : 'Copy Markdown';
     copyMd.addEventListener('click', async () => {
       const visible = rows.filter((r) => !r.row.hidden);
       if (!visible.length) return;
       const pageTitle = document.querySelector('h1')?.textContent?.trim() || 'XPilot Board';
-      const mdLines = [`# ${pageTitle}`, ''];
-      for (const r of visible) {
-        const who = r.domRow.handle ? ` (${r.domRow.handle})` : '';
-        mdLines.push(`${r.rank}. [${r.domRow.title}](${r.domRow.url})${who} - **${r.domRow.metric}**`);
-      }
       try {
-        await navigator.clipboard.writeText(mdLines.join('\n'));
+        await navigator.clipboard.writeText(boardMarkdown(pageTitle, visible));
         copyMd.textContent = zh ? '已复制 Markdown ✓' : 'Copied Markdown ✓';
-        setTimeout(() => { copyMd.textContent = zh ? '复制 Markdown 摘要' : 'Copy Markdown'; }, 1800);
-      } catch {}
+      } catch {
+        copyMd.textContent = zh ? '未能复制，请重试' : 'Could not copy. Try again.';
+      }
+      setTimeout(() => { copyMd.textContent = zh ? '复制 Markdown 摘要' : 'Copy Markdown'; }, 1800);
     });
 
     const dlCsv = document.createElement('button');
@@ -216,4 +235,33 @@
   input.hidden = false;
   input.addEventListener('input', filter);
   filter();
+
+  // A live ranking can be newer than this static report.
+  const notice = document.createElement('p');
+  notice.className = 'br-insight';
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+  document.querySelector('.br-nav').before(notice);
+  function followRank() {
+    notice.hidden = true;
+    if (!/^#(?:post-\d{1,22}|creator-\w{1,15})$/.test(location.hash)) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) {
+      notice.textContent = zh ? '本次榜单快照未收录该条目。' : 'This entry is missing from this ranking snapshot.';
+      const live = document.createElement('a');
+      live.href = zh ? '/#boards' : '/en/#boards';
+      live.textContent = zh ? '查看实时热榜 →' : 'Browse live boards →';
+      notice.append(' ', live);
+      notice.hidden = false;
+      notice.scrollIntoView({ block:'nearest' });
+    } else if (target.hidden) {
+      // The inspector can step beyond the rows matching the current filters.
+      input.value = '';
+      if (activeMedia !== 'all') document.querySelector('.br-media-pills button').click();
+      else filter();
+      target.scrollIntoView({ block:'start' });
+    }
+  }
+  window.addEventListener('hashchange', followRank);
+  followRank();
 })();

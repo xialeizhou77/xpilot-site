@@ -1,0 +1,41 @@
+#flight-quiz { width:min(660px,94vw); max-height:90dvh; margin:auto; padding:26px; border:2px solid; border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:5px 6px var(--ink) }
+#flight-quiz::backdrop { background:#1114098c; backdrop-filter:blur(5px) }
+body:has(#flight-quiz[open]) { overflow:hidden }
+.fq-tools,#fq-buttons { display:flex; align-items:center; gap:12px }
+.fq-tools strong { font-size:14px; background:var(--lime); padding:3px 12px; transform:rotate(-2deg) }
+#fq-progress { font:600 14px monospace }
+#fq-close { margin-left:auto; font-size:25px; border:1.5px solid; border-radius:50%; line-height:32px; width:35px; padding:0 }
+#fq-question { margin:22px 0 6px; font-size:clamp(24px,4vw,32px); outline:0 }
+#fq-date { font-size:13px }
+.fq-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px auto }
+.fq-choice { background:#fff; padding:18px; text-align:left; display:flex; flex-direction:column; gap:14px; align-items:flex-start; border:1.5px solid; border-radius:14px; font-size:16px; font-weight:600; line-height:1.6; overflow-wrap:anywhere }
+.fq-choice b { font:800 21px/1.6 var(--sans); border-radius:8px; min-width:34px; text-align:center; background:#c2acff; transform:rotate(-6deg) }
+.fq-choice:nth-child(2) b { background:#ff9964; transform:rotate(5deg) }
+.fq-choice span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden }
+.fq-choice small { margin-top:auto; font-weight:500 }
+.fq-choice:enabled:hover,#fq-close:hover { background:var(--wash); box-shadow:3px 3px var(--ink) }
+.fq-choice:disabled { opacity:1; cursor:default; border-color:#bec1b9 }
+.fq-choice.won { background:var(--lime); border-color:currentColor; box-shadow:3px 3px }
+.fq-choice.won small { color:var(--text-note) }
+.fq-choice.won b { color:white; background:var(--ink) }
+.fq-choice.won b::after { content:" ✓" }
+#fq-message { font-weight:550; font-size:15px }
+#fq-buttons { justify-content:flex-end; margin-top:20px }
+#fq-buttons button { border-radius:10px; border:1.5px solid var(--ink); padding:10px 16px; font-weight:650; font-size:14px }
+#fq-next { background:var(--ink); color:white }
+#fq-buttons button:hover { box-shadow:2px 2px var(--ink); background:var(--lime); color:var(--ink) }
+@media(max-width:560px) {
+  #flight-quiz { padding:16px; border-radius:16px }
+  .fq-options { grid-template-columns:1fr; margin:14px auto }
+  .fq-choice { display:grid; grid-template-columns:auto 1fr; gap:5px 12px; padding:12px; font-size:14px }
+  .fq-choice b { grid-row:1 / 3 }
+  .fq-choice span { -webkit-line-clamp:3 }
+  .fq-choice strong { grid-column:2 }
+  #fq-buttons button { font-size:13px; padding-inline:10px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #flight-quiz[open] { animation:fq-arrive .24s cubic-bezier(.2,.8,.3,1.2) }
+  .fq-choice.won strong { animation:fq-reveal .37s ease-out both; transform-origin:left bottom }
+  @keyframes fq-arrive { from { opacity:.25; transform:translateY(10px) scale(.96) } }
+  @keyframes fq-reveal { 0% { transform:scale(.65); opacity:.3 } 65% { transform:scale(1.06) } }
+}

@@ -33,9 +33,24 @@ test('measureWeightedPreview counts CJK, URLs, first-line weight and bracket pla
   const res = measureWeightedPreview(sample);
   // Line 1: '周五见 '(7) + '[产品名]'(8) + ' '(1) + URL(23) = 39; '\n'(1) + '第二行 '(7) + '[3]'(3) + ' '(1) + '个细节'(6) = 18 => 57
   assert.equal(res.weighted, 57);
+  assert.equal(res.firstLineWeight, 39);
   assert.equal(res.overLimit, false);
   assert.deepEqual(res.placeholders, ['[产品名]', '[3]']);
   assert.equal(measureWeightedPreview('字'.repeat(141)).overLimit, true);
+});
+
+test('Hook meter and first line use the post checker’s URL and grapheme boundaries', () => {
+  const { measure } = require('../post-checker');
+  const long = 'https://xpilot.one/path，今天' + '测'.repeat(130);
+  assert.equal(measureWeightedPreview(long).weighted, 289);
+  assert.equal(measureWeightedPreview(long).overLimit, true);
+  for (const line of [long, 'xpilot.one/中文。🏃🏽‍♀️', 'Read (https://example.com/wiki/(aa)).', 'e\u0301 🇬🇧 #️⃣']) {
+    const text = line + '\n[例子]';
+    const stats = measureWeightedPreview(text);
+    assert.equal(stats.weighted, measure(text).weightedLen);
+    assert.equal(stats.firstLineWeight, measure(line).weightedLen);
+    assert.equal(stats.remaining, measure(text).remainingWeight);
+  }
 });
 
 test('filterHooks and buildPersonaPrompt support bilingual filtering and structured 3-line output', () => {
@@ -60,6 +75,7 @@ test('Viral Hooks & Changelog pages keep strict privacy, English purity and sche
   for (const lang of ['zh', 'en']) {
     const vhHtml = renderViralHooksPage(lang);
     assert.ok(vhHtml.includes('id="xp-viral-hooks"'));
+    assert.match(vhHtml, /<script defer src="\/post-checker\.js\?[^>]+>[\s\S]*<script defer src="\/viral-hooks\.js\?/);
     assert.doesNotMatch(vhHtml, /googletagmanager/);
 
     const clgHtml = renderChangelogPage(lang);

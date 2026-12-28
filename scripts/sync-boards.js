@@ -14,6 +14,8 @@ const path = require('node:path');
 const OUT_PATH = path.join(__dirname, '../data/boards.json');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const LIMIT = 30;
+// Leave room for creators that exceed the follower limit after enrichment.
+const SMALL_POOL_SIZE = LIMIT + 12;
 
 function cleanHtml(s) {
   return String(s || '')
@@ -177,8 +179,7 @@ function parseHomeCreators(html) {
   const out = [];
   const seen = new Set();
   const creatorSection = html.match(/<div\b[^>]*class=["']rc-h["'][^>]*>\s*账号榜[\s\S]*?<\/section>/i)?.[0] || html;
-  for (const [, anchor, body] of creatorSection.matchAll(/(<a\b[^>]*href="\/account\/([A-Za-z0-9_]{1,32})\/?"[^>]*>)([\s\S]*?)<\/a\s*>/gi)) {
-    const handle = anchor.match(/\/account\/([A-Za-z0-9_]{1,32})/i)?.[1];
+  for (const [, handle, body] of creatorSection.matchAll(/<a\b[^>]*href="\/account\/([A-Za-z0-9_]{1,15})\/?"[^>]*>([\s\S]*?)<\/a\s*>/gi)) {
     if (!handle || seen.has(handle.toLowerCase())) continue;
     const rawMetric = cleanHtml(body.match(/class=["']mr-v["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]);
     if (!rawMetric) continue;
@@ -329,7 +330,7 @@ async function mapLimit(items, concurrency, fn) {
   await Promise.all(workers);
 }
 
-async function enrichTweet(row, cacheById) {
+async function enrichTweet(row, cacheById, fetcher) {
   const id = statusIdFromUrl(row.url);
   if (!id) return;
   const cached = cacheById.get(id);
@@ -338,19 +339,14 @@ async function enrichTweet(row, cacheById) {
     if (!row.avatar && cached.avatar) row.avatar = cached.avatar;
     if (!row.mediaType && cached.mediaType) row.mediaType = cached.mediaType;
     if (!row.duration && cached.duration) row.duration = cached.duration;
-    if (!row.bookmarkRate && cached.bookmarkRate) row.bookmarkRate = cached.bookmarkRate;
-    if (!row.views && cached.views) row.views = cached.views;
-    if (!row.bookmarks && cached.bookmarks != null) row.bookmarks = cached.bookmarks;
-    if (!row.likes && cached.likes != null) row.likes = cached.likes;
-    if (!row.followers && cached.followers) row.followers = cached.followers;
+    // Reuse static metadata only. Cached counters belong to a different
+    // collection time and may disagree with the newly scraped view totals.
     if (!row.createdAt && cached.createdAt) row.createdAt = cached.createdAt;
-    if (!row.viewsPerHour && cached.viewsPerHour) row.viewsPerHour = cached.viewsPerHour;
     if (!row.handle && cached.handle) row.handle = cached.handle;
     if (!row.excerpt && cached.excerpt) row.excerpt = cached.excerpt;
-    if (row.thumb && row.avatar && row.bookmarkRate && row.views) return;
   }
   try {
-    const res = await fetch(`https://api.fxtwitter.com/i/status/${id}`, {
+    const res = await fetcher(`https://api.fxtwitter.com/i/status/${id}`, {
       headers: { 'User-Agent': 'XPilot/1.3' },
       signal: AbortSignal.timeout(7000),
     });
@@ -363,12 +359,8 @@ async function enrichTweet(row, cacheById) {
     if (isTwimg(tw.author?.avatar_url)) row.avatar = tw.author.avatar_url;
     if (Number(tw.author?.followers) > 0) row.followers = String(Math.round(Number(tw.author.followers)));
     if (Number(tw.views) > 0) row.views = Math.round(Number(tw.views));
-    if (Number(tw.bookmarks) >= 0) row.bookmarks = Math.round(Number(tw.bookmarks));
-    if (Number(tw.likes) >= 0) row.likes = Math.round(Number(tw.likes));
-    if (row.views && row.bookmarks != null) {
-      const br = calcRate(row.bookmarks, row.views);
-      if (br) row.bookmarkRate = br;
-    }
+    if (tw.bookmarks != null && Number(tw.bookmarks) >= 0) row.bookmarks = Math.round(Number(tw.bookmarks));
+    if (tw.likes != null && Number(tw.likes) >= 0) row.likes = Math.round(Number(tw.likes));
     if (Number(tw.created_timestamp) > 1600000000) {
       row.createdAt = Math.round(Number(tw.created_timestamp) * 1000);
       const ageHrs = Math.max(0.5, (Date.now() - row.createdAt) / 3600000);
@@ -395,6 +387,46 @@ async function enrichTweet(row, cacheById) {
       row.mediaType = 'article';
     }
   } catch {}
+}
+
+async function enrichRankings({ speed, views, rising, small, articles, overseas }, cacheById, fetcher = fetch) {
+  const rows = [...speed, ...views, ...rising, ...small, ...articles];
+  const byId = new Map();
+  for (const row of rows) {
+    const id = statusIdFromUrl(row.url);
+    if (id && !byId.has(id)) byId.set(id, { ...row });
+  }
+  // On enrichment failure, prefer the totals board's observed count to the
+  // speed board's estimate obtained by multiplying a rounded rate by age.
+  for (const row of views) {
+    const shared = byId.get(statusIdFromUrl(row.url));
+    if (shared && row.views > 0) shared.views = row.views;
+  }
+  await mapLimit([...byId.values()], 12, row => enrichTweet(row, cacheById, fetcher));
+
+  // One observation per status, including overseas posts that also appear
+  // on a domestic board. Keep the individual board's headline and format.
+  for (const row of [...rows, ...overseas]) {
+    const shared = byId.get(statusIdFromUrl(row.url));
+    if (shared) {
+      for (const key of ['views', 'bookmarks', 'likes', 'followers', 'createdAt', 'viewsPerHour', 'handle']) {
+        if (shared[key] != null) row[key] = shared[key];
+      }
+      for (const key of ['thumb', 'avatar', 'mediaType', 'duration', 'excerpt']) {
+        if (!row[key] && shared[key]) row[key] = shared[key];
+      }
+    }
+    row.bookmarkRate = calcRate(row.bookmarks, row.views) || undefined;
+  }
+  // Finalize the displayed primary metric and rank together. The small
+  // account board is filtered and sorted by its final ratio separately.
+  for (const [list, metric] of [[speed, 'viewsPerHour'], [rising, 'viewsPerHour'], [views, 'views'], [overseas, 'views']]) {
+    for (const row of list) {
+      if (row[metric] > 0) row.metric = fmtWan(row[metric]);
+    }
+    const score = row => row[metric] ?? (parseNum(row.metric) || 0);
+    list.sort((a, b) => score(b) - score(a));
+  }
 }
 
 async function enrichCreator(row, avatarCache) {
@@ -431,6 +463,25 @@ function stripTemp(row) {
     if (row[k] !== undefined && row[k] !== '' && row[k] !== null) clean[k] = row[k];
   }
   return clean;
+}
+
+// Keep the fast, fresh cohorts first. If fewer than 30 posts qualify during
+// quiet hours, fill only with the newest remaining posts in the same 24h feed.
+// A truly incomplete feed still fails nextSnapshot, preserving the last good file.
+function selectRising(posts) {
+  const fresh = [], recent = [], reserve = [];
+  for (const row of posts) {
+    if (!Number.isFinite(row.ageHrs) || row.ageHrs < 0 || row.ageHrs > 24 || !(row.viewsPerHour > 0)) continue;
+    if (row.ageHrs <= 6.2) fresh.push(row);
+    else if (row.ageHrs <= 10) recent.push(row);
+    else reserve.push(row);
+  }
+  const fastest = (a, b) => b.viewsPerHour - a.viewsPerHour;
+  fresh.sort(fastest);
+  recent.sort(fastest);
+  reserve.sort((a,b) => a.ageHrs - b.ageHrs || fastest(a,b));
+  return [...fresh, ...recent, ...reserve].slice(0, LIMIT)
+    .map(row => ({ ...row, metric: fmtWan(row.viewsPerHour) }));
 }
 
 async function main() {
@@ -474,18 +525,15 @@ async function main() {
   // 2. views (24h 曝光榜 — 30)
   const views = postsBySec.v.slice(0, LIMIT);
 
-  // 3. rising (6h 上升榜 — 30 fresh posts, age <= 6h first then <= 9h, ranked by viewsPerHour)
+  // 3. Rising posts. Use a single candidate per status even when the author
+  // and neutral permalink forms differ across the two source boards.
   const allPostsDedup = new Map();
-  for (const r of [...postsBySec.r, ...postsBySec.v]) {
-    if (!allPostsDedup.has(r.url)) allPostsDedup.set(r.url, { ...r });
+  for (const row of [...postsBySec.r, ...postsBySec.v]) {
+    const id = statusIdFromUrl(row.url);
+    if (id && !allPostsDedup.has(id)) allPostsDedup.set(id, row);
   }
   const allPostsArr = [...allPostsDedup.values()];
-  const under6 = allPostsArr.filter(r => r.ageHrs <= 6.2).sort((a, b) => (b.viewsPerHour || 0) - (a.viewsPerHour || 0));
-  const under10 = allPostsArr.filter(r => r.ageHrs > 6.2 && r.ageHrs <= 10).sort((a, b) => (b.viewsPerHour || 0) - (a.viewsPerHour || 0));
-  const rising = [...under6, ...under10].slice(0, LIMIT).map(r => ({
-    ...r,
-    metric: fmtWan(r.viewsPerHour || parseNum(r.metric)) || r.metric,
-  }));
+  const rising = selectRising(allPostsArr);
 
   // 4. overseas (海外在火 — 30 diverse viral global posts with Chinese translation)
   const preferredCats = ['ai', 'creator', 'finance', 'crypto', 'news', 'video', 'image', 'opinion', 'ent', 'text'];
@@ -540,13 +588,13 @@ async function main() {
     .filter(it => Number(it.followers) > 0 && Number(it.followers) <= 10000 && Number(it.views) >= 20000 && it.zh)
     .sort((a, b) => (Number(b.views) / Number(b.followers)) - (Number(a.views) / Number(a.followers)));
   for (const it of glSmallPool) {
-    if (smallMap.size >= 42) break;
+    if (smallMap.size >= SMALL_POOL_SIZE) break;
     const conv = convertGlobalItem(it, { preferZh: true });
     if (conv) addSmall(conv);
   }
   const smallCandidates = [...smallMap.values()]
     .sort((a, b) => ((b.views || 0) / parseNum(b.followers)) - ((a.views || 0) / parseNum(a.followers)))
-    .slice(0, LIMIT);
+    .slice(0, SMALL_POOL_SIZE);
 
   // 6. articles (热门长文榜 — 30)
   const artMap = new Map();
@@ -575,25 +623,8 @@ async function main() {
     .sort((a, b) => (b.gain || 0) - (a.gain || 0))
     .slice(0, LIMIT);
 
-  // Deduplicated tweet enrichment pool across speed, views, rising, small, articles
-  const allTweetRows = [...speed, ...views, ...rising, ...smallCandidates, ...articles];
-  const uniqueRowsById = new Map();
-  for (const r of allTweetRows) {
-    const id = statusIdFromUrl(r.url);
-    if (id && !uniqueRowsById.has(id)) uniqueRowsById.set(id, r);
-  }
-  console.log(`[sync-boards] Enriching ${uniqueRowsById.size} unique tweets & ${creators.length} creators via fxtwitter...`);
-  await mapLimit([...uniqueRowsById.values()], 12, (row) => enrichTweet(row, cacheById));
-
-  // Propagate enriched metadata across shared tweet rows
-  for (const r of allTweetRows) {
-    const id = statusIdFromUrl(r.url);
-    const src = uniqueRowsById.get(id);
-    if (!src || src === r) continue;
-    for (const k of ['thumb', 'avatar', 'mediaType', 'duration', 'bookmarkRate', 'views', 'bookmarks', 'likes', 'followers', 'createdAt', 'viewsPerHour', 'handle']) {
-      if (src[k] !== undefined && r[k] === undefined) r[k] = src[k];
-    }
-  }
+  console.log('[sync-boards] Refreshing post and creator metrics...');
+  await enrichRankings({ speed, views, rising, small: smallCandidates, articles, overseas }, cacheById);
 
   // Re-sort small strictly by updated ratio (keep followers <= 12000 tolerance after live refresh)
   const small = smallCandidates
@@ -605,12 +636,6 @@ async function main() {
     .map(r => ({ ...r, metric: fmtWan(Number(r.views) || parseNum(r.metric)) }))
     .sort((a, b) => ((b.views || 0) / parseNum(b.followers)) - ((a.views || 0) / parseNum(a.followers)))
     .slice(0, LIMIT);
-
-  // Recompute rising metric cleanly after enrichment
-  for (const r of rising) {
-    if (r.viewsPerHour > 0) r.metric = fmtWan(r.viewsPerHour);
-  }
-  rising.sort((a, b) => (b.viewsPerHour || parseNum(b.metric) || 0) - (a.viewsPerHour || parseNum(a.metric) || 0));
 
   await mapLimit(creators, 10, (c) => enrichCreator(c, creatorCache));
 
@@ -636,7 +661,9 @@ async function main() {
   require('./refresh-boards').save(payload, OUT_PATH);
 }
 
-main().catch((err) => {
+if (require.main === module) main().catch((err) => {
   console.error('[sync-boards] FAILED:', err);
   process.exit(1);
 });
+
+module.exports = { enrichRankings, parseHomeCreators, selectRising };

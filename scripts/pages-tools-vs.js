@@ -121,7 +121,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'feature_trend_finder_nav' })}
       <section class="seo-visual-split trend-lead">
         <div class="seo-hero">
           <span class="seo-kicker">${t('普通 X 账号可用', 'Works with a free X account')}</span>
-          <h1>${t('怎么在 X 上找热门推文？', 'How to find trending posts on X')}</h1>
+          ${require('./spot').title('trends', lang)}
           <p>${t('在 XPilot 侧栏打开「上升最快」，看过去 6 小时每个话题新增了多少条帖子。想读具体的内容，就切换到「24h最火」。', 'Open Rising in the XPilot sidebar to see how many new posts each topic drew in the last six hours. Switch to Top 24h to read the most popular posts.')}</p>
           <div class="tool-btn-row">
             <a class="tool-btn" href="${S.esc(S.cwsUrl('feature_trend_finder_hero'))}">${t('添加到 Chrome ↗', 'Add to Chrome ↗')}</a>
@@ -290,8 +290,9 @@ ${S.renderHeader({ lang, basePath, campaign: 'vs_twemex_nav' })}
       </nav>
 
       <div class="seo-hero">
+        ${require('./spot').art('compare')}
         <span class="seo-kicker">${isZh ? '工具对比 · X 侧边栏' : 'Compare tools · X sidebar'}</span>
-        <h1>${isZh ? 'Twemex 替代方案对比' : 'An alternative to Twemex for X'}</h1>
+        ${require('./spot').title('compare', lang)}
         <p>${isZh ? '想看某位博主历来的热门帖，可以用 Twemex 的 Highlights。在 XPilot 中，点开「7天榜」，按浏览量查看该博主近 7 天已读取的原创帖。在分身写稿页选中该博主，可看近 30 天曝光前 10。' : 'Use Twemex Highlights to find a creator’s most popular posts of all time. Open the 7-day list to rank available original posts by views. Select that creator in the writing workspace to see up to 10 top posts from the last 30 days.'}</p>
       </div>
 
@@ -426,8 +427,9 @@ ${S.renderHeader({ lang, basePath, campaign: 'vs_typefully_tweethunter_nav' })}
       </nav>
 
       <div class="seo-hero">
+        ${require('./spot').art('migrate')}
         <span class="seo-kicker">${isZh ? '迁移指南与选型 · 写作与排期' : 'Migration guide &amp; comparison · Writing &amp; scheduling'}</span>
-        <h1>${isZh ? 'Tweet Hunter 关停迁移与 XPilot / Typefully 对比' : 'Tweet Hunter Migration Guide: XPilot vs. Typefully'}</h1>
+        ${require('./spot').title('migrate', lang)}
         <p>${isZh ? 'Tweet Hunter 宣布于 2027 年 1 月 31 日停运后，单人做 X 选题与排期可以用 XPilot 在 X 右侧栏接替；需要多人协同审稿或同步发往 LinkedIn、Threads、Bluesky 的团队更适合 Typefully。' : 'With Tweet Hunter shutting down on January 31, 2027, solo creators can move X topic research and native scheduling into the XPilot sidebar, while teams that need shared review or multi-platform publishing fit Typefully.'}</p>
       </div>
 

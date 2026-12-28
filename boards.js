@@ -6,7 +6,7 @@
 
   // The static renderer and the interactive board use the same metrics.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pageSize, initialFilters, boardRows, pageRange, distribution, metricValue, parseCount, fmtCompact, fmtRatio };
+    module.exports = { pageSize, initialFilters, boardRows, sortFilters, pageRange, distribution, metricValue, parseCount, fmtCompact, fmtRatio };
     return;
   }
 
@@ -104,10 +104,10 @@
   }
 
   function rowBookmarkRateNum(row) {
-    const m = String(row.bookmarkRate || '').match(/^([\d.]+)%$/);
-    if (m) return Number(m[1]);
+    // A cached percentage can predate the counts on this row.
     if (row.views > 0 && Number.isFinite(row.bookmarks)) return (row.bookmarks / row.views) * 100;
-    return NaN;
+    const m = String(row.bookmarkRate || '').match(/^(\d+(?:\.\d+)?)%$/);
+    return m ? Number(m[1]) : NaN;
   }
 
   function fmtRatio(r) {
@@ -363,7 +363,7 @@
   const filterMenu = document.getElementById('xb-filter-menu');
   const filterCount = document.getElementById('xb-filter-count');
 
-  // Dynamic Signal Preset & Telemetry Strip below the tab bar (zero SSR HTML bloat)
+  // Keep presets with the other filters instead of adding a third navigation row.
   const signalBar = el('div', 'xb-signal-bar');
   signalBar.hidden = true;
   const signalGroup = el('div', 'xb-signal-pills');
@@ -392,20 +392,24 @@
     return b;
   });
   const pulseMeta = el('div', 'xb-pulse-meta');
-  signalBar.append(signalGroup, pulseMeta);
-  const tabsBar = hub.querySelector('.xb-tabs-bar');
-  if (tabsBar) tabsBar.after(signalBar);
+  signalBar.append(el('strong', '', t('快捷筛选','Presets')), signalGroup, pulseMeta);
+  filterMenu.querySelector('.xb-filters').prepend(signalBar);
+
+  function boardIdentity(row) {
+    try {
+      const path = new URL(row.url).pathname;
+      // The same post can have a handle, /i/ or /i/web/ permalink.
+      const status = /^\/(?:\w+|i\/web)\/status\/(\d{1,22})\/?$/.exec(path);
+      return status ? 'post-' + status[1] : path;
+    } catch { return ''; }
+  }
 
   function crossBoardMap(data) {
     const map = new Map();
     if (!data?.lists) return map;
     for (const key of ['speed', 'views', 'small', 'rising', 'overseas', 'articles', 'creators']) {
-      for (const row of data.lists[key] || []) {
-        if (!row?.url) continue;
-        try {
-          const p = new URL(row.url).pathname;
-          map.set(p, (map.get(p) || 0) + 1);
-        } catch {}
+      for (const id of new Set((data.lists[key] || []).map(boardIdentity))) {
+        if (id) map.set(id, (map.get(id) || 0) + 1);
       }
     }
     return map;
@@ -435,6 +439,10 @@
       if (btn.dataset.signal === 'video') btn.hidden = !list.some(r => mediaOf(r) === 'video');
       if (btn.dataset.signal === 'ratio') btn.hidden = state.active === 'articles';
     });
+  }
+
+  function sortFilters({ mediaFilter, multiOnly }, sortBy, ascending = false) {
+    return { mediaFilter, multiOnly, sortBy, ascending };
   }
 
   function changeFilters({ mediaFilter = 'all', sortBy = 'default', ascending = false, multiOnly = false } = {}) {
@@ -548,10 +556,7 @@
     }
     if (multiOnly) {
       const map = crossCounts || crossBoardMap(data);
-      rows = rows.filter(r => {
-        try { return (map.get(new URL(r.url).pathname) || 0) >= 2; }
-        catch { return false; }
-      });
+      rows = rows.filter(r => map.get(boardIdentity(r)) >= 2);
     }
     if (sortBy !== 'default') {
       rows.sort((a, b) => {
@@ -713,7 +718,8 @@
     const primary = state.sortBy === 'default' ? metrics[0] : state.sortBy;
 
     // Update telemetry bar with board median and peak
-    signalBar.hidden = key === 'creators' || !rows.length;
+    // Keep the active filter and its reset available even with no matches.
+    signalBar.hidden = key === 'creators' || !state.data;
     if (!signalBar.hidden) {
       const vals = rows.map(r => metricValue(r, primary)).filter(Number.isFinite).sort((a, b) => a - b);
       if (vals.length) {
@@ -721,14 +727,17 @@
         const peak = vals[vals.length - 1];
         const fmtPulse = (v) => primary === 'ratio' ? fmtRatio(v) : primary === 'bookmark' ? v.toFixed(2) + '%' : fmtCompact(v);
         pulseMeta.textContent = isZh
-          ? `中位 ${fmtPulse(med)} · 榜首 ${fmtPulse(peak)}`
-          : `Median ${fmtPulse(med)} · Peak ${fmtPulse(peak)}`;
+          ? `${labels[primary]} · 中位 ${fmtPulse(med)} · 最高 ${fmtPulse(peak)}`
+          : `${labels[primary]} · Median ${fmtPulse(med)} · Peak ${fmtPulse(peak)}`;
       } else {
         pulseMeta.textContent = '';
       }
     }
     const sorted = state.sortBy !== 'default' || rows.every((row, i) => !i ||
       metricValue(rows[i - 1], primary) >= metricValue(row, primary));
+    if (!sorted && key === 'views') {
+      noteEl.textContent = t('近 24 小时 · 采集顺序', 'Last 24h · Snapshot order');
+    }
     tableHead.parentElement.classList.toggle('is-small', key === 'small');
     const trHead = document.createElement('tr');
     function heading(label, cls) {
@@ -750,7 +759,7 @@
       arrow.setAttribute('aria-hidden','true');
       btn.append(arrow);
       btn.addEventListener('click', () => {
-        changeFilters({ mediaFilter:state.mediaFilter, sortBy:metric, ascending:selected && !state.ascending });
+        changeFilters(sortFilters(state, metric, selected && !state.ascending));
         tableHead.querySelector('[data-sort="' + metric + '"]').focus({ preventScroll:true });
       });
       th.append(btn);
@@ -760,7 +769,7 @@
     tableBody.textContent = '';
     if (!rows.length) {
       const tr = document.createElement('tr');
-      const filtered = state.query.trim() || state.mediaFilter !== 'all';
+      const filtered = state.query.trim() || state.mediaFilter !== 'all' || state.multiOnly;
       const td = el('td', 'xb-empty', filtered
         ? t('本榜没有匹配结果，可以切换到其他榜单。', 'No matches here. Try another board.')
         : state.data ? t('暂无上榜内容。', 'No posts yet.')
@@ -829,10 +838,8 @@
       const who = row.handle || row.author || '';
       if (who) sub.appendChild(el('span', '', who));
       if (row.createdAt) sub.appendChild(el('span', 'xb-post-time', fmtRelativeTime(row.createdAt)));
-      try {
-        const cc = crossCounts.get(new URL(row.url).pathname) || 0;
-        if (cc >= 2) sub.appendChild(el('span', 'xb-cross-pill', isZh ? `跨 ${cc} 榜` : `${cc} boards`));
-      } catch {}
+      const cc = crossCounts.get(boardIdentity(row)) || 0;
+      if (cc >= 2) sub.appendChild(el('span', 'xb-cross-pill', isZh ? `跨 ${cc} 榜` : `${cc} boards`));
       if (row.search) sub.appendChild(el('span', '', isZh ? 'X 搜索直达' : 'X search'));
       const peek = el('button', 'xb-peek', t('速览', 'Peek'));
       peek.type = 'button';
@@ -1179,7 +1186,7 @@
 
   sortBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      changeFilters({ mediaFilter:state.mediaFilter, sortBy:btn.dataset.sortBy });
+      changeFilters(sortFilters(state, btn.dataset.sortBy));
     });
   });
 
@@ -1240,6 +1247,7 @@
             row.originalExcerpt = row.excerpt;
             const who = row.handle || row.author || '';
             const kind = { video: 'Video', photo: 'Photo', article: 'Article', text: 'Post' }[row.mediaType] || 'Post';
+            row.titleIsFallback = true;
             row.title = kind + (who ? ' by ' + who : '');
             delete row.excerpt;
           }
@@ -1248,6 +1256,7 @@
     }
     state.data = data;
     window.__xpBoardsData = data;
+    window.dispatchEvent(new Event('xp-boards-ready'));
     renderMainTable();
     renderCreatorsRail();
     renderArticlesGallery();

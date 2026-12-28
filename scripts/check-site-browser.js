@@ -74,7 +74,7 @@ async function exercise(browser, lang, width) {
     page.on('pageerror', error => errors.push(error.message));
     const checkWidth = async () => {
       const wide = await page.evaluate(() => [
-        document.documentElement, ...document.querySelectorAll('.bar,.xb-banner,.xb-toolbar,#xb-panel,.xb-mix,.xb-insights,.xp-drawer,.td-grid,.tiers'),
+        document.documentElement, ...document.querySelectorAll('.bar,.xb-banner,.xb-banner-actions,.flight-tools,#flight-quiz,.fq-options,.xb-toolbar,#xb-panel,.xb-mix,.xb-insights,.xp-drawer,.td-grid,.tiers'),
       ].filter(node => node.scrollWidth > node.clientWidth + 2).map(node => node.className || node.tagName));
       assert.deepEqual(wide, [], lang + ' at ' + width);
     };
@@ -85,6 +85,51 @@ async function exercise(browser, lang, width) {
     await page.goto(home);
     await page.waitForSelector('#xb-refresh:enabled');
     assert.match(await page.innerText('#xb-board-stamp'), /快照|Snapshot/);
+    // Play a complete game. Verify the revealed winner before opening the
+    // existing inspector and returning to the same question.
+    await page.click('#flight-play');
+    for (let i = 1; i <= 5; i++) {
+      assert.equal(await page.innerText('#fq-progress'), i + ' / 5');
+      const choices = page.locator('.fq-choice');
+      assert.equal(await choices.locator('strong:visible').count(), 0);
+      await choices.nth(i%2).click();
+      const totals = (await choices.locator('strong').allTextContents()).map(text => Number(text.replace(/\D/g,'')));
+      assert.ok(totals[0] > 0 && totals[1] > 0 && totals[0] !== totals[1]);
+      const winner = await choices.nth(totals[0] > totals[1] ? 0 : 1).locator('span').textContent();
+      assert.equal(await page.textContent('.fq-choice.won span'), winner);
+      assert.equal(await choices.locator('strong:visible').count(), 2);
+      assert.equal(await page.locator('.fq-choice:disabled').count(), 2);
+      if (i === 1) {
+        await page.click('#fq-lookup');
+        assert.equal(await page.textContent('#xp-insp-title'), winner);
+        await page.keyboard.press('Escape');
+        assert.ok(await page.isVisible('#flight-quiz'));
+      }
+      await checkWidth();
+      await page.click('#fq-next');
+    }
+    assert.equal(await page.innerText('#fq-progress'), '1 / 5');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('#flight-play:focus').count());
+    let lastUrl;
+    for (let i = 0; i < 2; i++) {
+      await page.click('#flight-shuffle');
+      await page.waitForSelector('#xp-inspector[open]');
+      const original = await page.getAttribute('#xp-insp-x', 'href');
+      assert.notEqual(original, lastUrl);
+      lastUrl = original;
+      if (i === 0) await page.click('#xp-insp-close');
+    }
+    await page.click('#xp-insp-draft');
+    await page.waitForSelector('#xw-reference a');
+    assert.equal(await page.getAttribute('#xw-reference a', 'href'), lastUrl);
+    await page.goto(home);
+    await page.waitForSelector('#xb-refresh:enabled');
+    await page.click('#xb-filter-menu summary');
+    await page.click('[data-signal="multi"]');
+    await page.click('#xb-done');
+    assert.match(await page.innerText('#xb-results'),/跨榜热帖|Multi-board/);
+    await page.click('#xb-clear');
     if (phone) {
       assert.ok(await page.isVisible('#xb-copy-install'));
       await page.click('#xb-mix-toggle');
@@ -198,6 +243,18 @@ async function exercise(browser, lang, width) {
     assert.equal(await page.locator('.tier-btn').count(),3);
     assert.equal(await page.innerText('.site-saved [data-library-count]'), '2');
     await checkWidth();
+    await page.evaluate(() => window.XPilotAuth.ready);
+    const monthLink = page.locator('.tier-btn[data-plan="month"]');
+    const guestUrl = await monthLink.getAttribute('href');
+    await page.evaluate(() => window.XPilotAuth.setUser({email:'fixture@example.invalid'},
+      {usable:true,plans:['month'],fold:8,percentOff:20,maxUses:0}));
+    assert.equal(await monthLink.evaluate(link => link.href), home + 'pricing/#pricing');
+    assert.equal(await page.locator('.cost-disc-wrap').count(), 1);
+    await checkWidth();
+    await page.evaluate(() => window.XPilotAuth.setUser(null));
+    assert.equal(await monthLink.getAttribute('href'), guestUrl);
+    assert.equal(await page.locator('.cost-disc-wrap').count(), 0);
+    assert.equal(await page.textContent('#xpilot-discount-banner'), '');
     assert.deepEqual(errors,[]);
     console.log('PASS',lang,width,'rankings, filters, bookmarks, export, tools and pricing');
   } finally {

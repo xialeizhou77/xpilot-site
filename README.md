@@ -36,6 +36,8 @@ Search a post or creator once to see match counts across all seven boards. Use t
 
 Bookmarks on posts, articles, creators and tools share a single list across the two languages. Search or annotate items from **Saved** and export the collection as Markdown. The list lives in this browser’s local storage. It is independent of your XPilot account and extension. Export before clearing site data.
 
+Rising posts favors the last six hours, then expands to ten hours. When fewer than 30 posts qualify, the newest remaining posts from the same 24-hour feed fill the open slots. The final order uses views per hour.
+
 The timestamp on each board refers to data collection. If the public API is unavailable or older, the site keeps the newest available snapshot. The local preview uses this fallback when the API only permits production origins.
 
 ## X tools and account visibility
@@ -59,6 +61,17 @@ Run `npm run verify` and `npm run preview` to view [the local site](http://127.0
 ### Browser integration test
 
 With Chrome installed, run `npm ci` once, then `npm run build` and `npm run check:site`. It exercises Chinese and English on desktop and mobile, including board refresh and fallback, filters, saved notes, Markdown downloads, tools, visibility checks and pricing. The test serves the built site from disk and mocks network responses. Run `npm run check:studio` for discovery, saved searches, tags, draft persistence, reminders and connected analytics. Run `npm run check:visibility` for the full visibility flow, including invalid input, retry, report rejection and public evidence links.
+
+### Local design review
+
+After a build, run `npm run preview:tour` and open [the tour](http://127.0.0.1:8142/tour/). This loopback-only preview supplies example account and admin data. Use the bottom bar to switch roles. Payment, email and extension requests are disabled. The demo server and guide are excluded from the public package.
+
+In another terminal run `npm run check:pages` to check all active routes, account and dashboard states, and retired redirects in Chrome. To regenerate the optional self-contained gallery in `../reports/XPilot-Flight/`, run the following while the demo server is running.
+
+```sh
+export XPILOT_SCREENSHOTS="$(mktemp -d)"
+npm run check:pages && node scripts/render-guide.js
+```
 
 ## Guides & Comparisons
 
@@ -88,7 +101,7 @@ npm run verify
 npm run check:seo
 ```
 
-Run `npm run pack:site` to rebuild, test and create `dist/xpilot-site.zip` with the site at the archive root. This command uses Node.js 20+, zip and unzip. It includes the public snapshot and excludes the local extension IDs, development tools, tests and Cloudflare services. It does not deploy anything. The ZIP is for a static host or a Pages artifact. Keep the source repository intact when deploying from a Git branch.
+Run `npm run pack:site` to rebuild, test and create `dist/xpilot-site.zip` with the site at the archive root. Use the current Node.js 22 LTS patch or a newer LTS with built-in SQLite, plus zip and unzip. It includes the public snapshot and excludes the local extension IDs, development tools, tests and Cloudflare services. It does not deploy anything. The ZIP is for a static host or a Pages artifact. Keep the source repository intact when deploying from a Git branch.
 
 The build reads `data/boards.json` offline and generates both languages, structured data and `sitemap.xml`. The Chrome check exercises rankings with JavaScript on and off, plus the install guide and local tools.
 

@@ -14,7 +14,7 @@
   border:1px solid var(--field-line); border-radius:10px; background:var(--sheet);
 }
 .cl-handle-wrap:focus-within {
-  border-color:var(--blue); outline:2px solid var(--focus-ring); outline-offset:1px;
+  border-color:var(--ink); outline:2px solid var(--focus-ring); outline-offset:1px;
 }
 .cl-handle-at { font-weight:650; color:var(--muted); font-size:16px; user-select:none; }
 #cl-handle {
@@ -27,9 +27,9 @@
   color:var(--text-note); font:550 13.5px/1.3 var(--sans);
   transition:background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-.cl-window-pills button:hover { border-color:#9fc2ff; color:var(--blue); background:var(--wash); }
+.cl-window-pills button:hover { border-color:var(--field-line); color:var(--ink); background:var(--wash); }
 .cl-window-pills button[aria-pressed="true"] {
-  background:var(--blue); border-color:var(--blue); color:#fff;
+  background:var(--ink); border-color:var(--ink); color:#fff;
 }
 .cl-sub-filters {
   display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 18px; align-items:end;
@@ -37,26 +37,26 @@
 .cl-checks { display:flex; flex-wrap:wrap; gap:10px 16px; padding-bottom:10px; font-size:14px; color:var(--text-note); }
 .cl-checks label { display:inline-flex; align-items:center; gap:7px; }
 .cl-output {
-  margin:0; padding:22px; border-radius:14px; background:var(--wash); border:1px solid #d5e5fc;
+  margin:0; padding:22px; border-radius:14px; background:var(--wash); border:1px solid var(--rule);
   display:grid; gap:12px;
 }
 .cl-output h2 { font-size:17px; margin:0; }
 #cl-query-out {
-  display:block; padding:13px 14px; border-radius:9px; background:#fff; border:1px solid #cadef8;
+  display:block; padding:13px 14px; border-radius:9px; background:#fff; border:1px solid var(--field-line);
   font:500 13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color:#0f2e6b; overflow-wrap:anywhere;
+  color:var(--ink); overflow-wrap:anywhere;
 }
-#cl-query-out.is-placeholder { color:#7a8ca8; }
+#cl-query-out.is-placeholder { color:var(--muted); }
 .cl-output .tool-btn-row { margin-top:4px; gap:8px; }
 .cl-output .tool-btn.secondary {
-  background:#fff; color:var(--blue); border:1px solid #c5daf9;
+  background:#fff; color:var(--ink); border:1px solid var(--field-line);
 }
 .cl-output .tool-btn.secondary:hover:not(:disabled) {
-  background:#edf4ff; border-color:var(--blue);
+  background:var(--paper); border-color:var(--ink);
 }
-#cl-toast { min-height:18px; font-size:13px; color:var(--blue); font-weight:550; }
+#cl-toast { min-height:18px; font-size:13px; color:var(--ink); font-weight:550; }
 #cl-live-matches {
-  padding:20px 22px; border-radius:14px; background:#f8fbff; border:1px solid #dbe8fa;
+  padding:20px 22px; border-radius:14px; background:var(--paper); border:1px solid var(--rule);
 }
 #cl-matches-title { font-size:16px; font-weight:660; color:var(--ink); margin:0 0 12px; }
 #cl-matches-list { display:grid; gap:10px; }
@@ -71,17 +71,17 @@
 }
 .cl-hit-badges { display:flex; flex-wrap:wrap; gap:6px; }
 .cl-hit-pill {
-  padding:2px 8px; border-radius:6px; background:var(--wash); color:var(--blue);
+  padding:2px 8px; border-radius:6px; background:var(--wash); color:var(--ink);
   font-size:12px; font-weight:600;
 }
-.cl-hit-pill:hover { background:var(--blue); color:#fff; }
+.cl-hit-pill:hover { background:var(--ink); color:#fff; }
 .cl-hit-title { font-size:15px; font-weight:600; color:var(--ink); line-height:1.45; }
-.cl-hit-title:hover { color:var(--blue); }
+.cl-hit-title:hover { color:var(--ink); }
 .cl-hit-meta {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
   font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums;
 }
-.cl-hit-draft { margin-left:auto; color:var(--blue); font-weight:600; }
+.cl-hit-draft { margin-left:auto; color:var(--ink); font-weight:600; }
 .cl-hit-draft:hover { text-decoration:underline; }
 
 @media (max-width: 860px) {
@@ -93,3 +93,9 @@
   #cl-live-matches { padding:16px; }
   .cl-hit-draft { margin-left:0; width:100%; }
 }
+
+.cl-window-pills button[aria-pressed=true] { font-weight:680;box-shadow:var(--pressed);background:var(--lime);color:var(--ink) }
+.cl-output { border:1.5px solid var(--ink);box-shadow:var(--ink-shadow);background:var(--paper) }
+.cl-output h2 { width:fit-content;background:var(--marker);font-size:20px }
+.cl-hit-card { border-color:var(--field-line) }
+.cl-hit-pill { background:#eee9ff }

@@ -203,12 +203,57 @@
     return { ...result, externalUrls, hashtags, warnings, score: text.trim() ? Math.max(15, score) : null };
   }
 
+  // Both editors hand off through the clipboard only. A late permission
+  // response must not navigate away from a draft edited in the meantime.
+  function bindDraftCopy(input, get, t) {
+    const copy = get('copy');
+    const studio = get('to-studio');
+    const fallback = get('studio-link');
+    const toast = get('toast');
+    let busy = false;
+
+    function update(showFallback = false) {
+      copy.disabled = studio.disabled = busy || !input.value.trim();
+      fallback.hidden = !showFallback;
+    }
+
+    async function copyDraft(openStudio) {
+      const value = input.value;
+      if (busy || !value.trim()) return;
+      busy = true;
+      update();
+      toast.textContent = '';
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      } catch { /* Browser permission denied or clipboard API unavailable. */ }
+      busy = false;
+      update(!copied && openStudio && input.value === value);
+      if (input.value !== value) return;
+      if (!copied) {
+        input.focus();
+        input.select();
+        toast.textContent = t('请手动复制已选中的草稿。', 'Copy the selected draft manually.');
+      } else if (openStudio) {
+        location.assign(fallback.href);
+      } else {
+        toast.textContent = t('已复制草稿。', 'Draft copied.');
+      }
+    }
+
+    copy.addEventListener('click', () => copyDraft(false));
+    studio.addEventListener('click', () => copyDraft(true));
+    return update;
+  }
+
   function mount(rootElement) {
     const zh = document.documentElement.lang.startsWith('zh');
     const t = (cn, en) => zh ? cn : en;
     const get = name => rootElement.querySelector('#pc-' + name);
     const input = get('input');
     const toast = get('toast');
+    const updateCopy = bindDraftCopy(input, get, t);
     const undo = get('undo-strip');
     const original = get('original');
     const tidyBtn = get('tidy');
@@ -240,31 +285,31 @@
       }
       cardBody.classList.toggle('is-empty', false);
       const visible = draft.fold.overFold ? draft.fold.visiblePart : draft.text;
-      const tokenRe = /(https?:\/\/[^\s<>()]+|(?:^|\s)[#@][\p{L}\p{N}_]+)/gu;
       const nodes = [];
-      let pos = 0;
-      let match;
-      while ((match = tokenRe.exec(visible)) !== null) {
-        const full = match[0];
-        const leadSpace = /^\s/.test(full) ? full[0] : '';
-        const token = leadSpace ? full.slice(1) : full;
-        const tokenStart = match.index + leadSpace.length;
-        if (tokenStart > pos) {
-          const span = document.createElement('span');
-          span.textContent = visible.slice(pos, tokenStart);
-          nodes.push(span);
+      function append(text, highlight = false) {
+        if (!text) return;
+        const span = document.createElement('span');
+        if (highlight) span.className = 'pc-xtoken';
+        span.textContent = text;
+        nodes.push(span);
+      }
+      function appendProse(text) {
+        let start = 0;
+        for (const match of text.matchAll(/(?<!\S)[#@][\p{L}\p{N}_]+/gu)) {
+          append(text.slice(start, match.index));
+          append(match[0], true);
+          start = match.index + match[0].length;
         }
-        const tag = document.createElement('span');
-        tag.className = 'pc-xtoken';
-        tag.textContent = /^https?:\/\//i.test(token) ? shortenDisplayUrl(token) : token;
-        nodes.push(tag);
-        pos = tokenStart + token.length;
+        append(text.slice(start));
       }
-      if (pos < visible.length) {
-        const tail = document.createElement('span');
-        tail.textContent = visible.slice(pos);
-        nodes.push(tail);
+      let pos = 0;
+      for (const link of draft.links) {
+        if (link.end > visible.length) break;
+        appendProse(visible.slice(pos, link.start));
+        append(shortenDisplayUrl(link.url), true);
+        pos = link.end;
       }
+      appendProse(visible.slice(pos));
       if (draft.fold.overFold && draft.fold.foldedPart) {
         const over = document.createElement('mark');
         over.className = 'pc-xover';
@@ -316,7 +361,7 @@
       get('fold').hidden = !fold.overFold;
       get('fits').textContent = fold.overFold ? fold.visiblePart : '';
       get('over').textContent = fold.foldedPart;
-      get('copy').disabled = !input.value;
+      updateCopy();
       get('clear').disabled = !input.value;
       get('strip-urls').disabled = !draft.externalUrls.length;
       if (tidyBtn) {
@@ -386,31 +431,13 @@
       update(t('已恢复原稿。', 'Draft restored.'));
       input.focus();
     });
-    get('copy').addEventListener('click', async () => {
-      const value = input.value;
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        if (input.value === value) toast.textContent = t('已复制草稿。', 'Draft copied.');
-      } catch {
-        if (input.value !== value) return;
-        input.select();
-        toast.textContent = t('浏览器未允许复制，请手动复制选中的文字。', 'Clipboard unavailable. Copy the selected text manually.');
-      }
-    });
-    const toStudioBtn = get('to-studio');
-    if (toStudioBtn) {
-      toStudioBtn.addEventListener('click', () => {
-        if (input.value.trim() && navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(input.value).catch(() => {});
-        }
-      });
-    }
     update();
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { auditXPost, measure, planExternalUrlRemoval };
+    module.exports = { auditXPost, measure, planExternalUrlRemoval, bindDraftCopy };
+  } else {
+    globalThis.XPilotPostChecker = { measure, bindDraftCopy };
   }
   if (typeof document !== 'undefined') {
     const checker = document.getElementById('xp-post-checker');

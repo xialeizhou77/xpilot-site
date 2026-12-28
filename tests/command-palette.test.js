@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const { defaultCatalog, rankCommands } = require('../command-palette.js');
 
 const sampleBoards = {
@@ -44,4 +46,33 @@ test('rankCommands searches tools and deduplicates cross-board live entries', ()
 
   const zhArtHits = rankCommands('冷启动', defaultCatalog(true), sampleBoards, true);
   assert.ok(zhArtHits.some((item) => item.row?.url === 'https://x.com/sorry2sea/status/1002'));
+});
+
+test('IME navigation and confirmation do not activate a command until normal Enter', () => {
+  const element = () => ({
+    addEventListener(name, fn) { this[name] = fn; },
+    setAttribute() {}, appendChild() {}, append() {}, focus() {}, classList: { add() {} },
+  });
+  const dialog = {
+    ...element(), querySelector: element,
+    showModal() { this.open = true; }, close() { this.open = false; },
+  };
+  const context = {
+    HTMLDialogElement: class {}, location: { protocol: 'file:' },
+    document: {
+      ...element(), documentElement: { lang: 'zh-CN' }, body: element(),
+      createElement: tag => tag === 'dialog' ? dialog : element(),
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../command-palette'), 'utf8'), context);
+  context.XPilotCommandPalette.open();
+  const composing = { isComposing: true, preventDefault: () => assert.fail('IME event intercepted') };
+  context.document.keydown({ ...composing, key: 'k', ctrlKey: true });
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) dialog.keydown({ ...composing, key });
+  dialog.keydown({ ...composing, key: 'Enter', isComposing: false, keyCode: 229 });
+  assert.equal(dialog.open, true);
+  assert.equal(context.location.href, undefined);
+  dialog.keydown({ key: 'Enter', preventDefault() {} });
+  assert.equal(dialog.open, false);
+  assert.equal(context.location.href, '/#boards');
 });

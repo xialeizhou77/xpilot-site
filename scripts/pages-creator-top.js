@@ -138,7 +138,8 @@ ${S.renderHeader({ lang, basePath, campaign: 'feature_creator_top_nav_' + lang }
       </nav>
 
       <div class="seo-hero">
-        <h1>${t('查任意 X 博主近 7 天与 30 天最火的原创推文', 'Find any X creator’s most popular original posts')}</h1>
+        ${require('./spot').art('creator')}
+        ${require('./spot').title('creator', lang)}
         <p>${t('输入 @用户名或主页链接，先在本地核对该博主是否登上了当前 7 大实时热榜，同时一键生成自动剔除回复与转推的 7 天 / 30 天原创检索指令。',
           'Enter any @handle or profile URL to check live appearances across seven X rankings and build a zero-reply 7-day or 30-day search query in one click.')}</p>
       </div>

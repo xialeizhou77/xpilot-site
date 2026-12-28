@@ -17,11 +17,11 @@
   text-wrap:balance;
 }
 .nova .xm-section h2:lang(zh) { letter-spacing:-.01em; }
-.nova .xm-section p { margin:0; color:#465976; font-size:16px; line-height:1.7; }
+.nova .xm-section p { margin:0; color:var(--text-note); font-size:16px; line-height:1.7; }
 .nova .xm-section .xm-note { color:var(--muted); font-size:14px; }
 .nova .xm-section button { font-family:inherit; }
 .nova .xm-section :is(a, button, summary, input):focus-visible {
-  outline:2px solid var(--blue);
+  outline:2px solid var(--ink);
   outline-offset:3px;
 }
 
@@ -43,7 +43,7 @@
 .nova .xm-film-title time {
   margin-left: 14px;
   padding-left: 14px;
-  border-left: 1px solid #ccd8eb;
+  border-left: 1px solid var(--field-line);
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
@@ -90,16 +90,16 @@
   color: var(--ink);
   background: transparent;
 }
-.nova .xm-controls button:hover { color: var(--blue); background: var(--wash); }
+.nova .xm-controls button:hover { color: var(--ink); background: var(--wash); }
 .nova .xm-controls .xm-sound { margin-right: -6px; }
-.nova .xm-controls .xm-sound[aria-pressed="true"] { color: var(--blue); }
+.nova .xm-controls .xm-sound[aria-pressed="true"] { color: var(--ink); }
 .nova .xm-sound[aria-pressed="true"] .xm-mute,
 .nova .xm-sound[aria-pressed="false"] .xm-waves,
 .nova .xm-player[data-playing="true"] .xm-start,
 .nova .xm-player:not([data-playing="true"]) .xm-stop,
 .nova .xm-slot .xm-expand svg:last-child,
 .nova .xm-reel .xm-expand svg:first-child { display: none; }
-.nova .xm-duration { color: #465976; }
+.nova .xm-duration { color: var(--text-note); }
 .nova .xm-seek {
   min-width: 0;
   flex: 1;
@@ -110,7 +110,7 @@
   background: transparent;
   touch-action: none;
   cursor: pointer;
-  accent-color: var(--blue);
+  accent-color: var(--ink);
   color-scheme: light;
 }
 .nova .xm-chapters {
@@ -135,10 +135,10 @@
 }
 .nova .xm-index { font-size: .85em; font-weight: 500; }
 .nova .xm-chapters small { display:none; }
-.nova .xm-chapters button:is([aria-pressed="true"], :hover) { color: var(--blue); }
+.nova .xm-chapters button:is([aria-pressed="true"], :hover) { color: var(--ink); }
 .nova .xm-chapters button[aria-pressed="true"] {
-  border-color: var(--blue);
-  box-shadow: inset 0 -1px var(--blue);
+  border-color: var(--ink);
+  box-shadow: inset 0 -1px var(--ink);
   font-weight: 600;
 }
 .nova #reel.xm-reel {
@@ -190,7 +190,7 @@
   }
   .nova .xm-slot .xm-chapters button:is([aria-pressed="true"], :hover) {
     background:var(--wash);
-    color:var(--blue);
+    color:var(--ink);
   }
   .nova .xm-slot .xm-index { display:block; color:var(--muted); }
   .nova .xm-slot [aria-pressed="true"] .xm-index { color:inherit; }
@@ -214,7 +214,7 @@
 @media (max-width: 760px) {
   .nova .xm-chapters { grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 8px; gap: 2px 9px; }
   .nova .xm-chapters button { min-height: 44px; padding: 10px 0; }
-  .nova .xm-chapters button[aria-pressed="true"] { color: var(--blue); }
+  .nova .xm-chapters button[aria-pressed="true"] { color: var(--ink); }
   .nova .xm-controls { font-size: 12px; padding: 2px 6px; gap: 8px; }
   .nova .xm-controls button { flex-basis: 36px; }
   .nova #reel.xm-reel { width: 98vw; border-radius: 12px; }
@@ -261,22 +261,22 @@
   transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 .nova .xm-wf-card:hover {
-  border-color:#b2ceff; box-shadow:var(--shadow);
+  border-color:var(--field-line); box-shadow:var(--shadow);
 }
 .nova .xm-wf-num {
   display:inline-flex; align-items:center; justify-content:center;
   width:32px; height:24px; border-radius:7px;
-  background:var(--wash); color:var(--blue);
+  background:var(--wash); color:var(--ink);
   font:700 12.5px/1 var(--sans); font-variant-numeric:tabular-nums;
 }
 .nova .xm-wf-card h3 {
   margin:2px 0 0; font:680 17.5px/1.35 var(--sans); letter-spacing:-.015em; color:var(--ink);
 }
 .nova .xm-wf-card p {
-  flex:1; font-size:14px; line-height:1.62; color:#4f6380;
+  flex:1; font-size:14px; line-height:1.62; color:var(--text-note);
 }
 .nova .xm-wf-card a {
-  margin-top:4px; font-size:13.5px; font-weight:600; color:var(--blue); width:fit-content;
+  margin-top:4px; font-size:13.5px; font-weight:600; color:var(--ink); width:fit-content;
 }
 .nova .xm-wf-card a:hover { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width: 1020px) {
@@ -300,7 +300,7 @@
   align-items:center;
   gap:6px;
   font-size:14px;
-  color:var(--blue);
+  color:var(--ink);
 }
 .nova .xm-resources-head svg, .nova .xm-help svg { width:16px; }
 .nova .xm-resources-head a:hover, .nova .xm-help a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -339,11 +339,11 @@
   height:22px;
   padding:10px;
   border-radius:11px;
-  color:var(--blue);
+  color:var(--ink);
   background:var(--wash);
 }
-.nova .xm-link svg:last-child { width:16px; color:#8094b0; }
-.nova .xm-link:hover, .nova .xm-link:hover svg:last-child { color:var(--blue); border-color:#b3d0ff; }
+.nova .xm-link svg:last-child { width:16px; color:var(--muted); }
+.nova .xm-link:hover, .nova .xm-link:hover svg:last-child { color:var(--ink); border-color:var(--field-line); }
 @media (prefers-reduced-motion:no-preference) {
   .nova .xm-link, .nova .xm-link svg:last-child { transition:transform .18s,color .18s,border-color .18s; }
   .nova .xm-link:hover svg:last-child { transform:translate(2px,-2px); }
@@ -372,9 +372,9 @@
   padding: 14px 21px;
   border-radius: 9px;
   color: white;
-  background: var(--blue);
+  background: var(--ink);
 }
-.nova .xm-install:hover { background:#0b52ce; }
+.nova .xm-install:hover { background:var(--ink); }
 .nova .xm-install svg, .nova .xm-passes .tier-btn svg { width: 15px; height: 15px; }
 .nova .xm-passes {
   padding:clamp(20px,2.5vw,34px);
@@ -426,11 +426,11 @@
   padding: 6px 16px;
   border-radius: 8px;
   margin: 0;
-  color: var(--blue);
+  color: var(--ink);
   background: var(--wash);
   border: 0;
 }
-.nova .xm-passes .tier-btn:hover { color:white; background:var(--blue); }
+.nova .xm-passes .tier-btn:hover { color:white; background:var(--ink); }
 .nova .xm-passes .cost.has-discount { align-items: start; }
 .nova .xm-passes .disc-banner {
   margin: 14px 0 0;
@@ -438,21 +438,21 @@
   background: var(--wash);
   border: 0;
   border-radius: 6px;
-  color: #465976;
+  color: var(--text-note);
   overflow-wrap: anywhere;
 }
 .nova .xm-passes .cost.has-discount b { color: var(--muted); font-size: 15px; }
 .nova .xm-passes .cost-disc-wrap { justify-content:start; flex-wrap:wrap; gap:4px 8px; }
-.nova .xm-passes .cost-disc { color: var(--blue); font: inherit; }
+.nova .xm-passes .cost-disc { color: var(--ink); font: inherit; }
 .nova .xm-passes .cost-badge {
   border: none;
   border-radius: 4px;
-  background: #e3efff;
-  color: #1356c9;
+  background: var(--wash);
+  color: var(--ink);
   font: 550 12px/1.5 var(--sans);
 }
 .nova .xm-policies { display: flex; flex-wrap: wrap; gap: 12px 25px; margin-top: 20px; font-size: 14px; }
-.nova .xm-policies a { color: var(--blue); text-decoration: underline; text-decoration-color: #adc8f8; text-underline-offset: 4px; }
+.nova .xm-policies a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--field-line); text-underline-offset: 4px; }
 .nova .xm-policies a:hover { text-decoration-color: currentColor; }
 
 /* Open questions remain readable without client-side scripts. */
@@ -476,13 +476,13 @@
 .nova .xm-answers summary::after {
   content: "+";
   flex: none;
-  color: var(--blue);
+  color: var(--ink);
   font-size: 22px;
   font-weight: 400;
   line-height: 1.25;
 }
 .nova .xm-answers details[open] summary::after { content: "−"; }
-.nova .xm-answers summary:hover, .nova .xm-answers details[open] summary { color: var(--blue); }
+.nova .xm-answers summary:hover, .nova .xm-answers details[open] summary { color: var(--ink); }
 .nova .xm-answers p { margin: -5px 32px 24px 0; line-height: 1.8; overflow-wrap: anywhere; }
 
 @media (max-width: 1130px) {

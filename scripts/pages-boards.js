@@ -245,8 +245,9 @@ ${S.renderHeader({ lang, basePath, campaign:'board_' + key + '_' + lang })}
     <div class="wrap">
       <nav class="seo-crumb" aria-label="${t('面包屑导航','Breadcrumb')}"><a href="${prefix}/">XPilot</a> / <span aria-current="page">${tr(spec.name)}</span></nav>
       <header class="seo-hero">
+        ${require('./spot').art(key)}
         <span class="seo-kicker">${t('榜单快照', 'Ranking snapshot')} · <time datetime="${date}">${stamp} ${t('北京时间','UTC')}</time></span>
-        <h1>${title}</h1>
+        ${require('./spot').title(key, lang)}
         <p>${tr(spec.note)}</p>
       </header>
       <nav class="br-nav" aria-label="${t('切换榜单', 'Rankings')}">
@@ -264,7 +265,7 @@ ${S.renderHeader({ lang, basePath, campaign:'board_' + key + '_' + lang })}
       </section>
       <section class="br-notes" aria-labelledby="br-source">
         <h2 id="br-source">${t('X 榜单来源与统计方法', 'Sources and methodology')}</h2>
-        <p>${t('来源为', 'Data from ')} <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">${t('X 榜单', 'XBangdan')}</a>${t('。XPilot 保留采集时的榜单顺序，按本榜可用数据计算中位数，蓝条表示相对本榜最高值的比例。各项数据采集时间可能略有不同，个别数值与名次可能不完全一致。', '. XPilot preserves the order at collection. The median uses available values on this board. Each bar shows the share of the peak value. Metrics collected at slightly different times may differ from rank order.')}</p>
+        <p>${t('来源为', 'Data from ')} <a href="https://xbangdan.com/" target="_blank" rel="noopener noreferrer">${t('X 榜单', 'XBangdan')}</a>${t('。名次沿用本次发布的快照，榜单更新后可能变化。中位数只统计有效样本，横条表示相对本榜最高值的比例。各项数据采集时间可能略有不同，个别数值与名次可能不完全一致。', '. Ranks reflect this published snapshot and may change with each update. The median uses available values on this board. Each bar shows the share of the peak value. Metrics collected at slightly different times may differ from rank order.')}</p>
         <p>${t('榜单只覆盖样本，不能代表全站排名。点击标题即可回到 X 核对原文。', 'These samples cover part of X. Open a title for the original on X. Untranslated posts are identified by author or format.')}</p>
         <div class="tool-btn-row">
           <a href="${prefix}/#boards">${t('查看最新热榜', 'Browse live boards')} →</a>
