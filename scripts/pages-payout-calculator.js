@@ -188,6 +188,44 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_payout_calc_nav_' + lang })}
         <noscript><p>${t('请启用 JavaScript 计算。', 'Enable JavaScript to calculate.')}</p></noscript>
       </section>
 
+      <section class="seo-content-sec" aria-labelledby="rewards-summary-heading">
+        <h2 id="rewards-summary-heading">${t('X 原创内容奖励门槛与结算规则速查', 'X Original Content Rewards rules at a glance')}</h2>
+        <div tabindex="0" role="region" aria-labelledby="rewards-summary-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: '${t('官方口径', 'Official requirement')}'; --col-3: '${t('测算与核对说明', 'Notes for modeling')}'">
+            <caption id="rewards-summary-caption">${t('X 原创内容奖励（Original Content Rewards）核心指标对照表', 'Key thresholds and payout rules for X Original Content Rewards')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">${t('核对项', 'Requirement')}</th>
+                <th scope="col" class="is-xp">${t('当前标准', 'Current threshold')}</th>
+                <th scope="col">${t('说明', 'Details')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">${t('近 90 天申请曝光', '90-day entry impressions')}</th>
+                <td class="is-xp">${t('至少 500,000 次', 'At least 500,000')}</td>
+                <td>${t('仅计已认证用户在首页时间线（Home Timeline）产生的曝光，排除回复；每日匀速维持需日均至少 5,556 次。', 'Counts verified Home Timeline impressions over a rolling 90-day window, excluding replies; sustaining the rolling total at a flat pace requires at least 5,556/day.')}</td>
+              </tr>
+              <tr>
+                <th scope="row">${t('已认证粉丝数', 'Verified followers')}</th>
+                <td class="is-xp">${t('至少 500 人', 'At least 500')}</td>
+                <td>${t('与 90 天曝光分开核对，需同时达标并持有有效合规订阅。', 'Checked separately from impressions alongside an eligible active subscription.')}</td>
+              </tr>
+              <tr>
+                <th scope="row">${t('有效原创与可见口径', 'Qualified post visibility')}</th>
+                <td class="is-xp">${t('首页时间线 ≥ 50% 可见', 'At least 50% visible in Home Timeline')}</td>
+                <td>${t('同一 Premium 账号对同一帖只计一次；付费推广、虚假曝光与自动化创建或发布的内容不计入。', 'Counted once per Premium viewer per post; paid, promoted, artificial impressions and automated content are excluded.')}</td>
+              </tr>
+              <tr>
+                <th scope="row">${t('结算周期与最低门槛', 'Payout cadence & minimum')}</th>
+                <td class="is-xp">${t('每两周一次 · 最低 30 美元', 'Every 2 weeks · $30 minimum')}</td>
+                <td>${t('X 未公布固定千次单价，实际到账以 X 结算为准；旧版 Creator Revenue Sharing 已于 2026-09-07 结束。', 'X publishes no fixed rate per 1,000 impressions; actual payouts vary. The previous Creator Revenue Sharing program ended on 2026-09-07.')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <p class="kpi-sub py-sources">${t('官方来源 · 核对日期 2026-12-28', 'Official sources · checked 2026-12-28')} ·
         <a class="tool-link" href="https://help.x.com/en/using-x/original-content-rewards" rel="noopener noreferrer" target="_blank">${t('X 原创内容奖励规则 ↗', 'X program rules ↗')}</a> ·
         <a class="tool-link" href="https://legal.x.com/en/original-content-rewards-terms.html" rel="noopener noreferrer" target="_blank">${t('计划条款（第 5 节）↗', 'Terms (§5) ↗')}</a> ·

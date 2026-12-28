@@ -142,7 +142,7 @@ test('Search landings retain the first public URL without queries, fragments or 
   assert.equal(click.first_channel, 'google');
   assert.doesNotMatch(JSON.stringify(click), /private|post-123/);
   assert.ok(!JSON.stringify([...storage]).includes('private'));
-  for (const path of ['/extension/', '/tools/x-search-builder/', '/en/tools/x-post-checker/']) {
+  for (const path of ['/extension/', '/tools/x-search-builder/', '/en/tools/x-post-checker/', '/tools/x-payout-calculator/', '/en/tools/x-payout-calculator/']) {
     const result = visit(path, { referrer:'https://www.bing.com/search?q=private' });
     assert.equal(result.context.xpCheckoutContext.attribution.landing, path);
     assert.equal(result.context.xpCheckoutContext.attribution.medium, 'organic');

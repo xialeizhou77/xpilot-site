@@ -268,7 +268,7 @@ ${S.renderHeader({ lang, basePath, campaign:'board_' + key + '_' + lang })}
           <a href="${prefix}/#boards">${t('查看最新热榜', 'Browse live boards')} →</a>
           <a href="${prefix}/features/x-trend-finder/">${t('比较两条推文的流速', 'Compare hourly views')} →</a>
           <a href="${prefix}/tools/x-search-builder/">${t('按博主和日期查推文', 'Search by author and date')} →</a>
-          <a href="${prefix}/tools/">${t('40 款 X 工具导航', '40 X tools directory')} →</a>
+          <a href="${prefix}/tools/">${t('41 款 X 工具导航', '41 X tools directory')} →</a>
           <a href="${prefix}/extension/">${t('插件安装指南', 'Extension setup guide')} →</a>
         </div>
       </section>

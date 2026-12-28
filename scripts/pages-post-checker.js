@@ -145,7 +145,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
         <a class="btn primary" href="${home}extension/">${t('查看插件安装指南 →', 'Set up XPilot for Chrome →')}</a>
       </section>
 ${S.renderFaqBox(lang, faqs)}
-      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a> · <a href="${home}studio/#write">${t('超过 280 字？去创作台自动分帖 →', 'Over 280 characters? Split into a thread in Studio →')}</a> · <a href="${home}tools/">${t('浏览全部 40 款 X 工具 →', 'Browse all 40 X tools →')}</a></p>
+      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a> · <a href="${home}studio/#write">${t('超过 280 字？去创作台自动分帖 →', 'Over 280 characters? Split into a thread in Studio →')}</a> · <a href="${home}tools/x-payout-calculator/">${t('测算 X 原创内容奖励进度 →', 'Forecast X Original Content Rewards →')}</a> · <a href="${home}tools/">${t('浏览全部 41 款 X 工具 →', 'Browse all 41 X tools →')}</a></p>
     </div>
   </main>
 ${S.renderFooter(lang)}
