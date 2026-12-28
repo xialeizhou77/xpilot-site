@@ -123,7 +123,9 @@ function renderBoardsHub(lang, snapshot = JSON.parse(fs.readFileSync(DATA_PATH, 
         <th scope="row" class="xb-rank"><span data-rank="${rank}">${rank}</span></th>
         <td class="xb-post-cell">
           <div class="xb-row-flex">
-            <span class="xb-thumb"><span class="xb-thumb-ph">${row.mediaType === 'video' ? '▶' : t(row.mediaType === 'photo' ? '图' : '文', 'X')}</span></span>
+            <span class="xb-thumb">${row.mediaType === 'video'
+              ? '<span class="xb-video-ph"><span>▶</span></span>'
+              : `<span class="xb-text-card"><span class="xb-tc-sheet"><span class="xb-tc-top"><span class="xb-tc-who"><span class="xb-tc-av">${esc(([...(String(row.author || row.handle || 'X').replace(/^@/, '').trim())][0] || 'X').toUpperCase())}</span><span class="xb-tc-bar"></span></span><span class="xb-tc-mark">“</span></span><span class="xb-tc-lines"><i></i><i></i></span></span></span>`}</span>
             <div class="xb-post-info">
               <a class="xb-post-link" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.title)}</a>
               ${byline ? `<div class="xb-post-sub"><span>${esc(byline)}</span></div>` : ''}

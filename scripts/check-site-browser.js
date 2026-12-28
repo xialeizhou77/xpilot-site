@@ -23,13 +23,18 @@ async function exercise(browser, lang, width) {
   const note = 'local-only-sample-492';
   let live = false;
   let checks = 0;
-  // Explicit cross-board duplicate, independent of the next ranking update.
+  // Explicit cross-board duplicate & deterministic media + pure-text rows.
   const first = { ...snapshot.lists.speed[0], title:'Unique-test-title', mediaType:'video',
+    thumb:'https://pbs.twimg.com/media/example.jpg?name=orig',
+    avatar:'https://pbs.twimg.com/profile_images/1/av.jpg',
     url:'https://x.com/example/status/2136592825383027082' };
+  const secondText = { ...snapshot.lists.speed[1], title:'Pure-text-test-title', mediaType:'text',
+    thumb:'', avatar:'https://pbs.twimg.com/profile_images/1/av.jpg',
+    url:'https://x.com/example/status/2136592825383027083' };
   const source = {
     ...snapshot, at:Date.now(),
     lists:{ ...snapshot.lists,
-      speed:[first, ...snapshot.lists.speed.slice(1)],
+      speed:[first, secondText, ...snapshot.lists.speed.slice(2)],
       rising:[first, ...snapshot.lists.rising.slice(1)] },
   };
   try {
@@ -93,14 +98,25 @@ async function exercise(browser, lang, width) {
     assert.match(await page.innerText('#xb-board-stamp'), /更新|Updated/);
     assert.equal(await page.innerText('.xb-donut strong'), String(source.lists.speed.length));
     if (!phone) {
-      await page.waitForSelector('.xb-thumb img.is-loaded');
+      await page.waitForFunction(() => {
+        const thumbImg = document.querySelector('.xb-thumb > img.xb-thumb-img.is-loaded');
+        const textImg = document.querySelector('.xb-thumb .xb-text-card .xb-tc-av img.is-loaded');
+        const avImg = document.querySelector('#xb-creators-rail .xb-creator-av img.is-loaded');
+        return Boolean(
+          thumbImg && getComputedStyle(thumbImg).opacity === '1' &&
+          textImg && getComputedStyle(textImg).opacity === '1' &&
+          avImg && getComputedStyle(avImg).opacity === '1'
+        );
+      });
       const thumbState = await page.evaluate(() => {
-        const thumbImg = document.querySelector('.xb-thumb img.is-loaded');
+        const thumbImg = document.querySelector('.xb-thumb > img.xb-thumb-img.is-loaded');
+        const textCard = document.querySelector('.xb-thumb .xb-text-card .xb-tc-av img.is-loaded');
         const avImg = document.querySelector('#xb-creators-rail .xb-creator-av img.is-loaded');
         return {
           thumbW: thumbImg ? thumbImg.naturalWidth : 0,
           thumbOpacity: thumbImg ? getComputedStyle(thumbImg).opacity : '0',
           thumbRectW: thumbImg ? thumbImg.getBoundingClientRect().width : 0,
+          textCardOk: Boolean(textCard && textCard.naturalWidth > 0 && textCard.getBoundingClientRect().width <= 20),
           avW: avImg ? avImg.naturalWidth : 0,
           avOpacity: avImg ? getComputedStyle(avImg).opacity : '0',
         };
@@ -108,6 +124,7 @@ async function exercise(browser, lang, width) {
       assert.ok(thumbState.thumbW > 0, 'thumb image naturalWidth > 0');
       assert.equal(thumbState.thumbOpacity, '1');
       assert.ok(thumbState.thumbRectW >= 50, 'thumb bounding box >= 50px');
+      assert.ok(thumbState.textCardOk, 'pure-text mini post card renders crisp circular avatar');
       assert.ok(thumbState.avW > 0, 'creator avatar naturalWidth > 0');
       assert.equal(thumbState.avOpacity, '1');
       await page.click('#xb-tbody .xb-peek');
