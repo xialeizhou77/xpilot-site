@@ -170,6 +170,20 @@ async function tools(page, home, zh) {
   await page.fill('#py-rpm', '1');
   assert.equal(await page.innerText('#py-kpi-biweekly'), '$30.00');
   await checkLayout(page);
+
+  await open(page, home, zh);
+  await page.locator('.xb-peek').first().click();
+  await page.waitForSelector('#xp-inspector[open]');
+  assert.equal(await page.innerText('#xp-insp-pos'), '1 / 10');
+  await page.click('#xp-insp-next');
+  assert.equal(await page.innerText('#xp-insp-pos'), '2 / 10');
+  await page.click('#xp-insp-close');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.waitForSelector('#xp-cmdk[open]');
+  await page.fill('#xp-cmdk-input', 'payout');
+  assert.ok(await page.locator('.xp-cmdk-item').count() >= 1);
+  await page.keyboard.press('Escape');
+  await checkLayout(page);
 }
 
 async function run(browser, lang, width, enabled) {

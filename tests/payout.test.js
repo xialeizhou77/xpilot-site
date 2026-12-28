@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateXPayout } = require('../payout-calculator.js');
+const { calculateXPayout, buildPayoutSeries } = require('../payout-calculator.js');
 
 const run = (overrides = {}) => calculateXPayout({
   verifiedHome90d: 450000, dailyVerifiedHome: 6000, verifiedFollowers: 500, ...overrides,
@@ -133,4 +133,20 @@ test('500 reproducible histories match an independent 90-day slice-and-sum refer
     assert.equal(r.etaDays, first < 0 ? null : first);
     assert.equal(r.firstDropDay, drop < 0 ? null : drop);
   }
+});
+
+test('buildPayoutSeries generates 91-day rolling trajectory matching etaDays and firstDropDay', () => {
+  const uniform = buildPayoutSeries({ verifiedHome90d: 450000, dailyVerifiedHome: 6000 });
+  assert.equal(uniform.points.length, 91);
+  assert.equal(uniform.points[0], 450000);
+  assert.equal(uniform.points[50], 500000);
+  assert.equal(uniform.points[90], 540000);
+  assert.equal(uniform.etaDays, 50);
+
+  const daily = buildPayoutSeries({ history90d: spike(89, 450000), dailyVerifiedHome: 1000 });
+  assert.equal(daily.points.length, 91);
+  assert.equal(daily.etaDays, 50);
+  assert.equal(daily.firstDropDay, 90);
+  assert.ok(daily.points[50] >= 500000);
+  assert.ok(daily.points[90] < 500000);
 });

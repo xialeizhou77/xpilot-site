@@ -122,6 +122,25 @@
   margin-top:18px;
   line-height:1.75;
 }
+.py-chart {
+  margin-top:20px;
+  padding:16px 18px 12px;
+  border-radius:12px;
+  border:1px solid var(--rule);
+  background:var(--paper);
+}
+.py-chart-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+  font-size:13px;
+}
+.py-chart-head strong { color:var(--ink); font-weight:600; }
+.py-chart-head span { color:var(--muted); }
+.py-chart svg { display:block; width:100%; height:176px; }
 .py-sources a {
   color:var(--accent-hover);
   text-decoration:underline;

@@ -313,8 +313,8 @@ function renderHead({
     : '';
 
   if (!noindex) {
-    styles = ['/library.css', ...styles];
-    scripts = ['/library.js', ...scripts];
+    styles = ['/library.css', '/command-palette.css', ...styles];
+    scripts = ['/library.js', '/command-palette.js', ...scripts];
   }
   const scriptTags = scripts
     .map((src) => `  <script defer src="${src}?v=${version}"></script>`)
@@ -388,6 +388,10 @@ function renderHeader({ lang, basePath, campaign }) {
       <nav id="nav" aria-label="${t('主导航','Main navigation')}">
         ${items.map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="' + (onHome ? 'location' : 'page') + '"' : ''}>${esc(label)}</a>`).join('\n        ')}
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="${t('快速搜索与跳转 (⌘K)', 'Quick search & jump (⌘K)')}">
+        ${icon('M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5')}
+        <span>${t('搜索', 'Search')}</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="${t('我的收藏', 'Saved items')}">
         ${icon('M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z')}
         <span>${t('我的收藏', 'Saved')}</span><b data-library-count hidden></b>

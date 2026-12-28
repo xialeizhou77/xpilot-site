@@ -184,6 +184,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_payout_calc_nav_' + lang })}
               <div class="kpi-sub" id="py-kpi-biweekly-sub"></div>
             </div>
           </div>
+          <div id="py-chart" class="py-chart" aria-hidden="true"></div>
         </div>
         <noscript><p>${t('请启用 JavaScript 计算。', 'Enable JavaScript to calculate.')}</p></noscript>
       </section>

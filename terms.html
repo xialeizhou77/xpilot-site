@@ -145,10 +145,12 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"服务条款","item":"https://xpilot.one/terms.html"}],"@id":"https://xpilot.one/terms.html#breadcrumbs"},{"@type":"WebPage","@id":"https://xpilot.one/terms.html#webpage","url":"https://xpilot.one/terms.html","name":"服务条款与计费说明 | XPilot","description":"XPilot Chrome 扩展与 xpilot.one 服务条款、单次买断收费标准、内置 X Grok 免额外模型费说明及 7 天无理由退款规则。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/terms.html#breadcrumbs"}}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
 </head>
 <body class="legal">
@@ -164,6 +166,10 @@
         <a href="/pricing/">价格</a>
         <a href="/#faq">常见问题</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="快速搜索与跳转 (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>搜索</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>我的收藏</span><b data-library-count hidden></b>

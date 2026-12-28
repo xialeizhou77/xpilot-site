@@ -237,6 +237,8 @@
       get('copy').disabled = !input.value;
       get('clear').disabled = !input.value;
       get('strip-urls').disabled = !draft.externalUrls.length;
+      const toStudio = get('to-studio');
+      if (toStudio) toStudio.classList.toggle('is-primary-hint', fold.overFold);
       original.hidden = true;
       original.value = '';
       undo.hidden = !previous;
@@ -301,6 +303,14 @@
         toast.textContent = t('浏览器未允许复制，请手动复制选中的文字。', 'Clipboard unavailable. Copy the selected text manually.');
       }
     });
+    const toStudioBtn = get('to-studio');
+    if (toStudioBtn) {
+      toStudioBtn.addEventListener('click', () => {
+        if (input.value.trim() && navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(input.value).catch(() => {});
+        }
+      });
+    }
     update();
   }
 

@@ -134,8 +134,8 @@ function renderHomePage(lang) {
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
   <link rel="preload" as="image" href="/assets/hero-flight.jpg" fetchpriority="high">`,
     version: S.ASSET_VER,
-    scripts: ['/app.js', '/auth.js', '/board-source.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
-    styles: ['/nova.css', '/boards.css', '/home-more.css'],
+    scripts: ['/app.js', '/auth.js', '/board-source.js', '/inspector.js', '/boards.js', '/nova.js', '/film.js', '/player.js'],
+    styles: ['/nova.css', '/boards.css', '/inspector.css', '/home-more.css'],
   });
 
   const nova = require('./nova')(lang);
@@ -240,6 +240,63 @@ ${S.renderHeader({ lang, basePath: '/pricing/', campaign: isZh ? 'pricing_nav_zh
         <h2>${isZh ? 'Pro 包含哪些功能？' : 'What’s included in Pro?'}</h2>
         <div class="benefits"></div>
         <p id="feature-detail" class="benefit-detail" aria-live="polite" hidden></p>
+        <div class="cmp-table-wrap pricing-matrix" style="--col-2:'${isZh ? '免费保留' : 'Free tier'}';--col-3:'${isZh ? '7 天免费试用' : '7-day trial'}';--col-4:'XPilot Pro'">
+          <table class="cmp-table">
+            <caption>${isZh ? '免费保留、7 天试用与 XPilot Pro 单次买断卡功能对照' : 'Capabilities across the free tier, 7-day trial and XPilot Pro passes'}</caption>
+            <thead>
+              <tr>
+                <th scope="col">${isZh ? '能力模块' : 'Capability'}</th>
+                <th scope="col">${isZh ? '到期免费保留' : 'Free after trial'}</th>
+                <th scope="col">${isZh ? '7 天免费试用' : '7-day free trial'}</th>
+                <th scope="col" class="is-xp">XPilot Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">${isZh ? 'X 实时热榜与博主近 7 天热门帖' : 'Live boards &amp; 7-day creator top posts'}</th>
+                <td>${isZh ? '普通账号预览热榜前 3 条' : 'Top 3 trend previews (free X)'}</td>
+                <td>${isZh ? '完整榜单与 7 天热门原创' : 'Full boards &amp; 7d creator top'}</td>
+                <td class="is-xp">${isZh ? '完整榜单与 7 天热门原创' : 'Full boards &amp; 7d creator top'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? '信息流每小时曝光徽章与去广告' : 'In-feed views/hr badges &amp; ad hiding'}</th>
+                <td>${isZh ? '—' : '—'}</td>
+                <td>${isZh ? '完整开启（普通 X 账号可用）' : 'Included (works on free X)'}</td>
+                <td class="is-xp">${isZh ? '完整开启（普通 X 账号可用）' : 'Included (works on free X)'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? '内置 X Grok 写稿与分身克隆' : 'Built-in X Grok drafting &amp; voice cloning'}</th>
+                <td>${isZh ? '—' : '—'}</td>
+                <td>${isZh ? '每天 100 次文本，内置 X Grok 免模型费' : '100 text req/day · $0 extra model fee'}</td>
+                <td class="is-xp">${isZh ? '每天 100 次文本，内置 X Grok 免模型费' : '100 text req/day · $0 extra model fee'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? '关键词巡检、批量回复与批量点赞' : 'Keyword patrol, batch replies &amp; batch likes'}</th>
+                <td>${isZh ? '—' : '—'}</td>
+                <td>${isZh ? '最多 20 个关键词 + 自动巡检与批量操作' : '20 keywords + automatic scans &amp; batches'}</td>
+                <td class="is-xp">${isZh ? '最多 20 个关键词 + 自动巡检与批量操作' : '20 keywords + automatic scans &amp; batches'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? '90 天蓝 V 曝光与涨粉归因看板' : '90-day verified impressions &amp; follower analytics'}</th>
+                <td>${isZh ? '蓝 V 账号保留 90 天进度与当天概况' : '90d progress &amp; today view (X Premium)'}</td>
+                <td>${isZh ? '完整 90 天归因与高转化帖分析' : 'Full 90d attribution &amp; converters'}</td>
+                <td class="is-xp">${isZh ? '完整 90 天归因与高转化帖分析' : 'Full 90d attribution &amp; converters'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? 'Option+P 本地字数、外链与折叠检查' : 'Option+P local 280-char &amp; link checker'}</th>
+                <td>${isZh ? '永久免费使用' : 'Free forever'}</td>
+                <td>${isZh ? '永久免费使用' : 'Free forever'}</td>
+                <td class="is-xp">${isZh ? '永久免费使用' : 'Free forever'}</td>
+              </tr>
+              <tr>
+                <th scope="row">${isZh ? '多设备授权与付费方式' : 'Profiles &amp; billing'}</th>
+                <td>${isZh ? '¥0，无需绑卡' : '$0, no card required'}</td>
+                <td>${isZh ? '¥0 试用 7 天，到期不扣费' : '$0 for 7 days, never auto-charges'}</td>
+                <td class="is-xp">${isZh ? '单次买断不续费 · 最多 3 个 Chrome 配置共享' : 'One-time pass · Up to 3 Chrome profiles'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 

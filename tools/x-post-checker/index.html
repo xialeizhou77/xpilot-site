@@ -145,10 +145,12 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <link rel="stylesheet" href="/post-checker.css?v=191">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/tools/x-post-checker/#tool","url":"https://xpilot.one/tools/x-post-checker/","name":"推特（X）字数计算器","description":"免费检查推文字数，查看还剩多少加权字符，标出超过 280 的部分。支持中英文、组合表情和链接，草稿只在浏览器内处理。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"推特工具","item":"https://xpilot.one/tools/"},{"@type":"ListItem","position":3,"name":"推特（X）字数计算器","item":"https://xpilot.one/tools/x-post-checker/"}],"@id":"https://xpilot.one/tools/x-post-checker/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"推特一条能发多少个汉字？","acceptedAnswer":{"@type":"Answer","text":"普通 X 帖子的上限是 280 个加权字符。只写汉字时，140 个汉字刚好用完。只写英文字母或数字时，可以写 280 个。混排时还要计入空格、换行、链接和表情。"}},{"@type":"Question","name":"短网址和长网址分别占多少字？","acceptedAnswer":{"@type":"Answer","text":"X 通过 t.co 处理识别到的网址，每条按 23 个字符计算。网址两侧的空格另计。「移除站外链接」会保留 X 和 Twitter 的帖子链接，遇到疑似文件名或紧连正文的链接也会保留供你核对。"}},{"@type":"Question","name":"为什么这里的结果有时和 X 不同？","acceptedAnswer":{"@type":"Answer","text":"工具按粘贴的文字估算，无网址前缀的域名和少见的组合表情可能识别不全。在回复里，X 自动填入的用户名可能不计入字数。这里会把粘贴的用户名计入。长帖权限、最终长度和展示方式以 X 编辑器为准。"}},{"@type":"Question","name":"草稿会上传或保存在网站上吗？","acceptedAnswer":{"@type":"Answer","text":"这个计算器只在当前页面处理草稿，不上传正文，也不会把它写进网址或浏览器存储。关闭页面前，请先复制需要保留的文字。"}}]},{"@type":"WebPage","@id":"https://xpilot.one/tools/x-post-checker/#webpage","url":"https://xpilot.one/tools/x-post-checker/","name":"推特（X）字数计算器 · 280 字符限制与外链检查 | XPilot","description":"免费检查推文字数，查看还剩多少加权字符，标出超过 280 的部分。支持中英文、组合表情和链接，草稿只在浏览器内处理。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/tools/x-post-checker/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/tools/x-post-checker/#tool"}}]}</script>
 
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
   <script defer src="/post-checker.js?v=191"></script>
 </head>
@@ -165,6 +167,10 @@
         <a href="/pricing/">价格</a>
         <a href="/#faq">常见问题</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="快速搜索与跳转 (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>搜索</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>我的收藏</span><b data-library-count hidden></b>
@@ -201,6 +207,7 @@
             <div class="tool-btn-row">
               <button class="tool-btn" type="button" id="pc-copy" disabled>复制草稿</button>
               <button class="preset-chip" type="button" id="pc-strip-urls" disabled>移除站外链接</button>
+              <a class="preset-chip" id="pc-to-studio" href="/studio/#write">去创作台拆成串推 →</a>
               <button type="button" id="pc-clear" disabled>清空</button>
               <button type="button" id="pc-undo-strip" hidden>撤销</button>
             </div>

@@ -145,11 +145,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <link rel="stylesheet" href="/payout-calculator.css?v=191">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-payout-calculator/#tool","url":"https://xpilot.one/en/tools/x-payout-calculator/","name":"X Original Content Rewards Calculator","description":"Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"XPilot Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"X Original Content Rewards Calculator","item":"https://xpilot.one/en/tools/x-payout-calculator/"}],"@id":"https://xpilot.one/en/tools/x-payout-calculator/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"X rules · Do both counts guarantee entry?","acceptedAnswer":{"@type":"Answer","text":"You need at least 500,000 Home Timeline impressions from verified users over 90 days, excluding replies, and 500 verified followers. Applicants must be 18 or older, in a supported country, with an eligible subscription and a personal or business account in good standing that actively publishes original work. Political and government organizations are excluded. X reviews applications."}},{"@type":"Question","name":"X rules · Which impressions can earn rewards?","acceptedAnswer":{"@type":"Answer","text":"A Premium viewer must see at least half of an eligible original post in the Home Timeline. Each account counts once per post. Paid, promoted, artificial and fraudulent impressions are excluded. Content created or posted through automation is ineligible."}},{"@type":"Question","name":"XPilot estimate · Why can a gap of 50,000 take 50 days at 6,000 per day?","acceptedAnswer":{"@type":"Answer","text":"With 450,000 impressions spread evenly over 90 days, 5,000 expire daily. The net gain is 1,000 per day. With daily history, we remove the actual oldest day instead. New daily volume stays constant, so the total stabilizes on day 90. The forecast covers impressions only. Followers are checked separately."}},{"@type":"Question","name":"XPilot estimate · How should I set the rate?","acceptedAnswer":{"@type":"Answer","text":"Divide earnings by qualified impressions for the same period and multiply by 1,000. Avoid mixing payments covering multiple periods with a single period of impressions. X publishes no fixed rate. We extrapolate 30 days at the same pace, ignoring balances, fees and taxes. X currently processes payouts every two weeks with a $30 minimum. Actual amounts and dates can vary."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-payout-calculator/#webpage","url":"https://xpilot.one/en/tools/x-payout-calculator/","name":"X Original Content Rewards Calculator · 90-Day Forecast | XPilot","description":"Forecast when your rolling 90-day count could reach 500,000 verified Home Timeline impressions excluding replies. Check follower progress and model 14-day earnings.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-payout-calculator/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-payout-calculator/#tool"}}]}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
   <script defer src="/payout-calculator.js?v=191"></script>
 </head>
@@ -166,6 +168,10 @@
         <a href="/en/pricing/">Pricing</a>
         <a href="/en/#faq">FAQ</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="Quick search & jump (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>Saved</span><b data-library-count hidden></b>
@@ -261,6 +267,7 @@
               <div class="kpi-sub" id="py-kpi-biweekly-sub"></div>
             </div>
           </div>
+          <div id="py-chart" class="py-chart" aria-hidden="true"></div>
         </div>
         <noscript><p>Enable JavaScript to calculate.</p></noscript>
       </section>

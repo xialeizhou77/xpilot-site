@@ -69,6 +69,30 @@
     };
   }
 
+  function buildPayoutSeries(opts = {}) {
+    const { verifiedHome90d, dailyVerifiedHome, history90d } = opts;
+    const base = forecastWindow(verifiedHome90d, dailyVerifiedHome, history90d);
+    const points = [base.current];
+    if (history90d) {
+      let rolling = base.current;
+      for (let d = 1; d <= WINDOW; d++) {
+        rolling = count(rolling - history90d[d - 1] + dailyVerifiedHome);
+        points.push(rolling);
+      }
+    } else {
+      for (let d = 1; d <= WINDOW; d++) {
+        const rolling = Math.round((base.current * (WINDOW - d) + d * dailyVerifiedHome * WINDOW) / WINDOW);
+        points.push(rolling);
+      }
+    }
+    return {
+      points,
+      target: TARGET,
+      etaDays: base.etaDays,
+      firstDropDay: base.firstDropDay,
+    };
+  }
+
   function calculateXPayout(opts = {}) {
     const {
       verifiedHome90d,
@@ -181,6 +205,53 @@
           (s.belowMinimum
             ? t('低于 ' + minimum + '。', 'below ' + minimum + '.')
             : t('达到 ' + minimum + ' 或以上。', 'at least ' + minimum + '.'));
+
+      const chartEl = el('chart');
+      if (chartEl) {
+        const series = buildPayoutSeries({
+          verifiedHome90d: raw ? null : value('cur90'),
+          history90d: raw ? raw.split(/\s*[,，]\s*|\s+/).map(Number) : null,
+          dailyVerifiedHome: value('daily'),
+        });
+        const pts = series.points;
+        const maxY = Math.max(TARGET * 1.12, ...pts, 1);
+        const W = 640, H = 176, padL = 12, padR = 12, padT = 20, padB = 26;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const px = (d) => (padL + (d / WINDOW) * plotW).toFixed(1);
+        const py = (v) => (padT + plotH - (v / maxY) * plotH).toFixed(1);
+        const linePath = pts.map((v, d) => `${d === 0 ? 'M' : 'L'}${px(d)},${py(v)}`).join(' ');
+        const areaPath = `${linePath} L${px(WINDOW)},${(padT + plotH).toFixed(1)} L${px(0)},${(padT + plotH).toFixed(1)} Z`;
+        const targetY = py(TARGET);
+        const labelBelow = pts[0] >= TARGET * 0.92;
+        const labelY = labelBelow ? Number(targetY) + 14 : Math.max(12, Number(targetY) - 6);
+        const etaDot = series.etaDays != null
+          ? `<circle cx="${px(series.etaDays)}" cy="${py(pts[series.etaDays])}" r="4.5" fill="#08875b" stroke="#fff" stroke-width="2"/>`
+          : '';
+        const dropDot = series.firstDropDay != null
+          ? `<circle cx="${px(series.firstDropDay)}" cy="${py(pts[series.firstDropDay])}" r="4.5" fill="#d4511b" stroke="#fff" stroke-width="2"/>`
+          : '';
+        chartEl.innerHTML = `
+          <div class="py-chart-head">
+            <strong>${t('未来 90 天滚动曝光轨迹预测', 'Projected 90-day rolling impressions trajectory')}</strong>
+            <span>${t('虚线为 500,000 门槛', 'Dashed line: 500,000 threshold')}</span>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="py-area-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1358f2" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#1358f2" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#08875b" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="${padL + 2}" y="${labelY}" text-anchor="start" fill="#08875b" font-size="11" font-weight="600">500k</text>
+            <path d="${areaPath}" fill="url(#py-area-fill)"/>
+            <path d="${linePath}" fill="none" stroke="#1358f2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            ${etaDot}${dropDot}
+            <text x="${padL}" y="${H - 6}" fill="#5b6f8d" font-size="11">${t('今天', 'Today')}</text>
+            <text x="${px(45)}" y="${H - 6}" text-anchor="middle" fill="#5b6f8d" font-size="11">${t('第 45 天', 'Day 45')}</text>
+            <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#5b6f8d" font-size="11">${t('第 90 天', 'Day 90')}</text>
+          </svg>`;
+      }
     }
 
     const examples = {
@@ -217,7 +288,7 @@
     else initPayoutCalculator();
   }
 
-  const api = { calculateXPayout };
+  const api = { calculateXPayout, buildPayoutSeries };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.XPilotPayout = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -145,12 +145,14 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <link rel="stylesheet" href="/studio.css?v=191">
   <link rel="stylesheet" href="/studio-write.css?v=191">
   <link rel="stylesheet" href="/studio-insights.css?v=191">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","name":"XPilot 创作台","applicationCategory":"ProductivityApplication","operatingSystem":"Web","description":"跨榜搜索热帖，比较收藏率与曝光倍数。将灵感整理成 X 长帖，自动分帖并预览。连接 XPilot 插件，自动复盘自己的帖子，也可输入 @用户名或推文链接直接分析。","url":"https://xpilot.one/studio/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"@id":"https://xpilot.one/studio/#content"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://xpilot.one/"},{"@type":"ListItem","position":2,"name":"创作台","item":"https://xpilot.one/studio/"}],"@id":"https://xpilot.one/studio/#breadcrumbs"},{"@type":"WebPage","@id":"https://xpilot.one/studio/#webpage","url":"https://xpilot.one/studio/","name":"X 创作台 · 热帖选题库、长帖写作与数据复盘 | XPilot","description":"跨榜搜索热帖，比较收藏率与曝光倍数。将灵感整理成 X 长帖，自动分帖并预览。连接 XPilot 插件，自动复盘自己的帖子，也可输入 @用户名或推文链接直接分析。","inLanguage":"zh-CN","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/studio/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/studio/#content"}}]}</script>
 
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
   <script defer src="/board-source.js?v=191"></script>
   <script defer src="/studio-discover.js?v=191"></script>
@@ -172,6 +174,10 @@
         <a href="/pricing/">价格</a>
         <a href="/#faq">常见问题</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="快速搜索与跳转 (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>搜索</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="我的收藏">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>我的收藏</span><b data-library-count hidden></b>

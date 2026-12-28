@@ -158,6 +158,21 @@
         if (copiedRevision === revision) toast.textContent = t('无法访问剪贴板，请选中指令手动复制。','Select the query above and copy it manually.');
       }
     });
+    try {
+      const raw = root.sessionStorage?.getItem('xp_sb_prefill');
+      if (raw) {
+        root.sessionStorage.removeItem('xp_sb_prefill');
+        const pre = JSON.parse(raw);
+        if (pre?.from) {
+          control('from').value = pre.from;
+          control('no-replies').checked = true;
+          control('no-retweets').checked = true;
+          update();
+          toast.textContent = t('已填入博主账号，可直接点击右侧「在 X 看热门」查看高赞帖。', 'Prefilled creator handle — open Top on X to view popular posts.');
+          return;
+        }
+      }
+    } catch {}
     update();
   }
 

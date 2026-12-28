@@ -8,6 +8,7 @@
 .pc-grid .tool-btn-row button { min-height:42px; }
 .pc-grid button:disabled { opacity:.58; }
 .pc-grid button:not([class]):enabled { color:var(--accent-hover); }
+#pc-to-studio.is-primary-hint { background:var(--blue); color:#fff; border-color:var(--blue); }
 #pc-toast { color:var(--text-note); }
 #pc-summary {
   padding:clamp(18px,2vw,30px); background:var(--wash); border-radius:12px;

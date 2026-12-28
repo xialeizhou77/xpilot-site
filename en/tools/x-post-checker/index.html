@@ -145,10 +145,12 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <link rel="stylesheet" href="/post-checker.css?v=191">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xpilot.one/#organization","name":"XPilot","alternateName":["X Pilot","xpilot.one"],"url":"https://xpilot.one/","logo":{"@type":"ImageObject","url":"https://xpilot.one/assets/icon.png","width":512,"height":512},"contactPoint":{"@type":"ContactPoint","email":"xiatiantian0809@gmail.com","contactType":"customer support"},"sameAs":["https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn","https://github.com/xialeizhou77/xpilot-site"]},{"@type":"WebApplication","@id":"https://xpilot.one/en/tools/x-post-checker/#tool","url":"https://xpilot.one/en/tools/x-post-checker/","name":"X (Twitter) character counter","description":"Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://xpilot.one/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xpilot.one/en/"},{"@type":"ListItem","position":2,"name":"X tools","item":"https://xpilot.one/en/tools/"},{"@type":"ListItem","position":3,"name":"X (Twitter) character counter","item":"https://xpilot.one/en/tools/x-post-checker/"}],"@id":"https://xpilot.one/en/tools/x-post-checker/#breadcrumbs"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many characters fit in a tweet?","acceptedAnswer":{"@type":"Answer","text":"A standard X post allows 280 weighted characters. That fits 280 English letters or 140 Chinese characters. Spaces, line breaks, links and emoji also use part of the limit."}},{"@type":"Question","name":"Do short links leave more room?","acceptedAnswer":{"@type":"Answer","text":"X wraps recognized links with t.co and counts each as 23 characters, regardless of length. Surrounding spaces count separately. “Remove external links” keeps X and Twitter post links, along with uncertain matches such as filenames."}},{"@type":"Question","name":"Why might X show a different count?","acceptedAnswer":{"@type":"Answer","text":"This estimate counts the text you paste. Some bare domains or unusual emoji may be recognized differently. X can exclude usernames it adds to a reply, while this tool counts pasted mentions. Check the X composer for the final limit and long-post options."}},{"@type":"Question","name":"Does XPilot upload or save this draft?","acceptedAnswer":{"@type":"Answer","text":"The counter processes text on this page. It does not upload drafts or write them to a URL or browser storage. Copy any text you want to keep before leaving."}}]},{"@type":"WebPage","@id":"https://xpilot.one/en/tools/x-post-checker/#webpage","url":"https://xpilot.one/en/tools/x-post-checker/","name":"X (Twitter) Character Counter & Tweet Length Checker | XPilot","description":"Count weighted characters in an X post, see what exceeds 280 and check links, hashtags and emoji. This free tool processes your draft in your browser.","inLanguage":"en","isPartOf":{"@id":"https://xpilot.one/#website"},"publisher":{"@id":"https://xpilot.one/#organization"},"breadcrumb":{"@id":"https://xpilot.one/en/tools/x-post-checker/#breadcrumbs"},"mainEntity":{"@id":"https://xpilot.one/en/tools/x-post-checker/#tool"}}]}</script>
 
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
   <script defer src="/post-checker.js?v=191"></script>
 </head>
@@ -165,6 +167,10 @@
         <a href="/en/pricing/">Pricing</a>
         <a href="/en/#faq">FAQ</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="Quick search & jump (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>Saved</span><b data-library-count hidden></b>
@@ -201,6 +207,7 @@
             <div class="tool-btn-row">
               <button class="tool-btn" type="button" id="pc-copy" disabled>Copy draft</button>
               <button class="preset-chip" type="button" id="pc-strip-urls" disabled>Remove external links</button>
+              <a class="preset-chip" id="pc-to-studio" href="/en/studio/#write">Split into thread in Studio →</a>
               <button type="button" id="pc-clear" disabled>Clear</button>
               <button type="button" id="pc-undo-strip" hidden>Undo</button>
             </div>

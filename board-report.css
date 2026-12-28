@@ -34,6 +34,8 @@
 .br-details { color:#5a6d89; font-size:13px; margin-top:6px; gap:2px 13px; }
 .br-related { font-size:13px; margin-top:7px; color:#1758bf; }
 .br-draft { color:#1758bf; font-weight:550; }
+.br-peek { padding:2px 9px; border-radius:6px; background:#ebf3ff; color:#1358f2; font-size:12.5px; font-weight:600; transition:background-color .14s ease, color .14s ease; }
+.br-peek:hover { background:var(--blue); color:#fff; }
 .br-related a:hover,.br-notes a:hover,.br-draft:hover { text-decoration:underline; text-underline-offset:3px; }
 .br-metric { text-align:right; }
 .br-metric strong { font-size:18px; }

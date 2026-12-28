@@ -86,6 +86,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
             <div class="tool-btn-row">
               <button class="tool-btn" type="button" id="pc-copy" disabled>${t('复制草稿', 'Copy draft')}</button>
               <button class="preset-chip" type="button" id="pc-strip-urls" disabled>${t('移除站外链接', 'Remove external links')}</button>
+              <a class="preset-chip" id="pc-to-studio" href="${home}studio/#write">${t('去创作台拆成串推 →', 'Split into thread in Studio →')}</a>
               <button type="button" id="pc-clear" disabled>${t('清空', 'Clear')}</button>
               <button type="button" id="pc-undo-strip" hidden>${t('撤销', 'Undo')}</button>
             </div>

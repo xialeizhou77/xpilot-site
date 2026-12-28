@@ -145,8 +145,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=flight1">
   <link rel="stylesheet" href="/site.bundle.css?v=191">
   <link rel="stylesheet" href="/library.css?v=191">
+  <link rel="stylesheet" href="/command-palette.css?v=191">
   <link rel="stylesheet" href="/nova.css?v=191">
   <link rel="stylesheet" href="/boards.css?v=191">
+  <link rel="stylesheet" href="/inspector.css?v=191">
   <link rel="stylesheet" href="/home-more.css?v=191">
   <link rel="preconnect" href="https://api.xpilot.one" crossorigin>
   <link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
@@ -155,9 +157,11 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EDMQGGLN3V"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}if(window.xpAnalyticsPage&&location.protocol==='https:'&&/(?:^|\.)xpilot\.one$/i.test(location.hostname)){gtag('js',new Date());gtag('config','G-EDMQGGLN3V',window.xpAnalyticsPage);}</script>
   <script defer src="/library.js?v=191"></script>
+  <script defer src="/command-palette.js?v=191"></script>
   <script defer src="/app.js?v=191"></script>
   <script defer src="/auth.js?v=191"></script>
   <script defer src="/board-source.js?v=191"></script>
+  <script defer src="/inspector.js?v=191"></script>
   <script defer src="/boards.js?v=191"></script>
   <script defer src="/nova.js?v=191"></script>
   <script defer src="/film.js?v=191"></script>
@@ -176,6 +180,10 @@
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
+      <button type="button" class="site-cmdk" data-cmdk-open aria-haspopup="dialog" aria-label="Quick search & jump (⌘K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0ZM16 16l5 5"/></svg>
+        <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="site-saved" data-library-open aria-haspopup="dialog" aria-label="Saved items">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>
         <span>Saved</span><b data-library-count hidden></b>

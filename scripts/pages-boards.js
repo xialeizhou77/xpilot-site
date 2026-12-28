@@ -227,7 +227,7 @@ function renderBoardPage(lang, key, data) {
   }).join('\n        ');
   const head = S.renderHead({
     lang, basePath, title: title + ' | XPilot', description,
-    scripts: ['/app.js', '/board-report.js'], styles: ['/board-report.css'],
+    scripts: ['/app.js', '/inspector.js', '/board-report.js'], styles: ['/inspector.css', '/board-report.css'],
     jsonLdGraph: [
       S.organizationNode(),
       { '@type': 'CollectionPage', dateModified: date },

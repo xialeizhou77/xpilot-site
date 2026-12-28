@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const pageSize = 10;
-  const initialFilters = { page: 1, query: '', mediaFilter: 'all', sortBy: 'default', ascending: false };
+  const initialFilters = { page: 1, query: '', mediaFilter: 'all', sortBy: 'default', ascending: false, multiOnly: false };
   const isZh = typeof document !== 'undefined' && /^zh/i.test(document.documentElement.lang || '');
 
   // The static renderer and the interactive board use the same metrics.
@@ -169,26 +169,34 @@
     return node;
   }
 
-  function buildThumb(row, key) {
+  function buildThumb(row, key, onInspect) {
     const isCreator = key === 'creators';
-    const wrap = el('span', 'xb-thumb' + (isCreator ? ' is-avatar' : ''));
+    const wrap = el(onInspect ? 'button' : 'span', 'xb-thumb' + (isCreator ? ' is-avatar' : ''));
+    if (onInspect) {
+      wrap.type = 'button';
+      wrap.setAttribute('aria-label', isZh ? '速览原帖图文与数据拆解' : 'Inspect post preview & metrics');
+      wrap.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onInspect();
+      });
+    }
     const imgSrc = isCreator ? safeTwimg(row.avatar) : (safeTwimg(row.thumb) || safeTwimg(row.avatar));
     const fallbackText = isCreator
       ? ([...(row.title || 'X')][0] || 'X')
       : row.mediaType === 'video' ? '▶' : row.mediaType === 'article' ? (isZh ? '长文' : 'Art') : (isZh ? '推文' : 'X');
+    const ph = el('span', 'xb-thumb-ph', fallbackText);
+    wrap.appendChild(ph);
     if (imgSrc) {
       const img = document.createElement('img');
-      img.src = imgSrc;
       img.alt = '';
       img.loading = 'lazy';
       img.referrerPolicy = 'no-referrer';
-      img.onerror = () => {
-        wrap.textContent = '';
-        wrap.appendChild(el('span', 'xb-thumb-ph', fallbackText));
-      };
+      img.hidden = true;
+      img.onload = () => { img.hidden = false; ph.hidden = true; };
+      img.onerror = () => { img.remove(); };
+      img.src = imgSrc;
       wrap.appendChild(img);
-    } else {
-      wrap.appendChild(el('span', 'xb-thumb-ph', fallbackText));
     }
     if (!isCreator && row.mediaType === 'video') {
       wrap.appendChild(el('span', 'xb-thumb-play', row.duration || ''));
@@ -252,6 +260,54 @@
   const filterMenu = document.getElementById('xb-filter-menu');
   const filterCount = document.getElementById('xb-filter-count');
 
+  // Dynamic Signal Preset & Telemetry Strip below the tab bar (zero SSR HTML bloat)
+  const signalBar = el('div', 'xb-signal-bar');
+  signalBar.hidden = true;
+  const signalGroup = el('div', 'xb-signal-pills');
+  signalGroup.setAttribute('role', 'group');
+  signalGroup.setAttribute('aria-label', t('快捷信号筛选', 'Quick signal filters'));
+  const signalDefs = [
+    ['all', t('全部', 'All')],
+    ['saves', t('高收藏率', 'High saves')],
+    ['ratio', t('以小博大', 'High ratio')],
+    ['multi', t('跨榜热帖', 'Multi-board')],
+    ['video', t('视频', 'Video')],
+  ];
+  const signalBtns = signalDefs.map(([id, label]) => {
+    const b = el('button', 'xb-signal-pill', label);
+    b.type = 'button';
+    b.dataset.signal = id;
+    b.setAttribute('aria-pressed', String(id === 'all'));
+    b.addEventListener('click', () => {
+      if (id === 'all') changeFilters({ mediaFilter: 'all', sortBy: 'default', ascending: false, multiOnly: false });
+      else if (id === 'saves') changeFilters({ mediaFilter: 'all', sortBy: 'bookmark', ascending: false, multiOnly: false });
+      else if (id === 'ratio') changeFilters({ mediaFilter: 'all', sortBy: 'ratio', ascending: false, multiOnly: false });
+      else if (id === 'multi') changeFilters({ mediaFilter: 'all', sortBy: 'default', ascending: false, multiOnly: !state.multiOnly });
+      else if (id === 'video') changeFilters({ mediaFilter: state.mediaFilter === 'video' ? 'all' : 'video', sortBy: 'default', ascending: false, multiOnly: false });
+    });
+    signalGroup.appendChild(b);
+    return b;
+  });
+  const pulseMeta = el('div', 'xb-pulse-meta');
+  signalBar.append(signalGroup, pulseMeta);
+  const tabsBar = hub.querySelector('.xb-tabs-bar');
+  if (tabsBar) tabsBar.after(signalBar);
+
+  function crossBoardMap(data) {
+    const map = new Map();
+    if (!data?.lists) return map;
+    for (const key of ['speed', 'views', 'small', 'rising', 'overseas', 'articles', 'creators']) {
+      for (const row of data.lists[key] || []) {
+        if (!row?.url) continue;
+        try {
+          const p = new URL(row.url).pathname;
+          map.set(p, (map.get(p) || 0) + 1);
+        } catch {}
+      }
+    }
+    return map;
+  }
+
   function updateFilters() {
     const list = state.data?.lists?.[state.active] || [];
     filterMenu.hidden = state.active === 'creators';
@@ -262,15 +318,27 @@
       btn.hidden = type !== 'all' && !list.some(row => mediaOf(row) === type);
     });
     sortBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.sortBy === state.sortBy)));
-    const count = Number(state.mediaFilter !== 'all') + Number(state.sortBy !== 'default');
+    const count = Number(state.mediaFilter !== 'all') + Number(state.sortBy !== 'default') + Number(Boolean(state.multiOnly));
     filterCount.hidden = !count;
     filterCount.textContent = String(count);
+
+    const activeSignal = state.multiOnly ? 'multi'
+      : state.mediaFilter === 'video' ? 'video'
+      : state.sortBy === 'bookmark' ? 'saves'
+      : state.sortBy === 'ratio' ? 'ratio'
+      : (state.mediaFilter === 'all' && state.sortBy === 'default') ? 'all' : '';
+    signalBtns.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.signal === activeSignal));
+      if (btn.dataset.signal === 'video') btn.hidden = !list.some(r => mediaOf(r) === 'video');
+      if (btn.dataset.signal === 'ratio') btn.hidden = state.active === 'articles';
+    });
   }
 
-  function changeFilters({ mediaFilter = 'all', sortBy = 'default', ascending = false } = {}) {
+  function changeFilters({ mediaFilter = 'all', sortBy = 'default', ascending = false, multiOnly = false } = {}) {
     state.ascending = ascending;
     state.mediaFilter = mediaFilter;
     state.sortBy = sortBy;
+    state.multiOnly = Boolean(multiOnly);
     state.page = 1;
     renderMainTable();
   }
@@ -362,7 +430,7 @@
     return NaN;
   }
 
-  function boardRows({ data, active, query, mediaFilter, sortBy, ascending }) {
+  function boardRows({ data, active, query, mediaFilter, sortBy, ascending, multiOnly, crossCounts }) {
     let rows = (data?.lists?.[active] || []).slice();
     const q = query.normalize('NFKC').trim().toLowerCase();
     if (q) {
@@ -374,6 +442,13 @@
     }
     if (mediaFilter !== 'all' && active !== 'creators') {
       rows = rows.filter(r => mediaOf(r) === mediaFilter);
+    }
+    if (multiOnly) {
+      const map = crossCounts || crossBoardMap(data);
+      rows = rows.filter(r => {
+        try { return (map.get(new URL(r.url).pathname) || 0) >= 2; }
+        catch { return false; }
+      });
     }
     if (sortBy !== 'default') {
       rows.sort((a, b) => {
@@ -497,6 +572,7 @@
     rail.classList.toggle('is-short', count <= 7);
     rail.classList.toggle('is-compact', count <= 4 || state.active === 'creators');
     const summary = [];
+    if (state.multiOnly) summary.push(t('跨榜热帖', 'Multi-board'));
     if (state.mediaFilter !== 'all') summary.push(mediaLabels[state.mediaFilter]);
     if (state.sortBy !== 'default') summary.push(labels[state.sortBy] + (state.ascending ? ' ↑' : ' ↓'));
     results.parentElement.hidden = !(query || summary.length);
@@ -505,7 +581,7 @@
     for (const tab of tabs) {
       const badge = tab.querySelector('span');
       badge.hidden = !query;
-      badge.textContent = query ? boardRows({ ...state, active:tab.dataset.board, mediaFilter:'all', sortBy:'default' }).length : '';
+      badge.textContent = query ? boardRows({ ...state, active:tab.dataset.board, mediaFilter:'all', sortBy:'default', multiOnly:false }).length : '';
     }
     syncTabEdges();
   }
@@ -524,13 +600,30 @@
     titleEl.textContent = isZh ? meta.zhTitle : meta.enTitle;
     noteEl.textContent = state.sortBy === 'default' ? t(meta.zhNote, meta.enNote) :
       labels[state.sortBy] + ' · ' + (state.ascending ? t('升序','Ascending') : t('降序','Descending'));
-    const rows = boardRows(state);
+    const crossCounts = crossBoardMap(state.data);
+    const rows = boardRows({ ...state, crossCounts });
     const visibleRows = paginate(rows);
     renderResults(rows.length);
     renderInsights();
     const metrics = columns[key].slice();
     if (state.sortBy !== 'default' && !metrics.includes(state.sortBy)) metrics.splice(0, 1, state.sortBy);
     const primary = state.sortBy === 'default' ? metrics[0] : state.sortBy;
+
+    // Update telemetry bar with board median and peak
+    signalBar.hidden = key === 'creators' || !rows.length;
+    if (!signalBar.hidden) {
+      const vals = rows.map(r => metricValue(r, primary)).filter(Number.isFinite).sort((a, b) => a - b);
+      if (vals.length) {
+        const med = (vals[Math.floor((vals.length - 1) / 2)] + vals[Math.floor(vals.length / 2)]) / 2;
+        const peak = vals[vals.length - 1];
+        const fmtPulse = (v) => primary === 'ratio' ? fmtRatio(v) : primary === 'bookmark' ? v.toFixed(2) + '%' : fmtCompact(v);
+        pulseMeta.textContent = isZh
+          ? `中位 ${fmtPulse(med)} · 榜首 ${fmtPulse(peak)}`
+          : `Median ${fmtPulse(med)} · Peak ${fmtPulse(peak)}`;
+      } else {
+        pulseMeta.textContent = '';
+      }
+    }
     const sorted = state.sortBy !== 'default' || rows.every((row, i) => !i ||
       metricValue(rows[i - 1], primary) >= metricValue(row, primary));
     tableHead.parentElement.classList.toggle('is-small', key === 'small');
@@ -589,7 +682,17 @@
 
       const tdPost = el('td', 'xb-post-cell');
       const flex = el('div', 'xb-row-flex');
-      flex.appendChild(buildThumb(row, key));
+      const openInspect = () => {
+        if (window.XPilotInspector?.open) {
+          window.XPilotInspector.open({
+            rows: visibleRows,
+            index: idx,
+            boardKey: key,
+            data: state.data,
+          });
+        }
+      };
+      flex.appendChild(buildThumb(row, key, openInspect));
 
       const info = el('div', 'xb-post-info');
       const a = el('a', 'xb-post-link', row.title);
@@ -613,7 +716,20 @@
       const who = row.handle || row.author || '';
       if (who) sub.appendChild(el('span', '', who));
       if (row.createdAt) sub.appendChild(el('span', '', fmtRelativeTime(row.createdAt)));
+      try {
+        const cc = crossCounts.get(new URL(row.url).pathname) || 0;
+        if (cc >= 2) sub.appendChild(el('span', 'xb-cross-pill', isZh ? `跨 ${cc} 榜` : `${cc} boards`));
+      } catch {}
       if (row.search) sub.appendChild(el('span', '', isZh ? 'X 搜索直达' : 'X search'));
+      const peek = el('button', 'xb-peek', t('速览', 'Peek'));
+      peek.type = 'button';
+      peek.setAttribute('aria-label', t('速览原帖与数据拆解 · ', 'Inspect post & metrics · ') + row.title.slice(0, 40));
+      peek.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openInspect();
+      });
+      sub.append(peek);
       const status = row.url.match(/\/status\/(\d{1,22})(?:[/?#]|$)/);
       if (status && key !== 'creators') {
         const write = el('a', 'xb-draft', t('写草稿','Draft'));
@@ -670,17 +786,19 @@
 
       const av = el('span', 'xb-creator-av');
       const avUrl = safeTwimg(row.avatar);
-      const initial = [...(row.title || 'X')][0] || 'X';
+      const initial = [...(row.title.replace(/^@/, '') || 'X')][0] || 'X';
+      const initSpan = el('span', '', initial);
+      av.appendChild(initSpan);
       if (avUrl) {
         const img = document.createElement('img');
-        img.src = avUrl;
         img.alt = '';
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { av.textContent = initial; };
+        img.hidden = true;
+        img.onload = () => { img.hidden = false; initSpan.hidden = true; };
+        img.onerror = () => { img.remove(); };
+        img.src = avUrl;
         av.appendChild(img);
-      } else {
-        av.textContent = initial;
       }
       a.appendChild(av);
 
@@ -785,6 +903,22 @@
         card.append(cover, body);
         const article = el('article','xb-article');
         article.append(card);
+        const artPeek = el('button', 'xb-art-peek', t('速览', 'Peek'));
+        artPeek.type = 'button';
+        artPeek.setAttribute('aria-label', t('速览长文摘要与数据 · ', 'Inspect article & metrics · ') + row.title.slice(0, 40));
+        artPeek.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.XPilotInspector?.open) {
+            window.XPilotInspector.open({
+              rows: items,
+              index: idx,
+              boardKey: 'articles',
+              data: state.data,
+            });
+          }
+        });
+        article.append(artPeek);
         const save = saveButton(row, 'articles');
         if (save) article.append(save);
         artGrid.appendChild(article);
@@ -966,6 +1100,7 @@
       }
     }
     state.data = data;
+    window.__xpBoardsData = data;
     renderMainTable();
     renderCreatorsRail();
     renderArticlesGallery();

@@ -54,6 +54,8 @@ for (const lang of ['zh', 'en']) {
     assert.match(text('eta'), lang === 'zh' ? /第 50 天/ : /day 50/);
     assert.match(text('status'), /80/);
     assert.equal(text('biweekly'), '—');
+    assert.match(fields.chart.innerHTML, /<svg viewBox="0 0 640 176"/);
+    assert.match(fields.chart.innerHTML, /500k/);
     assert.equal(events.length, 0);
 
     preset('plateau');
