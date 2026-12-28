@@ -205,6 +205,13 @@ function cleanPublicLocation(route) {
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
       x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
       bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
       claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],

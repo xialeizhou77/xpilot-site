@@ -125,6 +125,9 @@ async function interactiveBoard(page, home, zh) {
 }
 
 async function tools(page, home, zh) {
+  await page.goto(home + 'tools/ai-watermark-cleaner/');
+  await page.waitForURL(home + 'tools/');
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), home + 'tools/');
   await open(page, home + 'extension/', zh);
   const listing = new URL(await page.locator('.install-guide .seo-hero a.tool-btn').getAttribute('href'));
   assert.equal(listing.origin, 'https://chromewebstore.google.com');
@@ -189,7 +192,9 @@ async function run(browser, lang, width, enabled) {
       await tools(page, home, zh);
       summary = 'filter, saves, cross-board anchors, draft reference, install guide, character count and search builder';
     } else {
-      summary = 'without JS, ' + await staticBoards(page, home, zh) + ' ranked entries on seven boards';
+      await page.goto(home + 'tools/x-payout-calculator/');
+      await page.waitForURL(home + 'tools/');
+      summary = 'without JS, retired-tool redirect and ' + await staticBoards(page, home, zh) + ' ranked entries on seven boards';
     }
     assert.deepEqual(errors, []);
     console.log('PASS',lang,width,summary);

@@ -59,6 +59,15 @@ function renderSearchBuilderPage(lang) {
     ['indie_pain',t('用户求推荐','Product requests')],
     ['pure_alpha',t('无外链复盘帖','Playbooks without links')],
   ];
+  const operators = [
+    ['from:username', t('只看指定博主发出的推文（不含 @ 符号）', 'Posts authored by a specific account (without @)'), 'from:NASA since:2024-04-08 until:2024-04-09'],
+    ['"exact phrase"', t('精确匹配连续短语，避免关键词被拆散', 'Match an exact contiguous phrase in order'), '"build in public" min_faves:100'],
+    ['A OR B / -word', t('OR 表示任一命中（必须大写）；减号排除指定词', 'OR matches either term (uppercase); minus excludes a word'), '(AI OR LLM) -giveaway -promo'],
+    ['since: / until:', t('按 UTC 日期范围检索：since 包含当天，until 不包含当天', 'UTC date range: since is inclusive, until is exclusive'), 'since:2026-12-01 until:2026-12-28'],
+    ['min_faves: / min_retweets: / min_replies:', t('按最低点赞、转帖或回复数过滤，快速筛出高互动爆款', 'Filter by minimum likes, reposts or replies to surface high-engagement posts'), 'min_faves:200 min_retweets:20'],
+    ['filter:media / -filter:replies / -filter:retweets / -filter:links', t('限定仅看图文视频，或排除回复、转帖与含外链的帖子', 'Keep media posts only, or exclude replies, reposts and external links'), 'filter:media -filter:replies -filter:retweets'],
+    ['lang:zh / lang:en', t('按推文语言筛选，适合单独查看中文区或英文区讨论', 'Filter posts by language code (e.g. zh, en, ja, ko)'), t('独立开发 lang:zh min_faves:50', '"indie hacker" lang:en min_faves:50')],
+  ];
   const input = (id,label,placeholder = '',type = 'text') => `<div class="tool-field">
             <label for="sb-${id}">${S.esc(label)}</label>
             <input id="sb-${id}" class="tool-input" type="${type}" autocomplete="off"${type === 'number' ? ' min="0" step="1" inputmode="numeric"' : ''}${placeholder ? ' placeholder="' + S.esc(placeholder) + '"' : ''}>
@@ -125,6 +134,30 @@ ${S.renderHeader({ lang,basePath,campaign:'tool_search_builder_nav_'+lang })}
             <p id="sb-toast" role="status"></p>
             <p class="sb-note">${t('指令在本地生成。打开结果时，搜索词会发送给 X，查看结果需登录 X。','Queries are built locally. Opening results sends your search to X. Sign in to X to view results.')}</p>
           </aside>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="sb-operators">
+        <h2 id="sb-operators">${t('X（推特）高级搜索常用语法速查表', 'X (Twitter) advanced search operator cheatsheet')}</h2>
+        <p>${t('所有条件都可直接用空格串联，无需背诵完整语法。下表汇总最常用的 7 类 X 搜索操作符，既可在上方生成器勾选生成，也可直接复制到 X 搜索框。',
+          'Combine any operators with spaces in the X search box. Use this quick reference alongside the interactive builder above.')}</p>
+        <div tabindex="0" role="region" aria-labelledby="sb-op-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: '${t('作用说明', 'What it filters')}'; --col-3: '${t('指令示例', 'Example query')}'">
+            <caption id="sb-op-caption">${t('推特高级搜索操作符对照表', 'Common X advanced search operators and examples')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">${t('搜索语法', 'Operator')}</th>
+                <th scope="col" class="is-xp">${t('作用说明', 'What it filters')}</th>
+                <th scope="col">${t('示例', 'Example')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${operators.map(([op, desc, ex]) => `<tr>
+                <th scope="row"><code>${S.esc(op)}</code></th>
+                <td class="is-xp">${S.esc(desc)}</td>
+                <td><code>${S.esc(ex)}</code></td>
+              </tr>`).join('\n              ')}
+            </tbody>
+          </table>
         </div>
       </section>
       <section class="seo-content-sec" aria-labelledby="sb-examples">

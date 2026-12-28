@@ -37,20 +37,71 @@ function buildCssBundle() {
 
 // Editorial dates change only with the main content. Reading the snapshot
 // date here keeps repeated builds deterministic, even on a new checkout.
-const reportDate = [new Date(snapshot.at).toISOString().slice(0, 10), '2026-12-27'].sort().at(-1);
+const reportDate = [new Date(snapshot.at).toISOString().slice(0, 10), '2026-12-28'].sort().at(-1);
 function route(basePath, render, lastmod) {
   const zhOut = basePath.slice(1) + (basePath.endsWith('/') ? 'index.html' : '');
   return { basePath, zhOut, enOut: 'en/' + zhOut, render, lastmod };
 }
+
+function redirectRoute(basePath, targetBasePath) {
+  const zhOut = basePath.slice(1) + (basePath.endsWith('/') ? 'index.html' : '');
+  const pair = S.routePair(targetBasePath);
+  return {
+    basePath,
+    targetBasePath,
+    zhOut,
+    enOut: 'en/' + zhOut,
+    zhPath: pair.zhPath,
+    enPath: pair.enPath,
+    zhUrl: pair.zhUrl,
+    enUrl: pair.enUrl,
+  };
+}
+
+function renderRedirectPage(lang, r) {
+  const isZh = lang === 'zh';
+  const targetPath = isZh ? r.zhPath : r.enPath;
+  const targetUrl = isZh ? r.zhUrl : r.enUrl;
+  const title = isZh ? '正在跳转至 XPilot 工具目录…' : 'Redirecting to XPilot Tools Directory…';
+  const body = isZh
+    ? `该独立工具页已整合，正在跳转至 <a href="${S.esc(targetPath)}">XPilot X 工具与插件导航</a>…`
+    : `This standalone tool has moved. Redirecting to <a href="${S.esc(targetPath)}">XPilot X Tools &amp; Extensions Directory</a>…`;
+  return `<!DOCTYPE html>
+<html lang="${isZh ? 'zh-CN' : 'en'}">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>${S.esc(title)}</title>
+  <link rel="canonical" href="${S.esc(targetUrl)}">
+  <meta http-equiv="refresh" content="0; url=${S.esc(targetUrl)}">
+  <link rel="icon" href="/favicon.ico?v=flight1" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=flight1">
+  <script>(function(){var u=${JSON.stringify(targetPath)};try{var s=new URLSearchParams(location.search),k=new URLSearchParams();s.forEach(function(v,p){if(/^utm_(source|medium|campaign|content|id)$/.test(p)&&/^[a-z][a-z0-9 _.-]{0,39}$/i.test(v)&&!/\\d{8}/.test(v))k.set(p,v)});if(k.toString())u+='?'+k.toString()}catch(e){}location.replace(u);})();</script>
+</head>
+<body>
+  <p>${body}</p>
+</body>
+</html>
+`;
+}
+
+const RETIRED_REDIRECTS = [
+  redirectRoute('/tools/ai-watermark-cleaner/', '/tools/'),
+  redirectRoute('/tools/x-bio-studio/', '/tools/'),
+  redirectRoute('/tools/x-payout-calculator/', '/tools/'),
+  redirectRoute('/tools/x-topic-cards/', '/tools/'),
+];
 
 const ROUTES = [
   route('/', HomeLegal.renderHomePage, reportDate),
   route('/extension/', require('./pages-extension').renderExtensionPage, '2026-12-27'),
   route('/features/x-trend-finder/', ToolsVs.renderTrendFinderPage, '2026-12-27'),
   route('/studio/', require('./studio').render, '2026-12-27'),
-  route('/tools/', ToolsExtra.renderToolsDirectoryPage, '2026-12-27'),
-  route('/tools/x-search-builder/', require('./pages-search-builder').renderSearchBuilderPage, '2026-12-27'),
-  route('/tools/x-post-checker/', require('./pages-post-checker').renderPostCheckerPage, '2026-12-27'),
+  route('/tools/', ToolsExtra.renderToolsDirectoryPage, '2026-12-28'),
+  route('/tools/x-search-builder/', require('./pages-search-builder').renderSearchBuilderPage, '2026-12-28'),
+  route('/tools/x-post-checker/', require('./pages-post-checker').renderPostCheckerPage, '2026-12-28'),
   ...Reports.keys.map(key => route(Reports.boardPath(key), lang => Reports.renderBoardPage(lang, key, snapshot), reportDate)),
   route('/vs/twemex/', ToolsVs.renderVsTwemexPage, '2026-12-26'),
   route('/vs/typefully-tweethunter/', ToolsVs.renderVsTypefullyTweetHunterPage, '2026-12-26'),
@@ -94,12 +145,16 @@ function main() {
   }
   writeRel('404.html', HomeLegal.render404Page());
   pageCount += 1;
+  for (const r of RETIRED_REDIRECTS) {
+    writeRel(r.zhOut, renderRedirectPage('zh', r));
+    writeRel(r.enOut, renderRedirectPage('en', r));
+  }
   buildSitemap();
-  console.log(`[SEO BUILD] Generated site.bundle.css, ${pageCount} static HTML pages (${ROUTES.length} zh-CN + ${ROUTES.length} en + 404.html), and sitemap.xml (${ROUTES.length * 2} URLs).`);
+  console.log(`[SEO BUILD] Generated site.bundle.css, ${pageCount} static HTML pages (${ROUTES.length} zh-CN + ${ROUTES.length} en + 404.html), ${RETIRED_REDIRECTS.length * 2} legacy redirect stubs, and sitemap.xml (${ROUTES.length * 2} URLs).`);
 }
 
 if (require.main === module) {
   main();
 }
 
-module.exports = { ROUTES, main };
+module.exports = { ROUTES, RETIRED_REDIRECTS, main };

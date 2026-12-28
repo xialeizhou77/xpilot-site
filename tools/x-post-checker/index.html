@@ -27,6 +27,13 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
       x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
       bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
       claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
@@ -223,10 +230,49 @@
       </section>
 
       <section class="seo-content-sec pc-guide" aria-labelledby="pc-rules">
-        <h2 id="pc-rules">推文字数怎么算？</h2>
-        <p>一个英文字母、数字或空格计 1，一个汉字或组合表情计 2，每个识别到的网址计 23。 <a href="https://docs.x.com/fundamentals/counting-characters">查看 X 官方计数规则 ↗</a></p>
+        <h2 id="pc-rules">推文字数怎么算？280 加权字符对照表</h2>
+        <p>一个英文字母、数字或空格计 1，一个汉字或组合表情计 2，每个识别到的网址计 23。 <a href="https://docs.x.com/fundamentals/counting-characters" target="_blank" rel="noopener noreferrer">查看 X 官方计数规则 ↗</a></p>
+        <div tabindex="0" role="region" aria-labelledby="pc-weight-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: 'X 加权计分'; --col-3: '280 上限说明'">
+            <caption id="pc-weight-caption">X（推特）普通帖子 280 加权字符计算规则与实算对照</caption>
+            <thead>
+              <tr>
+                <th scope="col">内容类型</th>
+                <th scope="col" class="is-xp">加权长度</th>
+                <th scope="col">上限与说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">英文字母、数字、半角标点与空格</th>
+                <td class="is-xp">计 1 个加权字符</td>
+                <td>纯英文最多可写 280 个字符</td>
+              </tr>
+              <tr>
+                <th scope="row">汉字、全角标点、日韩文字（CJK）</th>
+                <td class="is-xp">计 2 个加权字符</td>
+                <td>纯汉字最多可写 140 个汉字</td>
+              </tr>
+              <tr>
+                <th scope="row">单个 Emoji 或组合表情（如 👨‍👩‍👧‍👦）</th>
+                <td class="is-xp">每个表情计 2 个加权字符</td>
+                <td>不按底层码点叠加，整体按 2 计</td>
+              </tr>
+              <tr>
+                <th scope="row">识别到的任意网址（自动经 t.co 转换）</th>
+                <td class="is-xp">固定计 23 个加权字符</td>
+                <td>无论原链接多短或多长均按 23 计；两侧空格另计</td>
+              </tr>
+              <tr>
+                <th scope="row">实算示例：中英/链接混排</th>
+                <td class="is-xp">3 个汉字(6) + 1 空格(1) + 1 链接(23) = 30</td>
+                <td>剩余 250 / 280（对应「链接示例」）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p><samp>周五见 https://example.com</samp> 这条推文有 3 个汉字、1 个空格和 1 个链接，共计 6 + 1 + 23 = 30，还剩 250。</p>
-        <p>写作参考分根据篇幅、外链、标签、段落和常见套话给出编辑建议，无法预测推文曝光。</p>
+        <p>写作参考分根据篇幅、外链、标签、段落和常见套话给出编辑建议，无法预测推文曝光。内容超过 280 加权字符时，可以直接前往<a href="/studio/#write">XPilot 创作台长帖分段</a>自动拆成多条编号串推。</p>
       </section>
       <section class="seo-cta-banner">
         <h2>在 X 发帖框里检查字数</h2>
@@ -254,7 +300,7 @@
           </details>
         </div>
       </section>
-      <p class="pc-more"><a href="/tools/x-search-builder/">想参考同类推文？试试推特高级搜索工具 →</a></p>
+      <p class="pc-more"><a href="/tools/x-search-builder/">想参考同类推文？试试推特高级搜索工具 →</a> · <a href="/studio/#write">超过 280 字？去创作台自动分帖 →</a> · <a href="/tools/">浏览全部 40 款 X 工具 →</a></p>
     </div>
   </main>
   <footer>

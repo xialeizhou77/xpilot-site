@@ -268,9 +268,17 @@ ${S.renderHeader({ lang, basePath, campaign:'board_' + key + '_' + lang })}
           <a href="${prefix}/#boards">${t('查看最新热榜', 'Browse live boards')} →</a>
           <a href="${prefix}/features/x-trend-finder/">${t('比较两条推文的流速', 'Compare hourly views')} →</a>
           <a href="${prefix}/tools/x-search-builder/">${t('按博主和日期查推文', 'Search by author and date')} →</a>
-          <a href="${prefix}/extension/">${t('安装 XPilot 插件', 'Install XPilot')} →</a>
+          <a href="${prefix}/tools/">${t('40 款 X 工具导航', '40 X tools directory')} →</a>
+          <a href="${prefix}/extension/">${t('插件安装指南', 'Extension setup guide')} →</a>
         </div>
       </section>
+${S.renderCtaBanner(
+    lang,
+    'board_' + key + '_cta_' + lang,
+    t('在 X 信息流里直接看每小时浏览量', 'See live views per hour directly inside X'),
+    t('安装 XPilot Chrome 插件后，刷推时即可查看每小时流速、博主近 7 天热门原创、关键词巡检与原生排期。免费试用 7 天，无需绑卡。',
+      'Install the XPilot Chrome extension to view hourly velocity badges right in your X feed, check 7-day creator top posts, monitor keywords and schedule posts. 7-day free trial, no card required.')
+  )}
     </div>
   </main>
 ${S.renderFooter(lang)}

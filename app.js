@@ -40,10 +40,10 @@
 
   // Keep only the first identifiable source in this tab. No account identifiers,
   // raw query strings, click IDs or free text enter storage or order metadata.
-  const recognizedSources = new Set('v2ex reddit linuxdo github x google bing chatgpt perplexity claude gemini copilot producthunt hackernews indiehackers extension direct other'.split(' '));
+  const recognizedSources = new Set('v2ex reddit linuxdo github juejin zhihu sspai sideprojectors peerpush uneed launchingnext alternative_me alternativeto saashub ezindie neewp extpose crxsoso ruanyf openlaunch awesomeindie soloxin startupbase x google bing chatgpt perplexity claude gemini copilot producthunt hackernews indiehackers extension direct other'.split(' '));
   function readSource() {
     const media = ['organic', 'referral', 'social', 'community', 'extension', 'email', 'ai', 'direct', 'other'];
-    const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh'];
+    const campaigns = ['launch_202612', 'create_launch', 'pinned_202612', 'repo_site', 'xpilot_site', 'xpilot_site_zh', 'backlinks', 'backlinks_202612', 'backlinks_202701', 'awesome_list', 'directory'];
     const validLanding = path => typeof path === 'string' && /^[/]((en[/])?(pricing[/]|studio[/]|extension[/]|boards[/](speed|views|small|rising|overseas|articles|creators)[/]|features[/]x-trend-finder[/]|tools[/]((x-search-builder|x-post-checker)[/])?|vs[/](twemex|typefully-tweethunter)[/]|(terms|privacy|refund)[.]html)?|account[/])$/.test(path);
     const storeKey = 'xp_entry_v1';
     let prior;

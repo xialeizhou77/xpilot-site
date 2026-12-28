@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { ROUTES } = require('../scripts/build-seo');
+const { ROUTES, RETIRED_REDIRECTS } = require('../scripts/build-seo');
 const { logo } = require('../scripts/seo-shared');
 const root = path.resolve(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -13,11 +13,12 @@ const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 test('Every published document has the same icon and header mark', () => {
   const pages = new Set(ROUTES.flatMap(r => [r.zhOut, r.enOut]));
   for (const file of ['account/index.html', 'admin/index.html', 'success.html', '404.html']) pages.add(file);
+  const redirects = new Set(RETIRED_REDIRECTS.flatMap(r => [r.zhOut, r.enOut]));
   // Catch new standalone entry points even when they are outside the SEO manifest.
   const all = fs.readdirSync(root, { recursive: true })
     .map(file => file.split(path.sep).join('/'))
     .filter(file => file.endsWith('.html') && !/^(?:node_modules|tests|scripts|\.git)\//.test(file));
-  assert.deepEqual(pages, new Set(all));
+  assert.deepEqual(new Set([...pages, ...redirects]), new Set(all));
   assert.ok(read('site.bundle.css').includes(read('editorial.css').trim()));
   for (const rel of pages) {
     const html = read(rel);

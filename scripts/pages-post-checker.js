@@ -49,6 +49,13 @@ function renderPostCheckerPage(lang) {
       S.breadcrumbNode(crumbs), S.faqNode(faqs),
     ],
   });
+  const weightRows = [
+    [t('英文字母、数字、半角标点与空格', 'English letters, digits, ASCII punctuation & spaces'), t('计 1 个加权字符', '1 weighted char'), t('纯英文最多可写 280 个字符', 'Up to 280 characters')],
+    [t('汉字、全角标点、日韩文字（CJK）', 'Chinese, Japanese & Korean (CJK) characters'), t('计 2 个加权字符', '2 weighted chars'), t('纯汉字最多可写 140 个汉字', 'Up to 140 CJK characters')],
+    [t('单个 Emoji 或组合表情（如 👨‍👩‍👧‍👦）', 'Standard or ZWJ emoji sequences'), t('每个表情计 2 个加权字符', '2 weighted chars each'), t('不按底层码点叠加，整体按 2 计', 'Counted as 2 regardless of code points')],
+    [t('识别到的任意网址（自动经 t.co 转换）', 'Any recognized URL (wrapped via t.co)'), t('固定计 23 个加权字符', 'Fixed 23 weighted chars'), t('无论原链接多短或多长均按 23 计；两侧空格另计', 'Same 23-char weight for short or long URLs; spaces count separately')],
+    [t('实算示例：中英/链接混排', 'Worked example: text + URL'), t('3 个汉字(6) + 1 空格(1) + 1 链接(23) = 30', '12 letters(12) + 3 spaces(3) + 1 URL(23) = 38'), t('剩余 250 / 280（对应「链接示例」）', '242 / 280 remaining (matches “Link example”)')],
+  ];
   return `${head}
 <body class="seo-page">
 ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
@@ -108,10 +115,29 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
       </section>
 
       <section class="seo-content-sec pc-guide" aria-labelledby="pc-rules">
-        <h2 id="pc-rules">${t('推文字数怎么算？', 'How does X count characters?')}</h2>
-        <p>${t('一个英文字母、数字或空格计 1，一个汉字或组合表情计 2，每个识别到的网址计 23。', 'An English letter, digit or space counts as 1. A Chinese character or an emoji sequence counts as 2. Each recognized URL counts as 23.')} <a href="https://docs.x.com/fundamentals/counting-characters">${t('查看 X 官方计数规则 ↗', 'Read the official X counting rules ↗')}</a></p>
+        <h2 id="pc-rules">${t('推文字数怎么算？280 加权字符对照表', 'How does X count characters? 280 weighted length reference')}</h2>
+        <p>${t('一个英文字母、数字或空格计 1，一个汉字或组合表情计 2，每个识别到的网址计 23。', 'An English letter, digit or space counts as 1. A Chinese character or an emoji sequence counts as 2. Each recognized URL counts as 23.')} <a href="https://docs.x.com/fundamentals/counting-characters" target="_blank" rel="noopener noreferrer">${t('查看 X 官方计数规则 ↗', 'Read the official X counting rules ↗')}</a></p>
+        <div tabindex="0" role="region" aria-labelledby="pc-weight-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: '${t('X 加权计分', 'Weight')}'; --col-3: '${t('280 上限说明', 'Limit notes')}'">
+            <caption id="pc-weight-caption">${t('X（推特）普通帖子 280 加权字符计算规则与实算对照', 'X standard post 280 weighted character rules and worked example')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">${t('内容类型', 'Content type')}</th>
+                <th scope="col" class="is-xp">${t('加权长度', 'Weighted count')}</th>
+                <th scope="col">${t('上限与说明', 'Limit & notes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${weightRows.map(([kind, weight, note]) => `<tr>
+                <th scope="row">${S.esc(kind)}</th>
+                <td class="is-xp">${S.esc(weight)}</td>
+                <td>${S.esc(note)}</td>
+              </tr>`).join('\n              ')}
+            </tbody>
+          </table>
+        </div>
         <p><samp>${short}</samp> ${t('这条推文有 3 个汉字、1 个空格和 1 个链接，共计 6 + 1 + 23 = 30，还剩 250。', 'This example uses 12 letters, 3 spaces and one link. That adds up to 12 + 3 + 23 = 38, leaving 242.')}</p>
-        <p>${t('写作参考分根据篇幅、外链、标签、段落和常见套话给出编辑建议，无法预测推文曝光。', 'The writing score reflects editing suggestions on length, links, hashtags, paragraphs and stock phrases. It cannot predict reach.')}</p>
+        <p>${t('写作参考分根据篇幅、外链、标签、段落和常见套话给出编辑建议，无法预测推文曝光。内容超过 280 加权字符时，可以直接前往', 'The writing score reflects editing suggestions on length, links, hashtags, paragraphs and stock phrases. It cannot predict reach. If your draft exceeds 280 characters, open ')}<a href="${home}studio/#write">${t('XPilot 创作台长帖分段', 'XPilot Creator Studio to split it into a thread')}</a>${t('自动拆成多条编号串推。', '.')}</p>
       </section>
       <section class="seo-cta-banner">
         <h2>${t('在 X 发帖框里检查字数', 'Count characters while writing on X')}</h2>
@@ -119,7 +145,7 @@ ${S.renderHeader({ lang, basePath, campaign: 'tool_post_checker_' + lang })}
         <a class="btn primary" href="${home}extension/">${t('查看插件安装指南 →', 'Set up XPilot for Chrome →')}</a>
       </section>
 ${S.renderFaqBox(lang, faqs)}
-      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a></p>
+      <p class="pc-more"><a href="${home}tools/x-search-builder/">${t('想参考同类推文？试试推特高级搜索工具 →', 'Find related posts with the X advanced search builder →')}</a> · <a href="${home}studio/#write">${t('超过 280 字？去创作台自动分帖 →', 'Over 280 characters? Split into a thread in Studio →')}</a> · <a href="${home}tools/">${t('浏览全部 40 款 X 工具 →', 'Browse all 40 X tools →')}</a></p>
     </div>
   </main>
 ${S.renderFooter(lang)}

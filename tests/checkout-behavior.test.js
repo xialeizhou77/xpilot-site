@@ -363,3 +363,39 @@ test('No purchase from a return URL, account, disabled tracking, unconfirmed amo
   assert.deepEqual(reloaded.names(),['purchase']);
   assert.equal(storage.has('xp_pending_receipts_v1'),false);
 });
+
+test('Backlink directories and board CWS CTA clicks preserve attribution without leaking PII', () => {
+  const cases = [
+    ['https://link.juejin.cn/article/12345', 'juejin'],
+    ['https://www.sideprojectors.com/project/128813', 'sideprojectors'],
+    ['https://alternative.me/xpilot', 'alternative_me'],
+    ['https://www.alternativeto.net/software/xpilot/', 'alternativeto'],
+    ['https://www.saashub.com/xpilot', 'saashub'],
+  ];
+  for (const [referrer, expectedSource] of cases) {
+    const p = visit('/boards/speed/?utm_medium=referral&utm_campaign=backlinks_202612&email=secret@example.invalid', { referrer });
+    assert.deepEqual({ ...p.context.xpCheckoutContext.attribution }, {
+      source: expectedSource, medium: 'referral', campaign: 'backlinks_202612', landing: '/boards/speed/',
+    });
+    assert.doesNotMatch(p.location.href, /secret@example\.invalid/);
+    p.click(new Element({ href: 'https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=xpilot.one&utm_medium=seo&utm_campaign=board_speed_cta_zh' }));
+    const evt = p.events.find(e => e.name === 'cws_install_click');
+    assert.equal(evt.utm_campaign, 'board_speed_cta_zh');
+    assert.equal(evt.first_channel, expectedSource);
+    assert.equal(evt.first_landing, '/boards/speed/');
+  }
+
+  // Retired tool redirect stub preserves safe UTMs and strips PII query params
+  const stub = read('tools/x-payout-calculator/index.html');
+  const script = stub.match(/<script>([\s\S]*?)<\/script>/)[1];
+  let replaced = '';
+  const ctx = vm.createContext({
+    URLSearchParams,
+    location: {
+      search: '?utm_source=v2ex&utm_medium=referral&utm_campaign=backlinks_202612&email=leak@example.invalid&id=20261228',
+      replace(u) { replaced = u; },
+    },
+  });
+  vm.runInContext(script, ctx);
+  assert.equal(replaced, '/tools/?utm_source=v2ex&utm_medium=referral&utm_campaign=backlinks_202612');
+});

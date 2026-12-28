@@ -5,11 +5,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { ROUTES } = require('./build-seo');
+const { ROUTES, RETIRED_REDIRECTS } = require('./build-seo');
 const root = path.resolve(__dirname, '..');
 
 function publicFiles() {
   const pages = ['404.html', 'account/index.html', 'admin/index.html', 'success.html',
+    ...RETIRED_REDIRECTS.flatMap(({zhOut, enOut}) => [zhOut, enOut]),
     ...ROUTES.flatMap(({zhOut, enOut}) => [zhOut, enOut])];
   const files = new Set([...pages, '.nojekyll', 'CNAME', 'favicon.ico', 'llms.txt',
     'robots.txt', 'sitemap.xml', 'data/boards.json']);

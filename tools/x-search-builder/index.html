@@ -27,6 +27,13 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
       x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
       bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
       claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
@@ -262,6 +269,59 @@
             <p id="sb-toast" role="status"></p>
             <p class="sb-note">指令在本地生成。打开结果时，搜索词会发送给 X，查看结果需登录 X。</p>
           </aside>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="sb-operators">
+        <h2 id="sb-operators">X（推特）高级搜索常用语法速查表</h2>
+        <p>所有条件都可直接用空格串联，无需背诵完整语法。下表汇总最常用的 7 类 X 搜索操作符，既可在上方生成器勾选生成，也可直接复制到 X 搜索框。</p>
+        <div tabindex="0" role="region" aria-labelledby="sb-op-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: '作用说明'; --col-3: '指令示例'">
+            <caption id="sb-op-caption">推特高级搜索操作符对照表</caption>
+            <thead>
+              <tr>
+                <th scope="col">搜索语法</th>
+                <th scope="col" class="is-xp">作用说明</th>
+                <th scope="col">示例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>from:username</code></th>
+                <td class="is-xp">只看指定博主发出的推文（不含 @ 符号）</td>
+                <td><code>from:NASA since:2024-04-08 until:2024-04-09</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>&quot;exact phrase&quot;</code></th>
+                <td class="is-xp">精确匹配连续短语，避免关键词被拆散</td>
+                <td><code>&quot;build in public&quot; min_faves:100</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>A OR B / -word</code></th>
+                <td class="is-xp">OR 表示任一命中（必须大写）；减号排除指定词</td>
+                <td><code>(AI OR LLM) -giveaway -promo</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>since: / until:</code></th>
+                <td class="is-xp">按 UTC 日期范围检索：since 包含当天，until 不包含当天</td>
+                <td><code>since:2026-12-01 until:2026-12-28</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>min_faves: / min_retweets: / min_replies:</code></th>
+                <td class="is-xp">按最低点赞、转帖或回复数过滤，快速筛出高互动爆款</td>
+                <td><code>min_faves:200 min_retweets:20</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>filter:media / -filter:replies / -filter:retweets / -filter:links</code></th>
+                <td class="is-xp">限定仅看图文视频，或排除回复、转帖与含外链的帖子</td>
+                <td><code>filter:media -filter:replies -filter:retweets</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>lang:zh / lang:en</code></th>
+                <td class="is-xp">按推文语言筛选，适合单独查看中文区或英文区讨论</td>
+                <td><code>独立开发 lang:zh min_faves:50</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
       <section class="seo-content-sec" aria-labelledby="sb-examples">

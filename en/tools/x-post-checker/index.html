@@ -27,6 +27,13 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
       x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
       bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
       claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
@@ -223,10 +230,49 @@
       </section>
 
       <section class="seo-content-sec pc-guide" aria-labelledby="pc-rules">
-        <h2 id="pc-rules">How does X count characters?</h2>
-        <p>An English letter, digit or space counts as 1. A Chinese character or an emoji sequence counts as 2. Each recognized URL counts as 23. <a href="https://docs.x.com/fundamentals/counting-characters">Read the official X counting rules ↗</a></p>
+        <h2 id="pc-rules">How does X count characters? 280 weighted length reference</h2>
+        <p>An English letter, digit or space counts as 1. A Chinese character or an emoji sequence counts as 2. Each recognized URL counts as 23. <a href="https://docs.x.com/fundamentals/counting-characters" target="_blank" rel="noopener noreferrer">Read the official X counting rules ↗</a></p>
+        <div tabindex="0" role="region" aria-labelledby="pc-weight-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: 'Weight'; --col-3: 'Limit notes'">
+            <caption id="pc-weight-caption">X standard post 280 weighted character rules and worked example</caption>
+            <thead>
+              <tr>
+                <th scope="col">Content type</th>
+                <th scope="col" class="is-xp">Weighted count</th>
+                <th scope="col">Limit & notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">English letters, digits, ASCII punctuation &amp; spaces</th>
+                <td class="is-xp">1 weighted char</td>
+                <td>Up to 280 characters</td>
+              </tr>
+              <tr>
+                <th scope="row">Chinese, Japanese &amp; Korean (CJK) characters</th>
+                <td class="is-xp">2 weighted chars</td>
+                <td>Up to 140 CJK characters</td>
+              </tr>
+              <tr>
+                <th scope="row">Standard or ZWJ emoji sequences</th>
+                <td class="is-xp">2 weighted chars each</td>
+                <td>Counted as 2 regardless of code points</td>
+              </tr>
+              <tr>
+                <th scope="row">Any recognized URL (wrapped via t.co)</th>
+                <td class="is-xp">Fixed 23 weighted chars</td>
+                <td>Same 23-char weight for short or long URLs; spaces count separately</td>
+              </tr>
+              <tr>
+                <th scope="row">Worked example: text + URL</th>
+                <td class="is-xp">12 letters(12) + 3 spaces(3) + 1 URL(23) = 38</td>
+                <td>242 / 280 remaining (matches “Link example”)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p><samp>See you Friday https://example.com</samp> This example uses 12 letters, 3 spaces and one link. That adds up to 12 + 3 + 23 = 38, leaving 242.</p>
-        <p>The writing score reflects editing suggestions on length, links, hashtags, paragraphs and stock phrases. It cannot predict reach.</p>
+        <p>The writing score reflects editing suggestions on length, links, hashtags, paragraphs and stock phrases. It cannot predict reach. If your draft exceeds 280 characters, open <a href="/en/studio/#write">XPilot Creator Studio to split it into a thread</a>.</p>
       </section>
       <section class="seo-cta-banner">
         <h2>Count characters while writing on X</h2>
@@ -254,7 +300,7 @@
           </details>
         </div>
       </section>
-      <p class="pc-more"><a href="/en/tools/x-search-builder/">Find related posts with the X advanced search builder →</a></p>
+      <p class="pc-more"><a href="/en/tools/x-search-builder/">Find related posts with the X advanced search builder →</a> · <a href="/en/studio/#write">Over 280 characters? Split into a thread in Studio →</a> · <a href="/en/tools/">Browse all 40 X tools →</a></p>
     </div>
   </main>
   <footer>

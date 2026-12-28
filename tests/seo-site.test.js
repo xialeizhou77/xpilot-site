@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const { ROUTES } = require('../scripts/build-seo.js');
+const { ROUTES, RETIRED_REDIRECTS } = require('../scripts/build-seo.js');
 const Tools = require('../tools.js');
 
 function readRel(rel) {
@@ -24,7 +24,7 @@ test('1. Crawler infrastructure: robots.txt, sitemap.xml, llms.txt, favicon.ico,
   for (const bot of ['Googlebot', 'Bingbot', 'Baiduspider', 'OAI-SearchBot', 'GPTBot', 'PerplexityBot', 'ClaudeBot']) {
     assert.ok(robots.includes(`User-agent: ${bot}`), `robots.txt missing ${bot}`);
   }
-  for (const dis of ['Disallow: /admin/', 'Disallow: /account/', 'Disallow: /success.html']) {
+  for (const dis of ['Disallow: /admin/', 'Disallow: /account/', 'Disallow: /success.html', 'Disallow: /cdn-cgi/']) {
     assert.ok(robots.includes(dis), `robots.txt missing ${dis}`);
   }
   assert.ok(robots.includes('Sitemap: https://xpilot.one/sitemap.xml'));
@@ -228,13 +228,23 @@ test('3. Asset integrity, zero CLS dimensions, zero dead anchors, UTM attributio
   // 5. app.js must never overwrite documentElement.lang or [data-en][data-zh] on public SEO pages
   const appJs = readRel('app.js');
   assert.ok(appJs.includes('if (isNoindexUtility && radios.length)'));
+
+  // 6. All 7 bilingual board pages must include an in-page Chrome Web Store CTA banner
+  for (const key of ['speed', 'views', 'small', 'rising', 'overseas', 'articles', 'creators']) {
+    for (const pfx of ['', 'en/']) {
+      const lang = pfx ? 'en' : 'zh';
+      const boardHtml = readRel(`${pfx}boards/${key}/index.html`);
+      assert.ok(boardHtml.includes(`utm_campaign=board_${key}_cta_${lang}`), `${pfx}boards/${key}/ missing contextual CWS CTA banner`);
+    }
+  }
 });
 
-test('4. Retired standalone tools have no generated pages, public links or discovery entries', () => {
+test('4. Retired standalone tools emit clean permanent redirect stubs to /tools/ without public links or discovery entries', () => {
   const retired = [
     'x-payout-calculator',
     'ai-watermark-cleaner', 'x-bio-studio', 'x-topic-cards',
   ];
+  assert.equal(RETIRED_REDIRECTS.length, retired.length);
   const publicPages = [...ROUTES.flatMap((r) => [r.zhOut, r.enOut]), '404.html'];
   assert.equal(publicPages.length, 41, 'expected 20 bilingual routes and the 404 page');
   for (const slug of ['x-search-builder','x-post-checker']) {
@@ -247,7 +257,20 @@ test('4. Retired standalone tools have no generated pages, public links or disco
   for (const slug of retired) {
     for (const prefix of ['/', '/en/']) {
       const route = `${prefix}tools/${slug}/`;
-      assert.ok(!fs.existsSync(resolveRouteToFile(route)), `retired page still published at ${route}`);
+      const targetPath = `${prefix}tools/`;
+      const targetUrl = `https://xpilot.one${targetPath}`;
+      const file = resolveRouteToFile(route);
+      assert.ok(fs.existsSync(file), `missing redirect stub for retired route ${route}`);
+      const html = fs.readFileSync(file, 'utf8');
+      assert.match(html, new RegExp(`^<!DOCTYPE html>\\s*<html lang="${prefix === '/' ? 'zh-CN' : 'en'}">`));
+      assert.ok(html.includes(`<link rel="canonical" href="${targetUrl}">`), `${route} wrong canonical`);
+      assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${targetUrl}">`), `${route} missing 0s meta refresh`);
+      assert.ok(html.includes(`var u=${JSON.stringify(targetPath)};`), `${route} missing JS redirect target`);
+      assert.ok(html.includes('location.replace(u);'), `${route} missing JS location.replace`);
+      assert.doesNotMatch(html, /noindex|\/auth\.js|googletagmanager\.com/, `${route} redirect stub must not mix noindex or analytics`);
+      if (prefix === '/en/') {
+        assert.doesNotMatch(html, /[\u4e00-\u9fa5]/, `${route} English redirect stub leaked Chinese characters`);
+      }
     }
   }
   const retiredPath = new RegExp(`/tools/(?:${retired.join('|')})\\b`);

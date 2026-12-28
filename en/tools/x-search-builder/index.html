@@ -27,6 +27,13 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     const sources = {
       v2ex: ['v2ex.com'], reddit: ['reddit.com', 'redd.it'], linuxdo: ['linux.do'], github: ['github.com'],
+      juejin: ['juejin.cn', 'link.juejin.cn'], zhihu: ['zhihu.com', 'zhuanlan.zhihu.com', 'link.zhihu.com'],
+      sspai: ['sspai.com'], sideprojectors: ['sideprojectors.com'], peerpush: ['peerpush.net'],
+      uneed: ['uneed.best'], launchingnext: ['launchingnext.com'], alternative_me: ['alternative.me'],
+      alternativeto: ['alternativeto.net'], saashub: ['saashub.com'], ezindie: ['ezindie.com'],
+      neewp: ['neewp.com'], extpose: ['extpose.com'], crxsoso: ['crxsoso.com'], ruanyf: ['ruanyifeng.com'],
+      openlaunch: ['open-launch.com'], awesomeindie: ['awesomeindie.com'], soloxin: ['solo.xin'],
+      startupbase: ['startupbase.io'],
       x: ['x.com', 'twitter.com', 't.co'], google: ['google.com', 'google.cn', 'google.co.uk', 'google.co.jp'],
       bing: ['bing.com'], chatgpt: ['chatgpt.com', 'chat.openai.com'], perplexity: ['perplexity.ai'],
       claude: ['claude.ai'], gemini: ['gemini.google.com'], copilot: ['copilot.microsoft.com'],
@@ -262,6 +269,59 @@
             <p id="sb-toast" role="status"></p>
             <p class="sb-note">Queries are built locally. Opening results sends your search to X. Sign in to X to view results.</p>
           </aside>
+        </div>
+      </section>
+      <section class="seo-content-sec" aria-labelledby="sb-operators">
+        <h2 id="sb-operators">X (Twitter) advanced search operator cheatsheet</h2>
+        <p>Combine any operators with spaces in the X search box. Use this quick reference alongside the interactive builder above.</p>
+        <div tabindex="0" role="region" aria-labelledby="sb-op-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: 'What it filters'; --col-3: 'Example query'">
+            <caption id="sb-op-caption">Common X advanced search operators and examples</caption>
+            <thead>
+              <tr>
+                <th scope="col">Operator</th>
+                <th scope="col" class="is-xp">What it filters</th>
+                <th scope="col">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>from:username</code></th>
+                <td class="is-xp">Posts authored by a specific account (without @)</td>
+                <td><code>from:NASA since:2024-04-08 until:2024-04-09</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>&quot;exact phrase&quot;</code></th>
+                <td class="is-xp">Match an exact contiguous phrase in order</td>
+                <td><code>&quot;build in public&quot; min_faves:100</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>A OR B / -word</code></th>
+                <td class="is-xp">OR matches either term (uppercase); minus excludes a word</td>
+                <td><code>(AI OR LLM) -giveaway -promo</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>since: / until:</code></th>
+                <td class="is-xp">UTC date range: since is inclusive, until is exclusive</td>
+                <td><code>since:2026-12-01 until:2026-12-28</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>min_faves: / min_retweets: / min_replies:</code></th>
+                <td class="is-xp">Filter by minimum likes, reposts or replies to surface high-engagement posts</td>
+                <td><code>min_faves:200 min_retweets:20</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>filter:media / -filter:replies / -filter:retweets / -filter:links</code></th>
+                <td class="is-xp">Keep media posts only, or exclude replies, reposts and external links</td>
+                <td><code>filter:media -filter:replies -filter:retweets</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>lang:zh / lang:en</code></th>
+                <td class="is-xp">Filter posts by language code (e.g. zh, en, ja, ko)</td>
+                <td><code>&quot;indie hacker&quot; lang:en min_faves:50</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
       <section class="seo-content-sec" aria-labelledby="sb-examples">

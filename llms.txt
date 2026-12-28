@@ -25,7 +25,9 @@
 - Search across all seven boards, compare format shares by post count or views, and filter by selecting a segment. The page identifies snapshot data when the API is unavailable.
 - Saved posts, articles, creators, tools and notes are local to the current browser. Export the collection as Markdown from Saved.
 - [推特高级搜索生成器](https://xpilot.one/tools/x-search-builder/) · [X advanced search builder](https://xpilot.one/en/tools/x-search-builder/)
+  - Free local browser builder for X advanced search operators (`from:`, `"exact phrase"`, `OR`, `-word`, `since:` inclusive, `until:` exclusive, `min_faves:`, `min_retweets:`, `min_replies:`, `filter:media`, `-filter:replies`, `-filter:retweets`, `-filter:links`, `lang:zh`/`lang:en`) with 7-day/30-day presets and one-click Top/Latest links.
 - [推文字数检查](https://xpilot.one/tools/x-post-checker/) · [Tweet character counter](https://xpilot.one/en/tools/x-post-checker/)
+  - Free local browser counter implementing X's 280 weighted character rules: ASCII letters/digits/spaces = 1 (max 280), CJK/Chinese characters = 2 (max 140 Chinese chars), emoji sequences = 2, and every recognized URL = 23 via `t.co`. Highlights overflow beyond 280 and removes external links in one click.
 - [安装 XPilot 插件](https://xpilot.one/extension/) · [Chrome setup and troubleshooting](https://xpilot.one/en/extension/)
 - **X account visibility check** https://xpilot.one/tools/#visibility | https://xpilot.one/en/tools/#visibility
   - Enter a public handle to check profile visibility, recent posts, reply permalinks and matching replies in public conversations. No extension or sign-in is required. Search and default ranking are unavailable.

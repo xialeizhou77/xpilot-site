@@ -98,14 +98,36 @@ function renderToolsDirectoryPage(lang) {
 
   const dirFaqs = isZh
     ? [
-      ['怎么查找合适的插件？', '选择分类，再输入工具名或功能关键词。清空搜索框并选择「全部」就能恢复完整目录。'],
-      ['目录里的工具都免费吗？', '浏览目录无需付费。第三方工具的定价、试用和账号要求请以各自网站或商店页面为准。'],
-      ['账号限流检测能确认 X 是否限制了账号吗？', '检测结果仅供排查可见性问题，不能确认 X 是否采取了限流措施。'],
+      ['哪些 XPilot 工具无需登录或装插件就能直接用？', '本页的 X 公开账号可见性检测、推特高级搜索生成器、推文 280 加权字数计算器、7 个实时热榜以及网页创作台的选题和长帖分段都可直接在浏览器使用，无需注册账号，也不要求安装扩展。'],
+      ['怎么按任务在目录里快速找到合适的 X 工具？', '先看上方「按场景选择 X 工具」对照表，或按浏览器插件、写作发布、数据分析、设计配图、阅读效率五个分类筛选，再输入关键词检索。清空搜索框并切回「全部」即可恢复 40 款工具的完整列表。'],
+      ['搜索旧推文和计算推文字数分别该用哪一个？', '查找指定作者、日期区间或最低点赞数的历史推文，用「推特高级搜索生成器」组合 from:、since:、until: 等指令；检查中英文混排、表情和 t.co 链接是否超出 280 加权字符上限，用「推文字数检查」。'],
+      ['目录里的工具都免费吗？', '浏览本目录以及使用 XPilot 网页端榜单与工具均无需付费。第三方工具的定价、试用条件和账号权限请以各自官网或 Chrome 商店页面为准。'],
+      ['账号限流检测能确认 X 是否限制了账号吗？', '检测结果通过公开资料、帖子直链和原帖回复记录排查可见性异常，仅供辅助定位问题，不能代替 X 官方确认是否存在限流措施。'],
     ]
     : [
-      ['How can I find a tool?', 'Choose a category and search for a name or feature. Clear the search box and select All to restore the full directory.'],
-      ['Are all the tools free?', 'The directory is free to browse. Check each provider’s website or store listing for pricing, trial terms and account requirements.'],
-      ['Can the visibility check confirm a restriction?', 'The results can help investigate visibility issues. They cannot confirm whether X has restricted an account.'],
+      ['Which XPilot tools work without signing in or installing an extension?', 'The public X account visibility check on this page, the X advanced search builder, the 280 weighted tweet character counter, all seven live X boards, and the web creator studio work directly in your browser with no account or extension required.'],
+      ['How can I find the right X tool in this directory?', 'Start with the task guide below for common workflows, or filter the 40-tool catalog across Extensions, Writing, Analytics, Design and Reading and type a keyword. Clear the search box and select All to restore every listing.'],
+      ['Which tool should I use to find old tweets or count weighted characters?', 'Use the X advanced search builder to combine operators such as from:, since:, until: and min_faves: for historical posts. Use the tweet character counter to check the 280 weighted character limit across English, CJK characters, emoji and 23-character t.co links.'],
+      ['Are all the tools in the directory free?', 'Browsing this directory and using XPilot’s web boards and browser utilities is free. Check each third-party provider’s website or Chrome Web Store listing for pricing, trial terms and account requirements.'],
+      ['Can the visibility check confirm a restriction?', 'The check inspects public profiles, post permalinks and visible replies in public threads to help investigate reach issues. It cannot confirm whether X has applied an internal restriction.'],
+    ];
+
+  const taskRows = isZh
+    ? [
+      ['按作者、日期或点赞数找旧推文', '推特高级搜索生成器', '免登录本地拼接 from:、since:、until:、min_faves: 与 -filter:replies 指令，一键打开 X 热门或最新结果。', `${pfx}/tools/x-search-builder/`, '打开搜索生成器 →'],
+      ['检查中英文、表情与外链是否超 280 字', '推文 280 字数计算器', '按 X 加权规则（英文 1、汉字与表情 2、链接固定 23）在浏览器本地标出超长部分并支持一键移除站外链接。', `${pfx}/tools/x-post-checker/`, '打开字数计算器 →'],
+      ['核对公开主页、帖子与回复是否可见', 'X 账号公开可见性检测', '输入 @用户名即可核查主页公开状态、近期帖子直链与原帖下可见回复，无需登录 X。', `${pfx}/tools/#visibility`, '开始检测 →'],
+      ['发现近 24 小时飙升帖与低粉黑马', '7 大 X 实时热榜', '按每小时浏览量、曝光倍数、收藏率和单日涨粉对比热门推文、X Articles 长文与成长博主。', `${pfx}/boards/speed/`, '查看 24h 飙升榜 →'],
+      ['跨榜整理选题并自动拆成长帖 Thread', '网页版 X 创作台', '跨 6 个内容榜搜索与收藏参考帖，在浏览器本地自动将长文按 280 字符规则拆分为编号串推。', `${pfx}/studio/`, '进入创作台 →'],
+      ['在 X 信息流直接看每小时流速与博主 7 天榜', 'XPilot Chrome 插件', '刷推时在帖子旁查看每小时浏览量、博主 7 天热门原创、关键词巡检、Option+P 字数检查与原生排期。', `${pfx}/extension/`, '查看插件指南 →'],
+    ]
+    : [
+      ['Find old tweets by author, date or likes', 'X advanced search builder', 'Combine from:, since:, until:, min_faves: and -filter:replies locally, then copy or open Top and Latest results on X.', `${pfx}/tools/x-search-builder/`, 'Open search builder →'],
+      ['Check 280 weighted characters & t.co links', 'Tweet character counter', 'Count English (1), CJK and emoji (2) and links (23) locally in your browser, highlight overflow and strip external links.', `${pfx}/tools/x-post-checker/`, 'Open character counter →'],
+      ['Inspect public profile & reply visibility', 'X account visibility check', 'Enter any public @handle to inspect profile availability, post permalinks and matching replies without signing in to X.', `${pfx}/tools/#visibility`, 'Run visibility check →'],
+      ['Spot fast-moving posts & small-account breakouts', 'Seven live X boards', 'Compare hourly views, views-to-followers breakout ratios, bookmark rates and daily creator gains across seven boards.', `${pfx}/boards/speed/`, 'Browse 24h trending →'],
+      ['Research topics & split long drafts into threads', 'Web X Creator Studio', 'Search across six content boards, save references locally and split long drafts into numbered threads in your browser.', `${pfx}/studio/`, 'Open creator studio →'],
+      ['See views/hour & 7-day creator tops inside X', 'XPilot Chrome extension', 'View hourly velocity badges directly in your X timeline, check 7-day creator top posts, track keywords and schedule posts.', `${pfx}/extension/`, 'See extension guide →'],
     ];
 
   const cats = isZh
@@ -182,9 +204,37 @@ function renderToolsDirectoryPage(lang) {
 ${S.renderHeader({ lang, basePath, campaign: `tools_dir_nav_${lang}` })}
   <main class="seo-main tools-directory">
     <div class="wrap">
-      <h1>${heading}</h1>
+      <div class="seo-hero">
+        <h1>${heading}</h1>
+        <p>${t('汇总 XPilot 自研免登录网页工具（公开账号可见性检测、推特高级搜索生成器、推文 280 加权字数计算器、网页创作台与 7 大 X 实时热榜），并按浏览器插件、写作发布、数据分析、设计配图与阅读效率五个分类收录 40 款常用 X 生态工具。',
+          'Access XPilot’s no-sign-in web utilities—including the public account visibility check, X advanced search builder, 280 weighted character counter, web creator studio and seven live X boards—alongside a curated directory of 40 Twitter/X extensions and utilities across five categories.')}</p>
+      </div>
       ${require('./studio').shortcuts(lang)}
       ${renderVisibility(lang)}
+      <section class="seo-content-sec" aria-labelledby="td-task-guide">
+        <h2 id="td-task-guide">${t('按使用场景选择 X 工具', 'Choose an X tool by workflow')}</h2>
+        <p>${t('如果只需要临时检索旧推文、核对 280 加权字数或排查公开可见性，直接使用 XPilot 网页端免登录工具即可；需要长期整理书签、美化帖子截图、规划跨平台日历或在 X 时间线实时看流速时，再结合下方 40 款分类工具组合使用。',
+          'For quick tasks such as searching historical posts, checking the 280 weighted character limit or inspecting public visibility, open XPilot’s browser tools directly with no account. For ongoing bookmark organization, post graphics, multi-platform queues or live in-feed velocity on X, pair them with the 40 categorized tools below.')}</p>
+        <div tabindex="0" role="region" aria-labelledby="td-task-caption" class="cmp-table-wrap">
+          <table class="cmp-table" style="--col-2: '${t('推荐工具', 'Tool')}'; --col-3: '${t('适用场景与说明', 'What it does')}'">
+            <caption id="td-task-caption">${t('XPilot 网页工具与插件核心场景速查', 'Quick workflow guide to XPilot web tools and extension')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">${t('你想完成的任务', 'Task')}</th>
+                <th scope="col" class="is-xp">${t('推荐工具', 'Recommended tool')}</th>
+                <th scope="col">${t('适用场景与入口', 'Details & entry')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${taskRows.map(([task, tool, detail, href, go]) => `<tr>
+                <th scope="row">${S.esc(task)}</th>
+                <td class="is-xp"><strong>${S.esc(tool)}</strong></td>
+                <td>${S.esc(detail)} <a class="tool-link" href="${S.esc(href)}">${S.esc(go)}</a></td>
+              </tr>`).join('\n              ')}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section id="tools-dir-root" aria-labelledby="dir-heading">
         <div class="td-head">
           <h2 id="dir-heading" aria-live="polite" aria-atomic="true">${t('精选工具', 'Curated tools')} <span id="tools-dir-count">${DIRECTORY_TOOLS.length}</span></h2>
